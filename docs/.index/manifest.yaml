@@ -10,58 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 138140
+    size: 138884
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
-      - {h: "Changed", l: 10, e: 17}
-      - {h: "Removed", l: 18, e: 21}
-      - {h: "Fixed", l: 22, e: 39}
-      - {h: "1.17.0 - 2026-11-17", l: 40, e: 46}
-      - {h: "Added", l: 47, e: 53}
-      - {h: "Changed", l: 54, e: 66}
-      - {h: "Removed", l: 67, e: 70}
-      - {h: "Fixed", l: 71, e: 88}
-      - {h: "1.16.0 - 2026-10-30", l: 89, e: 109}
-      - {h: "Removed", l: 110, e: 143}
-      - {h: "Changed", l: 144, e: 182}
-      - {h: "Fixed", l: 183, e: 244}
-      - {h: "1.15.0 - 2026-10-23", l: 245, e: 246}
-      - {h: "Added", l: 247, e: 258}
-      - {h: "Changed", l: 259, e: 289}
-      - {h: "Fixed", l: 290, e: 296}
-      - {h: "1.14.0 - 2026-09-29", l: 297, e: 298}
-      - {h: "Added", l: 299, e: 307}
-      - {h: "Changed", l: 308, e: 330}
-      - {h: "Removed", l: 331, e: 362}
-      - {h: "Fixed", l: 363, e: 404}
-      - {h: "Security", l: 405, e: 441}
-      - {h: "1.13.0 - 2026-09-13", l: 442, e: 443}
-      - {h: "Added", l: 444, e: 629}
-      - {h: "Changed", l: 630, e: 682}
-      - {h: "Fixed", l: 683, e: 816}
-      - {h: "Security", l: 817, e: 835}
-      - {h: "Known limitation", l: 836, e: 843}
-      - {h: "1.12.0 - 2026-08-01", l: 844, e: 845}
-      - {h: "Added", l: 846, e: 977}
-      - {h: "Fixed", l: 978, e: 1220}
-      - {h: "1.11.0 - 2026-07-03", l: 1221, e: 1222}
-      - {h: "Fixed", l: 1223, e: 1236}
-      - {h: "Security", l: 1237, e: 1314}
-      - {h: "Added", l: 1315, e: 1343}
-      - {h: "Changed", l: 1344, e: 1390}
-      - {h: "1.10.0 - 2026-04-20", l: 1391, e: 1399}
-      - {h: "1.9.0 - 2026-04-13", l: 1400, e: 1409}
-      - {h: "1.8.0 - 2026-04-13", l: 1410, e: 1415}
-      - {h: "1.7.0 - 2026-04-06", l: 1416, e: 1430}
-      - {h: "1.6.0 - 2026-04-03", l: 1431, e: 1443}
-      - {h: "1.5.0 - 2026-03-21", l: 1444, e: 1462}
-      - {h: "1.4.0 - 2026-01-22", l: 1463, e: 1468}
-      - {h: "1.3.0 - 2026-01-15", l: 1469, e: 1477}
-      - {h: "1.2.0 - 2026-01-15", l: 1478, e: 1486}
-      - {h: "1.1.0 - 2025-01-15", l: 1487, e: 1497}
-      - {h: "1.0.0 - 2025-12-03", l: 1498, e: 1504}
+      - {h: "Added", l: 10, e: 13}
+      - {h: "Changed", l: 14, e: 21}
+      - {h: "Removed", l: 22, e: 25}
+      - {h: "Fixed", l: 26, e: 43}
+      - {h: "1.17.0 - 2026-11-17", l: 44, e: 50}
+      - {h: "Added", l: 51, e: 57}
+      - {h: "Changed", l: 58, e: 70}
+      - {h: "Removed", l: 71, e: 74}
+      - {h: "Fixed", l: 75, e: 92}
+      - {h: "1.16.0 - 2026-10-30", l: 93, e: 113}
+      - {h: "Removed", l: 114, e: 147}
+      - {h: "Changed", l: 148, e: 186}
+      - {h: "Fixed", l: 187, e: 248}
+      - {h: "1.15.0 - 2026-10-23", l: 249, e: 250}
+      - {h: "Added", l: 251, e: 262}
+      - {h: "Changed", l: 263, e: 293}
+      - {h: "Fixed", l: 294, e: 300}
+      - {h: "1.14.0 - 2026-09-29", l: 301, e: 302}
+      - {h: "Added", l: 303, e: 311}
+      - {h: "Changed", l: 312, e: 334}
+      - {h: "Removed", l: 335, e: 366}
+      - {h: "Fixed", l: 367, e: 408}
+      - {h: "Security", l: 409, e: 445}
+      - {h: "1.13.0 - 2026-09-13", l: 446, e: 447}
+      - {h: "Added", l: 448, e: 633}
+      - {h: "Changed", l: 634, e: 686}
+      - {h: "Fixed", l: 687, e: 820}
+      - {h: "Security", l: 821, e: 839}
+      - {h: "Known limitation", l: 840, e: 847}
+      - {h: "1.12.0 - 2026-08-01", l: 848, e: 849}
+      - {h: "Added", l: 850, e: 981}
+      - {h: "Fixed", l: 982, e: 1224}
+      - {h: "1.11.0 - 2026-07-03", l: 1225, e: 1226}
+      - {h: "Fixed", l: 1227, e: 1240}
+      - {h: "Security", l: 1241, e: 1318}
+      - {h: "Added", l: 1319, e: 1347}
+      - {h: "Changed", l: 1348, e: 1394}
+      - {h: "1.10.0 - 2026-04-20", l: 1395, e: 1403}
+      - {h: "1.9.0 - 2026-04-13", l: 1404, e: 1413}
+      - {h: "1.8.0 - 2026-04-13", l: 1414, e: 1419}
+      - {h: "1.7.0 - 2026-04-06", l: 1420, e: 1434}
+      - {h: "1.6.0 - 2026-04-03", l: 1435, e: 1447}
+      - {h: "1.5.0 - 2026-03-21", l: 1448, e: 1466}
+      - {h: "1.4.0 - 2026-01-22", l: 1467, e: 1472}
+      - {h: "1.3.0 - 2026-01-15", l: 1473, e: 1481}
+      - {h: "1.2.0 - 2026-01-15", l: 1482, e: 1490}
+      - {h: "1.1.0 - 2025-01-15", l: 1491, e: 1501}
+      - {h: "1.0.0 - 2025-12-03", l: 1502, e: 1508}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -819,7 +820,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 29073
+    size: 30137
     tags: [docs]
     sections:
       - {h: "Official Token Optimization Methods", l: 7, e: 10}
@@ -895,10 +896,10 @@ documents:
       - {h: "Q: Can I customize .claudeignore?", l: 695, e: 698}
       - {h: "Q: What if I need everything loaded?", l: 699, e: 702}
       - {h: "Q: Does this affect code generation quality?", l: 703, e: 706}
-      - {h: "Measuring Token Load from Transcripts", l: 707, e: 762}
-      - {h: "Unused Tool Definitions", l: 763, e: 824}
-      - {h: "Auto-Compact Window", l: 825, e: 860}
-      - {h: "Support", l: 861, e: 871}
+      - {h: "Measuring Token Load from Transcripts", l: 707, e: 777}
+      - {h: "Unused Tool Definitions", l: 778, e: 839}
+      - {h: "Auto-Compact Window", l: 840, e: 875}
+      - {h: "Support", l: 876, e: 886}
   - path: "docs/ad-sdlc-integration.md"
     title: "AD-SDLC Integration Guide"
     description: ""
