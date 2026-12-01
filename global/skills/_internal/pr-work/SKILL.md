@@ -786,7 +786,7 @@ If CI failed or max retries exceeded, use this format instead:
 
 Loop bind points for pr-work:
 - **Batch mode**: between items, same semantics as `issue-work` batch-mode (every N items).
-- **Single-PR CI polling**: every N poll cycles of the 30-second monitor loop, keeping the CI gate rules adjacent to the latest `gh pr checks` output.
+- **Single-PR CI rounds**: every N fix-and-wait rounds, each of which waits with one `gh pr checks --watch` call, keeping the CI gate rules adjacent to the latest `gh pr checks` output.
 
 ## Error Handling
 
