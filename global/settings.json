@@ -112,7 +112,8 @@
       "Bash(docker images:*)",
       "Bash(docker logs:*)",
       "Bash(docker ps:*)",
-      "Bash(docker run:*)"
+      "Bash(docker run:*)",
+      "Bash(python -I:*)"
     ],
     "deny": [
       "Read(.env)",

@@ -158,6 +158,7 @@ expected_win_powershell_allow = {
     "PowerShell(gh api user:*)",
     "PowerShell(gh api rate_limit:*)",
     "PowerShell(gh api graphql:*)",
+    "PowerShell(python -I:*)",
 }
 report_set_drift(
     "Windows PowerShell permissions.allow exception",
