@@ -340,6 +340,47 @@ class TokenAuditTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertNotIn("REREAD-MARKER", out.upper())
 
+    def test_requests_by_last_tool_call(self):
+        marker = "ACT-MARKER-6a1b"
+        write(self.root / "act" / "a.jsonl", [
+            assistant("q1", 0, cw=100, blocks=[tool_use("k1", "Bash", command="sleep 30")]),
+            assistant("q2", 1, cr=100, cw=10,
+                      blocks=[tool_use("k2", "Bash", command="gh  pr checks 12 --watch")]),
+            assistant("q3", 2, cr=110, cw=10, blocks=[tool_use("k3", "Bash", command="make " + marker)]),
+            assistant("q4", 3, cr=120, blocks=[tool_use("k4", "Agent", prompt=marker)]),
+            assistant("q5", 4, cr=120, inp=5, out=9),
+            # Two calls in one response: the last one decides.
+            assistant("q6", 5, cr=130, blocks=[tool_use("k6a", "Read", file_path="/w/a.md"),
+                                               tool_use("k6b", "ScheduleWakeup", delaySeconds=600)]),
+            assistant("q7", 6, cr=130, blocks=[tool_use("k7", "PowerShell", command="Start-Sleep -Seconds 5")]),
+            # Not waits: the command only mentions, or does not start with, a wait.
+            assistant("q8", 7, cr=140, blocks=[tool_use("k8", "Bash", command="echo sleep")]),
+            assistant("q9", 8, cr=150, blocks=[tool_use("k9", "Bash", command="cd x && sleep 5")]),
+            # One response logged as two lines, a call on each.
+            assistant("q10", 9, cr=160, blocks=[tool_use("k10a", "Read", file_path="/w/b.md")]),
+            assistant("q10", 9, cr=160, blocks=[tool_use("k10b", "SendMessage", to="x", message=marker)]),
+        ])
+        actions = self.report("--project", "act")["last_action"]["main"]
+        by = actions["by_action"]
+        self.assertEqual((by["wait"]["requests"], by["wait"]["context"], by["wait"]["uncached"]), (4, 470, 110))
+        self.assertEqual((by["coordinate"]["requests"], by["coordinate"]["context"]), (2, 280))
+        self.assertEqual((by["work"]["requests"], by["work"]["context"], by["work"]["uncached"]), (3, 410, 10))
+        self.assertEqual((by["reply"]["requests"], by["reply"]["context"], by["reply"]["uncached"],
+                          by["reply"]["output"]), (1, 125, 5, 9))
+        self.assertAlmostEqual(by["wait"]["context_share"], 470 / 1285)
+        self.assertEqual(actions["waits"], {
+            "Bash: gh pr checks": {"requests": 1, "context": 110},
+            "Bash: sleep": {"requests": 1, "context": 100},
+            "PowerShell: start-sleep": {"requests": 1, "context": 130},
+            "ScheduleWakeup": {"requests": 1, "context": 130},
+        })
+        empty = self.report("--project", "act")["last_action"]["workflow"]["by_action"]["wait"]
+        self.assertEqual((empty["requests"], empty["context_share"]), (0, None))
+        for extra in ((), ("--json",)):
+            code, out = self.run_audit("--project", "act", *extra)
+            self.assertEqual(code, 0)
+            self.assertNotIn(marker, out)
+
     def test_missing_directory(self):
         code, _ = self.run_audit("--project", "proj")
         self.assertEqual(code, 0)
