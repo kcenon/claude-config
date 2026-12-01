@@ -219,6 +219,7 @@
       "Bash(docker logs:*)",
       "Bash(docker ps:*)",
       "Bash(docker run:*)",
+      "Bash(python -I:*)",
       "PowerShell(Get-ChildItem:*)",
       "PowerShell(Test-Path:*)",
       "PowerShell(Select-Object:*)",
