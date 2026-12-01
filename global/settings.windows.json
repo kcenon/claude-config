@@ -259,7 +259,8 @@
       "PowerShell(gh api users/*)",
       "PowerShell(gh api user:*)",
       "PowerShell(gh api rate_limit:*)",
-      "PowerShell(gh api graphql:*)"
+      "PowerShell(gh api graphql:*)",
+      "PowerShell(python -I:*)"
     ],
     "deny": [
       "Read(.env)",
