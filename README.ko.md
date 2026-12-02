@@ -12,6 +12,8 @@ Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/rel
 
 Claude Code 문서는 `code.claude.com/docs/en/*`로 이동했고, 이 문서의 링크는 새 주소를 씁니다. settings 필드별 안정성 분류는 [COMPATIBILITY.md](COMPATIBILITY.md#settings-field-inventory-and-stability)를 확인하세요.
 
+이 저장소는 하나의 원본으로 Claude Code와 Codex를 함께 지원하는 도구 중립 구조로 옮겨 가는 중이며, 아직 옮긴 파일은 없습니다. [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md)를 확인하세요.
+
 ---
 
 ## 빠른 시작
