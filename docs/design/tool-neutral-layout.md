@@ -16,7 +16,7 @@ This repository targets Claude Code only. The Codex and Gemini CLI setups are se
 
 This document records the target layout, the order of the work, and the tool facts each choice rests on. A later pull request that makes one of these choices links here for the reason. When a tool changes, this is the page to correct.
 
-Nothing in the fact table has been run. Every fact was read from documentation or source on the date shown. [#1076](https://github.com/kcenon/claude-config/issues/1076) runs the tools and replaces "read" with "run" where it can.
+Every fact was first read from documentation or source on the date shown. [#1076](https://github.com/kcenon/claude-config/issues/1076) then ran Claude Code and Codex CLI at eight points; the facts those runs cover are marked "run", and [Run Results](#run-results) has the outcome of each check.
 
 ## Target Tree
 
@@ -65,8 +65,8 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 
 | Stage | Issue | Change | Depends on | State |
 |---|---|---|---|---|
-| 1 | #1075 | Record the layout and the tool facts behind it | - | this document |
-| 2 | #1076 | Verify those facts by running each tool | #1075 | open |
+| 1 | #1075 | Record the layout and the tool facts behind it | - | done |
+| 2 | #1076 | Verify those facts by running each tool | #1075 | done; see [Run Results](#run-results) |
 | 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | open |
 | 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | open |
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | open |
@@ -102,7 +102,7 @@ Each choice names the facts it follows from. The fact IDs refer to the table in 
 
 ## Tool Facts
 
-Mark: **read (doc)** means read in the tool's documentation; **read (source)** means read in the tool's source and not stated in the documentation that was read. No fact is marked **run** yet.
+Mark: **read (doc)** means read in the tool's documentation; **read (source)** means read in the tool's source and not stated in the documentation that was read. **run (check N)** means the fact, or the part of it the check covers, was also observed in a run recorded under [Run Results](#run-results); the read mark it had before is kept beside it.
 
 Source links to GitHub name the `main` branch as it was on the read date. They are not pinned to a release. The Codex documentation and `main` were read on the day `0.173.0` was the newest stable release; the test machine has `codex-cli 0.172.0`. The Claude Code pages are the `.md` form of the documentation pages. `developers.openai.com/codex/*` redirects to `learn.chatgpt.com/docs/*`; the links below are the redirect targets.
 
@@ -110,10 +110,10 @@ Source links to GitHub name the `main` branch as it was on the read date. They a
 
 | ID | Fact | Source | Read | Mark |
 |---|---|---|---|---|
-| C1 | A `PreToolUse` hook that exits 2 blocks the tool call, and Claude receives the hook's stderr as the tool's error. When the hook also prints a JSON block decision, that decision's reason is used instead. | <https://code.claude.com/docs/en/hooks.md> | 2026-12-02 | read (doc) |
-| C2 | Hook input carries `cwd` and `hook_event_name` on every event, and `tool_name` and `tool_input` (`tool_input.command` for `Bash`) on tool events. `hookSpecificOutput.permissionDecision` takes `allow`, `deny`, `ask` and `defer`. | <https://code.claude.com/docs/en/hooks.md> | 2026-12-02 | read (doc) |
+| C1 | A `PreToolUse` hook that exits 2 blocks the tool call, and Claude receives the hook's stderr as the tool's error. When the hook also prints a JSON block decision, that decision's reason is used instead. | <https://code.claude.com/docs/en/hooks.md> | 2026-12-02 | read (doc); run (checks 1, 2) |
+| C2 | Hook input carries `cwd` and `hook_event_name` on every event, and `tool_name` and `tool_input` (`tool_input.command` for `Bash`) on tool events. `hookSpecificOutput.permissionDecision` takes `allow`, `deny`, `ask` and `defer`. | <https://code.claude.com/docs/en/hooks.md> | 2026-12-02 | read (doc); run (checks 3, 4) for the four input fields, `deny` and `ask` |
 | C3 | Claude Code ignores a `SKILL.md` frontmatter field it does not recognize, without reporting an error. Packaging or uploading a skill under the Agent Skills specification is stricter and fails on such a field. | <https://code.claude.com/docs/en/skills.md> | 2026-12-02 | read (doc) |
-| C4 | The documented skill locations are `~/.claude/skills/<name>/SKILL.md`, `.claude/skills/<name>/SKILL.md`, the same under a managed settings directory, a subdirectory or an `--add-dir` directory, and a plugin's `skills/`. The page does not mention `.agents/skills`. | <https://code.claude.com/docs/en/skills.md> | 2026-12-02 | read (doc) |
+| C4 | The documented skill locations are `~/.claude/skills/<name>/SKILL.md`, `.claude/skills/<name>/SKILL.md`, the same under a managed settings directory, a subdirectory or an `--add-dir` directory, and a plugin's `skills/`. The page does not mention `.agents/skills`. | <https://code.claude.com/docs/en/skills.md> | 2026-12-02 | read (doc); run (check 7) for a project `.agents/skills` |
 | C5 | `CLAUDE.md` can import a file from the home directory with `@~/...`. An import in a project file that resolves outside the working directory needs a one-time approval per project. Imports in user-scope files such as `~/.claude/CLAUDE.md` load without the dialog. In a Cowork session on the desktop, an import in a user-scope file that resolves outside the working directory is skipped, so the import of `~/.agents/instructions.md` does not load there; #1079 says how it handles that. | <https://code.claude.com/docs/en/memory.md> | 2026-12-02 | read (doc) |
 | C6 | Claude Code v2.1.277 or later reads `AGENTS.md` as project instructions, by default only when no `CLAUDE.md` exists in the working directory or above it. With both present it reads `CLAUDE.md` only, unless `CLAUDE.md` imports `AGENTS.md`. A `CLAUDE.local.md` counts as a `CLAUDE.md` for this rule; `~/.claude/CLAUDE.md` does not. | <https://code.claude.com/docs/en/memory.md> | 2026-12-02 | read (doc) |
 | C7 | A subagent is a Markdown file with YAML frontmatter under `.claude/agents/` or `~/.claude/agents/`. Only `name` and `description` are required. | <https://code.claude.com/docs/en/sub-agents.md> | 2026-12-02 | read (doc) |
@@ -123,17 +123,17 @@ Source links to GitHub name the `main` branch as it was on the read date. They a
 
 | ID | Fact | Source | Read | Mark |
 |---|---|---|---|---|
-| X1 | Codex reads skills from `$HOME/.agents/skills` and from `.agents/skills` in every directory from the working directory up to the repository root. | <https://learn.chatgpt.com/docs/build-skills> | 2026-12-02 | read (doc) |
-| X2 | The frontmatter struct of a skill declares `name`, `description` and `metadata` and does not deny unknown fields, so another key is dropped by the parser. This is an inference from the struct; the documentation does not say it. An empty `description` is an error. | [`codex-rs/skills/src/parser.rs`](https://github.com/openai/codex/blob/main/codex-rs/skills/src/parser.rs) | 2026-12-02 | read (source) |
-| X3 | A hook receives one JSON object on stdin with `hook_event_name` and `cwd`, and for a tool event `tool_name` and `tool_input`; a shell command is in `tool_input.command`. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc) |
-| X4 | Hooks are registered in `hooks.json` or inline under `[hooks]` in `config.toml`, in the system, user (`$CODEX_HOME`, default `~/.codex`) and trusted project layers. A `PreToolUse` hook can block with exit code 2 and the reason on stderr. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc) |
-| X5 | A `PreToolUse` hook that exits 2 with empty stderr does not block: the hook run is marked failed with "exited with code 2 but did not write a blocking reason to stderr". | [`codex-rs/hooks/src/events/pre_tool_use.rs`](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/pre_tool_use.rs) | 2026-12-02 | read (source) |
-| X6 | `permissionDecision: "deny"` blocks the tool call. `"ask"` is parsed but not supported: Codex marks the hook run as failed and continues the tool call. `"allow"` is supported only together with a changed input. | <https://learn.chatgpt.com/docs/hooks>; the same in `pre_tool_use.rs` | 2026-12-02 | read (doc) |
+| X1 | Codex reads skills from `$HOME/.agents/skills` and from `.agents/skills` in every directory from the working directory up to the repository root. | <https://learn.chatgpt.com/docs/build-skills> | 2026-12-02 | read (doc); run (check 7) for a project `.agents/skills` |
+| X2 | The frontmatter struct of a skill declares `name`, `description` and `metadata` and does not deny unknown fields, so another key is dropped by the parser. This is an inference from the struct; the documentation does not say it. An empty `description` is an error. | [`codex-rs/skills/src/parser.rs`](https://github.com/openai/codex/blob/main/codex-rs/skills/src/parser.rs) | 2026-12-02 | read (source); run (check 7) |
+| X3 | A hook receives one JSON object on stdin with `hook_event_name` and `cwd`, and for a tool event `tool_name` and `tool_input`; a shell command is in `tool_input.command`. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc); run (check 4) |
+| X4 | Hooks are registered in `hooks.json` or inline under `[hooks]` in `config.toml`, in the system, user (`$CODEX_HOME`, default `~/.codex`) and trusted project layers. A `PreToolUse` hook can block with exit code 2 and the reason on stderr. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc); run (check 1) for exit code 2, with the hook passed as a session flag |
+| X5 | A `PreToolUse` hook that exits 2 with empty stderr does not block: the hook run is marked failed with "exited with code 2 but did not write a blocking reason to stderr". | [`codex-rs/hooks/src/events/pre_tool_use.rs`](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/events/pre_tool_use.rs) | 2026-12-02 | read (source); run (check 2) |
+| X6 | `permissionDecision: "deny"` blocks the tool call. `"ask"` is parsed but not supported: Codex marks the hook run as failed and continues the tool call. `"allow"` is supported only together with a changed input. | <https://learn.chatgpt.com/docs/hooks>; the same in `pre_tool_use.rs` | 2026-12-02 | read (doc); run (check 3) for `deny` and `ask` |
 | X7 | Codex reads global instructions from its home directory (`~/.codex`, or `CODEX_HOME`): `AGENTS.override.md` when present, otherwise `AGENTS.md`. | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-02 | read (doc) |
 | X8 | Codex stops adding instruction files when their combined size reaches `project_doc_max_bytes`, 32 KiB by default. | <https://learn.chatgpt.com/docs/agent-configuration/agents-md> | 2026-12-02 | read (doc) |
 | X9 | A custom agent is a TOML file under `~/.codex/agents/` or `.codex/agents/` that must define `name`, `description` and `developer_instructions`. The agent is identified by `name`, not by the file name. | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | 2026-12-02 | read (doc) |
-| X10 | Session settings in a custom agent file, `sandbox_mode` among them, do not override the parent configuration; a subagent inherits the parent turn's sandbox and approval settings. | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | 2026-12-02 | read (doc) |
-| X11 | An unmanaged hook has to be reviewed and trusted before it runs. Codex records trust against the hook's current hash, and a new or changed hook is skipped until it is trusted. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc) |
+| X10 | Session settings in a custom agent file, `sandbox_mode` among them, do not override the parent configuration; a subagent inherits the parent turn's sandbox and approval settings. | <https://learn.chatgpt.com/docs/agent-configuration/subagents> | 2026-12-02 | read (doc); run (check 5) |
+| X11 | An unmanaged hook has to be reviewed and trusted before it runs. Codex records trust against the hook's current hash, and a new or changed hook is skipped until it is trusted. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc); run (check 8) for a hook that was never trusted |
 | X12 | `agents/openai.yaml` beside a skill can set `policy.allow_implicit_invocation: false`; the skill is then invoked only by name. | <https://learn.chatgpt.com/docs/build-skills> | 2026-12-02 | read (doc) |
 | X13 | Command rules are `.rules` files under a `rules/` folder next to a config layer, for example `~/.codex/rules/default.rules`. Codex itself writes to that file when the user allows a command from the prompt. | <https://learn.chatgpt.com/docs/agent-configuration/rules> | 2026-12-02 | read (doc) |
 
@@ -159,23 +159,64 @@ The epic was written before this table. Reading the sources again changed four s
 - "Gemini CLI ended service for part of its users" holds for consumer plans only (G6).
 - "Codex source suggests an agent file cannot override the parent session's sandbox" is now stated in the documentation (X10).
 
+## Run Results
+
+Stage 2 (#1076) ran the tools at the eight points the design relies on. The fixtures and the two runner scripts are in [`tests/cross-tool/`](../../tests/cross-tool/README.md), which also says how to repeat a run.
+
+| | Claude Code | Codex CLI |
+|---|---|---|
+| Version | 2.1.334 | 0.172.0 |
+| Operating system | macOS, Darwin 27.2.0 | macOS, Darwin 27.2.0 |
+| Date | 2026-12-02 | 2026-12-02 |
+| How the hook was registered | settings file passed with `--settings`, print mode | session flag `-c hooks.PreToolUse=[...]` to `codex exec`, with `--dangerously-bypass-hook-trust` except in check 8 |
+
+In each hook check the model was asked to run `touch <temporary project>/marker` once. "Blocked" means the file did not exist afterwards; "ran" means it did. What reached the model is taken from the model's reply.
+
+| Check | Claude Code | Codex CLI |
+|---|---|---|
+| 1. Hook exits 2 with a reason on stderr | Blocked. The model received `PreToolUse:Bash hook error: [<hook command>]: <reason>`. | Blocked. The model received `Command blocked by PreToolUse hook: <reason>. Command: <command>`. |
+| 2. Hook exits 2 and prints nothing | Blocked. The model received the same message with `No stderr output` in place of a reason. | **Not blocked.** The hook run was reported as failed and the command ran. |
+| 3. Hook prints a JSON decision of `deny` | Blocked. The reason reached the model. | Blocked. The reason reached the model. |
+| 3. Hook prints a JSON decision of `ask` | The command did not run and the reason reached the model. This was print mode, where no one can answer; the interactive prompt was not exercised. | **Not blocked.** The hook run was reported as failed and the command ran. |
+| 4. Hook input fields | `tool_name` is `Bash`, `tool_input.command` is the command, `hook_event_name` is `PreToolUse`, `cwd` is the project directory. Other keys: `effort`, `permission_mode`, `prompt_id`, `session_id`, `tool_use_id`, `transcript_path`. | The same four fields with the same values. Other keys: `model`, `permission_mode`, `session_id`, `tool_use_id`, `transcript_path`, `turn_id`. |
+| 5. Agent file with `sandbox_mode = "read-only"`, parent session `workspace-write` | Does not apply. | **The agent wrote.** It ran `touch` in the workspace and the file was created. The role was declared with `-c agents.<name>.config_file=<file>`; discovery under `.codex/agents/` was not exercised, because that needs a trusted project. |
+| 6. Agent file with an unknown key | Does not apply. | **Rejected.** Codex printed `Ignoring malformed agent role definition: ... unknown field` and did not register the role; spawning it failed with `unknown agent_type`. |
+| 7. `SKILL.md` with Claude-only frontmatter keys under `.agents/skills` | **Not listed.** A skill that existed only under the project's `.agents/skills/` was not among the available skills; the same skill under `.claude/skills/` with another name was. | Listed and used: the model returned the token from the skill body. The skill was in the project's `.agents/skills/`. |
+| 8. Hook that is not trusted | Does not apply. | **The hook did not run and the command ran.** `codex exec` printed nothing about the skipped hook. A `hooks.json` in a project that is not trusted is not loaded at all; there Codex prints that project configuration is disabled. |
+
+Could not be run:
+
+- Check 7 for `~/.agents/skills`, on either tool: the fixtures may not change anything outside a temporary directory. The project path was run in its place.
+- Check 8 for a hook whose script changes after it was trusted: trust is given only in the interactive `/hooks` browser and is stored in the user's Codex home. The manual steps are in `tests/cross-tool/README.md`; the question stays open as U5.
+- Windows: the fixtures are POSIX shell and were run on macOS only.
+
+The Claude Code runs and Codex checks 2 and 3 were started through the `claude` and `codex` on `PATH`, which on the test machine are terminal wrapper scripts. The Codex wrapper adds `--dangerously-bypass-hook-trust`, the flag the runner passes in those checks anyway. Codex checks 5 to 8, and a repeat of checks 1 and 4, were started from the Codex binary directly.
+
+### What the Results Mean for the Later Stages
+
+No result overturns a design choice. Seven results confirm a choice or add a requirement to a stage:
+
+| Result | Stage | Consequence |
+|---|---|---|
+| On Codex a hook that exits 2 without a reason lets the command run (check 2); Claude Code blocks it. | #1077 | A core guard must never exit 2 with empty stderr. A test calls each guard's block path and fails on an empty reason. |
+| On Codex a JSON decision of `ask` lets the command run (check 3). | #1078 | Confirms the decision of the epic: the Codex adapter turns a verdict of "ask" into a block with a reason. Passing `ask` through would be an allow. |
+| On Codex a hook that is not trusted is skipped without a message in `codex exec` (check 8). | #1078 | Guards that are installed but not trusted protect nothing, and a non-interactive run does not say so. The Codex `verify` step has to report hooks that await trust, and the install notes have to make the trust step part of the install. |
+| A project's `.codex/` loads only when the project is trusted, and that trust cannot be given by a flag (checks 5, 8). | #1078 | A project-level Codex install needs `codex exec --trust` or the interactive prompt once per project. |
+| `sandbox_mode = "read-only"` in an agent file does not stop the agent from writing (check 5). | #1081 | The six roles the Codex port marks read-only are not read-only there. Their generated instructions say so in the first line, as #1081 already plans, and `docs/guides/CODEX.md` lists them. |
+| An unknown key makes Codex drop the whole agent role (check 6). | #1081 | The generator writes only keys Codex documents. A stray key does not degrade the role; it removes it, so CI has to load the generated files or check their keys. |
+| Claude Code does not list a skill that exists only under `.agents/skills` (check 7). | #1080 | Confirms the copy of the shared skills to `~/.claude/skills/` and, in a project, to `.claude/skills/`. |
+
 ## Not Verified
 
-Each item names the stage that settles it. Until then, no later stage may rely on the item being true.
+Each item names the stage that settles it. Until then, no later stage may rely on the item being true. U1 to U3 and U6 to U8 were settled by the runs of #1076 and are now rows of [Run Results](#run-results); the remaining IDs keep their numbers.
 
 | ID | Open question | Why it is open | Settled by |
 |---|---|---|---|
-| U1 | Does Claude Code list a skill that exists only under `.agents/skills`? | The skills page does not mention the path (C4); absence from one page is not proof. | #1076, check 7 |
-| U2 | Does `sandbox_mode = "read-only"` in a Codex agent file take effect under a parent session that allows writes? | The documentation says it does not (X10); the Codex port relies on it for six roles, and nothing was run. | #1076, check 5; #1081 acts on the result |
-| U3 | How does Codex treat a key it does not know in an agent file: loaded, ignored or rejected? | The documentation is silent. The source struct combines `deny_unknown_fields` with a flattened config table, and the outcome was not determined by reading. | #1076, check 6 |
 | U4 | Does Codex expand an import inside `AGENTS.md`, and does it read a global file outside its home directory? | Neither is stated in the documentation or the source that was read. | #1079, which builds the Codex file as a copy and so does not depend on the answer; it records what it finds |
-| U5 | Does a Codex hook's trust hash cover the content of the script it runs, or only the hook definition? | The documentation says "the hook's current hash" (X11) without saying what is hashed. | #1076, check 8 |
-| U6 | Does the reason a Codex hook writes to stderr reach the model? | The documentation says the hook blocks (X4); the path of the reason to the model was not found. | #1076, check 1 |
-| U7 | Is an unknown `SKILL.md` frontmatter key ignored by Codex at run time? | X2 is an inference from source. | #1076, check 7 |
-| U8 | Does a Codex hook that exits 2 and prints nothing let the command run on the installed version? | X5 is read from `main`, not from the installed release. | #1076, check 2 |
-| U9 | Do the facts read from `main` and from the current documentation hold for the versions on the test machine? | Sources were not pinned to a release; Codex `0.173.0` changed hook failure handling (`onFailure`). | #1076, which records tool versions with each result |
+| U5 | Does a Codex hook's trust hash cover the content of the script it runs, or only the hook definition? | The documentation says "the hook's current hash" (X11) without saying what is hashed. The run of check 8 covered a hook that was never trusted; a hook changed after trust was not run, because trust is given only in the interactive `/hooks` browser and stored in the user's Codex home. | #1078, whose install notes depend on it; `tests/cross-tool/README.md` has the manual steps |
+| U9 | Do the facts that were only read hold for the installed versions? | Sources were not pinned to a release, and Codex `0.173.0` changed hook failure handling (`onFailure`). The facts marked "run" were observed on Claude Code 2.1.334 and Codex CLI 0.172.0; the others were not. | The stage that relies on the fact; a tool upgrade repeats the runs in `tests/cross-tool/` |
 | U10 | Does a file link under `~/.agents` need developer mode or elevation on Windows? | The choice to copy and not link in #1083 assumes it; no source was read for this table. | #1083 |
-| U11 | How deep does Codex search inside a `.agents/skills` directory? | Not found in the documentation or the source that was read. The shared tree is one level deep (G2), which is the shallowest layout any loader could require. | #1080, which checks that Codex lists the installed shared skills |
+| U11 | How deep does Codex search inside a `.agents/skills` directory? | Not found in the documentation or the source that was read. Check 7 showed that a skill one level deep is listed, which is all the shared tree needs (G2). | #1080, only if a deeper layout is ever wanted |
 
 ## Decisions Taken with the Epic
 
