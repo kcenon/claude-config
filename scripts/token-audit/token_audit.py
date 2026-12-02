@@ -49,6 +49,17 @@ IDLE_GAP_SECONDS = 30 * 60
 # the content; results this short are not counted as re-reads.
 REREAD_MIN_CHARS = 200
 WRITE_TOOLS = ("Edit", "Write", "NotebookEdit")
+# A request is classed by the last tool call it makes. Each request reads the
+# whole context again, so a request that only waits costs a full context.
+ACTIONS = ("wait", "coordinate", "work", "reply")
+# Tools that wait for, or read the state of, work running elsewhere.
+WAIT_TOOLS = ("ScheduleWakeup", "Monitor", "TaskOutput", "BashOutput", "McpTaskCheck")
+# Tools that start, message or stop another agent.
+COORDINATE_TOOLS = ("Agent", "Task", "SendMessage", "ListAgents", "TaskStop", "Workflow")
+SHELL_TOOLS = ("Bash", "PowerShell")
+# A shell command that starts with one of these waits or reads CI state. Only
+# the start is matched, so a wait behind `cd` or `&&` counts as work.
+WAIT_COMMANDS = ("sleep", "start-sleep", "gh pr checks", "gh run watch", "gh run list")
 
 
 def parse_time(value):
@@ -115,6 +126,21 @@ def result_size(content):
             # the base64 length, so they are counted, not measured.
             other += 1
     return chars, other
+
+
+def action_of(name, tool_input):
+    """Return (action, label) for one tool call; the label is never transcript text."""
+    if name in WAIT_TOOLS:
+        return "wait", name
+    if name in COORDINATE_TOOLS:
+        return "coordinate", name
+    if name in SHELL_TOOLS:
+        command = tool_input.get("command")
+        words = " ".join(command.lower().split()) if isinstance(command, str) else ""
+        for prefix in WAIT_COMMANDS:
+            if words == prefix or words.startswith(prefix + " "):
+                return "wait", f"{name}: {prefix}"
+    return "work", name
 
 
 def percentile(values, fraction):
@@ -186,6 +212,9 @@ class Audit:
         self.rereads = {k: {"reads": 0, "chars": 0} for k in KINDS}
         self.agent_reads = defaultdict(lambda: defaultdict(dict))
         self.main_reads = defaultdict(set)
+        self.actions = {k: {a: {"requests": 0, "context": 0, "uncached": 0, "output": 0}
+                            for a in ACTIONS} for k in KINDS}
+        self.waits = {k: defaultdict(lambda: {"requests": 0, "context": 0}) for k in KINDS}
 
     def in_window(self, ts):
         if self.since is None and self.until is None:
@@ -243,6 +272,9 @@ class Audit:
         for block in message.get("content") or []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
                 self._tool_use(state, block)
+                # Blocks arrive in order, so the last call wins.
+                request["action"], request["label"] = action_of(
+                    block.get("name") or "(unknown)", block.get("input") or {})
 
     def _new_request(self, state, record, message, usage, request_id):
         if request_id in self.seen_requests:
@@ -267,6 +299,8 @@ class Audit:
             "output": 0,
             "thinking": 0,
             "model": message.get("model") or "(unknown)",
+            "action": "reply",
+            "label": None,
         }
         request["context"] = request["input"] + request["cache_write"] + request["cache_read"]
         timestamp = parse_time(record.get("timestamp"))
@@ -416,6 +450,15 @@ class Audit:
         for field in TOKEN_FIELDS:
             totals[field] += request[field]
         cached = request["cache_read"] + request["cache_write"]
+        action = self.actions[kind][request["action"]]
+        action["requests"] += 1
+        action["context"] += request["context"]
+        action["uncached"] += request["input"] + request["cache_write"]
+        action["output"] += request["output"]
+        if request["action"] == "wait":
+            wait = self.waits[kind][request["label"]]
+            wait["requests"] += 1
+            wait["context"] += request["context"]
         for index, (low, high, _) in enumerate(BUCKETS):
             if request["context"] >= low and (high is None or request["context"] < high):
                 self.buckets[kind][index][0] += 1
@@ -445,6 +488,7 @@ class Audit:
             "tools": {k: {name: dict(stats) for name, stats in sorted(v.items())}
                       for k, v in self.tools.items()},
             "rules": {k: dict(v) for k, v in sorted(self.rules.items())},
+            "last_action": self._action_report(),
             "sibling_reads": self._sibling_report(),
             "compactions": {
                 "by_trigger": dict(self.compactions),
@@ -491,6 +535,19 @@ class Audit:
                 {"range": label, "requests": count, "cached_share": cached / total if total else None}
                 for (_, _, label), (count, cached) in zip(BUCKETS, self.buckets[kind])
             ]
+        return out
+
+    def _action_report(self):
+        out = {}
+        for kind in KINDS:
+            total = sum(a["context"] for a in self.actions[kind].values())
+            out[kind] = {
+                "by_action": {
+                    name: dict(stats, context_share=stats["context"] / total if total else None)
+                    for name, stats in self.actions[kind].items()
+                },
+                "waits": {label: dict(stats) for label, stats in sorted(self.waits[kind].items())},
+            }
         return out
 
     def _sibling_report(self):
@@ -580,6 +637,16 @@ def render_text(report):
     lines.append("Path-triggered rules (injections, chars, chars x later requests)")
     for rule, s in sorted(report["rules"].items(), key=lambda kv: -kv[1].get("residency", 0)):
         lines.append(f"  {rule:<52} {number(s['injections']):>6} {number(s['chars']):>12} {number(s.get('residency', 0)):>16}")
+    lines.append("")
+    lines.append("Requests by last tool call (requests, context tokens, share of context, uncached input, output)")
+    for kind in KINDS:
+        actions = report["last_action"][kind]
+        for name in ACTIONS:
+            a = actions["by_action"][name]
+            lines.append(f"  {kind:<9} {name:<11} {number(a['requests']):>9} {number(a['context']):>16}"
+                         f" {share(a['context_share']):>7} {number(a['uncached']):>14} {number(a['output']):>12}")
+        for label, w in sorted(actions["waits"].items(), key=lambda kv: -kv[1]["context"]):
+            lines.append(f"  {kind:<9}   wait by {label:<28} {number(w['requests']):>7} {number(w['context']):>16}")
     lines.append("")
     s = report["sibling_reads"]
     lines.append("Reads by subagents and workflows")

@@ -733,6 +733,21 @@ What it reports, separately for main, subagent and workflow transcripts:
   result characters times the number of later requests in the same transcript
   before the next compaction.
 - Path-triggered rules: injections, characters and residency per rule file.
+- Requests by last tool call: each request is classed as `wait`,
+  `coordinate`, `work` or `reply` by the last tool call it makes, with its
+  context tokens (cache read, cache write and uncached input), uncached input
+  and output. `wait` is `ScheduleWakeup`, `Monitor`, `TaskOutput`,
+  `BashOutput`, `McpTaskCheck`, or a `Bash` or `PowerShell` command that
+  starts with `sleep`, `Start-Sleep`, `gh pr checks`, `gh run watch` or
+  `gh run list`; `coordinate` is `Agent`, `Task`, `SendMessage`,
+  `ListAgents`, `TaskStop` or `Workflow`; `reply` is a request with no tool
+  call; `work` is every other call. Each request reads its whole context
+  again, so a request that only waits costs a full context. Only the start
+  of a shell command is matched, so a wait behind `cd` or `&&` counts as
+  `work`, and one `gh pr checks --watch` call counts the same as one poll.
+  Waits are also listed by tool or command prefix. On the measuring machine,
+  from 2026-11-23 to 2026-12-02 KST, `wait` took 0.9% of the context tokens
+  of 15,837 requests and `coordinate` 3.7%.
 - Reads by subagents: characters, the share that the parent session also read,
   and the extra characters when sibling subagents read the same file.
 - Compactions by trigger, and by cause with the median context before each:
