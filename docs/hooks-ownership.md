@@ -61,6 +61,13 @@ in the core guard of the same name in `core/guards/`, installed to
 its own process (#1077). Ownership stays with the entry: a core guard
 is never registered in a settings file.
 
+`scripts/backup.sh` and `scripts/backup.ps1` do not copy installed hook
+scripts back into the repository (#1089). The hooks are repository
+sources, not user data, and no `global/hooks/` directory is read. To keep
+an edit made to an installed hook, put it into the source file in
+`adapters/claude/hooks/` or `core/guards/`; `verify` reports an installed
+hook that differs from its source.
+
 The plugin bundle (`plugin/hooks/hooks.json`) also registers simplified
 inline `PreToolUse: Edit|Write|Read` and `PreToolUse: Bash` guards. These
 activate only when the full global suite is absent — they detect

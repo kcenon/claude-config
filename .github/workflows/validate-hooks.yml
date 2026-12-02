@@ -275,6 +275,13 @@ jobs:
         # (-CodexOnly). The Windows job below runs it natively.
         run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
 
+      - name: Run backup hook-script test
+        # #1089: backup.sh and backup.ps1 copy no installed hook script into
+        # the repository and say where an edited hook belongs.
+        run: |
+          bash tests/scripts/test-backup-hooks.sh
+          pwsh -NoProfile -File tests/scripts/test-backup-hooks.ps1
+
       - name: Run install_memory_sync hook installer test
         # Proves scripts/install.sh runs the memory repo's install-hooks.sh
         # and warns when the clone has none (#959).
