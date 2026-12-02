@@ -1,0 +1,2 @@
+model: opus
+tools: Read, Grep, Glob, Bash, PowerShell, Edit, Write, WebFetch, WebSearch, SendMessage

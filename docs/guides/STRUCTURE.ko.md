@@ -16,6 +16,7 @@ claude_config_backup/
 │       └── compliance.md       # 컴플라이언스 규칙 템플릿
 │
 ├── core/                        # 도구 중립 원본 (에픽 #1074)
+│   ├── agents/                 # 에이전트마다 역할 파일 하나: 이름, 설명, 쓰기 여부, 지침 (#1081)
 │   └── guards/                 # 명령 가드: 명령 문자열을 받아 allow/block/ask와 이유를 돌려줌 (#1077)
 │       ├── dangerous-command-guard.sh/.ps1
 │       ├── merge-gate-guard.sh/.ps1
@@ -26,11 +27,18 @@ claude_config_backup/
 │           └── tokenize-shell.sh
 │
 ├── adapters/                    # 도구별 어댑터 (에픽 #1074)
-│   └── claude/
-│       └── hooks/              # Claude Code 훅, ~/.claude/hooks/로 설치 — 전체 정본 목록은 HOOKS.md 참조
-│           ├── *.sh/.ps1      # 진입점: 페이로드를 읽고 core 가드를 실행해 Claude Code JSON으로 응답
-│           └── lib/
-│               └── CommonHelpers.psm1  # PowerShell 공유 모듈
+│   ├── claude/
+│   │   ├── agents/             # 역할별 Claude Code 설정 (model, tools 등), tools/gen_agents.py가 읽음
+│   │   └── hooks/              # Claude Code 훅, ~/.claude/hooks/로 설치 — 전체 정본 목록은 HOOKS.md 참조
+│   │       ├── *.sh/.ps1      # 진입점: 페이로드를 읽고 core 가드를 실행해 Claude Code JSON으로 응답
+│   │       └── lib/
+│   │           └── CommonHelpers.psm1  # PowerShell 공유 모듈
+│   └── codex/
+│       ├── agents/             # 생성된 Codex 에이전트 파일 (<name>.toml), 직접 고치지 않음
+│       └── hooks/              # core 가드의 Codex 진입점 (#1078), docs/guides/CODEX.md 참조
+│
+├── tools/                       # 빌드 스크립트 (에픽 #1074)
+│   └── gen_agents.py           # core/agents/로 project/.claude/agents/와 adapters/codex/agents/를 생성
 │
 ├── global/                      # 글로벌 설정 백업 (~/.claude/)
 │   ├── CLAUDE.md               # 메인 설정 파일
@@ -108,7 +116,7 @@ claude_config_backup/
 │       │   ├── operations/     # 전체 ops.md
 │       │   ├── project-management/ # 전체 testing.md, documentation.md, 예시, 템플릿
 │       │   └── workflow/       # 전체 ci-resilience.md, 5W1H 예시, 레이블, 자동화, Agent Teams
-│       ├── agents/             # 특화 에이전트 설정
+│       ├── agents/             # tools/gen_agents.py가 core/agents/에서 생성, 직접 고치지 않음
 │       │   ├── analyst.md
 │       │   ├── code-reviewer.md
 │       │   ├── codebase-analyzer.md
@@ -203,6 +211,6 @@ claude_config_backup/
 
 ## 목표 구조
 
-위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작합니다. 지금까지 옮긴 것은 명령 가드(`core/guards/`)와 Claude Code 훅(`adapters/claude/hooks/`)이며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다.
+위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작합니다. 지금까지 옮긴 것은 명령 가드(`core/guards/`)와 Claude Code 훅(`adapters/claude/hooks/`)이며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다. 에이전트 역할은 `core/agents/`에 한 번만 씁니다(#1081). 역할은 거기서, 역할의 Claude Code 설정은 `adapters/claude/agents/`에서 고친 뒤 `python3 tools/gen_agents.py`를 실행하면 `project/.claude/agents/`와 `adapters/codex/agents/`가 다시 써집니다. 생성 파일이 스크립트 출력과 다르면 CI가 실패합니다.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md)에 목표 트리, 도구별 설치 위치, 단계 순서, 각 선택의 근거가 된 도구 사실과 아직 검증하지 않은 항목이 있습니다.

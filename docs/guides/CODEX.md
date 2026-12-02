@@ -96,6 +96,30 @@ The entry was registered as a session-flag hook (`-c hooks.PreToolUse=[...]` wit
 
 The installed `hooks.json`, the trust step and Windows were not run against Codex. CI runs the entry, the installers and `verify` without Codex: `tests/hooks/test-codex-hook.{sh,ps1}` and `tests/scripts/test-install-codex.{sh,ps1}`.
 
+## Agent Roles
+
+The nine agent roles are generated for Codex from the same role files as for Claude Code (#1081): `python3 tools/gen_agents.py` writes `adapters/codex/agents/<name>.toml` from `core/agents/<name>.md`. The installers do not copy them to `~/.codex/agents/` yet; that is #1083.
+
+| Role | `writes` | Enforced on Codex |
+|---|---|---|
+| `analyst` | true | Not needed |
+| `documentation-writer` | true | Not needed |
+| `refactor-assistant` | true | Not needed |
+| `code-reviewer` | false | No |
+| `codebase-analyzer` | false | No |
+| `dependency-auditor` | false | No |
+| `qa-reviewer` | false | No |
+| `structure-explorer` | false | No |
+| `test-strategist` | false | No |
+
+What a generated file holds, and why:
+
+- Only `name`, `description` and `developer_instructions`, the three keys Codex requires (fact X9). Codex drops the whole role when its file has a key it does not know (Run Results, check 6), so the generator writes no other key. The Claude Code settings of a role (`model`, `tools`, `maxTurns`, `memory` and the rest) have no Codex counterpart in the file.
+- No `sandbox_mode`. An agent file cannot override the sandbox of the session that starts the agent (fact X10), and an agent with `sandbox_mode = "read-only"` wrote a file in a `workspace-write` session (Run Results, check 5). Writing the key would suggest a limit that does not exist.
+- So the six read-only roles are not read-only on Codex. The first line of their `developer_instructions` says so and tells the agent not to create, change or delete files; that is an instruction to the model, not a limit Codex enforces. A session that must not write has to run with a read-only sandbox itself.
+
+Checked with `codex-cli 0.172.0` on macOS, 2026-12-03: the nine files were declared with `-c agents.<name>.config_file=<file>` in `codex exec`, Codex printed no warning about a malformed role, and the model listed all nine as agent types it could spawn. No role was spawned, and discovery from `~/.codex/agents/` was not run. The roles of the hand-made port were not compared, because the port is not on the machine where this was done.
+
 ## Not Ported Yet
 
 The hand-made Codex port that this target replaces is not in the repository yet. Until it is, these parts of #1078 stay open:
@@ -104,7 +128,7 @@ The hand-made Codex port that this target replaces is not in the repository yet.
 - The port's tests (`tests/hooks/test-guards.*`, `tests/config/validate_toml.py`, its `sonar-fix` fixtures).
 - The port's `config.toml` templates (POSIX and Windows) and `rules/default.rules`.
 
-Not part of #1078 at all: the global instructions in `~/.codex/AGENTS.md` (#1079), the shared skills (#1080), and the agent definitions (#1081). The six roles the port marks read-only are not read-only on Codex: `sandbox_mode` in an agent file does not override the parent session (Run Results, check 5).
+Not part of #1078 at all: the global instructions in `~/.codex/AGENTS.md` (#1079), the shared skills (#1080), and the agent definitions (#1081, see [Agent Roles](#agent-roles)). The six roles the port marks read-only are not read-only on Codex: `sandbox_mode` in an agent file does not override the parent session (Run Results, check 5).
 
 ## Coverage on Codex
 

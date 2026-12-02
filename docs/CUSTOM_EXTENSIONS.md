@@ -254,11 +254,33 @@ that detects nothing. Measured impact when the contract was first enforced
 (#880): the always-resident rule set went from 11 files (~6,496 est. tokens) to
 6 (~2,516). See `docs/TOKEN_OPTIMIZATION.md` for the measurement history.
 
+### Agent Role Source (generated definitions)
+
+**Type**: Repository-internal convention (#1081)
+
+Each agent role is written once, in `core/agents/<name>.md`, and `tools/gen_agents.py` generates the file each tool reads. The role file holds only what every tool shares: a frontmatter with exactly `name`, `description` and `writes` (`true` or `false`), then the instructions. Tool settings live beside it in the adapter: `adapters/claude/agents/<name>.yaml` holds the Claude Code frontmatter lines that follow `description` (`model`, `tools`, `maxTurns`, `memory`, `applies_to`, ...), copied verbatim. Codex has no settings file, because the generator writes only the three keys Codex requires; see [docs/guides/CODEX.md](guides/CODEX.md#agent-roles).
+
+| Generated file | From | Notes |
+|---|---|---|
+| `project/.claude/agents/<name>.md` | role file and Claude Code settings | Line 2 is a YAML comment naming the sources; line 1 has to stay `---` |
+| `adapters/codex/agents/<name>.toml` | role file | `name`, `description`, `developer_instructions`; a role with `writes: false` gets a first instruction line saying Codex does not enforce it |
+
+To add a role:
+
+1. Write `core/agents/<name>.md`. The name is lowercase words joined by `-` and equals the file name; the description is one unquoted line.
+2. Write `adapters/claude/agents/<name>.yaml` with at least a `tools` line. A role with `writes: false` may not list `Write`, `Edit` or `NotebookEdit`; a role with `writes: true` must list `Write` or `Edit`.
+3. Run `python3 tools/gen_agents.py` and commit the sources and the generated files together.
+4. Add the role to `plugin/agents/` and to the `AGENTS` list of `scripts/check_agents.sh` and `scripts/check_agents.ps1`, which compare the plugin bundle with the generated project files.
+
+To change a role, edit the role file or its settings and run the generator again; never edit a generated file. Deleting a role file and running the generator removes the generated files that carry its marker.
+
+**CI enforcement**: `.github/workflows/validate-skills.yml` runs `python3 tools/gen_agents.py --check`, which exits 2 when a generated file differs from what the generator writes, is missing, or has no role, and exits 1 on a source error such as a tool setting in a role file. `tests/scripts/test_gen_agents.py` covers the generator.
+
 ### Agent Definitions (drift guard)
 
 **Type**: Repository-internal convention
 
-The nine agent definitions exist in two layers — `project/.claude/agents/` and the standalone `plugin/agents/` bundle. They are near-duplicates but **not** byte-identical by design: frontmatter differs per layer (the project copy carries `color:`, except `analyst`, because the eight colors the runtime accepts are taken; neither carries the non-canonical `temperature:` field; `permissionMode: acceptEdits` is kept identical across both layers for the two write agents, documentation-writer and refactor-assistant), and the body genericizes exactly one repo-specific "language-specific rules" sentence in the plugin copy.
+The nine agent definitions exist in two layers — `project/.claude/agents/`, generated from `core/agents/` (see above), and the standalone `plugin/agents/` bundle, which is still maintained by hand. They are near-duplicates but **not** byte-identical by design: frontmatter differs per layer (the project copy carries `color:`, except `analyst`, because the eight colors the runtime accepts are taken; neither carries the non-canonical `temperature:` field; `permissionMode: acceptEdits` is kept identical across both layers for the two write agents, documentation-writer and refactor-assistant), and the body genericizes exactly one repo-specific "language-specific rules" sentence in the plugin copy.
 
 **CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/check_agents.sh` (PowerShell twin: `scripts/check_agents.ps1`). It strips frontmatter and normalizes that single sentence, then fails (exit 2) if the agent **bodies** otherwise diverge, or if the behavioral frontmatter fields `tools` or `permissionMode` differ between layers (intended per-layer fields like `color` are exempt) — so a behavioral instruction or capability edited in one layer but not the other cannot ship silently.
 

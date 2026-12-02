@@ -71,7 +71,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | adapter merged, port comparison open; see [Stage 4 Results](#stage-4-results) |
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | open |
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
-| 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | open |
+| 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | open |
 | 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | open |
 | decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | open |
@@ -239,6 +239,15 @@ Findings:
 - `verify` can report with certainty only that no trust record exists. Whether an existing record matches the current definition needs Codex's own TOML serialization and hash (`version_for_toml`), which `verify` does not reproduce, so it says it did not check and points to `/hooks`.
 - The registration goes to an adapter-owned `hooks.json` in `$CODEX_HOME`, not to `config.toml`, because the installer does not write the user's `config.toml`. A `hooks.json` the installer did not write is kept, and the registration goes beside it with merge steps.
 - The installed `hooks.json`, the trust step and the Windows entry were not run against Codex. CI runs the Windows entry through `cmd.exe /C`, as Codex starts a hook there.
+
+### Stage 7 Results
+
+#1081 moved the nine roles to `core/agents/<name>.md` (`name`, `description`, `writes`, instructions) and their Claude Code settings to `adapters/claude/agents/<name>.yaml`. `tools/gen_agents.py` writes `project/.claude/agents/<name>.md` and `adapters/codex/agents/<name>.toml`, and CI runs it with `--check`. The installers do not copy the Codex files yet; that is #1083.
+
+- The tool settings sit in the adapter, not beside the role in `core/agents/`, because the table above keeps tool settings out of `core/agents/`.
+- The Claude Code file cannot carry the source note on its first line, which has to be `---`. The note is a YAML comment on line 2; it is the only difference from the files before the move. Claude Code 2.1.334 listed the nine roles with the same descriptions and tools with and without that line (print mode, macOS, 2026-12-03).
+- The Codex file holds only `name`, `description` and `developer_instructions` (check 6). It has no `sandbox_mode`: the key does not limit the agent (X10, check 5), so the six roles with `writes: false` start their instructions with a line saying that Codex does not enforce it. [docs/guides/CODEX.md](../guides/CODEX.md#agent-roles) lists them. Codex CLI 0.172.0 accepted the nine files declared with `-c agents.<name>.config_file=...` and offered all nine as agent types (macOS, 2026-12-03); no role was spawned.
+- The roles of the hand-made Codex port were not compared; the port was not available.
 
 ## Not Verified
 
