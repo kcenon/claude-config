@@ -10,7 +10,12 @@ param(
     # Installed project to compare with project/. When omitted, the current
     # directory is used if it holds a project install manifest and is not this
     # checkout; otherwise the project comparison is skipped.
-    [string]$ProjectDir
+    [string]$ProjectDir,
+    # Also compare the Codex CLI target ($env:CODEX_HOME or ~/.codex, #1078).
+    [switch]$Codex,
+    # Compare only the Codex CLI target, for a machine without a Claude Code
+    # install; the checks of the repository and of ~/.claude do not run.
+    [switch]$CodexOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -28,6 +33,29 @@ $ScriptDir = $PSScriptRoot
 $BackupDir = Split-Path -Parent $ScriptDir
 
 Write-Banner -Title 'Claude Configuration Verification Tool'
+
+if ($Codex -or $CodexOnly) {
+    . (Join-Path $PSScriptRoot 'lib' 'codex-target.ps1')
+}
+
+# -CodexOnly: the Codex target alone, with its own summary.
+if ($CodexOnly) {
+    Write-Host ""
+    Write-Host "======================================================"
+    Write-InfoMessage "Codex CLI target (source vs $(Get-CodexTargetHome))"
+    Write-Host "======================================================"
+    Write-Host ""
+    $codexResult = Test-CodexTarget -RepoDir $BackupDir
+    Write-Host ""
+    Write-Host "  Codex checks: $($codexResult.Ok + $codexResult.Diff + $codexResult.Miss), in sync: $($codexResult.Ok), different: $($codexResult.Diff), missing: $($codexResult.Miss)"
+    if (($codexResult.Diff + $codexResult.Miss) -gt 0) {
+        Write-Host ""
+        Write-WarningMessage 'The Codex target differs from the source. Reinstall it: $env:INSTALL_CODEX = ''only''; ./scripts/install.ps1'
+        exit 1
+    }
+    Write-SuccessMessage 'The Codex target matches the source.'
+    exit 0
+}
 
 # Counters
 $script:TOTAL_CHECKS   = 0
@@ -738,6 +766,17 @@ else {
         Test-SyncTree -SourceDir (Join-Path $projectSrc '.claude' $d) -DestDir (Join-Path $ProjectDir '.claude' $d) `
             -LabelPrefix "project/.claude/$d" -Recurse
     }
+}
+
+# The Codex CLI target, on request (#1078).
+if ($Codex) {
+    Write-Host ""
+    Write-InfoMessage "Codex CLI target 동기화:"
+    $codexResult = Test-CodexTarget -RepoDir $BackupDir
+    $SYNC_TOTAL += $codexResult.Ok + $codexResult.Diff + $codexResult.Miss
+    $SYNC_OK += $codexResult.Ok
+    $SYNC_DIFF += $codexResult.Diff
+    $SYNC_MISS += $codexResult.Miss
 }
 
 # Sync summary

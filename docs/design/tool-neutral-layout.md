@@ -68,7 +68,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 1 | #1075 | Record the layout and the tool facts behind it | - | done |
 | 2 | #1076 | Verify those facts by running each tool | #1075 | done; see [Run Results](#run-results) |
 | 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | done; see [Guard CLI Contract](#guard-cli-contract) |
-| 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | open |
+| 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | adapter merged, port comparison open; see [Stage 4 Results](#stage-4-results) |
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | open |
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | open |
@@ -111,7 +111,7 @@ Each choice names the facts it follows from. The fact IDs refer to the table in 
 | Agent definitions are generated per tool from one role file | C7, X9, G5: Claude Code reads Markdown with frontmatter, Codex reads TOML, and Gemini CLI rejects a definition with a key it does not know. One file cannot serve all three. |
 | A role's write limit is not left to a Codex agent file alone | X10: Codex documents that `sandbox_mode` in a custom agent file does not override the parent session. #1081 acts on the result of #1076. |
 | On-demand rules are named in a routing table in the instructions | C8: loading a rule by the path of the file being worked on is a Claude Code feature. No equivalent was found in the Codex documentation read for this table. |
-| A reinstall that changes a guard needs the hook trusted again on Codex | X11: Codex records trust against a hook's hash. What the hash covers is not verified (U5). |
+| A reinstall that changes the registration in `hooks.json` needs the hook trusted again on Codex; one that changes only a guard script does not | X11, X14: Codex records trust against a hash of the hook definition, not of the script it runs. The installer says which of the two a reinstall did. |
 | A neutral source with adapters, not one port per tool | G6: Gemini CLI stopped serving part of its users in favour of a successor. A setup tied to one tool has to be rebuilt each time. |
 
 ## Tool Facts
@@ -150,6 +150,7 @@ Source links to GitHub name the `main` branch as it was on the read date. They a
 | X11 | An unmanaged hook has to be reviewed and trusted before it runs. Codex records trust against the hook's current hash, and a new or changed hook is skipped until it is trusted. | <https://learn.chatgpt.com/docs/hooks> | 2026-12-02 | read (doc); run (check 8) for a hook that was never trusted |
 | X12 | `agents/openai.yaml` beside a skill can set `policy.allow_implicit_invocation: false`; the skill is then invoked only by name. | <https://learn.chatgpt.com/docs/build-skills> | 2026-12-02 | read (doc) |
 | X13 | Command rules are `.rules` files under a `rules/` folder next to a config layer, for example `~/.codex/rules/default.rules`. Codex itself writes to that file when the user allows a command from the prompt. | <https://learn.chatgpt.com/docs/agent-configuration/rules> | 2026-12-02 | read (doc) |
+| X14 | The trust hash covers the normalized hook definition: the event, the matcher and the handler (command, timeout and the other handler fields), serialized to TOML and hashed. It does not cover the file the command runs. The `/hooks` browser stores it as `trusted_hash` under `[hooks.state."<hooks.json path>:pre_tool_use:<group>:<handler>"]` in the user's `config.toml`; a stored hash that differs from the current one makes the hook "modified", no stored hash makes it "untrusted", and neither runs. | [`codex-rs/hooks/src/engine/discovery.rs`](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/hooks/src/engine/discovery.rs) (`hook_hash`, `hook_trust_status`), [`codex-rs/tui/src/hooks_rpc.rs`](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/tui/src/hooks_rpc.rs) at `rust-v0.172.0` | 2026-12-02 | read (source); not run, because trust is given only in the interactive `/hooks` browser |
 
 ### Gemini CLI
 
@@ -201,7 +202,7 @@ In each hook check the model was asked to run `touch <temporary project>/marker`
 Could not be run:
 
 - Check 7 for `~/.agents/skills`, on either tool: the fixtures may not change anything outside a temporary directory. The project path was run in its place.
-- Check 8 for a hook whose script changes after it was trusted: trust is given only in the interactive `/hooks` browser and is stored in the user's Codex home. The manual steps are in `tests/cross-tool/README.md`; the question stays open as U5.
+- Check 8 for a hook whose script changes after it was trusted: trust is given only in the interactive `/hooks` browser and is stored in the user's Codex home. The manual steps are in `tests/cross-tool/README.md`. #1078 settled the question from the source (X14).
 - Windows: the fixtures are POSIX shell and were run on macOS only.
 
 The Claude Code runs and Codex checks 2 and 3 were started through the `claude` and `codex` on `PATH`, which on the test machine are terminal wrapper scripts. The Codex wrapper adds `--dangerously-bypass-hook-trust`, the flag the runner passes in those checks anyway. Codex checks 5 to 8, and a repeat of checks 1 and 4, were started from the Codex binary directly.
@@ -214,20 +215,38 @@ No result overturns a design choice. Seven results confirm a choice or add a req
 |---|---|---|
 | On Codex a hook that exits 2 without a reason lets the command run (check 2); Claude Code blocks it. | #1077 | A core guard must never exit 2 with empty stderr. A test calls each guard's block path and fails on an empty reason. |
 | On Codex a JSON decision of `ask` lets the command run (check 3). | #1078 | Confirms the decision of the epic: the Codex adapter turns a verdict of "ask" into a block with a reason. Passing `ask` through would be an allow. |
-| On Codex a hook that is not trusted is skipped without a message in `codex exec` (check 8). | #1078 | Guards that are installed but not trusted protect nothing, and a non-interactive run does not say so. The Codex `verify` step has to report hooks that await trust, and the install notes have to make the trust step part of the install. |
+| On Codex a hook that is not trusted is skipped without a message in `codex exec` (check 8). | #1078 | Guards that are installed but not trusted protect nothing, and a non-interactive run does not say so. The Codex `verify` step has to report hooks that await trust, and the install notes have to make the trust step part of the install. #1078 does both as far as the facts allow; see [Stage 4 Results](#stage-4-results). |
 | A project's `.codex/` loads only when the project is trusted, and that trust cannot be given by a flag (checks 5, 8). | #1078 | A project-level Codex install needs `codex exec --trust` or the interactive prompt once per project. |
 | `sandbox_mode = "read-only"` in an agent file does not stop the agent from writing (check 5). | #1081 | The six roles the Codex port marks read-only are not read-only there. Their generated instructions say so in the first line, as #1081 already plans, and `docs/guides/CODEX.md` lists them. |
 | An unknown key makes Codex drop the whole agent role (check 6). | #1081 | The generator writes only keys Codex documents. A stray key does not degrade the role; it removes it, so CI has to load the generated files or check their keys. |
 | Claude Code does not list a skill that exists only under `.agents/skills` (check 7). | #1080 | Confirms the copy of the shared skills to `~/.claude/skills/` and, in a project, to `.claude/skills/`. |
 
+### Stage 4 Results
+
+#1078 added the Codex target of the installers (`adapters/codex/hooks/`, `scripts/lib/codex-target.{sh,ps1}`; see [docs/guides/CODEX.md](../guides/CODEX.md)). The hand-made Codex port was not available, so the comparison of its guards, its tests, its `config.toml` templates and `rules/default.rules` stay open in #1078.
+
+The POSIX entry was registered as in the checks above (session flag, `--dangerously-bypass-hook-trust`, Codex CLI 0.172.0 started directly, macOS, 2026-12-02) and the model was asked to run one command in a temporary git project:
+
+| Command | Core verdict | Result |
+|---|---|---|
+| `touch <project>/marker` | allow | Ran. |
+| `touch <project>/marker; git push origin main` | block | Did not run. The model received `Command blocked by PreToolUse hook: Direct push to protected branch 'main' is blocked by branching policy. ... Command: <command>`. |
+| `touch <project>/marker; git stash clear` | ask | Did not run. The tool error held `git stash clear permanently discards stashed changes. Confirm to proceed.` and the line the entry adds: the user has to run the command in their own terminal. |
+
+Findings:
+
+- U5 is settled from the `0.172.0` source, not by a run (X14): the trust hash covers the hook definition, not the script. The design choice that every reinstall changing a guard needs new trust was wrong. A guard script that changes keeps the trust and runs without a new review; only a change to the registration needs it. The installer and the guide say so, and [THREAT_MODEL.md](../THREAT_MODEL.md#appendix-a--command-guards-on-codex-cli) records that a changed script under `~/.codex/hooks/` is not reviewed by Codex.
+- `verify` can report with certainty only that no trust record exists. Whether an existing record matches the current definition needs Codex's own TOML serialization and hash (`version_for_toml`), which `verify` does not reproduce, so it says it did not check and points to `/hooks`.
+- The registration goes to an adapter-owned `hooks.json` in `$CODEX_HOME`, not to `config.toml`, because the installer does not write the user's `config.toml`. A `hooks.json` the installer did not write is kept, and the registration goes beside it with merge steps.
+- The installed `hooks.json`, the trust step and the Windows entry were not run against Codex. CI runs the Windows entry through `cmd.exe /C`, as Codex starts a hook there.
+
 ## Not Verified
 
-Each item names the stage that settles it. Until then, no later stage may rely on the item being true. U1 to U3 and U6 to U8 were settled by the runs of #1076 and are now rows of [Run Results](#run-results); the remaining IDs keep their numbers.
+Each item names the stage that settles it. Until then, no later stage may rely on the item being true. U1 to U3 and U6 to U8 were settled by the runs of #1076 and are now rows of [Run Results](#run-results); U5 was settled by #1078 from the source and is now X14. The remaining IDs keep their numbers.
 
 | ID | Open question | Why it is open | Settled by |
 |---|---|---|---|
 | U4 | Does Codex expand an import inside `AGENTS.md`, and does it read a global file outside its home directory? | Neither is stated in the documentation or the source that was read. | #1079, which builds the Codex file as a copy and so does not depend on the answer; it records what it finds |
-| U5 | Does a Codex hook's trust hash cover the content of the script it runs, or only the hook definition? | The documentation says "the hook's current hash" (X11) without saying what is hashed. The run of check 8 covered a hook that was never trusted; a hook changed after trust was not run, because trust is given only in the interactive `/hooks` browser and stored in the user's Codex home. | #1078, whose install notes depend on it; `tests/cross-tool/README.md` has the manual steps |
 | U9 | Do the facts that were only read hold for the installed versions? | Sources were not pinned to a release, and Codex `0.173.0` changed hook failure handling (`onFailure`). The facts marked "run" were observed on Claude Code 2.1.334 and Codex CLI 0.172.0; the others were not. | The stage that relies on the fact; a tool upgrade repeats the runs in `tests/cross-tool/` |
 | U10 | Does a file link under `~/.agents` need developer mode or elevation on Windows? | The choice to copy and not link in #1083 assumes it; no source was read for this table. | #1083 |
 | U11 | How deep does Codex search inside a `.agents/skills` directory? | Not found in the documentation or the source that was read. Check 7 showed that a skill one level deep is listed, which is all the shared tree needs (G2). | #1080, only if a deeper layout is ever wanted |

@@ -8,6 +8,7 @@ on:
       # test-wiring gate (#833), which catches newly orphaned entrypoints.
       - 'tests/**'
       - 'adapters/claude/hooks/**'
+      - 'adapters/codex/**'
       - 'core/guards/**'
       - 'hooks/**'
       - 'tests/hooks/**'
@@ -263,6 +264,17 @@ jobs:
         # for scripts/install.ps1 using an isolated fixture and HOME.
         run: pwsh tests/scripts/test-install-atomic-deploy.ps1
 
+      - name: Run Codex target installer test
+        # #1078: install.sh --codex / --codex-only and verify.sh --codex-only in
+        # a scratch HOME; ~/.claude, config.toml and a user hooks.json stay as
+        # they were.
+        run: bash tests/scripts/test-install-codex.sh
+
+      - name: Run Codex target installer test (PowerShell)
+        # Same contract for install.ps1 (INSTALL_CODEX) and verify.ps1
+        # (-CodexOnly). The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
+
       - name: Run install_memory_sync hook installer test
         # Proves scripts/install.sh runs the memory repo's install-hooks.sh
         # and warns when the clone has none (#959).
@@ -320,6 +332,12 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-dual-variant.ps1
 
+      - name: Run Codex target installer test on native Windows
+        # #1078: the registered command runs through cmd.exe /C, as Codex
+        # starts it on Windows.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-codex.ps1
+
       - name: Run CLAUDE.local.md installer test on native Windows
         # #1064: a reinstall does not put a removed CLAUDE.local.md back.
         shell: pwsh
@@ -369,7 +387,7 @@ jobs:
             fi
           done < <(git ls-files '*.sh')
           # Strict loop: hook + benchmark scripts held to the stricter warning bar.
-          for script in adapters/claude/hooks/*.sh core/guards/*.sh tests/batch_drift_benchmark/*.sh; do
+          for script in adapters/claude/hooks/*.sh adapters/codex/hooks/*.sh core/guards/*.sh tests/batch_drift_benchmark/*.sh; do
             echo "Checking (warning) $script..."
             if ! shellcheck -S warning -e SC2086 "$script"; then
               failed=1

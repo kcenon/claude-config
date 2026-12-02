@@ -583,6 +583,32 @@ Write-Host "                                                    " -ForegroundCol
 Write-Host "==================================================" -ForegroundColor Blue
 Write-Host ""
 
+# ── Codex CLI target (#1078) ─────────────────────────────────
+# Off unless asked for: INSTALL_CODEX=y adds it after the chosen install type,
+# INSTALL_CODEX=only installs it alone and ends here, before anything under
+# ~/.claude is read or written and before the Claude Code CLI check.
+$installCodex = if ($env:INSTALL_CODEX) { $env:INSTALL_CODEX } else { 'n' }
+if ($installCodex -notin @('y', 'only', 'n')) {
+    Write-Err "INSTALL_CODEX must be y, only or n, not '$installCodex'"
+    exit 1
+}
+if ($installCodex -ne 'n') {
+    . (Join-Path $ScriptDir 'lib' 'codex-target.ps1')
+}
+if ($installCodex -eq 'only') {
+    . (Join-Path $ScriptDir 'install-manifest.ps1')
+    Write-Info "Installing the Codex CLI guards only ($(Get-CodexTargetHome))"
+    try {
+        Install-CodexTarget -RepoDir $BackupDir
+    } catch {
+        Write-Err "Codex target install failed: $_"
+        exit 1
+    }
+    Write-Host ""
+    Write-Success "Codex target installed. Check it with: ./scripts/verify.ps1 -CodexOnly"
+    exit 0
+}
+
 # ── Claude Code CLI presence check ────────────────────────────
 
 Confirm-ClaudeCli
@@ -1056,6 +1082,24 @@ if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     Write-Host "  - CLAUDE.md: Modify project overview"
     Write-Host "  - .claude/rules/: Adjust coding standards"
     Write-Host "  - CLAUDE.local.md: Personal settings (not committed)"
+}
+
+# ── Codex CLI target, when INSTALL_CODEX=y asked for it ──────
+
+if ($installCodex -eq 'y') {
+    Write-Host ""
+    Write-Host "======================================================"
+    Write-Info "Codex CLI guards ($(Get-CodexTargetHome))"
+    Write-Host "======================================================"
+    if (-not (Get-Command Invoke-ManifestTrackedCopy -ErrorAction SilentlyContinue)) {
+        . (Join-Path $ScriptDir 'install-manifest.ps1')
+    }
+    try {
+        Install-CodexTarget -RepoDir $BackupDir
+    } catch {
+        Write-Err "Codex target install failed: $_"
+        exit 1
+    }
 }
 
 # ── Installation summary ──────────────────────────────────────

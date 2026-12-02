@@ -89,6 +89,8 @@ claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일�
 
 비대화형 설치, 비공개 포크, Git clone, Windows 참고 사항, Enterprise 설정, `CLAUDE.local.md`, 환경 변수는 [설치 안내](docs/guides/INSTALLATION.ko.md)에 있습니다.
 
+클론에서 `./scripts/install.sh --codex-only`를 실행하면 같은 명령 가드를 Codex CLI용으로 `~/.codex/`에 등록합니다(`--codex`는 Claude Code 설치에 함께 추가). 가드는 Codex의 `/hooks`에서 신뢰한 뒤부터 동작합니다. [docs/guides/CODEX.md](docs/guides/CODEX.md)를 참조하세요.
+
 ---
 
 ## 문서
@@ -100,6 +102,7 @@ claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일�
 | 자동 동작, 규칙, 스킬, 에이전트, MCP, 스크립트, Git hooks | [docs/guides/FEATURES.ko.md](docs/guides/FEATURES.ko.md) |
 | 사용 시나리오, FAQ, memory sync | [docs/guides/USE_CASES.ko.md](docs/guides/USE_CASES.ko.md) |
 | Hooks 레퍼런스 | [HOOKS.md](HOOKS.md) |
+| Codex CLI 가드: 설치, 신뢰 단계, 아직 옮기지 않은 것 | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
 | 사전 요구 사항과 호환성 | [PREREQUISITES.md](PREREQUISITES.md), [COMPATIBILITY.md](COMPATIBILITY.md) |
 | 설치기 내부 (manifest, prune, drift) | [docs/install.md](docs/install.md) |
 | 브랜치 모델과 릴리스 절차 | [docs/branching-strategy.md](docs/branching-strategy.md) |

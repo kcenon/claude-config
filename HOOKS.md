@@ -274,6 +274,8 @@ pwsh -NoProfile -File core/guards/<guard>.ps1 '<command>' [<cwd>]
 
 A missing command argument, an error, or an end without a verdict exits 2 with a reason. `<cwd>` is used only by `dangerous-command-guard` and defaults to the current directory. The CLI writes no decision log. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` pin this contract.
 
+The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed only on request, to `~/.codex/hooks/`; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
+
 ### Hook Response Format
 
 All PreToolUse hooks must output JSON to stdout and exit with code 0:
