@@ -6,7 +6,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'dangerous-command-guard.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'dangerous-command-guard.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()

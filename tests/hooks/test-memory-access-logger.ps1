@@ -15,12 +15,12 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'memory-access-logger.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'memory-access-logger.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()
 
-Import-Module (Join-Path $script:RepoRoot 'global' 'hooks' 'lib' 'CommonHelpers.psm1') -Force -WarningAction SilentlyContinue
+Import-Module (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1') -Force -WarningAction SilentlyContinue
 
 function Assert-Condition {
     param([bool]$Condition, [string]$Label, [string]$Detail = '')

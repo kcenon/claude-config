@@ -101,9 +101,9 @@ pile-up when a previous run is still active.
 | Sync engine | [`scripts/memory-sync.sh`](../scripts/memory-sync.sh) | D ([#520](https://github.com/kcenon/claude-config/issues/520)) |
 | Diagnostic CLI | [`scripts/memory-status.sh`](../scripts/memory-status.sh) | D ([#523](https://github.com/kcenon/claude-config/issues/523)) |
 | Notifier | [`scripts/memory-notify.sh`](../scripts/memory-notify.sh) | D ([#524](https://github.com/kcenon/claude-config/issues/524)) |
-| Write-guard hook | [`global/hooks/memory-write-guard.sh`](../global/hooks/memory-write-guard.sh) | D ([#521](https://github.com/kcenon/claude-config/issues/521)) |
-| Integrity check hook | [`global/hooks/memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh) | D ([#522](https://github.com/kcenon/claude-config/issues/522)) |
-| Access logger hook | [`global/hooks/memory-access-logger.sh`](../global/hooks/memory-access-logger.sh) | F ([#531](https://github.com/kcenon/claude-config/issues/531)) |
+| Write-guard hook | [`adapters/claude/hooks/memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) | D ([#521](https://github.com/kcenon/claude-config/issues/521)) |
+| Integrity check hook | [`adapters/claude/hooks/memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) | D ([#522](https://github.com/kcenon/claude-config/issues/522)) |
+| Access logger hook | [`adapters/claude/hooks/memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) | F ([#531](https://github.com/kcenon/claude-config/issues/531)) |
 | Quarantine restore | [`scripts/memory/quarantine-restore.sh`](../scripts/memory/quarantine-restore.sh) | B ([#514](https://github.com/kcenon/claude-config/issues/514)) |
 | Backfill helper | [`scripts/memory/backfill-frontmatter.sh`](../scripts/memory/backfill-frontmatter.sh) | B ([#512](https://github.com/kcenon/claude-config/issues/512)) |
 | SSH signing setup | [`scripts/memory/setup-ssh-signing.sh`](../scripts/memory/setup-ssh-signing.sh) | C ([#518](https://github.com/kcenon/claude-config/issues/518)) |
@@ -686,7 +686,7 @@ never writes the alerts log or read-mark.
 ### Acting on `memory-integrity-check` warnings at SessionStart
 
 The SessionStart hook
-([`memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh),
+([`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh),
 [#522](https://github.com/kcenon/claude-config/issues/522)) is silent when
 the system is healthy. Output appears under the `[memory]` prefix when:
 
@@ -939,7 +939,7 @@ unprompted. Run it after the weekly audit lands a fresh report or whenever
 
 ## 10. Privacy: Memory-Access Logging
 
-The [`memory-access-logger.sh`](../global/hooks/memory-access-logger.sh)
+The [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh)
 PostToolUse Read hook records each memory file that Claude Code reads
 during a session. The log lives at `~/.claude/logs/memory-access.log` and
 feeds the unused-memory check in the weekly `audit.sh`
@@ -1277,7 +1277,7 @@ See [Section 11 — Conflict Resolution](#11-conflict-resolution).
 ### "memory-write-guard hook blocked write"
 
 The PreToolUse hook
-([`memory-write-guard.sh`](../global/hooks/memory-write-guard.sh)) refused
+([`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh)) refused
 a Claude Code Edit/Write call against a memory file. The hook prints the
 specific validator and finding in the deny response. Common patterns:
 
@@ -1328,7 +1328,7 @@ trust-tier transition gotchas.
 | **inferred** | A memory Claude wrote based on session inference. Auto-applies with an `[inferred]` marker, awaiting operator promotion to `verified`. |
 | **quarantined** | A memory isolated from auto-application. Reached via post-pull validation failure or explicit `quarantine-move.sh`. Never auto-applies. |
 | **backfill** | Adding required frontmatter fields (`source-machine`, `created-at`, `trust-level`) to existing memory files via [`scripts/memory/backfill-frontmatter.sh`](../scripts/memory/backfill-frontmatter.sh). Idempotent. |
-| **write-guard** | The PreToolUse hook ([`memory-write-guard.sh`](../global/hooks/memory-write-guard.sh)) that runs validators against proposed Claude Code Edit/Write calls before disk write. Layer 1 of the 5-layer defense. |
+| **write-guard** | The PreToolUse hook ([`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh)) that runs validators against proposed Claude Code Edit/Write calls before disk write. Layer 1 of the 5-layer defense. |
 | **index drift** | A divergence between the generated `MEMORY.md` index and the underlying `memories/*.md` files. Surfaces as a warning during sync; resolved by `regen-index.sh`. |
 | **5-layer defense** | The defense-in-depth design: write-guard → pre-commit → sync-pre-push → sync-post-pull → weekly audit. See [`THREAT_MODEL.md`](./THREAT_MODEL.md#4-defense-layers-overview). |
 | **shared store** | The local clone at `~/.claude/memory-shared/` mirroring `kcenon/claude-memory`. |

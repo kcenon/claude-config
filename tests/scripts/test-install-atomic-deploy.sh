@@ -52,7 +52,7 @@ make_fixture() {
 
     mkdir -p \
         "$fixture/scripts/lib" \
-        "$fixture/global/hooks/lib" \
+        "$fixture/global" "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" \
         "$fixture/hooks/lib"
 
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
@@ -64,12 +64,12 @@ make_fixture() {
   "fixture": "bash"
 }
 JSON
-    cat > "$fixture/global/hooks/example.sh" <<'SH'
+    cat > "$fixture/adapters/claude/hooks/example.sh" <<'SH'
 #!/bin/sh
 exit 0
 SH
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        cat > "$fixture/global/hooks/lib/$lib" <<'SH'
+        cat > "$fixture/core/guards/lib/$lib" <<'SH'
 #!/bin/sh
 return 0 2>/dev/null || exit 0
 SH
@@ -156,7 +156,7 @@ assert_true "hook deployment failure reports blocked settings publication" \
 missing_lib_fixture="$WORK/missing-lib-fixture"
 missing_lib_home="$WORK/missing-lib-home"
 make_fixture "$missing_lib_fixture"
-rm -f "$missing_lib_fixture/global/hooks/lib/tokenize-shell.sh"
+rm -f "$missing_lib_fixture/core/guards/lib/tokenize-shell.sh"
 mkdir -p "$missing_lib_home/.claude"
 printf '%s\n' '{"sentinel":"missing-lib"}' > "$missing_lib_home/.claude/settings.json"
 

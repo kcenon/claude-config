@@ -217,7 +217,7 @@ assert_not_contains "hash-refresh: no prompt" "Local changes detected" "$refresh
 if command -v jq > /dev/null 2>&1; then
     INSTALL_FIXTURE="$WORK/install-fixture"
     FAKE_BIN="$WORK/fake-bin"
-    mkdir -p "$INSTALL_FIXTURE/scripts/lib" "$INSTALL_FIXTURE/global/hooks/lib" \
+    mkdir -p "$INSTALL_FIXTURE/scripts/lib" "$INSTALL_FIXTURE/global" "$INSTALL_FIXTURE/adapters/claude/hooks" "$INSTALL_FIXTURE/core/guards/lib" \
         "$INSTALL_FIXTURE/hooks/lib" "$FAKE_BIN"
     printf '%s\n' '#!/bin/sh' 'echo "claude test"' > "$FAKE_BIN/claude"
     chmod +x "$FAKE_BIN/claude"
@@ -227,9 +227,9 @@ if command -v jq > /dev/null 2>&1; then
     printf 'CLAUDE.md v1\n' > "$INSTALL_FIXTURE/global/CLAUDE.md"
     printf '%s\n' '{"fixture": "974", "env": {"ENABLE_TOOL_SEARCH": "auto:10"}}' \
         > "$INSTALL_FIXTURE/global/settings.json"
-    printf '%s\n' '#!/bin/sh' 'exit 0' > "$INSTALL_FIXTURE/global/hooks/example.sh"
+    printf '%s\n' '#!/bin/sh' 'exit 0' > "$INSTALL_FIXTURE/adapters/claude/hooks/example.sh"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/hooks/lib/$lib"

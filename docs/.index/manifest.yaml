@@ -10,65 +10,65 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 143956
+    size: 147895
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 19}
-      - {h: "Changed", l: 20, e: 27}
-      - {h: "Removed", l: 28, e: 31}
-      - {h: "Fixed", l: 32, e: 51}
-      - {h: "1.17.0 - 2026-11-17", l: 52, e: 58}
-      - {h: "Added", l: 59, e: 65}
-      - {h: "Changed", l: 66, e: 78}
-      - {h: "Removed", l: 79, e: 82}
-      - {h: "Fixed", l: 83, e: 100}
-      - {h: "1.16.0 - 2026-10-30", l: 101, e: 121}
-      - {h: "Removed", l: 122, e: 155}
-      - {h: "Changed", l: 156, e: 194}
-      - {h: "Fixed", l: 195, e: 256}
-      - {h: "1.15.0 - 2026-10-23", l: 257, e: 258}
-      - {h: "Added", l: 259, e: 270}
-      - {h: "Changed", l: 271, e: 301}
-      - {h: "Fixed", l: 302, e: 308}
-      - {h: "1.14.0 - 2026-09-29", l: 309, e: 310}
-      - {h: "Added", l: 311, e: 319}
-      - {h: "Changed", l: 320, e: 342}
-      - {h: "Removed", l: 343, e: 374}
-      - {h: "Fixed", l: 375, e: 416}
-      - {h: "Security", l: 417, e: 453}
-      - {h: "1.13.0 - 2026-09-13", l: 454, e: 455}
-      - {h: "Added", l: 456, e: 641}
-      - {h: "Changed", l: 642, e: 694}
-      - {h: "Fixed", l: 695, e: 828}
-      - {h: "Security", l: 829, e: 847}
-      - {h: "Known limitation", l: 848, e: 855}
-      - {h: "1.12.0 - 2026-08-01", l: 856, e: 857}
-      - {h: "Added", l: 858, e: 989}
-      - {h: "Fixed", l: 990, e: 1232}
-      - {h: "1.11.0 - 2026-07-03", l: 1233, e: 1234}
-      - {h: "Fixed", l: 1235, e: 1248}
-      - {h: "Security", l: 1249, e: 1326}
-      - {h: "Added", l: 1327, e: 1355}
-      - {h: "Changed", l: 1356, e: 1402}
-      - {h: "1.10.0 - 2026-04-20", l: 1403, e: 1411}
-      - {h: "1.9.0 - 2026-04-13", l: 1412, e: 1421}
-      - {h: "1.8.0 - 2026-04-13", l: 1422, e: 1427}
-      - {h: "1.7.0 - 2026-04-06", l: 1428, e: 1442}
-      - {h: "1.6.0 - 2026-04-03", l: 1443, e: 1455}
-      - {h: "1.5.0 - 2026-03-21", l: 1456, e: 1474}
-      - {h: "1.4.0 - 2026-01-22", l: 1475, e: 1480}
-      - {h: "1.3.0 - 2026-01-15", l: 1481, e: 1489}
-      - {h: "1.2.0 - 2026-01-15", l: 1490, e: 1498}
-      - {h: "1.1.0 - 2025-01-15", l: 1499, e: 1509}
-      - {h: "1.0.0 - 2025-12-03", l: 1510, e: 1516}
+      - {h: "Changed", l: 20, e: 29}
+      - {h: "Removed", l: 30, e: 33}
+      - {h: "Fixed", l: 34, e: 53}
+      - {h: "1.17.0 - 2026-11-17", l: 54, e: 60}
+      - {h: "Added", l: 61, e: 67}
+      - {h: "Changed", l: 68, e: 80}
+      - {h: "Removed", l: 81, e: 84}
+      - {h: "Fixed", l: 85, e: 102}
+      - {h: "1.16.0 - 2026-10-30", l: 103, e: 123}
+      - {h: "Removed", l: 124, e: 157}
+      - {h: "Changed", l: 158, e: 196}
+      - {h: "Fixed", l: 197, e: 258}
+      - {h: "1.15.0 - 2026-10-23", l: 259, e: 260}
+      - {h: "Added", l: 261, e: 272}
+      - {h: "Changed", l: 273, e: 303}
+      - {h: "Fixed", l: 304, e: 310}
+      - {h: "1.14.0 - 2026-09-29", l: 311, e: 312}
+      - {h: "Added", l: 313, e: 321}
+      - {h: "Changed", l: 322, e: 344}
+      - {h: "Removed", l: 345, e: 376}
+      - {h: "Fixed", l: 377, e: 418}
+      - {h: "Security", l: 419, e: 455}
+      - {h: "1.13.0 - 2026-09-13", l: 456, e: 457}
+      - {h: "Added", l: 458, e: 643}
+      - {h: "Changed", l: 644, e: 696}
+      - {h: "Fixed", l: 697, e: 830}
+      - {h: "Security", l: 831, e: 849}
+      - {h: "Known limitation", l: 850, e: 857}
+      - {h: "1.12.0 - 2026-08-01", l: 858, e: 859}
+      - {h: "Added", l: 860, e: 991}
+      - {h: "Fixed", l: 992, e: 1234}
+      - {h: "1.11.0 - 2026-07-03", l: 1235, e: 1236}
+      - {h: "Fixed", l: 1237, e: 1250}
+      - {h: "Security", l: 1251, e: 1328}
+      - {h: "Added", l: 1329, e: 1357}
+      - {h: "Changed", l: 1358, e: 1404}
+      - {h: "1.10.0 - 2026-04-20", l: 1405, e: 1413}
+      - {h: "1.9.0 - 2026-04-13", l: 1414, e: 1423}
+      - {h: "1.8.0 - 2026-04-13", l: 1424, e: 1429}
+      - {h: "1.7.0 - 2026-04-06", l: 1430, e: 1444}
+      - {h: "1.6.0 - 2026-04-03", l: 1445, e: 1457}
+      - {h: "1.5.0 - 2026-03-21", l: 1458, e: 1476}
+      - {h: "1.4.0 - 2026-01-22", l: 1477, e: 1482}
+      - {h: "1.3.0 - 2026-01-15", l: 1483, e: 1491}
+      - {h: "1.2.0 - 2026-01-15", l: 1492, e: 1500}
+      - {h: "1.1.0 - 2025-01-15", l: 1501, e: 1511}
+      - {h: "1.0.0 - 2025-12-03", l: 1512, e: 1518}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
     category: config
     scope: root
-    size: 18631
+    size: 18778
     tags: [compatibility,config]
     sections:
       - {h: "Compatibility Guide", l: 1, e: 6}
@@ -90,28 +90,28 @@ documents:
       - {h: "Upgrading Claude Code", l: 209, e: 218}
       - {h: "Cross-Platform Notes", l: 219, e: 226}
       - {h: "PowerShell parity status", l: 227, e: 247}
-      - {h: "Cross-platform `timeout` fallback (`global/hooks/lib/timeout-wrapper.sh`)", l: 248, e: 262}
+      - {h: "Cross-platform `timeout` fallback (`core/guards/lib/timeout-wrapper.sh`)", l: 248, e: 262}
   - path: "ENFORCEMENT.md"
     title: "Enforcement Cheat Sheet"
     description: ""
     category: config
     scope: root
-    size: 13846
+    size: 14697
     tags: [config]
     sections:
-      - {h: "At-a-glance", l: 7, e: 30}
-      - {h: "Not checked by a hook", l: 31, e: 46}
-      - {h: "Secrets outside the working directory", l: 47, e: 70}
-      - {h: "CI gates (server-side)", l: 71, e: 83}
-      - {h: "Fail-policy quick reference", l: 84, e: 89}
-      - {h: "Bypass", l: 90, e: 94}
-      - {h: "See also", l: 95, e: 100}
+      - {h: "At-a-glance", l: 9, e: 32}
+      - {h: "Not checked by a hook", l: 33, e: 48}
+      - {h: "Secrets outside the working directory", l: 49, e: 72}
+      - {h: "CI gates (server-side)", l: 73, e: 85}
+      - {h: "Fail-policy quick reference", l: 86, e: 92}
+      - {h: "Bypass", l: 93, e: 97}
+      - {h: "See also", l: 98, e: 103}
   - path: "HOOKS.md"
     title: "Claude Code Hook Configuration Guide"
     description: ""
     category: config
     scope: root
-    size: 60261
+    size: 62810
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -127,50 +127,50 @@ documents:
       - {h: "Absolute paths", l: 166, e: 179}
       - {h: "3. Merge Gate Guard (PreToolUse)", l: 180, e: 234}
       - {h: "4. Memory Hooks", l: 235, e: 248}
-      - {h: "5. Session-End Housekeeping (SessionEnd)", l: 249, e: 254}
-      - {h: "Hook Response Format", l: 255, e: 299}
-      - {h: "Project Hooks (project/.claude/settings.json)", l: 300, e: 305}
-      - {h: "1. Auto Formatting (PostToolUse)", l: 306, e: 326}
-      - {h: "Permission Settings", l: 327, e: 381}
-      - {h: "Over-length commands and the parse limit", l: 382, e: 404}
-      - {h: "Windows Support (PowerShell)", l: 405, e: 406}
-      - {h: "Overview", l: 407, e: 415}
-      - {h: "How It Works", l: 416, e: 430}
-      - {h: "Bash Guard Dispatcher (Windows)", l: 431, e: 522}
-      - {h: "Edit Guard Dispatcher (Windows)", l: 523, e: 614}
-      - {h: "PowerShell Hook Scripts", l: 615, e: 629}
-      - {h: "Key Differences from Bash Hooks", l: 630, e: 638}
-      - {h: "Prerequisites", l: 639, e: 649}
-      - {h: "Troubleshooting (Windows)", l: 650, e: 651}
-      - {h: "\"File cannot be loaded because running scripts is disabled\"", l: 652, e: 656}
-      - {h: "Hooks not executing", l: 657, e: 662}
-      - {h: "\"pwsh is not recognized\"", l: 663, e: 667}
-      - {h: "Customization", l: 668, e: 669}
-      - {h: "Disabling Hooks", l: 670, e: 673}
-      - {h: "Adding New Hooks", l: 674, e: 690}
-      - {h: "Matcher Patterns", l: 691, e: 699}
-      - {h: "Troubleshooting", l: 700, e: 701}
-      - {h: "Hook is not executing", l: 702, e: 707}
-      - {h: "Timeout occurring", l: 708, e: 734}
-      - {h: "Formatter not working", l: 735, e: 743}
-      - {h: "Git Hooks: Pre-push Protected Branch Guard", l: 744, e: 783}
-      - {h: "References", l: 784, e: 796}
-      - {h: "Auto-Generated Hook Catalog", l: 797, e: 804}
-      - {h: "Index", l: 805, e: 820}
-      - {h: "Hook Details", l: 821, e: 822}
-      - {h: "bash-guard-dispatcher", l: 823, e: 840}
-      - {h: "dangerous-command-guard", l: 841, e: 857}
-      - {h: "memory-access-logger", l: 858, e: 874}
-      - {h: "memory-integrity-check", l: 875, e: 891}
-      - {h: "memory-write-guard", l: 892, e: 908}
-      - {h: "merge-gate-guard", l: 909, e: 926}
-      - {h: "prune-permission-rules", l: 927, e: 945}
+      - {h: "5. Session-End Housekeeping (SessionEnd)", l: 249, e: 276}
+      - {h: "Hook Response Format", l: 277, e: 321}
+      - {h: "Project Hooks (project/.claude/settings.json)", l: 322, e: 327}
+      - {h: "1. Auto Formatting (PostToolUse)", l: 328, e: 348}
+      - {h: "Permission Settings", l: 349, e: 403}
+      - {h: "Over-length commands and the parse limit", l: 404, e: 426}
+      - {h: "Windows Support (PowerShell)", l: 427, e: 428}
+      - {h: "Overview", l: 429, e: 437}
+      - {h: "How It Works", l: 438, e: 452}
+      - {h: "Bash Guard Dispatcher (Windows)", l: 453, e: 544}
+      - {h: "Edit Guard Dispatcher (Windows)", l: 545, e: 636}
+      - {h: "PowerShell Hook Scripts", l: 637, e: 651}
+      - {h: "Key Differences from Bash Hooks", l: 652, e: 660}
+      - {h: "Prerequisites", l: 661, e: 671}
+      - {h: "Troubleshooting (Windows)", l: 672, e: 673}
+      - {h: "\"File cannot be loaded because running scripts is disabled\"", l: 674, e: 678}
+      - {h: "Hooks not executing", l: 679, e: 684}
+      - {h: "\"pwsh is not recognized\"", l: 685, e: 689}
+      - {h: "Customization", l: 690, e: 691}
+      - {h: "Disabling Hooks", l: 692, e: 695}
+      - {h: "Adding New Hooks", l: 696, e: 712}
+      - {h: "Matcher Patterns", l: 713, e: 721}
+      - {h: "Troubleshooting", l: 722, e: 723}
+      - {h: "Hook is not executing", l: 724, e: 729}
+      - {h: "Timeout occurring", l: 730, e: 756}
+      - {h: "Formatter not working", l: 757, e: 765}
+      - {h: "Git Hooks: Pre-push Protected Branch Guard", l: 766, e: 805}
+      - {h: "References", l: 806, e: 818}
+      - {h: "Auto-Generated Hook Catalog", l: 819, e: 826}
+      - {h: "Index", l: 827, e: 842}
+      - {h: "Hook Details", l: 843, e: 844}
+      - {h: "bash-guard-dispatcher", l: 845, e: 862}
+      - {h: "dangerous-command-guard", l: 863, e: 880}
+      - {h: "memory-access-logger", l: 881, e: 897}
+      - {h: "memory-integrity-check", l: 898, e: 914}
+      - {h: "memory-write-guard", l: 915, e: 931}
+      - {h: "merge-gate-guard", l: 932, e: 950}
+      - {h: "prune-permission-rules", l: 951, e: 969}
   - path: "PREREQUISITES.md"
     title: "Prerequisites"
     description: ""
     category: config
     scope: root
-    size: 6304
+    size: 6366
     tags: [config]
     sections:
       - {h: "Quick Check", l: 5, e: 16}
@@ -263,18 +263,18 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 11134
+    size: 12382
     tags: [docs]
     sections:
       - {h: "Scope", l: 5, e: 10}
       - {h: "Invariants", l: 11, e: 12}
-      - {h: "1. Directory Structure Spec", l: 13, e: 46}
-      - {h: "2. Hook Command Grammar", l: 47, e: 56}
-      - {h: "3. Dual-Variant Pairing", l: 57, e: 79}
-      - {h: "4. Probe Contract", l: 80, e: 91}
-      - {h: "5. CRLF Normalization Guarantee", l: 92, e: 107}
-      - {h: "Breaking-Change Process", l: 108, e: 116}
-      - {h: "Out of Scope", l: 117, e: 124}
+      - {h: "1. Directory Structure Spec", l: 13, e: 51}
+      - {h: "2. Hook Command Grammar", l: 52, e: 61}
+      - {h: "3. Dual-Variant Pairing", l: 62, e: 84}
+      - {h: "4. Probe Contract", l: 85, e: 96}
+      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 112}
+      - {h: "Breaking-Change Process", l: 113, e: 121}
+      - {h: "Out of Scope", l: 122, e: 129}
   - path: "docs/CUSTOM_EXTENSIONS.md"
     title: "Custom Extensions vs Official Features"
     description: ""
@@ -427,7 +427,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 58440
+    size: 58530
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 34}
@@ -751,70 +751,70 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 29363
+    size: 29643
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 28}
       - {h: "1. Purpose and Scope", l: 29, e: 37}
-      - {h: "In scope", l: 38, e: 52}
-      - {h: "Out of scope", l: 53, e: 63}
-      - {h: "Authoritative references", l: 64, e: 73}
-      - {h: "2. Assets", l: 74, e: 88}
-      - {h: "3. Adversary and Failure Models", l: 89, e: 105}
-      - {h: "4. Defense Layers Overview", l: 106, e: 117}
-      - {h: "Orthogonal layers", l: 118, e: 131}
-      - {h: "5. Threat R1 — Sync Silent Failure", l: 132, e: 133}
-      - {h: "Threat description", l: 134, e: 139}
-      - {h: "Likelihood / Impact", l: 140, e: 149}
-      - {h: "Attack surface", l: 150, e: 160}
-      - {h: "Detection layer", l: 161, e: 168}
-      - {h: "Mitigation", l: 169, e: 179}
-      - {h: "Residual risk", l: 180, e: 192}
-      - {h: "6. Threat R2 — Contaminated Memory Propagation", l: 193, e: 194}
-      - {h: "Threat description", l: 195, e: 202}
-      - {h: "Likelihood / Impact", l: 203, e: 211}
-      - {h: "Attack surface", l: 212, e: 220}
-      - {h: "Detection layer", l: 221, e: 234}
-      - {h: "Mitigation", l: 235, e: 247}
-      - {h: "Residual risk", l: 248, e: 264}
-      - {h: "7. Threat R3 — SSH Signing Key Loss", l: 265, e: 266}
-      - {h: "Threat description", l: 267, e: 273}
-      - {h: "Likelihood / Impact", l: 274, e: 284}
-      - {h: "Attack surface", l: 285, e: 290}
-      - {h: "Detection layer", l: 291, e: 299}
-      - {h: "Mitigation", l: 300, e: 312}
-      - {h: "Residual risk", l: 313, e: 325}
-      - {h: "8. Threat R4 — Audit Findings Overload", l: 326, e: 327}
-      - {h: "Threat description", l: 328, e: 336}
-      - {h: "Likelihood / Impact", l: 337, e: 344}
-      - {h: "Attack surface", l: 345, e: 353}
-      - {h: "Detection layer", l: 354, e: 359}
-      - {h: "Mitigation", l: 360, e: 370}
-      - {h: "Residual risk", l: 371, e: 381}
-      - {h: "9. Threat R5 — Backfill Destroys Data", l: 382, e: 383}
-      - {h: "Threat description", l: 384, e: 390}
-      - {h: "Likelihood / Impact", l: 391, e: 398}
-      - {h: "Attack surface", l: 399, e: 405}
-      - {h: "Detection layer", l: 406, e: 414}
-      - {h: "Mitigation", l: 415, e: 425}
-      - {h: "Residual risk", l: 426, e: 436}
-      - {h: "10. Threat R6 — Validator False-Positives", l: 437, e: 438}
-      - {h: "Threat description", l: 439, e: 446}
-      - {h: "Likelihood / Impact", l: 447, e: 454}
-      - {h: "Attack surface", l: 455, e: 463}
-      - {h: "Detection layer", l: 464, e: 471}
-      - {h: "Mitigation", l: 472, e: 485}
-      - {h: "Residual risk", l: 486, e: 497}
-      - {h: "11. Threat R7 — GitHub Outage / Repo Loss", l: 498, e: 499}
-      - {h: "Threat description", l: 500, e: 505}
-      - {h: "Likelihood / Impact", l: 506, e: 512}
-      - {h: "Attack surface", l: 513, e: 521}
-      - {h: "Detection layer", l: 522, e: 528}
-      - {h: "Mitigation", l: 529, e: 541}
-      - {h: "Residual risk", l: 542, e: 552}
-      - {h: "12. Residual Risks", l: 553, e: 576}
-      - {h: "13. Versioning", l: 577, e: 587}
-      - {h: "Cross-references", l: 588, e: 596}
+      - {h: "In scope", l: 38, e: 54}
+      - {h: "Out of scope", l: 55, e: 65}
+      - {h: "Authoritative references", l: 66, e: 75}
+      - {h: "2. Assets", l: 76, e: 90}
+      - {h: "3. Adversary and Failure Models", l: 91, e: 107}
+      - {h: "4. Defense Layers Overview", l: 108, e: 119}
+      - {h: "Orthogonal layers", l: 120, e: 133}
+      - {h: "5. Threat R1 — Sync Silent Failure", l: 134, e: 135}
+      - {h: "Threat description", l: 136, e: 141}
+      - {h: "Likelihood / Impact", l: 142, e: 151}
+      - {h: "Attack surface", l: 152, e: 162}
+      - {h: "Detection layer", l: 163, e: 170}
+      - {h: "Mitigation", l: 171, e: 181}
+      - {h: "Residual risk", l: 182, e: 194}
+      - {h: "6. Threat R2 — Contaminated Memory Propagation", l: 195, e: 196}
+      - {h: "Threat description", l: 197, e: 204}
+      - {h: "Likelihood / Impact", l: 205, e: 213}
+      - {h: "Attack surface", l: 214, e: 222}
+      - {h: "Detection layer", l: 223, e: 236}
+      - {h: "Mitigation", l: 237, e: 249}
+      - {h: "Residual risk", l: 250, e: 266}
+      - {h: "7. Threat R3 — SSH Signing Key Loss", l: 267, e: 268}
+      - {h: "Threat description", l: 269, e: 275}
+      - {h: "Likelihood / Impact", l: 276, e: 286}
+      - {h: "Attack surface", l: 287, e: 292}
+      - {h: "Detection layer", l: 293, e: 301}
+      - {h: "Mitigation", l: 302, e: 314}
+      - {h: "Residual risk", l: 315, e: 327}
+      - {h: "8. Threat R4 — Audit Findings Overload", l: 328, e: 329}
+      - {h: "Threat description", l: 330, e: 338}
+      - {h: "Likelihood / Impact", l: 339, e: 346}
+      - {h: "Attack surface", l: 347, e: 355}
+      - {h: "Detection layer", l: 356, e: 361}
+      - {h: "Mitigation", l: 362, e: 372}
+      - {h: "Residual risk", l: 373, e: 383}
+      - {h: "9. Threat R5 — Backfill Destroys Data", l: 384, e: 385}
+      - {h: "Threat description", l: 386, e: 392}
+      - {h: "Likelihood / Impact", l: 393, e: 400}
+      - {h: "Attack surface", l: 401, e: 407}
+      - {h: "Detection layer", l: 408, e: 416}
+      - {h: "Mitigation", l: 417, e: 427}
+      - {h: "Residual risk", l: 428, e: 438}
+      - {h: "10. Threat R6 — Validator False-Positives", l: 439, e: 440}
+      - {h: "Threat description", l: 441, e: 448}
+      - {h: "Likelihood / Impact", l: 449, e: 456}
+      - {h: "Attack surface", l: 457, e: 465}
+      - {h: "Detection layer", l: 466, e: 473}
+      - {h: "Mitigation", l: 474, e: 487}
+      - {h: "Residual risk", l: 488, e: 499}
+      - {h: "11. Threat R7 — GitHub Outage / Repo Loss", l: 500, e: 501}
+      - {h: "Threat description", l: 502, e: 507}
+      - {h: "Likelihood / Impact", l: 508, e: 514}
+      - {h: "Attack surface", l: 515, e: 523}
+      - {h: "Detection layer", l: 524, e: 530}
+      - {h: "Mitigation", l: 531, e: 543}
+      - {h: "Residual risk", l: 544, e: 554}
+      - {h: "12. Residual Risks", l: 555, e: 578}
+      - {h: "13. Versioning", l: 579, e: 589}
+      - {h: "Cross-references", l: 590, e: 598}
   - path: "docs/TOKEN_OPTIMIZATION.md"
     title: "Token Optimization Guide"
     description: ""
@@ -968,7 +968,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8763
+    size: 8799
     tags: [docs]
     sections:
       - {h: "Overview", l: 16, e: 22}
@@ -1311,7 +1311,7 @@ documents:
     description: ""
     category: design
     scope: docs
-    size: 5968
+    size: 5967
     tags: [design,docs]
     sections:
       - {h: "Background", l: 15, e: 20}
@@ -1639,23 +1639,23 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 11443
+    size: 12379
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
-      - {h: "구조", l: 5, e: 191}
-      - {h: "목표 구조", l: 192, e: 196}
+      - {h: "구조", l: 5, e: 203}
+      - {h: "목표 구조", l: 204, e: 208}
   - path: "docs/guides/STRUCTURE.md"
     title: "Repository Structure"
     description: ""
     category: docs
     scope: docs
-    size: 11840
+    size: 12723
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
-      - {h: "Structure", l: 5, e: 201}
-      - {h: "Target Layout", l: 202, e: 206}
+      - {h: "Structure", l: 5, e: 213}
+      - {h: "Target Layout", l: 214, e: 218}
   - path: "docs/guides/USE_CASES.ko.md"
     title: "사용 시나리오와 FAQ"
     description: ""
@@ -1703,11 +1703,11 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 4640
+    size: 5242
     tags: [docs,hook,hooks]
     sections:
-      - {h: "Ownership Table", l: 13, e: 66}
-      - {h: "Adding a new hook", l: 67, e: 76}
+      - {h: "Ownership Table", l: 13, e: 76}
+      - {h: "Adding a new hook", l: 77, e: 86}
   - path: "docs/install.md"
     title: "Install Behavior"
     description: ""
@@ -1795,7 +1795,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 9779
+    size: 9797
     tags: [docs,global,plugin]
     sections:
       - {h: "Decision Matrix", l: 17, e: 30}

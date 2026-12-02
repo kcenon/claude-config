@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Continue'
 
 $RootDir    = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
 $Installer  = Join-Path $RootDir 'scripts' 'install.ps1'
-$SrcHooks   = Join-Path $RootDir 'global'  'hooks'
+$SrcHooks   = Join-Path $RootDir 'adapters' 'claude' 'hooks'
 $SrcScripts = Join-Path $RootDir 'global'  'scripts'
 
 if (-not (Test-Path $Installer)) {

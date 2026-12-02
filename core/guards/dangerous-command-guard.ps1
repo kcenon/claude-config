@@ -1,12 +1,26 @@
 #Requires -Version 7.0
-$ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot 'lib' 'CommonHelpers.psm1') -Force -WarningAction SilentlyContinue
 
-# dangerous-command-guard.ps1
+# dangerous-command-guard.ps1 (core guard)
 # Denies irreversible shell operations and asks before destructive local ones.
-# Hook Type: PreToolUse (Bash)
-# Exit codes: 0 (always - decision is in JSON)
-# Response format: hookSpecificOutput with hookEventName
+# Input: a shell command string and the directory it runs in; no hook payload.
+# Verdict: allow, block (deny) or ask, with a reason (#1077).
+#
+# Two ways to use this file:
+#   Library: define the four verdict functions, dot-source this file, then
+#     call Invoke-DangerousCommandGuard -CMD <command> -hookCwd <cwd>. It ends
+#     in exactly one call of
+#       Respond-Deny <reason>              block
+#       Respond-Ask <reason>               ask
+#       Respond-Allow                      allow
+#       Respond-AllowWithContext <note>    allow, with a note for the model
+#     and none of them may return. The Claude Code entry
+#     adapters/claude/hooks/dangerous-command-guard.ps1 defines them to answer
+#     in Claude Code's JSON and to write the decision log.
+#   CLI: pwsh -NoProfile -File dangerous-command-guard.ps1 <command> [<cwd>]
+#     exit 0 allow (a note, if any, on stdout), exit 2 block, exit 3 ask. The
+#     reason of a block or an ask is on stderr and never empty. Any other end,
+#     a missing argument among them, becomes exit 2 with a reason. <cwd>
+#     defaults to the current directory. The CLI writes no decision log.
 #
 # PowerShell twin of dangerous-command-guard.sh; the decision tiers, payload
 # scanning and logging rules are documented there and mirrored here:
@@ -43,90 +57,13 @@ Import-Module (Join-Path $PSScriptRoot 'lib' 'CommonHelpers.psm1') -Force -Warni
 # tokenizer budget gets a regex scan of the text with continuations joined and
 # quoted prose blanked: deny-tier shapes deny; ask-arm keywords, a git push with
 # no refspec and an unresolved command name with a recursive flag ask.
-# Only deny and ask decisions are logged
-# to ${env:CLAUDE_LOG_DIR}/dangerous-command-guard.log (defaults to
-# ~/.claude/logs). Plain allows emit the minimal allow JSON (#715).
 
-$logDir = if ($env:CLAUDE_LOG_DIR) { $env:CLAUDE_LOG_DIR } else { Join-Path $HOME '.claude/logs' }
-$logFile = Join-Path $logDir 'dangerous-command-guard.log'
 $script:MaxPayloadDepth = 3
 # $true while inspecting a command that runs once per input (xargs, find -exec).
 $script:EachInput = $false
 
-function Write-Decision {
-    param(
-        [string]$Decision,
-        [string]$Reason,
-        [string]$Command
-    )
-    try {
-        if (-not (Test-Path $logDir)) {
-            New-Item -ItemType Directory -Path $logDir -Force | Out-Null
-        }
-        $entry = [ordered]@{
-            ts       = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-            decision = $Decision
-            reason   = $Reason
-            command  = $Command
-        }
-        ($entry | ConvertTo-Json -Compress -Depth 3) | Out-File -FilePath $logFile -Append -Encoding utf8
-    } catch {
-        # Best-effort; never fail the decision on a logging failure.
-    }
-}
-
-function Respond-Deny {
-    param([string]$Reason)
-    Write-Decision -Decision 'deny' -Reason $Reason -Command $CMD
-    New-HookDenyResponse -Reason $Reason
-    exit 0
-}
-
-function Respond-Ask {
-    param([string]$Reason)
-    Write-Decision -Decision 'ask' -Reason $Reason -Command $CMD
-    New-HookAskResponse -Reason $Reason
-    exit 0
-}
-
-function Respond-Allow {
-    # Plain allow is silent on stdout (issue #715) and not logged (#964).
-    New-HookAllowResponse
-    exit 0
-}
-
-function Respond-AllowWithContext {
-    # Warning-class allow: the context has decision value for the model
-    # (e.g. degraded coarse-scan inspection), so it stays on stdout.
-    param([string]$Reason)
-    New-HookAllowResponse -AdditionalContext $Reason
-    exit 0
-}
-
-$json = Read-HookInput
-$CMD = $null
-
-if (-not $json) {
-    Respond-Deny 'Failed to parse hook input - denying for safety (fail-closed)'
-}
-
-try {
-    $CMD = $json.tool_input.command
-} catch {}
-
-if (-not $CMD) {
-    $CMD = $env:CLAUDE_TOOL_INPUT
-}
-$CMD = [string]$CMD
-
-# The work tree checks resolve paths against the session directory the hook
-# input reports, falling back to the hook process directory.
-$hookCwd = ''
-try { $hookCwd = [string]$json.cwd } catch {}
-if ([string]::IsNullOrEmpty($hookCwd)) { $hookCwd = (Get-Location).Path }
-
 # --- Sub-command tokenization (PowerShell parity port of Issue #476) -------
-# Mirrors global/hooks/lib/tokenize-shell.sh. The PowerShell port walks the
+# Mirrors lib/tokenize-shell.sh. The PowerShell port walks the
 # command character-by-character, splits on shell separators while respecting
 # quote contexts, and inspects argv[0] of every sub-command rather than
 # regex-matching the raw string.
@@ -274,37 +211,6 @@ function Invoke-CoarseScan {
             Respond-CoarseAsk $arm[0] $Budget
         }
     }
-}
-
-# Performance guard: bail to coarse regex for very large inputs (matches the
-# bash variant's 16 KiB threshold).
-$maxBytes = if ($env:DCG_TOKENIZER_MAX_BYTES) { [int]$env:DCG_TOKENIZER_MAX_BYTES } else { 16384 }
-if ($CMD.Length -gt $maxBytes) {
-    $rxOptions = [System.Text.RegularExpressions.RegexOptions]
-    $script:CoarseOptions = $rxOptions::Multiline
-    if ([enum]::GetNames($rxOptions) -contains 'NonBacktracking') {
-        $script:CoarseOptions = $script:CoarseOptions -bor $rxOptions::NonBacktracking
-    }
-    $script:CoarseBudget = [TimeSpan]::FromSeconds(1)
-    try {
-        # A failed preparation leaves the raw text to scan. The legacy regexes
-        # keep the case-insensitivity they had as -match.
-        try { $coarseText = Get-CoarseText -Text $CMD } catch { $coarseText = $CMD }
-        # A recursive rm is left to Invoke-CoarseScan, which knows the deny
-        # tier (#1027).
-        if (Test-CoarseMatch $coarseText '(?i)chmod\s+(0?777|a\+rwx|[246][0-9][0-9][0-9])') {
-            Respond-Deny 'Dangerous permission change (777/a+rwx) blocked for security'
-        }
-        # A wrapper may stand in front of the receiver (#991), and a subshell or
-        # a group around it (#1034).
-        if (Test-CoarseMatch $coarseText '(?i)(curl|wget)\s.*\|\s*([({]\s*)*((sudo|doas|env|exec|nohup|command|time)\s+(-\S+\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)?("?\$\{?(SHELL|BASH)\}?"?|(\S*/)?(sh|bash|zsh|dash|python[23]?|perl|ruby|node))(\s|[;&|)]|$)') {
-            Respond-Deny 'Remote script execution via pipe blocked for security'
-        }
-        Invoke-CoarseScan -Text $coarseText -Budget $maxBytes
-    } catch {
-        Respond-Ask "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($maxBytes bytes) and the coarse scan did not finish ($($_.Exception.Message)), so it was not inspected. Confirm to proceed."
-    }
-    Respond-AllowWithContext "Coarse-scan allow (input exceeds tokenizer budget of $maxBytes bytes)"
 }
 
 function Split-Subcommands {
@@ -2047,13 +1953,86 @@ function Inspect-Command {
     return (New-Verdict 'allow')
 }
 
-try {
-    $verdict = Inspect-Command -Cmd $CMD -Depth 0 -Cwd $hookCwd
-} catch {
-    Respond-Deny "dangerous-command-guard: inspection failed (fail-closed): $($_.Exception.Message)"
+# Invoke-DangerousCommandGuard -CMD <command> -hookCwd <cwd>
+# The verdict on <command> run in <cwd>. Ends in one of the four verdict
+# functions; does not return. The verdict functions read $CMD.
+function Invoke-DangerousCommandGuard {
+    param([string]$CMD, [string]$hookCwd)
+
+    # Performance guard: bail to coarse regex for very large inputs (matches the
+    # bash variant's 16 KiB threshold).
+    $maxBytes = if ($env:DCG_TOKENIZER_MAX_BYTES) { [int]$env:DCG_TOKENIZER_MAX_BYTES } else { 16384 }
+    if ($CMD.Length -gt $maxBytes) {
+        $rxOptions = [System.Text.RegularExpressions.RegexOptions]
+        $script:CoarseOptions = $rxOptions::Multiline
+        if ([enum]::GetNames($rxOptions) -contains 'NonBacktracking') {
+            $script:CoarseOptions = $script:CoarseOptions -bor $rxOptions::NonBacktracking
+        }
+        $script:CoarseBudget = [TimeSpan]::FromSeconds(1)
+        try {
+            # A failed preparation leaves the raw text to scan. The legacy regexes
+            # keep the case-insensitivity they had as -match.
+            try { $coarseText = Get-CoarseText -Text $CMD } catch { $coarseText = $CMD }
+            # A recursive rm is left to Invoke-CoarseScan, which knows the deny
+            # tier (#1027).
+            if (Test-CoarseMatch $coarseText '(?i)chmod\s+(0?777|a\+rwx|[246][0-9][0-9][0-9])') {
+                Respond-Deny 'Dangerous permission change (777/a+rwx) blocked for security'
+            }
+            # A wrapper may stand in front of the receiver (#991), and a subshell or
+            # a group around it (#1034).
+            if (Test-CoarseMatch $coarseText '(?i)(curl|wget)\s.*\|\s*([({]\s*)*((sudo|doas|env|exec|nohup|command|time)\s+(-\S+\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)?("?\$\{?(SHELL|BASH)\}?"?|(\S*/)?(sh|bash|zsh|dash|python[23]?|perl|ruby|node))(\s|[;&|)]|$)') {
+                Respond-Deny 'Remote script execution via pipe blocked for security'
+            }
+            Invoke-CoarseScan -Text $coarseText -Budget $maxBytes
+        } catch {
+            Respond-Ask "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($maxBytes bytes) and the coarse scan did not finish ($($_.Exception.Message)), so it was not inspected. Confirm to proceed."
+        }
+        Respond-AllowWithContext "Coarse-scan allow (input exceeds tokenizer budget of $maxBytes bytes)"
+    }
+
+    try {
+        $verdict = Inspect-Command -Cmd $CMD -Depth 0 -Cwd $hookCwd
+    } catch {
+        Respond-Deny "dangerous-command-guard: inspection failed (fail-closed): $($_.Exception.Message)"
+    }
+    switch ($verdict.D) {
+        'deny' { Respond-Deny $verdict.R }
+        'ask'  { Respond-Ask $verdict.R }
+    }
+    Respond-Allow
 }
-switch ($verdict.D) {
-    'deny' { Respond-Deny $verdict.R }
-    'ask'  { Respond-Ask $verdict.R }
+
+# CLI: run directly, not dot-sourced. A block or an ask always carries a reason
+# on stderr: on Codex an exit code 2 with empty stderr does not block
+# (docs/design/tool-neutral-layout.md, Run Results). An end without a verdict
+# (a missing argument, an error) becomes a block with a reason.
+if ($MyInvocation.InvocationName -ne '.') {
+    $ErrorActionPreference = 'Stop'
+    function Send-CoreVerdict {
+        param([int]$Code, [string]$Text)
+        if ($Code -eq 0) {
+            if ($Text) { [Console]::Out.WriteLine($Text) }
+        } else {
+            if (-not $Text) {
+                $Text = if ($Code -eq 3) { 'dangerous-command-guard: asks without a reason' } else { 'dangerous-command-guard: blocked without a reason (fail-closed)' }
+            }
+            [Console]::Error.WriteLine($Text)
+        }
+        exit $Code
+    }
+    function Respond-Deny { param([string]$Reason) Send-CoreVerdict 2 $Reason }
+    function Respond-Ask { param([string]$Reason) Send-CoreVerdict 3 $Reason }
+    function Respond-Allow { Send-CoreVerdict 0 '' }
+    function Respond-AllowWithContext { param([string]$Reason) Send-CoreVerdict 0 $Reason }
+
+    if ($args.Count -lt 1) {
+        Respond-Deny 'usage: dangerous-command-guard.ps1 <command> [<cwd>]; no command given, blocking (fail-closed)'
+    }
+    $cliCwd = if ($args.Count -ge 2 -and $args[1]) { [string]$args[1] } else { (Get-Location).Path }
+    try {
+        Invoke-DangerousCommandGuard -CMD ([string]$args[0]) -hookCwd $cliCwd
+    } catch {
+        Respond-Deny "dangerous-command-guard: the guard failed ($($_.Exception.Message)), blocking (fail-closed)"
+    }
+    Respond-Deny 'dangerous-command-guard: the guard ended without a verdict, blocking (fail-closed)'
 }
-Respond-Allow

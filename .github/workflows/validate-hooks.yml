@@ -7,7 +7,8 @@ on:
       # Repo-wide: any tracked test change must be able to run the nonstandard
       # test-wiring gate (#833), which catches newly orphaned entrypoints.
       - 'tests/**'
-      - 'global/hooks/**'
+      - 'adapters/claude/hooks/**'
+      - 'core/guards/**'
       - 'hooks/**'
       - 'tests/hooks/**'
       - 'tests/hooks/fixtures/**'
@@ -274,7 +275,7 @@ jobs:
         run: bash tests/scripts/test-install-deploys-memory-scripts.sh
 
       - name: Run hook-wiring parity test (settings.json <-> settings.windows.json)
-        # Catches dormant guards: a .ps1 hook present in global/hooks/ but not
+        # Catches dormant guards: a .ps1 hook present in adapters/claude/hooks/ but not
         # wired into settings.windows.json (or POSIX-only drift). This is the
         # gate the 7 unwired Windows security guards (#655) would have tripped.
         run: bash tests/scripts/test-windows-hooks-parity.sh
@@ -368,7 +369,7 @@ jobs:
             fi
           done < <(git ls-files '*.sh')
           # Strict loop: hook + benchmark scripts held to the stricter warning bar.
-          for script in global/hooks/*.sh tests/batch_drift_benchmark/*.sh; do
+          for script in adapters/claude/hooks/*.sh core/guards/*.sh tests/batch_drift_benchmark/*.sh; do
             echo "Checking (warning) $script..."
             if ! shellcheck -S warning -e SC2086 "$script"; then
               failed=1

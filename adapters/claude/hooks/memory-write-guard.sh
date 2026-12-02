@@ -178,7 +178,7 @@ find_validator() {
         "${HOME}/.claude/memory-scripts/${name}"
     )
     if [ -n "$script_dir" ]; then
-        candidates+=("${script_dir}/../../scripts/memory/${name}")
+        candidates+=("${script_dir}/../../../scripts/memory/${name}")
     fi
     local c
     for c in "${candidates[@]}"; do

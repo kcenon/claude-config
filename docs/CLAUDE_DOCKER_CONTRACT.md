@@ -24,6 +24,9 @@ After a full install (`scripts/install.{sh,ps1}` with the global or all profile,
 ├── hooks/
 │   ├── *.sh                  (paired with .ps1 — see invariant #3)
 │   ├── *.ps1
+│   ├── guards/               (core guards the hooks of the same name source — see below)
+│   │   ├── *.sh
+│   │   └── *.ps1
 │   └── lib/
 ├── scripts/
 │   ├── *.{sh,ps1}            (also paired)
@@ -41,6 +44,8 @@ After a full install (`scripts/install.{sh,ps1}` with the global or all profile,
 └── ccstatusline/
     └── settings.json
 ```
+
+`hooks/guards/` (claude-config issue #1077) holds the core guards: `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. No hook command names them; the hook of the same name in `hooks/` sources or dot-sources its core guard from `guards/` beside itself, and the bash core guards source `tokenize-shell.sh` and `timeout-wrapper.sh` from `hooks/lib/`, where they were before. A copy of `hooks/` without its `guards/` subdirectory leaves `dangerous-command-guard.sh` denying every Bash call and `merge-gate-guard.sh` allowing merges with a note that the gate did not run. The two `.ps1`-only core guards are not hook scripts and fall outside the pairing of invariant #3.
 
 claude-docker's entrypoint mirrors this exact layout into the container. Adding a new top-level entry under `~/.claude/` on the claude-config side without a coordinated entrypoint update will **not** be visible inside the container.
 
@@ -69,7 +74,7 @@ Every script in `~/.claude/hooks/` and `~/.claude/scripts/` MUST exist as a `.sh
 The path was run in a Linux container (claude-config issue #1049): `ubuntu:24.04`, with `runtime_bootstrap` of `scripts/lib/bootstrap-claude.sh` at claude-docker `57088ad` on a staged Windows `~/.claude`, and the generated hook command then run with a payload on standard input. It was not the claude-docker image, and Claude Code was not started in it.
 
 - The rewriter leaves the command as it is, the syntax check accepts it, and the missing-script check does not name it.
-- After the bootstrap's copy the files the path needs are there, executable and without a CR: the two guards, `lib/tokenize-shell.sh` and `lib/timeout-wrapper.sh`.
+- After the bootstrap's copy the files the path needs are there, executable and without a CR: the two guards, `lib/tokenize-shell.sh` and `lib/timeout-wrapper.sh`. Since #1077 the path also needs `guards/dangerous-command-guard.sh` and `guards/merge-gate-guard.sh`. claude-docker's bootstrap copies `hooks/` recursively, so they arrive with it, and its CR normalization reaches that depth; this was read from claude-docker's `scripts/lib/bootstrap-claude.sh` and `bootstrap-common.sh`, not run in a container.
 - Run by `bash -c`, the command gives the decisions of a POSIX install: `ls -la` allow, `rm -rf /` deny, `git stash clear` ask, `git push origin main` deny, `gh pr merge` deny with a failing check and allow with passing ones.
 - Run by `sh -c` where `/bin/sh` is dash, every call ended with a syntax error at the stage's first bash-only line and printed no decision, so the call went ahead unguarded (claude-config issue #1054). The hooks reference says a hook command is passed to `sh -c` on Linux, and the claude-docker image is Debian-based, where `/bin/sh` is dash.
 

@@ -250,7 +250,7 @@ function Copy-BootstrapHookFiles {
 }
 
 function Deploy-BootstrapHooks {
-    $hooksSrc = Join-Path $InstallDir 'global' 'hooks'
+    $hooksSrc = Join-Path $InstallDir 'adapters' 'claude' 'hooks'
     if (-not (Test-Path -LiteralPath $hooksSrc -PathType Container)) {
         throw "hook source directory missing: $hooksSrc"
     }
@@ -259,12 +259,22 @@ function Deploy-BootstrapHooks {
     # Windows 훅은 `pwsh -File ...ps1`; .sh/.json은 WSL/parity 목적으로 함께 복사.
     Copy-BootstrapHookFiles -SourceDir $hooksSrc -DestinationDir $hooksDst -Filters @('*.ps1', '*.sh', '*.json') -KeyPrefix 'hooks'
 
-    # global/hooks/lib/* 배포 (issue #586): 공유 라이브러리는 top-level glob에
-    # 잡히지 않으므로 별도 복사한다. 없으면 4개 Bash 가드가 약화된다.
+    # adapters/claude/hooks/lib/* (issue #586): the top-level glob does not
+    # reach lib/, so it gets its own copy.
     $hooksLibSrc = Join-Path $hooksSrc 'lib'
     if (Test-Path -LiteralPath $hooksLibSrc -PathType Container) {
         $hooksLibDst = Join-Path $hooksDst 'lib'
         Copy-BootstrapHookFiles -SourceDir $hooksLibSrc -DestinationDir $hooksLibDst -Filters @('*.ps1', '*.psm1', '*.sh') -KeyPrefix 'hooks/lib'
+    }
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name dot-source or source them; without them the Bash-channel
+    # guards deny. The libraries the bash guards source keep their installed
+    # place in hooks/lib/, which a core guard reads when no lib/ sits beside it.
+    $guardsSrc = Join-Path $InstallDir 'core' 'guards'
+    if (Test-Path -LiteralPath $guardsSrc -PathType Container) {
+        Copy-BootstrapHookFiles -SourceDir $guardsSrc -DestinationDir (Join-Path $hooksDst 'guards') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/guards'
+        Copy-BootstrapHookFiles -SourceDir (Join-Path $guardsSrc 'lib') -DestinationDir (Join-Path $hooksDst 'lib') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/lib'
     }
 
     # Shared bash validator libraries used by the deployed Bash hook variants.

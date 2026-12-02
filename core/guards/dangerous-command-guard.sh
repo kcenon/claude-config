@@ -1,9 +1,26 @@
 #!/bin/bash
-# dangerous-command-guard.sh
+# dangerous-command-guard.sh (core guard)
 # Denies irreversible shell operations and asks before destructive local ones.
-# Hook Type: PreToolUse (Bash)
-# Exit codes: 0 (always — decision is in JSON)
-# Response format: hookSpecificOutput with hookEventName
+# Input: a shell command string and the directory it runs in; no hook payload.
+# Verdict: allow, block (deny) or ask, with a reason (#1077).
+#
+# Two ways to use this file:
+#   Library: define the four verdict functions, source this file, then call
+#     dcg_check <command> <cwd>. It ends in exactly one call of
+#       deny_response <reason>       block
+#       ask_response <reason>        ask
+#       allow_response               allow
+#       allow_with_context <note>    allow, with a note for the model
+#     and none of them may return. The Claude Code entry
+#     adapters/claude/hooks/dangerous-command-guard.sh defines them to answer
+#     in Claude Code's JSON and to write the decision log.
+#   CLI: bash dangerous-command-guard.sh <command> [<cwd>]
+#     exit 0 allow (a note, if any, on stdout), exit 2 block, exit 3 ask. The
+#     reason of a block or an ask is on stderr and never empty. Any other end,
+#     a missing argument among them, becomes exit 2 with a reason. <cwd>
+#     defaults to the current directory. The CLI writes no decision log.
+# The code was written for set -euo pipefail; the Claude entry and the CLI
+# both run it so.
 #
 # Decision tiers (issue #964):
 #   deny  - irreversible AND reaching beyond the working tree or shared state:
@@ -58,139 +75,12 @@
 # refspec, or on an unresolved command name with a recursive flag.
 #
 # Side effects:
-#   Writes one JSON line per deny or ask decision to
-#   ${CLAUDE_LOG_DIR:-$HOME/.claude/logs}/dangerous-command-guard.log.
-#   Allow decisions are not logged (#964); they were over 99% of the
-#   entries. The work tree checks run `git status` / `git rev-parse` only
-#   after a command has matched an arm, never on every call.
-#
-# Allow-path output (issue #715): plain allows emit the minimal allow JSON
-# with no additionalContext (pass-path context is token noise on every Bash
-# call). Only the coarse-scan allow (degraded inspection warning) keeps
-# additionalContext.
-
-set -euo pipefail
-
-LOG_DIR="${CLAUDE_LOG_DIR:-$HOME/.claude/logs}"
-LOG_FILE="$LOG_DIR/dangerous-command-guard.log"
+#   The work tree checks run `git status` / `git rev-parse` only after a
+#   command has matched an arm, never on every call.
 
 # Nesting bound for `bash -c` / `eval` payload scanning. A wrapper found at
 # this depth is denied instead of scanned.
 MAX_PAYLOAD_DEPTH=3
-
-# Best-effort log writer. Never blocks the decision on logging failure.
-log_decision() {
-    local decision="$1"
-    local reason="$2"
-    local cmd="$3"
-    mkdir -p "$LOG_DIR" 2>/dev/null || return 0
-    local ts
-    ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-    # Use jq to produce a safely escaped JSON line when available;
-    # fall back to a minimal manual escape if jq is missing.
-    if command -v jq >/dev/null 2>&1; then
-        jq -cn \
-            --arg ts "$ts" \
-            --arg d "$decision" \
-            --arg r "$reason" \
-            --arg c "$cmd" \
-            '{ts:$ts, decision:$d, reason:$r, command:$c}' \
-            >>"$LOG_FILE" 2>/dev/null || true
-    else
-        local esc_cmd esc_reason
-        esc_cmd=${cmd//\\/\\\\}
-        esc_cmd=${esc_cmd//\"/\\\"}
-        esc_reason=${reason//\\/\\\\}
-        esc_reason=${esc_reason//\"/\\\"}
-        printf '{"ts":"%s","decision":"%s","reason":"%s","command":"%s"}\n' \
-            "$ts" "$decision" "$esc_reason" "$esc_cmd" \
-            >>"$LOG_FILE" 2>/dev/null || true
-    fi
-}
-
-deny_response() {
-    local reason="$1"
-    log_decision "deny" "$reason" "${CMD:-}"
-    # Use jq so the JSON library handles all escaping (quotes, backslashes,
-    # newlines, tabs, carriage returns, etc.). This closes the historical
-    # injection class where a crafted reason string concatenated into the
-    # heredoc could flip the decision (issue #567).
-    jq -nc \
-        --arg reason "$reason" \
-        '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: $reason}}'
-    exit 0
-}
-
-ask_response() {
-    # "ask" makes Claude Code prompt the user, who sees the reason in the
-    # permission prompt (hooks reference, PreToolUse decision control).
-    local reason="$1"
-    log_decision "ask" "$reason" "${CMD:-}"
-    jq -nc \
-        --arg reason "$reason" \
-        '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: $reason}}'
-    exit 0
-}
-
-allow_response() {
-    # Plain allow is silent on stdout (issue #715) and not logged (#964).
-    jq -nc \
-        '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}}'
-    exit 0
-}
-
-allow_with_context() {
-    # Warning-class allow: the context has decision value for the model
-    # (e.g. degraded coarse-scan inspection), so it stays on stdout under
-    # additionalContext; permissionDecisionReason is reserved for deny/ask.
-    local reason="$1"
-    jq -nc \
-        --arg reason "$reason" \
-        '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", additionalContext: $reason}}'
-    exit 0
-}
-
-INPUT=$(cat)
-
-if [ -z "$INPUT" ]; then
-    CMD=""
-    deny_response "Failed to parse hook input — denying for safety (fail-closed)"
-fi
-
-# Capture jq's exit status without tripping set -e.
-#
-# A native Windows jq writes its output in text mode: under Git Bash or Cygwin
-# every newline inside a value arrives as CR LF. A backslash-newline then
-# reached the tokenizer as backslash, CR, newline, which is no continuation, so
-# `rm \<newline>-rf /` was judged as two harmless halves (#1046). There sed
-# takes the CR off each line end again, in one pass: a pattern substitution in
-# bash needed 15 s for a 1 MB command, and a hook that times out is skipped.
-# Elsewhere the value is read as before, with no extra process.
-JQ_RC=0
-case "${OSTYPE:-}" in
-    msys*|cygwin*)
-        _cr=$'\r'
-        CMD=$(echo "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null | sed "s/${_cr}\$//") || JQ_RC=$?
-        ;;
-    *)
-        CMD=$(echo "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null) || JQ_RC=$?
-        ;;
-esac
-
-if [ "$JQ_RC" -ne 0 ]; then
-    deny_response "Failed to parse hook input JSON — denying for safety (fail-closed)"
-fi
-
-if [ -z "$CMD" ]; then
-    CMD="${CLAUDE_TOOL_INPUT:-}"
-fi
-
-# The work tree checks resolve paths against the session directory the hook
-# input reports, falling back to the hook process directory.
-HOOK_CWD=$(echo "$INPUT" | jq -r '.cwd // empty' 2>/dev/null || true)
-# One line, so at most the CR before its newline is left (#1046).
-case "${OSTYPE:-}" in msys*|cygwin*) HOOK_CWD=${HOOK_CWD%$_cr} ;; esac
-[ -n "$HOOK_CWD" ] || HOOK_CWD="$PWD"
 
 # coarse_has <text> <ERE>: succeeds when a line of <text> matches. grep -c
 # reads all of its input, unlike grep -q, so the writer never meets a closed
@@ -363,30 +253,6 @@ coarse_scan() {
     done
 }
 
-# Performance guard: the pure-bash tokenizer walks the input character by
-# character and bash substring operations are O(n), making the splitter
-# effectively O(n^2). For very large inputs (e.g. a 1 MB pasted blob) the
-# parser would exceed the 2-second budget, so fall back to a coarse regex
-# scan. This trades fine-grained sub-command analysis for a hard latency
-# bound: coarse_scan denies the deny-tier shapes and asks on any keyword of
-# an ask arm, so a long command cannot hide one of them at its end (#971).
-DCG_TOKENIZER_MAX_BYTES="${DCG_TOKENIZER_MAX_BYTES:-16384}"
-if [ "${#CMD}" -gt "$DCG_TOKENIZER_MAX_BYTES" ]; then
-    COARSE_TEXT=$(coarse_prepare "$CMD") || COARSE_TEXT="$CMD"
-    [ -n "$COARSE_TEXT" ] || COARSE_TEXT="$CMD"
-    # A recursive rm is left to coarse_scan, which knows the deny tier (#1027).
-    if coarse_has "$COARSE_TEXT" 'chmod\s+(0?777|a\+rwx|[246][0-9][0-9][0-9])'; then
-        deny_response "Dangerous permission change (777/a+rwx) blocked for security"
-    fi
-    # A wrapper may stand in front of the receiver (#991), and a subshell or a
-    # group around it (#1034).
-    if coarse_has "$COARSE_TEXT" '(curl|wget)\s.*\|\s*([({]\s*)*((sudo|doas|env|exec|nohup|command|time)\s+(-\S+\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)?("?\$\{?(SHELL|BASH)\}?"?|(\S*/)?(sh|bash|zsh|dash|python[23]?|perl|ruby|node))([[:space:];&|)]|$)'; then
-        deny_response "Remote script execution via pipe blocked for security"
-    fi
-    coarse_scan
-    allow_with_context "Coarse-scan allow (input exceeds tokenizer budget of ${DCG_TOKENIZER_MAX_BYTES} bytes)"
-fi
-
 # --- Tokenizer-based inspection ----------------------------------------------
 # Strategy: split the command into sub-commands (respecting quotes and
 # substitutions), tokenize each into argv, and check argv[0] (and selected
@@ -404,6 +270,9 @@ fi
 # -----------------------------------------------------------------------------
 
 LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
+# Installed as ~/.claude/hooks/guards/, the library keeps its place in
+# ~/.claude/hooks/lib/ (#1077).
+[ -f "$LIB_DIR/tokenize-shell.sh" ] || LIB_DIR="${LIB_DIR%/*}/../lib"
 # shellcheck source=lib/tokenize-shell.sh
 . "$LIB_DIR/tokenize-shell.sh"
 
@@ -411,7 +280,8 @@ LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib"
 # the current sub-command runs in. A `cd` sub-command moves EFF_CWD for the
 # sub-commands after it; an empty EFF_CWD means "cannot be known statically".
 SCAN_DEPTH=0
-EFF_CWD="$HOOK_CWD"
+# dcg_check sets EFF_CWD to the directory it is given.
+EFF_CWD=""
 
 # Variables assigned by earlier sub-commands (`X=value`, `export X=value`,
 # `declare X=value`, ...), as parallel arrays because bash 3.2 has no
@@ -2293,10 +2163,82 @@ inspect_command() {
     return 0
 }
 
-RC=0
-REASON=$(inspect_command "$CMD") || RC=$?
-case "$RC" in
-    0) allow_response ;;
-    2) ask_response "$REASON" ;;
-    *) deny_response "${REASON:-dangerous-command-guard: inspection failed (fail-closed)}" ;;
-esac
+# dcg_check <command> <cwd>
+#   The verdict on <command> run in <cwd>. Ends in one of the four verdict
+#   functions; does not return. Sets the globals CMD and HOOK_CWD, which the
+#   inspectors and the verdict functions read.
+dcg_check() {
+    CMD="$1"
+    HOOK_CWD="$2"
+    EFF_CWD="$HOOK_CWD"
+
+    # Performance guard: the pure-bash tokenizer walks the input character by
+    # character and bash substring operations are O(n), making the splitter
+    # effectively O(n^2). For very large inputs (e.g. a 1 MB pasted blob) the
+    # parser would exceed the 2-second budget, so fall back to a coarse regex
+    # scan. This trades fine-grained sub-command analysis for a hard latency
+    # bound: coarse_scan denies the deny-tier shapes and asks on any keyword of
+    # an ask arm, so a long command cannot hide one of them at its end (#971).
+    DCG_TOKENIZER_MAX_BYTES="${DCG_TOKENIZER_MAX_BYTES:-16384}"
+    if [ "${#CMD}" -gt "$DCG_TOKENIZER_MAX_BYTES" ]; then
+        COARSE_TEXT=$(coarse_prepare "$CMD") || COARSE_TEXT="$CMD"
+        [ -n "$COARSE_TEXT" ] || COARSE_TEXT="$CMD"
+        # A recursive rm is left to coarse_scan, which knows the deny tier (#1027).
+        if coarse_has "$COARSE_TEXT" 'chmod\s+(0?777|a\+rwx|[246][0-9][0-9][0-9])'; then
+            deny_response "Dangerous permission change (777/a+rwx) blocked for security"
+        fi
+        # A wrapper may stand in front of the receiver (#991), and a subshell or a
+        # group around it (#1034).
+        if coarse_has "$COARSE_TEXT" '(curl|wget)\s.*\|\s*([({]\s*)*((sudo|doas|env|exec|nohup|command|time)\s+(-\S+\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*)?("?\$\{?(SHELL|BASH)\}?"?|(\S*/)?(sh|bash|zsh|dash|python[23]?|perl|ruby|node))([[:space:];&|)]|$)'; then
+            deny_response "Remote script execution via pipe blocked for security"
+        fi
+        coarse_scan
+        allow_with_context "Coarse-scan allow (input exceeds tokenizer budget of ${DCG_TOKENIZER_MAX_BYTES} bytes)"
+    fi
+
+    RC=0
+    REASON=$(inspect_command "$CMD") || RC=$?
+    case "$RC" in
+        0) allow_response ;;
+        2) ask_response "$REASON" ;;
+        *) deny_response "${REASON:-dangerous-command-guard: inspection failed (fail-closed)}" ;;
+    esac
+}
+
+# CLI: run directly, not sourced. A block or an ask always carries a reason on
+# stderr: on Codex an exit code 2 with empty stderr does not block
+# (docs/design/tool-neutral-layout.md, Run Results). An end without a verdict
+# (a missing argument, an error under set -e) becomes a block with a reason.
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+    set -euo pipefail
+    GUARD_VERDICT_GIVEN=0
+    dcg_cli_verdict() {
+        GUARD_VERDICT_GIVEN=1
+        case "$1" in
+            0) [ -z "${2:-}" ] || printf '%s\n' "$2" ;;
+            3) printf '%s\n' "${2:-dangerous-command-guard: asks without a reason}" >&2 ;;
+            *) printf '%s\n' "${2:-dangerous-command-guard: blocked without a reason (fail-closed)}" >&2 ;;
+        esac
+        exit "$1"
+    }
+    deny_response() { dcg_cli_verdict 2 "${1:-}"; }
+    ask_response() { dcg_cli_verdict 3 "${1:-}"; }
+    allow_response() { dcg_cli_verdict 0 ""; }
+    allow_with_context() { dcg_cli_verdict 0 "${1:-}"; }
+    dcg_cli_exit() {
+        local rc=$?
+        [ "$GUARD_VERDICT_GIVEN" = 1 ] && exit "$rc"
+        printf '%s\n' "dangerous-command-guard: the guard ended without a verdict (exit $rc), blocking (fail-closed)" >&2
+        exit 2
+    }
+    trap dcg_cli_exit EXIT
+    if [ "$#" -lt 1 ]; then
+        deny_response "usage: dangerous-command-guard.sh <command> [<cwd>]; no command given, blocking (fail-closed)"
+    fi
+    # Without the tokenizer the rules cannot split the command; the source
+    # above failed without stopping (set -e comes after it), so stop here.
+    if ! command -v tokenize_argv > /dev/null 2>&1; then
+        deny_response "dangerous-command-guard: lib/tokenize-shell.sh not found beside the guard or in ../lib, blocking (fail-closed)"
+    fi
+    dcg_check "$1" "${2:-$PWD}"
+fi

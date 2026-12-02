@@ -508,7 +508,7 @@ Write-Host ""
 Write-Host "[case 14: sync.ps1 (no flag) aborts when spec_lint detects violations]"
 $Sandbox = Join-Path $Work 'sync-abort-sandbox'
 $SandboxScripts = Join-Path $Sandbox 'scripts'
-$SandboxLib     = Join-Path $Sandbox 'global' 'hooks' 'lib'
+$SandboxLib     = Join-Path $Sandbox 'adapters' 'claude' 'hooks' 'lib'
 New-Item -ItemType Directory -Path $SandboxScripts -Force | Out-Null
 New-Item -ItemType Directory -Path $SandboxLib     -Force | Out-Null
 @'

@@ -4,6 +4,8 @@ What gets blocked, by which layer, and how to unblock it. Read in five minutes. 
 
 Since #964 the Claude Code hooks guard destructive operations only: they **deny** an operation that is irreversible and reaches beyond the working tree or shared state, **ask** before one that is irreversible but local or that rewrites or deletes a shared ref, and **allow** everything recoverable. Policy rules (commit format, content language, attribution, branch naming, read-before-edit) are instructions in `global/CLAUDE.md` and `global/commit-settings.md`, or native controls; see the [Hook Policy](HOOKS.md#hook-policy) section of HOOKS.md.
 
+The four command guards (`dangerous-command-guard`, `merge-gate-guard`, and on Windows `bash-sensitive-read-guard` and `shell-env-secret-guard`) keep their rules in a core guard in `core/guards/`, which takes a command string and returns allow, block or ask with a reason. The Claude Code hook of the same name in `adapters/claude/hooks/` reads the hook payload, runs the core guard in its own process and answers in Claude Code's JSON (#1077). The table below names the guard; the decision is the same through either file.
+
 ## At-a-glance
 
 | When you do this | Hook / Layer | What happens | How to fix |
@@ -74,7 +76,7 @@ These run on GitHub Actions and gate the PR independently of the local hooks abo
 
 | Workflow | What it checks | Blocking? |
 |----------|----------------|-----------|
-| `validate-hooks.yml` | `tests/hooks/test-runner.sh`, shellcheck on `global/hooks/*.sh` | Yes — fails the PR |
+| `validate-hooks.yml` | `tests/hooks/test-runner.sh`, shellcheck on `adapters/claude/hooks/*.sh` and `core/guards/*.sh` | Yes — fails the PR |
 | `validate-hooks-doc.yml` | `HOOKS.md` matches `bash scripts/gen-hooks-md.sh --check` | Yes — fails the PR if hook headers and HOOKS.md drift |
 | `validate-pr-target.yml` | Auto-closes PRs targeting `main` from non-`develop` branches | Yes — server-side close |
 | `validate-skills.yml` | SKILL.md schema and frontmatter | Yes |
@@ -86,6 +88,7 @@ These run on GitHub Actions and gate the PR independently of the local hooks abo
 - **Fail-closed**: `dangerous-command-guard` (unparseable input, or a `bash -c` / `eval` payload it cannot inspect), `pre-push`, and on Windows `bash-sensitive-read-guard` and `shell-env-secret-guard`.
 - **Fail-open** (gate is best-effort; transient tooling failures should not block legit work): `merge-gate-guard` (on `gh` errors), `memory-write-guard` (on its own internal failure, #521).
 - **Non-blocking** (informational / lifecycle): `prune-permission-rules`, `memory-integrity-check`, `memory-access-logger`.
+- **Core guard missing** (an install without `~/.claude/hooks/guards/`): the Claude Code entry of `dangerous-command-guard`, `bash-sensitive-read-guard` and `shell-env-secret-guard` denies; the entry of `merge-gate-guard` allows and tells the model the CI gate did not run, as on a `gh` error.
 
 ## Bypass
 

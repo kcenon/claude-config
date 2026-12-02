@@ -15,7 +15,7 @@
 
 cd "$(dirname "$0")/../.." || exit 1
 
-HOOK="global/hooks/bash-guard-dispatcher.sh"
+HOOK="adapters/claude/hooks/bash-guard-dispatcher.sh"
 CORPUS="tests/hooks/fixtures/dcg-corpus"
 PASS=0
 FAIL=0
@@ -258,7 +258,7 @@ echo "[Sourced by a shell that is not bash, the stage hands over to bash (#1054)
 # the guards, which are further bash processes, start as they do in a hook.
 SH_HOME="$TEST_LOG_DIR/home"
 mkdir -p "$SH_HOME/.claude"
-ln -s "$PWD/global/hooks" "$SH_HOME/.claude/hooks"
+ln -s "$PWD/adapters/claude/hooks" "$SH_HOME/.claude/hooks"
 SH_ENV="$TEST_LOG_DIR/no-pwsh.bash"
 printf '%s\n' 'unset BASH_ENV' 'OSTYPE=linux-gnu' 'command() { return 1; }' > "$SH_ENV"
 sh_case() {   # <shell> <expected> <command>

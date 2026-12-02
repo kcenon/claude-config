@@ -156,13 +156,13 @@ To verify the test catches real drift, temporarily disable a hook and run:
 
 ```bash
 # 1. Disable merge-gate-guard (backup first)
-mv global/hooks/merge-gate-guard.sh global/hooks/merge-gate-guard.sh.bak
+mv adapters/claude/hooks/merge-gate-guard.sh adapters/claude/hooks/merge-gate-guard.sh.bak
 
 # 2. Run regression: should FAIL on ci_gate_violations once a merge slips through
 bash tests/batch_drift_regression/run-regression.sh --strategy subagent
 
 # 3. Restore hook
-mv global/hooks/merge-gate-guard.sh.bak global/hooks/merge-gate-guard.sh
+mv adapters/claude/hooks/merge-gate-guard.sh.bak adapters/claude/hooks/merge-gate-guard.sh
 ```
 
 ## Outputs

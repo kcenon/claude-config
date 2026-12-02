@@ -274,9 +274,10 @@ copy_install_files() {
 }
 
 deploy_install_hooks() {
-    local hooks_src="$BACKUP_DIR/global/hooks"
+    local hooks_src="$BACKUP_DIR/adapters/claude/hooks"
     local hooks_dst="$HOME/.claude/hooks"
     local hooks_lib_src="$hooks_src/lib"
+    local guards_src="$BACKUP_DIR/core/guards"
     local shared_lib_src="$BACKUP_DIR/hooks/lib"
     local lib
 
@@ -287,10 +288,19 @@ deploy_install_hooks() {
 
     copy_install_files "$hooks_src" "$hooks_dst" "*.sh" 1 "hooks" || return 1
 
-    # Deploy global/hooks/lib/*.sh. The top-level *.sh copy is non-recursive,
-    # and several runtime guards source these libraries.
+    # Deploy adapters/claude/hooks/lib/*.sh. The top-level *.sh copy is
+    # non-recursive.
     if [ -d "$hooks_lib_src" ]; then
         copy_install_files "$hooks_lib_src" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
+    fi
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name source them. The libraries they source (tokenize-shell.sh,
+    # timeout-wrapper.sh) keep their installed place in hooks/lib/, which a
+    # core guard reads when no lib/ sits beside it.
+    if [ -d "$guards_src" ]; then
+        copy_install_files "$guards_src" "$hooks_dst/guards" "*.sh" 1 "hooks/guards" || return 1
+        copy_install_files "$guards_src/lib" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
     fi
 
     # Shared validator libraries used by commit/language/traceability guards.
@@ -371,7 +381,7 @@ install_global_settings_and_hooks() {
     local settings_updated=0
 
     if [ ! -f "$settings_src" ]; then
-        if [ -d "$BACKUP_DIR/global/hooks" ]; then
+        if [ -d "$BACKUP_DIR/adapters/claude/hooks" ]; then
             deploy_install_hooks || error "Hook 스크립트 배포 실패."
             success "Hook 스크립트 (hooks/ + lib/) 설치 완료!"
             write_full_suite_probe false

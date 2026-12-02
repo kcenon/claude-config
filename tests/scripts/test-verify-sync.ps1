@@ -70,9 +70,14 @@ try {
         Remove-MemoryHooksUnlessSynced -SettingsPath (Join-Path $claude 'settings.json') -ClaudeDir $claude | Out-Null
     }
     Copy-Tree -From (Join-Path $repoRoot 'global' 'skills') -To (Join-Path $claude 'skills')
-    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'global' 'hooks') -File |
+    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'adapters' 'claude' 'hooks') -File |
         Copy-Item -Destination (Join-Path $claude 'hooks')
-    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'global' 'hooks' 'lib') -File |
+    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'adapters' 'claude' 'hooks' 'lib') -File |
+        Copy-Item -Destination (Join-Path $claude 'hooks' 'lib')
+    New-Item -ItemType Directory -Path (Join-Path $claude 'hooks' 'guards') -Force | Out-Null
+    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'core' 'guards') -File |
+        Copy-Item -Destination (Join-Path $claude 'hooks' 'guards')
+    Get-ChildItem -LiteralPath (Join-Path $repoRoot 'core' 'guards' 'lib') -File |
         Copy-Item -Destination (Join-Path $claude 'hooks' 'lib')
     foreach ($lib in @('validate-commit-message.sh', 'validate-language.sh', 'validate-traceability.sh')) {
         Copy-Item -LiteralPath (Join-Path $repoRoot 'hooks' 'lib' $lib) -Destination (Join-Path $claude 'hooks' 'lib' $lib)
@@ -225,9 +230,9 @@ try {
     $hookVictim = if ($IsWindows) {
         'edit-guard-dispatcher.ps1'
     } else {
-        (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'global' 'hooks') -Filter '*.sh' -File | Sort-Object Name | Select-Object -First 1).Name
+        (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'adapters' 'claude' 'hooks') -Filter '*.sh' -File | Sort-Object Name | Select-Object -First 1).Name
     }
-    $libVictim = (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'global' 'hooks' 'lib') -Filter '*.sh' -File | Sort-Object Name | Select-Object -First 1).Name
+    $libVictim = (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'core' 'guards' 'lib') -Filter '*.sh' -File | Sort-Object Name | Select-Object -First 1).Name
     $skillsRoot = Join-Path $repoRoot 'global' 'skills'
     $skillVictim = (Get-ChildItem -LiteralPath $skillsRoot -File -Recurse | Where-Object { $_.Extension -ne '.md' } |
         Sort-Object FullName | Select-Object -First 1).FullName.Substring($skillsRoot.Length + 1) -replace '\\', '/'

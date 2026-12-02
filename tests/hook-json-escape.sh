@@ -39,7 +39,7 @@
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-HOOK="$REPO_ROOT/global/hooks/dangerous-command-guard.sh"
+HOOK="$REPO_ROOT/adapters/claude/hooks/dangerous-command-guard.sh"
 
 if [ ! -f "$HOOK" ]; then
     echo "ERROR: hook not found at $HOOK" >&2

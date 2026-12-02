@@ -1,7 +1,7 @@
 name: Validate HOOKS.md Drift
 
 # Re-runs scripts/gen-hooks-md.sh and fails the PR if HOOKS.md and the
-# filesystem (global/hooks/*.sh comment headers) have drifted. The
+# filesystem (adapters/claude/hooks/*.sh comment headers) have drifted. The
 # generator is idempotent: a second run after the first must produce no
 # diff.
 #
@@ -13,7 +13,8 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - 'global/hooks/**'
+      - 'adapters/claude/hooks/**'
+      - 'core/guards/**'
       - 'HOOKS.md'
       - 'COMPATIBILITY.md'
       - 'scripts/gen-hooks-md.sh'
@@ -42,7 +43,7 @@ jobs:
           fi
 
   parity:
-    # Parity audit per #489: every bash hook in global/hooks/*.sh must have a
+    # Parity audit per #489: every bash hook in adapters/claude/hooks/*.sh must have a
     # PowerShell counterpart of the same basename, and vice versa. Fails the
     # PR if counts diverge so the COMPATIBILITY.md ratio cannot drift silently.
     runs-on: ubuntu-latest
@@ -72,22 +73,22 @@ jobs:
           missing=0
           sh_count=0
           ps_count=0
-          for sh in global/hooks/*.sh; do
+          for sh in adapters/claude/hooks/*.sh; do
             case "$sh" in */*-dispatcher.sh) continue ;; esac
             sh_count=$((sh_count + 1))
             base=$(basename "$sh" .sh)
-            ps="global/hooks/${base}.ps1"
+            ps="adapters/claude/hooks/${base}.ps1"
             if [ ! -f "$ps" ]; then
               echo "MISSING PowerShell counterpart for $sh -> $ps" >&2
               missing=$((missing + 1))
             fi
           done
-          for ps in global/hooks/*.ps1; do
+          for ps in adapters/claude/hooks/*.ps1; do
             case "$ps" in */*-dispatcher.ps1) continue ;; esac
             base=$(basename "$ps" .ps1)
             case " $windows_only " in *" $base "*) continue ;; esac
             ps_count=$((ps_count + 1))
-            sh="global/hooks/${base}.sh"
+            sh="adapters/claude/hooks/${base}.sh"
             if [ ! -f "$sh" ]; then
               echo "MISSING bash counterpart for $ps -> $sh" >&2
               missing=$((missing + 1))
@@ -106,9 +107,9 @@ jobs:
           # same reasons as the audit above: the row states paired-guard
           # parity, and neither a dispatcher nor a Windows-only guard has a
           # bash twin. Keep the names in sync with windows_only above.
-          sh_count=$(find global/hooks -maxdepth 1 -type f -name '*.sh' ! -name '*-dispatcher.sh' | wc -l | tr -d ' ')
-          ps_count=$(find global/hooks -maxdepth 1 -type f -name '*.ps1' ! -name '*-dispatcher.ps1' ! -name 'bash-sensitive-read-guard.ps1' ! -name 'shell-env-secret-guard.ps1' | wc -l | tr -d ' ')
-          expected="| \`global/hooks/*.sh\` | ${sh_count} | ${ps_count} | ${ps_count}/${sh_count} (100%) |"
+          sh_count=$(find adapters/claude/hooks -maxdepth 1 -type f -name '*.sh' ! -name '*-dispatcher.sh' | wc -l | tr -d ' ')
+          ps_count=$(find adapters/claude/hooks -maxdepth 1 -type f -name '*.ps1' ! -name '*-dispatcher.ps1' ! -name 'bash-sensitive-read-guard.ps1' ! -name 'shell-env-secret-guard.ps1' | wc -l | tr -d ' ')
+          expected="| \`adapters/claude/hooks/*.sh\` | ${sh_count} | ${ps_count} | ${ps_count}/${sh_count} (100%) |"
           if ! grep -Fqx "$expected" COMPATIBILITY.md; then
             echo "COMPATIBILITY.md hook parity row is stale." >&2
             echo "Expected row:" >&2
@@ -124,7 +125,7 @@ jobs:
           # the audit, so the catalog and COMPATIBILITY.md cannot disagree.
           sh_count=0
           paired=0
-          for sh in global/hooks/*.sh; do
+          for sh in adapters/claude/hooks/*.sh; do
             case "$sh" in */*-dispatcher.sh) continue ;; esac
             sh_count=$((sh_count + 1))
             if [ -f "${sh%.sh}.ps1" ]; then

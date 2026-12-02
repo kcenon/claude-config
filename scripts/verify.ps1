@@ -17,9 +17,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Import shared module
-$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 if (-not (Test-Path $ModulePath)) {
-    $ModulePath = Join-Path $PSScriptRoot '..' 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+    $ModulePath = Join-Path $PSScriptRoot '..' 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 }
 Import-Module $ModulePath -Force
 
@@ -218,14 +218,15 @@ if (Test-Path -LiteralPath $settingsJson -PathType Leaf) {
     }
 }
 
-# Hook shared library verification (issue #586 regression guard).
+# Core guard library verification (issue #586 regression guard).
 # Catches a backup that ships without the canonical .sh libraries the two
-# installers (install.sh / install.ps1) deploy to ~/.claude/hooks/lib/.
-# dangerous-command-guard sources tokenize-shell.sh and merge-gate-guard
-# sources timeout-wrapper.sh; missing files weaken the Bash-channel guards.
-$hookLibDir = Join-Path $BackupDir 'global' 'hooks' 'lib'
+# installers (install.sh / install.ps1) deploy from core/guards/lib/ to
+# ~/.claude/hooks/lib/ (#1077). The core dangerous-command-guard sources
+# tokenize-shell.sh and the core merge-gate-guard sources timeout-wrapper.sh;
+# missing files weaken the Bash-channel guards.
+$hookLibDir = Join-Path $BackupDir 'core' 'guards' 'lib'
 foreach ($lib in @('tokenize-shell.sh', 'timeout-wrapper.sh')) {
-    Test-FileExists (Join-Path $hookLibDir $lib) "global/hooks/lib/$lib" | Out-Null
+    Test-FileExists (Join-Path $hookLibDir $lib) "core/guards/lib/$lib" | Out-Null
 }
 
 # ── Project settings file verification ───────────────────────
@@ -679,14 +680,23 @@ Test-SyncTree -SourceDir (Join-Path $BackupDir 'global' 'skills') -DestDir (Join
 # .ps1 hooks and also receives .sh/.json for WSL and container parity
 # (install.ps1 Deploy-InstallHooks); POSIX receives .sh only (install.sh
 # deploy_install_hooks). Before #944 only the top-level .sh files were checked.
+# The Claude Code entries come from adapters/claude/hooks/, the core guards
+# they dot-source or source from core/guards/, and the libraries of the core
+# guards from core/guards/lib/ to hooks/lib/ (#1077).
 Write-Host ""
 Write-InfoMessage "글로벌 Hook 스크립트 동기화:"
-$globalHooksDir = Join-Path $BackupDir 'global' 'hooks'
+$globalHooksDir = Join-Path $BackupDir 'adapters' 'claude' 'hooks'
+$coreGuardsDir = Join-Path $BackupDir 'core' 'guards'
 $hookFilters = if ($IsWindows) { @('*.ps1', '*.sh', '*.json') } else { @('*.sh') }
 $hookLibFilters = if ($IsWindows) { @('*.ps1', '*.psm1', '*.sh') } else { @('*.sh') }
+$guardFilters = if ($IsWindows) { @('*.ps1', '*.sh') } else { @('*.sh') }
 Test-SyncTree -SourceDir $globalHooksDir -DestDir (Join-Path $GlobalDst 'hooks') -LabelPrefix 'hooks' -Filters $hookFilters
 Test-SyncTree -SourceDir (Join-Path $globalHooksDir 'lib') -DestDir (Join-Path $GlobalDst 'hooks' 'lib') `
     -LabelPrefix 'hooks/lib' -Filters $hookLibFilters
+Test-SyncTree -SourceDir $coreGuardsDir -DestDir (Join-Path $GlobalDst 'hooks' 'guards') `
+    -LabelPrefix 'hooks/guards' -Filters $guardFilters
+Test-SyncTree -SourceDir (Join-Path $coreGuardsDir 'lib') -DestDir (Join-Path $GlobalDst 'hooks' 'lib') `
+    -LabelPrefix 'hooks/lib' -Filters $guardFilters
 foreach ($lib in @('validate-commit-message.sh', 'validate-language.sh', 'validate-traceability.sh')) {
     $src = Join-Path $BackupDir 'hooks' 'lib' $lib
     if (Test-Path -LiteralPath $src -PathType Leaf) {

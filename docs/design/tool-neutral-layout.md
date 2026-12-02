@@ -67,7 +67,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 |---|---|---|---|---|
 | 1 | #1075 | Record the layout and the tool facts behind it | - | done |
 | 2 | #1076 | Verify those facts by running each tool | #1075 | done; see [Run Results](#run-results) |
-| 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | open |
+| 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | done; see [Guard CLI Contract](#guard-cli-contract) |
 | 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | open |
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | open |
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
@@ -78,6 +78,20 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | last | #1085 | Rename the repository to a tool-neutral name | #1083 | open |
 
 Stages 3 and 4 come first after the groundwork because the guards are where the ports differ most. Stages 5, 6 and 7 do not depend on each other.
+
+### Guard CLI Contract
+
+Stage 3 (#1077) moved the rules of the four command guards to `core/guards/` and left a Claude Code entry of the same name in `adapters/claude/hooks/`, which replaces `global/hooks/`. The installed paths did not change: the entries go to `~/.claude/hooks/`, the core guards to `~/.claude/hooks/guards/`, and the libraries the bash guards source stay in `~/.claude/hooks/lib/`. The Claude entry sources (bash) or dot-sources (PowerShell) its core guard and starts no new process. `~/.agents/guards/` is left to #1083.
+
+A core guard run directly takes the command as its first argument and, for `dangerous-command-guard`, the working directory as an optional second one:
+
+| Exit code | Verdict | Output |
+|---|---|---|
+| 0 | allow | Nothing, or a note for the model on stdout |
+| 2 | block | A non-empty reason on stderr |
+| 3 | ask | A non-empty reason on stderr; only `dangerous-command-guard` asks |
+
+A missing argument, an error, or an end without a verdict exits 2 with a reason, so no path exits 2 with empty stderr. Exit 3 is not a decision to any of the three tools: Claude Code, for one, takes an exit code other than 0 and 2 as a non-blocking error and runs the command. So no tool registers the CLI as its hook directly; an adapter maps 3 to its own ask, and the Codex adapter (#1078) maps it to a block with the reason. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` hold the contract.
 
 ## Design Choices
 

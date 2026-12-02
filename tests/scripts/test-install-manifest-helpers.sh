@@ -312,7 +312,7 @@ merge_eq "windows: other hooks kept" "$(hook_names "$MEM_DIR/windows.json")" \
 # The Windows Edit|Write dispatcher is dropped whole, which is right only while
 # memory-write-guard is the one guard it routes (#964). A new guard there must
 # come with a change to MEMORY_HOOK_COMMANDS.
-routed="$(grep -oE "guards\.Add\(@\{ name = '[A-Za-z-]+'" "$REPO_ROOT/global/hooks/edit-guard-dispatcher.ps1" \
+routed="$(grep -oE "guards\.Add\(@\{ name = '[A-Za-z-]+'" "$REPO_ROOT/adapters/claude/hooks/edit-guard-dispatcher.ps1" \
     | sed -E "s/.*'([A-Za-z-]+)'/\1/" | sort -u | one_line)"
 merge_eq "edit-guard-dispatcher routes only memory-write-guard" "$routed" "memory-write-guard"
 

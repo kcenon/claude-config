@@ -75,7 +75,7 @@ while IFS= read -r cmd; do
     [ -n "$cmd" ] || continue
     script="${cmd%% *}"
     base="${script##*/}"
-    HOOKS+=("$REPO_ROOT/global/hooks/$base")
+    HOOKS+=("$REPO_ROOT/adapters/claude/hooks/$base")
 done < <(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[].command' "$SETTINGS" | tr -d '\r')
 
 if [ "${#HOOKS[@]}" -eq 0 ]; then

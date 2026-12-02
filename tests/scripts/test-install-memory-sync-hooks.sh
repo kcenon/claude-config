@@ -56,7 +56,7 @@ make_fixture() {
         "$fixture/scripts/lib" \
         "$fixture/scripts/launchd" \
         "$fixture/scripts/systemd" \
-        "$fixture/global/hooks/lib" \
+        "$fixture/global" "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" \
         "$fixture/hooks/lib"
 
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
@@ -67,9 +67,9 @@ make_fixture() {
         "$fixture/scripts/systemd/"
 
     printf '%s\n' '{"fixture": "memory-sync"}' > "$fixture/global/settings.json"
-    printf '%s\n' '#!/bin/sh' 'exit 0' > "$fixture/global/hooks/example.sh"
+    printf '%s\n' '#!/bin/sh' 'exit 0' > "$fixture/adapters/claude/hooks/example.sh"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/hooks/lib/$lib"

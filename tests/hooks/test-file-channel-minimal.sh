@@ -95,7 +95,7 @@ hooks_for() {
         while IFS= read -r cmd; do
             [ -n "$cmd" ] || continue
             script="${cmd%% *}"
-            printf '%s\n' "$REPO_ROOT/global/hooks/${script##*/}"
+            printf '%s\n' "$REPO_ROOT/adapters/claude/hooks/${script##*/}"
         done
 }
 

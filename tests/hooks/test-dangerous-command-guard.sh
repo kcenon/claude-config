@@ -2,7 +2,7 @@
 # Test suite for dangerous-command-guard.sh
 # Run: bash tests/hooks/test-dangerous-command-guard.sh
 
-HOOK="global/hooks/dangerous-command-guard.sh"
+HOOK="adapters/claude/hooks/dangerous-command-guard.sh"
 PASS=0
 FAIL=0
 ERRORS=()
@@ -24,7 +24,7 @@ trap 'rm -rf "$TEST_LOG_DIR"' EXIT
 # case this suite expects a deny or an ask for is also put to that stage, in
 # the compact payload Claude Code writes. A rule added here whose word the
 # first stage does not know fails at once, with the command that slipped by.
-BGD_LIB_ONLY=1 . global/hooks/bash-guard-dispatcher.sh
+BGD_LIB_ONLY=1 . adapters/claude/hooks/bash-guard-dispatcher.sh
 FIRST_STAGE_SEEN=0
 FIRST_STAGE_MISSED=0
 first_stage_must_pass() {   # <payload> <shown>

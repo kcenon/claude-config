@@ -8,7 +8,7 @@
 
 set -u
 
-HOOK="global/hooks/memory-access-logger.sh"
+HOOK="adapters/claude/hooks/memory-access-logger.sh"
 PASS=0
 FAIL=0
 ERRORS=()
