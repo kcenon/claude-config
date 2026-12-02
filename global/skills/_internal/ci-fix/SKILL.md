@@ -76,7 +76,7 @@ Follow this deterministic sequence. Stop at the first match.
    ```
 
 5. **Push and monitor**
-   Reuse the `pr-work` CI monitor loop. Budget: 20 minutes total (4 × 5-minute retries).
+   Wait as `pr-work` does: one `gh pr checks --watch --interval 30 --fail-fast` call, never a loop or `sleep`. Budget: 20 minutes total (4 × 5-minute retries).
 
 ## Escalation
 
