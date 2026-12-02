@@ -259,4 +259,19 @@ All branches normalize to GNU-timeout exit semantics (exit 124 on budget exceede
 
 ---
 
+## Codex CLI
+
+The Codex target of the installers (`--codex`, `--codex-only`, `INSTALL_CODEX`; see [docs/guides/CODEX.md](docs/guides/CODEX.md)) was run against **`codex-cli 0.172.0`** on macOS on 2026-12-02: the POSIX entry registered as a session-flag `PreToolUse` hook allowed, blocked and turned an ask into a block as designed. The installed `hooks.json`, the `/hooks` trust step and the Windows entry were not run against Codex.
+
+What the target relies on, read in the `rust-v0.172.0` source:
+
+- Hooks are a stable feature, on by default (`codex features list`).
+- A user `hooks.json` accepts only the top-level keys `description` and `hooks`; a `command` handler takes `command`, `commandWindows`, `timeout`, `async` and `statusMessage`.
+- Codex starts a hook command with the user's shell (`$SHELL -lc`) on POSIX and with `cmd.exe /C` on Windows, and sends `tool_name` `Bash` for every shell tool.
+- Trust is stored as `trusted_hash` under `[hooks.state."<hooks.json path>:pre_tool_use:<group>:<handler>"]` in the user's `config.toml`, and the hash covers the hook definition, not the script it runs.
+
+Codex `0.173.0` changed how a failing hook is handled (`onFailure`); it was not run. A Codex upgrade repeats `tests/cross-tool/run-codex.sh` and the three checks of the guide.
+
+---
+
 *Last updated: 2026-05-29 | claude-config v1.10.0*

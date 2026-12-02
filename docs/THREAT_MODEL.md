@@ -1,7 +1,7 @@
 # Memory Sync — Threat Model
 
-**Version**: 1.0.0
-**Last updated**: 2026-05-01
+**Version**: 1.1.0
+**Last updated**: 2026-12-02
 **Status**: Active
 **Issue**: [#534](https://github.com/kcenon/claude-config/issues/534)
 **Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
@@ -23,6 +23,7 @@
 11. [Threat R7 — GitHub Outage / Repo Loss](#11-threat-r7--github-outage--repo-loss)
 12. [Residual Risks](#12-residual-risks)
 13. [Versioning](#13-versioning)
+- [Appendix A — Command Guards on Codex CLI](#appendix-a--command-guards-on-codex-cli)
 
 ---
 
@@ -581,9 +582,31 @@ recoverability over zero-tolerance enforcement.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0.0 | 2026-05-01 | Initial publication. Covers R1–R7 from epic [#505](https://github.com/kcenon/claude-config/issues/505) risk table; aligns with `MEMORY_SYNC.md` v1.0.0. |
+| 1.1.0 | 2026-12-02 | Appendix A: what the command guards cover on Codex CLI ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
 
 Subsequent versions follow the version-bump rules in
 [`MEMORY_SYNC.md`](./MEMORY_SYNC.md#18-versioning).
+
+---
+
+## Appendix A — Command Guards on Codex CLI
+
+The command guards are outside the scope of Section 1. This appendix records,
+as [#1078](https://github.com/kcenon/claude-config/issues/1078) asks, what they
+cover when the optional Codex target is installed
+([docs/guides/CODEX.md](guides/CODEX.md)).
+
+| Point | On Codex CLI |
+|-------|--------------|
+| What is guarded | Calls of the `Bash` tool only. `apply_patch` and MCP tools pass unguarded, as `Edit` and `Write` are not covered by these guards on Claude Code either. |
+| Which guards | `dangerous-command-guard` and `merge-gate-guard` on POSIX; on Windows also `bash-sensitive-read-guard` and `shell-env-secret-guard`. The rules and reasons are the core guards' own. |
+| Verdict "ask" | Becomes a block whose reason says the user has to run the command: a Codex hook cannot ask, a JSON `ask` lets the command run, and an exit code 2 without a reason does not block (tool-neutral layout, facts X5 and X6). Allowing it instead would let through every command Claude Code stops to ask about. The cost is that such a command, when intended, has to be run by the user outside Codex. |
+| Before trust | **No protection.** Codex runs a user hook only after it is trusted in `/hooks`, and `codex exec` skips an untrusted hook without a message. An installed target that was never trusted guards nothing. |
+| After trust | Codex hashes the hook definition, not the guard scripts (read in the `0.172.0` source, not run). A changed guard script under `~/.codex/hooks/` runs without a new review. Whoever can write there can change what the guard allows; the manifest and `verify --codex` show such a change, Codex does not. |
+| Secret reads (POSIX) | Not covered. On Claude Code the Bash sandbox read-deny covers them and the two read guards are Windows-only (#964); Codex has no counterpart of that deny list, so `cat ~/.ssh/id_ed25519` through Bash is not stopped on macOS or Linux. |
+| Fail policy | Fail-closed: a missing guard, unreadable input or a guard without a verdict blocks with a reason. `merge-gate-guard` keeps its own fail-open on `gh` errors. |
+| Memory hooks | Not registered on Codex. Codex does not read or write `~/.claude/memory-shared/`; a write there from a Codex session would skip Layer 1 (`memory-write-guard`) and meet the pre-commit and sync validators of Layers 2 and 3 first. |
+| Decision log | Not written on Codex. |
 
 ---
 

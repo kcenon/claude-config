@@ -89,6 +89,8 @@ claude plugin install claude-config-lite@kcenon-plugins   # behavioral guardrail
 
 Non-interactive installs, private forks, Git clone, Windows notes, enterprise settings, `CLAUDE.local.md`, and environment variables are covered in the [Installation Guide](docs/guides/INSTALLATION.md).
 
+From a clone, `./scripts/install.sh --codex-only` registers the same command guards for Codex CLI under `~/.codex/` (`--codex` adds them to a Claude Code install); they run once trusted in Codex's `/hooks`. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
+
 ---
 
 ## Documentation
@@ -100,6 +102,7 @@ Non-interactive installs, private forks, Git clone, Windows notes, enterprise se
 | Automatic behavior, rules, skills, agents, MCP, scripts, git hooks | [docs/guides/FEATURES.md](docs/guides/FEATURES.md) |
 | Use cases, FAQ, memory sync | [docs/guides/USE_CASES.md](docs/guides/USE_CASES.md) |
 | Hooks reference | [HOOKS.md](HOOKS.md) |
+| Codex CLI guards: install, trust step, what is not ported | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
 | Prerequisites and compatibility | [PREREQUISITES.md](PREREQUISITES.md), [COMPATIBILITY.md](COMPATIBILITY.md) |
 | Installer internals (manifest, prune, drift) | [docs/install.md](docs/install.md) |
 | Branch model and release workflow | [docs/branching-strategy.md](docs/branching-strategy.md) |

@@ -20,9 +20,22 @@ BACKUP_DIR="$(dirname "$SCRIPT_DIR")"
 # --project-dir <dir>: installed project to compare with project/. When
 # omitted, the current directory is used if it holds a project install
 # manifest and is not this checkout; otherwise the comparison is skipped.
+#
+# --codex: also compare the Codex CLI target (~/.codex, #1078) with the
+# repository. --codex-only: compare only that target, for a machine without a
+# Claude Code install; the checks of the repository and of ~/.claude do not run.
 PROJECT_DIR=""
+VERIFY_CODEX=n
 while [ $# -gt 0 ]; do
     case "$1" in
+        --codex)
+            VERIFY_CODEX=y
+            shift
+            ;;
+        --codex-only)
+            VERIFY_CODEX=only
+            shift
+            ;;
         --project-dir)
             [ $# -ge 2 ] || { echo "--project-dir needs a directory" >&2; exit 2; }
             PROJECT_DIR="$2"
@@ -33,7 +46,7 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h | --help)
-            echo "usage: $0 [--project-dir <dir>]"
+            echo "usage: $0 [--project-dir <dir>] [--codex | --codex-only]"
             exit 0
             ;;
         *)
@@ -161,6 +174,30 @@ validate_import_syntax() {
     fi
     return 0
 }
+
+if [ "$VERIFY_CODEX" != "n" ]; then
+    # shellcheck disable=SC1091
+    . "$BACKUP_DIR/scripts/lib/codex-target.sh"
+fi
+
+# --codex-only: the Codex target alone, with its own summary.
+if [ "$VERIFY_CODEX" = "only" ]; then
+    echo ""
+    echo "======================================================"
+    info "Codex CLI target (source vs $(codex_target_home))"
+    echo "======================================================"
+    echo ""
+    verify_codex_target "$BACKUP_DIR"
+    echo ""
+    echo "  Codex checks: $((CODEX_VERIFY_OK + CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS)), in sync: $CODEX_VERIFY_OK, different: $CODEX_VERIFY_DIFF, missing: $CODEX_VERIFY_MISS"
+    if [ $((CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS)) -gt 0 ]; then
+        echo ""
+        warning "The Codex target differs from the source. Reinstall it: ./scripts/install.sh --codex-only"
+        exit 1
+    fi
+    success "The Codex target matches the source."
+    exit 0
+fi
 
 # 백업 디렉토리 구조 검증
 echo ""
@@ -707,6 +744,17 @@ else
     for d in rules reference skills commands agents; do
         check_sync_tree "$BACKUP_DIR/project/.claude/$d" "$PROJECT_DIR/.claude/$d" "project/.claude/$d" all "*"
     done
+fi
+
+# The Codex CLI target, on request (#1078).
+if [ "$VERIFY_CODEX" = "y" ]; then
+    echo ""
+    info "Codex CLI target 동기화:"
+    verify_codex_target "$BACKUP_DIR"
+    SYNC_TOTAL=$((SYNC_TOTAL + CODEX_VERIFY_OK + CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS))
+    SYNC_OK=$((SYNC_OK + CODEX_VERIFY_OK))
+    SYNC_DIFF=$((SYNC_DIFF + CODEX_VERIFY_DIFF))
+    SYNC_MISS=$((SYNC_MISS + CODEX_VERIFY_MISS))
 fi
 
 # Sync summary

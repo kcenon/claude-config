@@ -1,0 +1,166 @@
+#!/bin/bash
+# test-install-codex.sh
+# The Codex CLI target of scripts/install.sh and scripts/verify.sh (#1078),
+# in a temporary HOME: what it installs and registers, what it leaves alone
+# (~/.claude, config.toml, a hooks.json it did not write), what verify
+# reports, and that a Claude-only install is the same with the target present
+# in the repository.
+#
+# Each case names the defect it catches.
+#
+# Run: bash tests/scripts/test-install-codex.sh
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+ASK_NOTE="the user has to run it in their own terminal"
+
+PASS=0
+FAIL=0
+
+pass() { PASS=$((PASS + 1)); echo "  PASS: $1"; }
+fail() { FAIL=$((FAIL + 1)); echo "  FAIL: $1"; }
+check() { if eval "$2"; then pass "$1"; else fail "$1"; fi; }
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/install-codex.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+OUT="$WORK/out"
+
+# A HOME with a space: the registered command must keep the path one word.
+new_home() {
+    local h="$WORK/$1 home"
+    mkdir -p "$h"
+    printf '%s\n' "$h"
+}
+
+# run_install <home> <args...>
+run_install() {
+    local h="$1"
+    shift
+    env -u CODEX_HOME HOME="$h" USERPROFILE="$h" PATH="$WORK/bin:$PATH" \
+        AGENT_LANGUAGE=english CONTENT_LANGUAGE=english INSTALL_NPM=n CREATE_LOCAL=n \
+        bash "$REPO_ROOT/scripts/install.sh" "$@" < /dev/null > "$OUT" 2>&1
+}
+
+# run_verify <home> <args...>: sets VRC.
+run_verify() {
+    local h="$1"
+    shift
+    VRC=0
+    env -u CODEX_HOME HOME="$h" bash "$REPO_ROOT/scripts/verify.sh" "$@" > "$OUT" 2>&1 || VRC=$?
+}
+
+# tree_digest <dir>: every file below <dir> with its hash, sorted.
+tree_digest() {
+    (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 2> /dev/null \
+        || find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+}
+
+mkdir -p "$WORK/bin"
+printf '#!/bin/sh\necho "claude test"\n' > "$WORK/bin/claude"
+printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/npm"
+chmod +x "$WORK/bin/claude" "$WORK/bin/npm"
+
+echo "=== install.sh --codex-only ==="
+H="$(new_home only)"
+mkdir -p "$H/.codex"
+printf 'model = "keep-me"\n' > "$H/.codex/config.toml"
+cp "$H/.codex/config.toml" "$WORK/config.before"
+
+# Defect: the Codex target fails to install, or touches ~/.claude.
+if run_install "$H" --codex-only; then pass "codex-only install exits 0"; else fail "codex-only install exits 0"; sed 's/^/    /' "$OUT"; fi
+check "codex-only install creates nothing under ~/.claude" "[ ! -e '$H/.claude' ]"
+check "entry, guards and libraries are installed" \
+    "[ -x '$H/.codex/hooks/pre-tool-use.sh' ] && [ -f '$H/.codex/hooks/guards/dangerous-command-guard.sh' ] && [ -f '$H/.codex/hooks/lib/tokenize-shell.sh' ]"
+# Defect: the installer writes the user's config.toml.
+check "config.toml is left byte for byte" "cmp -s '$WORK/config.before' '$H/.codex/config.toml'"
+# Defect: the install notes leave out the trust step, so the guards sit
+# untrusted and codex exec skips them without a message.
+check "install output names the /hooks trust step" "grep -q 'open /hooks' '$OUT'"
+
+# Defect: the registered command does not start the installed entry (a path
+# with a space split in two), so Codex runs a command that fails, not a guard.
+cmd="$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$H/.codex/hooks.json")"
+RC=0
+jq -nc --arg d "$REPO_ROOT" '{tool_name: "Bash", tool_input: {command: "git clean -fd"}, cwd: $d}' \
+    | sh -c "$cmd" > /dev/null 2> "$WORK/err" || RC=$?
+check "the registered command runs the entry, which blocks an ask with the note" \
+    "[ '$RC' = 2 ] && grep -q '$ASK_NOTE' '$WORK/err'"
+check "the registration is a PreToolUse group with the Bash matcher" \
+    "[ \"\$(jq -r '.hooks.PreToolUse[0].matcher' '$H/.codex/hooks.json')\" = Bash ]"
+
+# Defect: verify fails a fresh install for want of trust (CI cannot trust), or
+# says nothing about it.
+run_verify "$H" --codex-only
+check "verify --codex-only passes a fresh install" "[ '$VRC' = 0 ]"
+check "verify reports that no trust record exists" "grep -q 'TRUST: no Codex trust record' '$OUT'"
+
+# Defect: verify claims there is no trust record when config.toml holds one.
+printf '[hooks.state."%s/.codex/hooks.json:pre_tool_use:0:0"]\ntrusted_hash = "x"\n' "$H" >> "$H/.codex/config.toml"
+run_verify "$H" --codex-only
+check "verify does not claim 'no record' when a trust record exists" \
+    "[ '$VRC' = 0 ] && grep -q 'TRUST: not checked' '$OUT' && ! grep -q 'no Codex trust record' '$OUT'"
+cp "$WORK/config.before" "$H/.codex/config.toml"
+
+# Defect: verify passes when an installed guard differs from the repository.
+printf '# local edit\n' >> "$H/.codex/hooks/guards/merge-gate-guard.sh"
+run_verify "$H" --codex-only
+check "verify fails on a changed guard and names it" "[ '$VRC' = 1 ] && grep -q 'DIFF: codex hooks/guards/merge-gate-guard.sh' '$OUT'"
+
+echo ""
+echo "=== hooks.json ownership ==="
+
+# Defect: a reinstall treats the installer's own unedited hooks.json as the
+# user's and stops updating it.
+H2="$(new_home upgrade)"
+run_install "$H2" --codex-only
+printf '{"hooks":{}}\n' > "$H2/.codex/hooks.json"
+# Record the stand-in as the installer's last version, as an older release would.
+python3 - "$H2/.codex/.install-manifest.json" "$(shasum -a 256 "$H2/.codex/hooks.json" 2> /dev/null | cut -d' ' -f1 || sha256sum "$H2/.codex/hooks.json" | cut -d' ' -f1)" << 'PY'
+import json, sys
+p, sha = sys.argv[1], sys.argv[2]
+m = json.load(open(p))
+m["files"]["hooks.json"] = sha
+json.dump(m, open(p, "w"), indent=2, sort_keys=True)
+PY
+run_install "$H2" --codex-only
+check "an unedited hooks.json of an earlier install is updated" \
+    "grep -q 'hooks.json updated' '$OUT' && jq -e '.hooks.PreToolUse' '$H2/.codex/hooks.json' > /dev/null"
+check "the update says to trust the hook again" "grep -q 'trust it again' '$OUT'"
+
+# Defect: the installer overwrites a hooks.json the user wrote.
+H3="$(new_home own)"
+mkdir -p "$H3/.codex"
+printf '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command","command":"my-hook"}]}]}}\n' > "$H3/.codex/hooks.json"
+cp "$H3/.codex/hooks.json" "$WORK/user-hooks.json"
+run_install "$H3" --codex-only
+check "a hooks.json the installer did not write is kept" "cmp -s '$WORK/user-hooks.json' '$H3/.codex/hooks.json'"
+check "the registration is written beside it, with merge steps" \
+    "[ -f '$H3/.codex/hooks.json.claude-config' ] && grep -q 'To merge it' '$OUT'"
+# Defect: verify passes while Codex reads no registration of the guards.
+run_verify "$H3" --codex-only
+check "verify fails while the registration is only beside hooks.json" \
+    "[ '$VRC' = 1 ] && grep -q 'not registered in hooks.json' '$OUT'"
+
+echo ""
+echo "=== Claude-only install ==="
+
+# Defect: the Codex target is on by default, or its presence changes what a
+# Claude-only install writes under ~/.claude.
+HA="$(new_home claude-a)"
+HB="$(new_home claude-b)"
+run_install "$HA" --type 1 --yes || { fail "Claude-only install exits 0"; sed 's/^/    /' "$OUT"; }
+check "a Claude-only install creates no ~/.codex" "[ ! -e '$HA/.codex' ]"
+run_verify "$HA"
+check "verify without --codex has no Codex section" "! grep -qE 'Codex CLI target|codex hooks' '$OUT'"
+run_install "$HB" --type 1 --yes --codex || { fail "Claude + Codex install exits 0"; sed 's/^/    /' "$OUT"; }
+check "--codex adds the Codex target" "[ -f '$HB/.codex/hooks.json' ]"
+check "--codex leaves the ~/.claude tree byte for byte as a Claude-only install" \
+    "[ \"\$(tree_digest '$HA/.claude')\" = \"\$(tree_digest '$HB/.claude')\" ]"
+run_verify "$HB" --codex
+check "verify --codex counts the Codex checks into the sync summary" "grep -q 'SYNC: codex hooks.json' '$OUT'"
+
+echo ""
+echo "=== Results: $PASS passed, $FAIL failed ==="
+[ "$FAIL" -eq 0 ]

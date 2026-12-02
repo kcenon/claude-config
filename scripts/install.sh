@@ -11,6 +11,8 @@
 #   scripts/install.sh --type 3               # pre-select install type (1-5)
 #   scripts/install.sh --type 1 --yes         # combined
 #   scripts/install.sh --uninstall-memory-sync
+#   scripts/install.sh --codex                # also install the Codex CLI guards
+#   scripts/install.sh --codex-only           # only the Codex CLI guards (~/.codex)
 #
 # Non-interactive environment overrides (combined with or without --yes):
 #   INSTALL_TYPE        1-5   install type selection
@@ -18,6 +20,7 @@
 #   CONTENT_LANGUAGE    english | exclusive_bilingual | korean_plus_english | any
 #   PROJECT_DIR         absolute path to project directory
 #   INSTALL_NPM         y | n  (install ccstatusline / claude-limitline)
+#   INSTALL_CODEX       y | only | n  (Codex CLI guards; see docs/guides/CODEX.md)
 #
 # When --yes is given, prompts not covered by env vars fall back to the same
 # defaults that the interactive prompts show (INSTALL_TYPE=3, AGENT_LANGUAGE
@@ -46,8 +49,15 @@ for _arg in "$@"; do
         --uninstall-memory-sync)
             # handled later in the script; pass through
             ;;
+        --codex)
+            # The Codex target is off unless asked for (#1078).
+            INSTALL_CODEX=y
+            ;;
+        --codex-only)
+            INSTALL_CODEX=only
+            ;;
         -h|--help)
-            sed -n '3,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -779,6 +789,29 @@ if _check_uninstall "$@"; then
 fi
 unset -f _check_uninstall
 
+# Codex CLI target (#1078), off unless asked for. --codex-only installs it
+# alone and ends here: nothing under ~/.claude is read or written, and the
+# Claude Code CLI check and the language prompts do not run.
+INSTALL_CODEX="${INSTALL_CODEX:-n}"
+case "$INSTALL_CODEX" in
+    y|only|n) ;;
+    *) error "INSTALL_CODEX must be y, only or n, not '$INSTALL_CODEX'" ;;
+esac
+if [ "$INSTALL_CODEX" != "n" ]; then
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/codex-target.sh"
+fi
+if [ "$INSTALL_CODEX" = "only" ]; then
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/install-manifest.sh"
+    echo ""
+    info "Installing the Codex CLI guards only ($(codex_target_home))"
+    install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
+    echo ""
+    success "Codex target installed. Check it with: ./scripts/verify.sh --codex-only"
+    exit 0
+fi
+
 # 의존성 확인
 check_dependencies
 ensure_claude_cli
@@ -1249,6 +1282,19 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     echo "  - CLAUDE.md: 프로젝트 개요 수정"
     echo "  - .claude/rules/: 프로젝트별 코딩 표준 조정"
     echo "  - CLAUDE.local.md: 개인 환경 설정 (커밋 제외)"
+fi
+
+# Codex CLI target (#1078), when --codex or INSTALL_CODEX=y asked for it.
+if [ "$INSTALL_CODEX" = "y" ]; then
+    echo ""
+    echo "======================================================"
+    info "Codex CLI guards ($(codex_target_home))"
+    echo "======================================================"
+    if ! type manifest_copy_file >/dev/null 2>&1; then
+        # shellcheck disable=SC1091
+        source "$BACKUP_DIR/scripts/install-manifest.sh"
+    fi
+    install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
 fi
 
 # 설치 완료 요약

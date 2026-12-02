@@ -1,0 +1,115 @@
+# Codex CLI Guards
+
+The installers can register the command guards of `core/guards/` for [Codex CLI](https://learn.chatgpt.com/docs/hooks) as well as for Claude Code. This is the first part of [#1078](https://github.com/kcenon/claude-config/issues/1078), stage 4 of the [tool-neutral layout](../design/tool-neutral-layout.md). The target is off unless asked for, and a Claude Code install does not change when it is off.
+
+## What Is Installed
+
+Everything goes under `$CODEX_HOME`, which is `~/.codex` unless set. Nothing under `~/.claude` or `.claude` is read or written.
+
+| Path | From | What it is |
+|---|---|---|
+| `hooks/pre-tool-use.sh` (POSIX) | `adapters/codex/hooks/` | The Codex `PreToolUse` entry |
+| `hooks/pre-tool-use.ps1` (Windows) | `adapters/codex/hooks/` | The same entry for PowerShell |
+| `hooks/guards/` | `core/guards/` | The core guards: the `.sh` ones on POSIX, the `.ps1` ones on Windows |
+| `hooks/lib/` (POSIX) | `core/guards/lib/` | `tokenize-shell.sh` and `timeout-wrapper.sh`, which the bash guards source |
+| `hooks.json` | generated | The registration: one `PreToolUse` group with the matcher `Bash` that runs the entry, timeout 30 s |
+| `.install-manifest.json` | generated | SHA-256 of each installed file, so a reinstall can tell a local edit from its own copy |
+
+`config.toml` is never written. `~/.agents/` is not created; the shared tree is the work of #1083.
+
+## Turning It On
+
+```bash
+# POSIX: the Codex guards only; ~/.claude is not touched
+./scripts/install.sh --codex-only
+./scripts/verify.sh --codex-only
+
+# POSIX: a Claude Code install and the Codex guards in one run
+./scripts/install.sh --type 1 --codex
+./scripts/verify.sh --codex
+```
+
+```powershell
+# Windows
+$env:INSTALL_CODEX = 'only'   # or 'y' to add it to the chosen install type
+./scripts/install.ps1
+./scripts/verify.ps1 -CodexOnly   # or -Codex beside the Claude Code checks
+```
+
+`INSTALL_CODEX=y|only|n` works for `install.sh` too. The POSIX entry reads the hook input with `jq`; `install.sh` stops before writing anything when `jq` is missing, because the entry blocks every Bash call without it.
+
+## Registration
+
+Codex reads a hook from `hooks.json` or from the `[hooks]` table of `config.toml` in the same layer (fact X4). The installer writes `hooks.json`:
+
+- `config.toml` holds the user's own settings, and the installer does not overwrite it. A `[hooks]` table there would mean editing that file.
+- A separate file can be owned by the installer: its hash is in the manifest, so a reinstall knows whether the file on disk is the one it wrote.
+
+`hooks.json` is replaced only when it is byte for byte the file the last install wrote. A `hooks.json` the user wrote, or one edited after the install, is kept, and the registration goes to `hooks.json.claude-config` beside it. To use it, copy its `PreToolUse` group into the `hooks` object of `hooks.json`, or register the same command under `[hooks.PreToolUse]` in `config.toml`. Until then `verify` reports the registration as a difference, because Codex does not read the file beside it.
+
+## Trusting the Hook
+
+Codex runs a hook from the user layer only after the user has trusted it (fact X11), and `codex exec` skips an untrusted hook without a message (Run Results, check 8). Installed guards protect nothing until this step:
+
+1. Start `codex` in a terminal.
+2. Open `/hooks`.
+3. Trust the `PreToolUse` hook of `~/.codex/hooks.json`.
+
+What the trust covers, read in the source of `rust-v0.172.0` (`codex-rs/hooks/src/engine/discovery.rs`, `codex-rs/tui/src/hooks_rpc.rs`) and not run, because trust is given only in the interactive browser:
+
+- The `/hooks` browser writes `trusted_hash` under `[hooks.state."<path of hooks.json>:pre_tool_use:<group>:<handler>"]` in the user's `config.toml`.
+- The hash is taken over the hook definition: the event, the matcher and the handler with its command and timeout. It does not cover the script the command runs.
+- So a reinstall that changes `hooks.json` (another path, another timeout) needs the hook trusted again; until then Codex lists it as modified and does not run it. A reinstall that changes only a guard script keeps the trust, and Codex runs the new script without asking. The installer says which of the two happened.
+
+`verify` cannot tell whether the hook is trusted now. It reads `config.toml` and reports one of two things, and never counts either as a failure:
+
+- `TRUST: no Codex trust record ...`: no `hooks.json` `PreToolUse` hook has ever been trusted, so the guards are not running.
+- `TRUST: not checked ...`: a record exists, but whether it matches the current definition would need Codex's own hash of it, which `verify` does not compute. Check `/hooks`: the hook must show as trusted, not as new or modified.
+
+A launcher that adds `--dangerously-bypass-hook-trust` runs the hook without trust; `verify` cannot see that either.
+
+## How a Verdict Reaches Codex
+
+Codex blocks a tool call on exit code 2 with a reason on stderr, does not block on exit code 2 with empty stderr (fact X5), and runs the command when a hook answers with a JSON decision of `ask` (fact X6). The entry therefore answers with exit codes only:
+
+| Core guard verdict | Entry answer |
+|---|---|
+| allow | exit 0, no output; a note that comes with it is dropped |
+| block | exit 2, the guard's reason on stderr |
+| ask | exit 2, the guard's reason and the line "A Codex hook cannot ask for approval, so this command was blocked. If it is intended, the user has to run it in their own terminal." |
+| no guard file, unreadable input, a Bash call without `tool_input.command`, a guard that ends without a verdict, no `jq` (POSIX) | exit 2 with a reason |
+| a tool call that is not `Bash` (`apply_patch`, an MCP tool) | exit 0 |
+
+With several verdicts a block wins over an ask. The guards run are those Claude Code registers on the same platform: `dangerous-command-guard` on every Bash call and `merge-gate-guard` when the command names `merge` (POSIX) or `gh` (Windows); on Windows also `bash-sensitive-read-guard` and `shell-env-secret-guard`. The rules and reasons are those of the core guards; see [HOOKS.md](../../HOOKS.md#core-guards). No decision log is written.
+
+What Codex shows the model, from a run with `codex-cli 0.172.0` on 2026-12-02: `Command blocked by PreToolUse hook: <reason>. Command: <command>`.
+
+## Checked With Codex
+
+The entry was registered as a session-flag hook (`-c hooks.PreToolUse=[...]` with `--dangerously-bypass-hook-trust`, as `tests/cross-tool/run-codex.sh` does) and `codex exec` was asked to run one command in a temporary git project. `codex-cli 0.172.0`, macOS, 2026-12-02:
+
+| Command | Verdict | Result |
+|---|---|---|
+| `touch <project>/marker` | allow | Ran; the marker was created |
+| `touch <project>/marker; git push origin main` | block | Did not run; the model received `Command blocked by PreToolUse hook: Direct push to protected branch 'main' is blocked by branching policy. ...` |
+| `touch <project>/marker; git stash clear` | ask | Did not run; the tool error held the guard's reason and the line about the user's own run |
+
+The installed `hooks.json`, the trust step and Windows were not run against Codex. CI runs the entry, the installers and `verify` without Codex: `tests/hooks/test-codex-hook.{sh,ps1}` and `tests/scripts/test-install-codex.{sh,ps1}`.
+
+## Not Ported Yet
+
+The hand-made Codex port that this target replaces is not in the repository yet. Until it is, these parts of #1078 stay open:
+
+- The comparison of the port's six guards with the core guards, and a decision on each rule the core lacks.
+- The port's tests (`tests/hooks/test-guards.*`, `tests/config/validate_toml.py`, its `sonar-fix` fixtures).
+- The port's `config.toml` templates (POSIX and Windows) and `rules/default.rules`.
+
+Not part of #1078 at all: the global instructions in `~/.codex/AGENTS.md` (#1079), the shared skills (#1080), and the agent definitions (#1081). The six roles the port marks read-only are not read-only on Codex: `sandbox_mode` in an agent file does not override the parent session (Run Results, check 5).
+
+## Coverage on Codex
+
+See [THREAT_MODEL.md](../THREAT_MODEL.md) for what the guards cover on Codex. In short: the guards see only Bash calls; on POSIX there is no counterpart of the Claude Code sandbox read-deny, so a read of a secret file through Bash is not stopped; and nothing is guarded before the trust step.
+
+## Removing It
+
+Delete the files listed in `~/.codex/.install-manifest.json`, the manifest itself, and the `PreToolUse` group from `hooks.json` (or the whole file if the installer wrote it).

@@ -86,6 +86,8 @@ Select installation type:
 Selection (1-4) [default: 1]: 1
 ```
 
+**Codex CLI (optional):** `./scripts/install.sh --codex-only` (Windows: `$env:INSTALL_CODEX = 'only'` before `.\scripts\install.ps1`) registers the command guards for Codex under `~/.codex/`. Trust the hook once in Codex's `/hooks`, or the guards do not run. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
+
 ### Step 3: Verify Git Identity (30 seconds)
 
 Installers auto-fill `~/.claude/git-identity.md` from `git config --global user.name` and `git config --global user.email` when both values exist. Check the installed values:
