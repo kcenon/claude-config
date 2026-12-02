@@ -172,16 +172,26 @@ paths:
 
 ### Agent 설정
 
-Agents는 YAML frontmatter로 동작을 정의합니다:
+역할은 `core/agents/<name>.md`에 한 번만 쓰고, 각 도구가 읽는 파일은 그 역할에서 생성합니다(#1081). 생성 파일이 아니라 역할을 고치세요:
+
+| 파일 | 내용 | 직접 고침 |
+|------|------|-----------|
+| `core/agents/<name>.md` | `name`, `description`, `writes`(`true` 또는 `false`)와 지침 | 예 |
+| `adapters/claude/agents/<name>.yaml` | `description` 뒤에 오는 Claude Code frontmatter: `model`, `tools`, `maxTurns` 등 | 예 |
+| `project/.claude/agents/<name>.md` | Claude Code 서브에이전트 | 아니요, 생성됨 |
+| `adapters/codex/agents/<name>.toml` | Codex 사용자 정의 에이전트: `name`, `description`, `developer_instructions` | 아니요, 생성됨 |
 
 ```yaml
 ---
 name: agent-name
 description: 에이전트의 역할
-model: sonnet
-tools: Read, Edit
+writes: false
 ---
+
+# 에이전트 지침
 ```
+
+고친 뒤 `python3 tools/gen_agents.py`를 실행하세요. CI는 `python3 tools/gen_agents.py --check`를 실행하며, 생성 파일이 스크립트 출력과 다르면 실패합니다. `writes: false`인 역할은 Claude Code `tools`에 `Write`, `Edit`, `NotebookEdit`를 넣을 수 없습니다. Codex에서는 이 제한이 강제되지 않습니다. [CODEX.md](CODEX.md#agent-roles)를 참조하세요.
 
 ## Agent Teams
 

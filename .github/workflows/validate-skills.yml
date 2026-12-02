@@ -36,6 +36,11 @@ on:
       - 'tests/scripts/test-ci-wait-guidance.sh'
       - 'plugin/agents/**'
       - 'project/.claude/agents/**'
+      - 'core/agents/**'
+      - 'adapters/claude/agents/**'
+      - 'adapters/codex/agents/**'
+      - 'tools/gen_agents.py'
+      - 'tests/scripts/test_gen_agents.py'
       - 'scripts/spec_lint.sh'
       - 'scripts/spec_lint.ps1'
       - 'scripts/spec_lint.py'
@@ -144,6 +149,19 @@ jobs:
 
       - name: Run agent drift guard test suite
         run: bash tests/scripts/test-check-agents.sh
+
+      - name: Check generated agent definitions match their role files (#1081)
+        # project/.claude/agents/*.md and adapters/codex/agents/*.toml are
+        # written by tools/gen_agents.py from core/agents/ and
+        # adapters/claude/agents/; a hand edit or a missed regeneration fails.
+        run: python3 tools/gen_agents.py --check
+
+      - name: Run agent generator test suite
+        # The Codex cases parse the TOML with tomllib; fail instead of
+        # skipping them if the runner's Python lacks it.
+        env:
+          GEN_AGENTS_REQUIRE_TOML: '1'
+        run: python3 tests/scripts/test_gen_agents.py
 
       - name: Check VERSION_MAP consumers match declared values
         run: ./scripts/check_versions.sh

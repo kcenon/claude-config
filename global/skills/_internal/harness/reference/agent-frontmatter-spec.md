@@ -2,6 +2,8 @@
 
 Complete reference for all YAML frontmatter fields available in `.claude/agents/{name}.md` files. This supplements the minimal structure shown in `agent-design-patterns.md` with the full specification.
 
+In the claude-config repository, the bundled agents in `project/.claude/agents/` are generated and must not be edited there. A role is written once in `core/agents/{name}.md` (`name`, `description`, `writes`, instructions), and the fields in this document go in `adapters/claude/agents/{name}.yaml`; `python3 tools/gen_agents.py` writes the Claude Code file and the Codex TOML from the two. See `docs/CUSTOM_EXTENSIONS.md`, "Agent Role Source".
+
 ---
 
 ## Table of Contents

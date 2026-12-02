@@ -171,16 +171,26 @@ Specialized agents in `.claude/agents/` provide focused assistance for specific 
 
 ### Agent Configuration
 
-Agents use YAML frontmatter to define behavior:
+Each role is written once, in `core/agents/<name>.md`, and the files each tool reads are generated from it (#1081). Edit the role, never a generated file:
+
+| File | Holds | Edited by hand |
+|------|-------|----------------|
+| `core/agents/<name>.md` | `name`, `description`, `writes` (`true` or `false`) and the instructions | yes |
+| `adapters/claude/agents/<name>.yaml` | The Claude Code frontmatter after `description`: `model`, `tools`, `maxTurns` and the rest | yes |
+| `project/.claude/agents/<name>.md` | The Claude Code subagent | no, generated |
+| `adapters/codex/agents/<name>.toml` | The Codex custom agent: `name`, `description`, `developer_instructions` | no, generated |
 
 ```yaml
 ---
 name: agent-name
 description: What the agent does
-model: sonnet
-tools: Read, Edit
+writes: false
 ---
+
+# Agent instructions
 ```
+
+After an edit, run `python3 tools/gen_agents.py`. CI runs `python3 tools/gen_agents.py --check`, which fails when a generated file differs from what the script writes. A role with `writes: false` may not list `Write`, `Edit` or `NotebookEdit` in its Claude Code `tools`; Codex does not enforce it, see [CODEX.md](CODEX.md#agent-roles).
 
 ## Agent Teams
 

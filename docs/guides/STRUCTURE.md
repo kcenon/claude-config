@@ -16,6 +16,7 @@ claude_config_backup/
 │       └── compliance.md       # Compliance rules template
 │
 ├── core/                        # Tool-neutral source (epic #1074)
+│   ├── agents/                 # One role file per agent: name, description, writes, instructions (#1081)
 │   └── guards/                 # Command guards: a command string in, allow/block/ask + reason out (#1077)
 │       ├── dangerous-command-guard.sh/.ps1
 │       ├── merge-gate-guard.sh/.ps1
@@ -26,11 +27,18 @@ claude_config_backup/
 │           └── tokenize-shell.sh
 │
 ├── adapters/                    # One adapter per tool (epic #1074)
-│   └── claude/
-│       └── hooks/              # Claude Code hooks, installed to ~/.claude/hooks/ — authoritative catalog: HOOKS.md
-│           ├── *.sh/.ps1      # Entries: read the payload, run the core guard, answer in Claude Code JSON
-│           └── lib/
-│               └── CommonHelpers.psm1  # PowerShell shared module
+│   ├── claude/
+│   │   ├── agents/             # Claude Code settings per role (model, tools, ...), read by tools/gen_agents.py
+│   │   └── hooks/              # Claude Code hooks, installed to ~/.claude/hooks/ — authoritative catalog: HOOKS.md
+│   │       ├── *.sh/.ps1      # Entries: read the payload, run the core guard, answer in Claude Code JSON
+│   │       └── lib/
+│   │           └── CommonHelpers.psm1  # PowerShell shared module
+│   └── codex/
+│       ├── agents/             # Generated Codex agent files (<name>.toml); do not edit
+│       └── hooks/              # Codex entry for the core guards (#1078); see docs/guides/CODEX.md
+│
+├── tools/                       # Build scripts (epic #1074)
+│   └── gen_agents.py           # Writes project/.claude/agents/ and adapters/codex/agents/ from core/agents/
 │
 ├── global/                      # Global settings backup (~/.claude/)
 │   ├── CLAUDE.md               # Main configuration file
@@ -111,7 +119,7 @@ claude_config_backup/
 │       │   ├── operations/     # full ops.md
 │       │   ├── project-management/ # full testing.md and documentation.md, examples, templates
 │       │   └── workflow/       # full ci-resilience.md, 5W1H examples, labels, automation, agent teams
-│       ├── agents/             # Specialized agent configurations
+│       ├── agents/             # Generated from core/agents/ by tools/gen_agents.py; do not edit
 │       │   ├── analyst.md
 │       │   ├── code-reviewer.md
 │       │   ├── codebase-analyzer.md
@@ -213,6 +221,6 @@ claude_config_backup/
 
 ## Target Layout
 
-The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them. Moved so far: the command guards to `core/guards/` and the Claude Code hooks to `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change.
+The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them. Moved so far: the command guards to `core/guards/` and the Claude Code hooks to `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change. The agent roles are written once in `core/agents/` (#1081): edit a role there and its Claude Code settings in `adapters/claude/agents/`, then run `python3 tools/gen_agents.py`, which writes `project/.claude/agents/` and `adapters/codex/agents/`. CI fails when a generated file differs from what the script writes.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md) holds the target tree, the installed locations per tool, the order of the stages, and the tool facts each choice rests on, with what is not verified yet.
