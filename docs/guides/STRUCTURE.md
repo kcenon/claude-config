@@ -198,3 +198,9 @@ claude_config_backup/
 ```
 
 </details>
+
+## Target Layout
+
+The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them; nothing has moved yet.
+
+[docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md) holds the target tree, the installed locations per tool, the order of the stages, and the tool facts each choice rests on, with what is not verified yet.

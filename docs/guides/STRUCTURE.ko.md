@@ -188,3 +188,9 @@ claude_config_backup/
 ```
 
 </details>
+
+## 목표 구조
+
+위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작하며, 아직 옮긴 파일은 없습니다.
+
+[docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md)에 목표 트리, 도구별 설치 위치, 단계 순서, 각 선택의 근거가 된 도구 사실과 아직 검증하지 않은 항목이 있습니다.

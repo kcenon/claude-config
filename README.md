@@ -12,6 +12,8 @@ Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/rel
 
 Claude Code documentation moved to `code.claude.com/docs/en/*`; the links here use the new hosts. [COMPATIBILITY.md](COMPATIBILITY.md#settings-field-inventory-and-stability) classifies the stability of each settings field.
 
+The repository is moving to a tool-neutral layout that serves Claude Code and Codex from one source; nothing has moved yet. See [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md).
+
 ---
 
 ## Quick Start
