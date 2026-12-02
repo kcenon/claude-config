@@ -18,7 +18,7 @@ HOME_DIR="$TMP/home"
 CLAUDE="$HOME_DIR/.claude"
 PROJ="$TMP/project"
 OUT="$TMP/out.txt"
-mkdir -p "$CLAUDE/hooks/lib" "$PROJ/.claude"
+mkdir -p "$CLAUDE/hooks/lib" "$CLAUDE/hooks/guards" "$PROJ/.claude"
 
 case "${OS:-}$(uname -s 2> /dev/null)" in
     Windows_NT* | *MINGW* | *MSYS* | *CYGWIN*) win=1 ;;
@@ -44,10 +44,16 @@ cp "$settings_profile" "$CLAUDE/settings.json"
     drop_memory_hooks_unless_synced "$CLAUDE/settings.json" > /dev/null
 )
 cp -R "$REPO_ROOT/global/skills" "$CLAUDE/skills"
-for f in "$REPO_ROOT"/global/hooks/*; do
+for f in "$REPO_ROOT"/adapters/claude/hooks/*; do
     if [ -f "$f" ]; then cp "$f" "$CLAUDE/hooks/"; fi
 done
-for f in "$REPO_ROOT"/global/hooks/lib/*; do
+for f in "$REPO_ROOT"/adapters/claude/hooks/lib/*; do
+    if [ -f "$f" ]; then cp "$f" "$CLAUDE/hooks/lib/"; fi
+done
+for f in "$REPO_ROOT"/core/guards/*; do
+    if [ -f "$f" ]; then cp "$f" "$CLAUDE/hooks/guards/"; fi
+done
+for f in "$REPO_ROOT"/core/guards/lib/*; do
     if [ -f "$f" ]; then cp "$f" "$CLAUDE/hooks/lib/"; fi
 done
 for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
@@ -224,10 +230,10 @@ echo "env values the profile owns: PASS"
 if [ "$win" -eq 1 ]; then
     hook_victim="edit-guard-dispatcher.ps1"
 else
-    hook_victim="$(cd "$REPO_ROOT/global/hooks" && find . -maxdepth 1 -name '*.sh' -type f | LC_ALL=C sort | head -1)"
+    hook_victim="$(cd "$REPO_ROOT/adapters/claude/hooks" && find . -maxdepth 1 -name '*.sh' -type f | LC_ALL=C sort | head -1)"
     hook_victim="${hook_victim#./}"
 fi
-lib_victim="$(cd "$REPO_ROOT/global/hooks/lib" && find . -maxdepth 1 -name '*.sh' -type f | LC_ALL=C sort | head -1)"
+lib_victim="$(cd "$REPO_ROOT/core/guards/lib" && find . -maxdepth 1 -name '*.sh' -type f | LC_ALL=C sort | head -1)"
 lib_victim="${lib_victim#./}"
 skill_victim="$(cd "$REPO_ROOT/global/skills" && find . -type f ! -name '*.md' | LC_ALL=C sort | head -1)"
 skill_victim="${skill_victim#./}"

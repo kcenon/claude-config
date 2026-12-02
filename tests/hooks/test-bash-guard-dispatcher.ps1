@@ -18,7 +18,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'bash-guard-dispatcher.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()
@@ -186,7 +186,7 @@ $script:HookBash = Get-HookBash
 if (-not $script:HookBash) {
     Write-Host '  SKIP: no bash found; the Bash tool does not run on such a machine either'
 } else {
-    $firstStage = (Join-Path $script:RepoRoot 'global' 'hooks' 'bash-guard-dispatcher.sh') -replace '\\', '/'
+    $firstStage = (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.sh') -replace '\\', '/'
     $chainCases = @(
         @($benign,        'allow', 'git status --short -> allow (first stage alone)'),
         @($dangerous,     'deny',  'rm -rf / -> deny'),
@@ -215,7 +215,7 @@ if (-not $script:HookBash) {
     # still allowed, and one it hands on has nobody to answer it.
     $aloneRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("bgd-first-" + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $aloneRoot -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'global' 'hooks' 'bash-guard-dispatcher.sh') -Destination $aloneRoot
+    Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.sh') -Destination $aloneRoot
     $aloneStage = (Join-Path $aloneRoot 'bash-guard-dispatcher.sh') -replace '\\', '/'
     $alone = Invoke-BothStages -InputJson $benign -FirstStage $aloneStage
     $handed = Invoke-BothStages -InputJson $dangerous -FirstStage $aloneStage
@@ -270,7 +270,7 @@ foreach ($c in $logChecks) {
 $stubRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("bgd-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path (Join-Path $stubRoot 'lib') -Force | Out-Null
 Copy-Item -LiteralPath $script:HookPath -Destination $stubRoot
-Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'global' 'hooks' 'lib' 'CommonHelpers.psm1') -Destination (Join-Path $stubRoot 'lib')
+Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1') -Destination (Join-Path $stubRoot 'lib')
 $stub = @'
 param($HookInput)
 $name = [System.IO.Path]::GetFileNameWithoutExtension($PSCommandPath)

@@ -226,26 +226,26 @@ When upgrading Claude Code itself:
 
 ### PowerShell parity status
 
-The README v1.7.0 changelog originally claimed "All 42 bash scripts now have PowerShell counterparts". That wording was inaccurate and has been retracted. The current authoritative coverage for `global/hooks/`:
+The README v1.7.0 changelog originally claimed "All 42 bash scripts now have PowerShell counterparts". That wording was inaccurate and has been retracted. The current authoritative coverage for the Claude Code hook entries in `adapters/claude/hooks/` (the core guards they call, in `core/guards/`, ship as the same pairs):
 
 | Surface | Bash count | PowerShell count | Coverage |
 |---|---:|---:|---:|
-| `global/hooks/*.sh` | 6 | 6 | 6/6 (100%) |
+| `adapters/claude/hooks/*.sh` | 6 | 6 | 6/6 (100%) |
 
 The counts cover paired guards only: `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1` are Windows-only (#964), because macOS and Linux cover secret reads through the shell with the Bash sandbox read-deny (for files under the working directory, plus the home-anchored rules; see [ENFORCEMENT.md](ENFORCEMENT.md#secrets-outside-the-working-directory) for the list and the files left readable on purpose) while Windows has no OS sandbox, so both are excluded from the counts and from the parity audit.
 
 The `*.sh` ↔ `*.ps1` mapping is 1:1 for guards; the parity audit job in `.github/workflows/validate-hooks-doc.yml` fails the PR if the counts diverge. The same job also compares this hardcoded table against the live hook count so the documented coverage cannot drift silently.
 
-Dispatchers (`global/hooks/*-dispatcher.*`) are excluded from both counts. A dispatcher is a per-platform execution strategy rather than a policy guard: the Windows Bash dispatcher exists because one `pwsh` cold start per guard on every Bash tool call dominated hook latency (15 guards before #964, 4 since), whereas POSIX spawns a cheap `bash` per guard and has nothing to consolidate. Its two files are two stages, not a pair: `bash-guard-dispatcher.sh` runs in the hook's own bash process and starts `bash-guard-dispatcher.ps1` only for a call a guard rule could match (#1041). Windows guard coverage is enforced separately by `tests/scripts/test-windows-hooks-parity.sh`, which diffs the dispatcher's routing table against the POSIX registrations.
+Dispatchers (`adapters/claude/hooks/*-dispatcher.*`) are excluded from both counts. A dispatcher is a per-platform execution strategy rather than a policy guard: the Windows Bash dispatcher exists because one `pwsh` cold start per guard on every Bash tool call dominated hook latency (15 guards before #964, 4 since), whereas POSIX spawns a cheap `bash` per guard and has nothing to consolidate. Its two files are two stages, not a pair: `bash-guard-dispatcher.sh` runs in the hook's own bash process and starts `bash-guard-dispatcher.ps1` only for a call a guard rule could match (#1041). Windows guard coverage is enforced separately by `tests/scripts/test-windows-hooks-parity.sh`, which diffs the dispatcher's routing table against the POSIX registrations.
 
 Behavioral PowerShell hook coverage runs twice: the Linux/macOS hook workflow
 executes `tests/hooks/test-runner.ps1` under `pwsh`, and the native Windows job
 executes the same runner on `windows-latest` to catch Windows console encoding,
 path, and shell behavior differences.
 
-The script that produces the live count: `bash -c 'b=$(find global/hooks -maxdepth 1 -type f -name "*.sh" ! -name "*-dispatcher.sh" | wc -l); p=$(find global/hooks -maxdepth 1 -type f -name "*.ps1" ! -name "*-dispatcher.ps1" | wc -l); echo "$p/$b"'`.
+The script that produces the live count: `bash -c 'b=$(find adapters/claude/hooks -maxdepth 1 -type f -name "*.sh" ! -name "*-dispatcher.sh" | wc -l); p=$(find adapters/claude/hooks -maxdepth 1 -type f -name "*.ps1" ! -name "*-dispatcher.ps1" | wc -l); echo "$p/$b"'`.
 
-#### Cross-platform `timeout` fallback (`global/hooks/lib/timeout-wrapper.sh`)
+#### Cross-platform `timeout` fallback (`core/guards/lib/timeout-wrapper.sh`)
 
 `merge-gate-guard.sh` bounds its `gh pr checks` call via `_run_with_timeout`. The
 wrapper resolves to the first available implementation, in this order:

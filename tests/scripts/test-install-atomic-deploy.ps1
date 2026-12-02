@@ -56,10 +56,11 @@ function New-Fixture {
 
     $scripts = Join-Path $Path 'scripts'
     $scriptLib = Join-Path $scripts 'lib'
-    $hooks = Join-Path $Path 'global' 'hooks'
+    $hooks = Join-Path $Path 'adapters' 'claude' 'hooks'
     $hooksLib = Join-Path $hooks 'lib'
+    $guardsLib = Join-Path $Path 'core' 'guards' 'lib'
     $sharedLib = Join-Path $Path 'hooks' 'lib'
-    New-Item -ItemType Directory -Path $scriptLib, $hooksLib, $sharedLib -Force | Out-Null
+    New-Item -ItemType Directory -Path $scriptLib, (Join-Path $Path 'global'), $hooksLib, $guardsLib, $sharedLib -Force | Out-Null
 
     Copy-Item -LiteralPath (Join-Path $RootDir 'scripts' 'install.ps1') -Destination $scripts -Force
     Copy-Item -LiteralPath (Join-Path $RootDir 'scripts' 'install-manifest.ps1') -Destination $scripts -Force
@@ -75,7 +76,7 @@ function New-Fixture {
 
     Set-Content -LiteralPath (Join-Path $hooksLib 'CommonHelpers.psm1') -Value '' -NoNewline
     foreach ($name in @('tokenize-shell.sh', 'timeout-wrapper.sh')) {
-        Set-Content -LiteralPath (Join-Path $hooksLib $name) -Value "#!/bin/sh`nreturn 0 2>/dev/null || exit 0`n" -NoNewline
+        Set-Content -LiteralPath (Join-Path $guardsLib $name) -Value "#!/bin/sh`nreturn 0 2>/dev/null || exit 0`n" -NoNewline
     }
     foreach ($name in @('validate-commit-message.sh', 'validate-language.sh', 'validate-traceability.sh')) {
         Set-Content -LiteralPath (Join-Path $sharedLib $name) -Value "#!/bin/sh`nreturn 0 2>/dev/null || exit 0`n" -NoNewline
@@ -183,7 +184,7 @@ try {
     $missingLibFixture = Join-Path $scratch 'missing-lib-fixture'
     $missingLibHome = Join-Path $scratch 'missing-lib-home'
     New-Fixture -Path $missingLibFixture
-    Remove-Item -LiteralPath (Join-Path $missingLibFixture 'global' 'hooks' 'lib' 'tokenize-shell.sh') -Force
+    Remove-Item -LiteralPath (Join-Path $missingLibFixture 'core' 'guards' 'lib' 'tokenize-shell.sh') -Force
     $missingLibClaude = Join-Path $missingLibHome '.claude'
     New-Item -ItemType Directory -Path $missingLibClaude -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $missingLibClaude 'settings.json') -Value '{"sentinel":"missing-lib"}' -NoNewline
@@ -203,7 +204,7 @@ try {
     $missingModuleFixture = Join-Path $scratch 'missing-module-fixture'
     $missingModuleHome = Join-Path $scratch 'missing-module-home'
     New-Fixture -Path $missingModuleFixture
-    Remove-Item -LiteralPath (Join-Path $missingModuleFixture 'global' 'hooks' 'lib' 'CommonHelpers.psm1') -Force
+    Remove-Item -LiteralPath (Join-Path $missingModuleFixture 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1') -Force
     $missingModuleClaude = Join-Path $missingModuleHome '.claude'
     New-Item -ItemType Directory -Path $missingModuleClaude -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $missingModuleClaude 'settings.json') -Value '{"sentinel":"missing-module"}' -NoNewline

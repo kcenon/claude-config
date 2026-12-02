@@ -15,6 +15,23 @@ claude_config_backup/
 │       ├── security.md         # Security rules template
 │       └── compliance.md       # Compliance rules template
 │
+├── core/                        # Tool-neutral source (epic #1074)
+│   └── guards/                 # Command guards: a command string in, allow/block/ask + reason out (#1077)
+│       ├── dangerous-command-guard.sh/.ps1
+│       ├── merge-gate-guard.sh/.ps1
+│       ├── bash-sensitive-read-guard.ps1   # Windows-only
+│       ├── shell-env-secret-guard.ps1      # Windows-only
+│       └── lib/               # Libraries the bash guards source
+│           ├── timeout-wrapper.sh
+│           └── tokenize-shell.sh
+│
+├── adapters/                    # One adapter per tool (epic #1074)
+│   └── claude/
+│       └── hooks/              # Claude Code hooks, installed to ~/.claude/hooks/ — authoritative catalog: HOOKS.md
+│           ├── *.sh/.ps1      # Entries: read the payload, run the core guard, answer in Claude Code JSON
+│           └── lib/
+│               └── CommonHelpers.psm1  # PowerShell shared module
+│
 ├── global/                      # Global settings backup (~/.claude/)
 │   ├── CLAUDE.md               # Main configuration file
 │   ├── settings.json           # Hook settings (macOS/Linux)
@@ -24,11 +41,6 @@ claude_config_backup/
 │   ├── tmux.conf               # tmux auto-logging configuration
 │   ├── ccstatusline/           # Status line configuration
 │   │   └── settings.json      # Status line display settings
-│   ├── hooks/                  # Hook scripts, each in .sh + .ps1 — authoritative catalog: HOOKS.md
-│   │   └── lib/               # Shared libraries
-│   │       ├── CommonHelpers.psm1  # PowerShell shared module
-│   │       ├── timeout-wrapper.sh
-│   │       └── tokenize-shell.sh
 │   ├── scripts/                # Utility scripts
 │   │   ├── statusline-command.sh/.ps1
 │   │   └── weekly-usage.sh/.ps1
@@ -201,6 +213,6 @@ claude_config_backup/
 
 ## Target Layout
 
-The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them; nothing has moved yet.
+The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them. Moved so far: the command guards to `core/guards/` and the Claude Code hooks to `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md) holds the target tree, the installed locations per tool, the order of the stages, and the tool facts each choice rests on, with what is not verified yet.

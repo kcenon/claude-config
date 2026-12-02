@@ -7,7 +7,7 @@
 
 set -u
 
-HOOK="global/hooks/memory-write-guard.sh"
+HOOK="adapters/claude/hooks/memory-write-guard.sh"
 PASS=0
 FAIL=0
 ERRORS=()

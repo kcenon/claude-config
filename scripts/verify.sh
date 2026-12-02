@@ -198,13 +198,14 @@ if [ -f "$BACKUP_DIR/global/settings.json" ]; then
     fi
 fi
 
-# Hook 공유 라이브러리 검증 (issue #586 회귀 방지)
-# install.sh / install.ps1 가 ~/.claude/hooks/lib/ 로 복사하는 핵심 .sh 파일들이
-# 저장소에 빠진 채 머지되는 것을 CI 단계에서 잡는다. dangerous-command-guard 가
-# tokenize-shell.sh 를, merge-gate-guard 가 timeout-wrapper.sh 를 source 하므로
-# 누락 시 Bash 가드가 약화된다.
-check_file "$BACKUP_DIR/global/hooks/lib/tokenize-shell.sh" "global/hooks/lib/tokenize-shell.sh"
-check_file "$BACKUP_DIR/global/hooks/lib/timeout-wrapper.sh" "global/hooks/lib/timeout-wrapper.sh"
+# Core guard library check (issue #586 regression guard). Catches a tree that
+# ships without the .sh libraries install.sh / install.ps1 deploy from
+# core/guards/lib/ to ~/.claude/hooks/lib/ (#1077): the core
+# dangerous-command-guard sources tokenize-shell.sh and the core
+# merge-gate-guard sources timeout-wrapper.sh, so a missing file weakens the
+# Bash-channel guards.
+check_file "$BACKUP_DIR/core/guards/lib/tokenize-shell.sh" "core/guards/lib/tokenize-shell.sh"
+check_file "$BACKUP_DIR/core/guards/lib/timeout-wrapper.sh" "core/guards/lib/timeout-wrapper.sh"
 
 # 프로젝트 설정 파일 검증
 echo ""
@@ -644,15 +645,22 @@ check_sync_tree "$BACKUP_DIR/global/skills" "$GLOBAL_DST/skills" "skills" all "*
 
 # Global hooks: the same file lists the installers deploy (install.sh
 # deploy_install_hooks, install.ps1 Deploy-InstallHooks). Before #944 only the
-# top-level .sh files were checked, so lib/ and every .ps1 hook were not.
+# top-level .sh files were checked, so lib/ and every .ps1 hook were not. The
+# Claude Code entries come from adapters/claude/hooks/, the core guards they
+# source from core/guards/, and the libraries of the core guards from
+# core/guards/lib/ to hooks/lib/ (#1077).
 echo ""
 info "글로벌 Hook 스크립트 동기화:"
 if [ "$windows_tree" -eq 1 ]; then
-    check_sync_tree "$BACKUP_DIR/global/hooks" "$GLOBAL_DST/hooks" "hooks" top "*.ps1" "*.sh" "*.json"
-    check_sync_tree "$BACKUP_DIR/global/hooks/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.ps1" "*.psm1" "*.sh"
+    check_sync_tree "$BACKUP_DIR/adapters/claude/hooks" "$GLOBAL_DST/hooks" "hooks" top "*.ps1" "*.sh" "*.json"
+    check_sync_tree "$BACKUP_DIR/adapters/claude/hooks/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.ps1" "*.psm1" "*.sh"
+    check_sync_tree "$BACKUP_DIR/core/guards" "$GLOBAL_DST/hooks/guards" "hooks/guards" top "*.ps1" "*.sh"
+    check_sync_tree "$BACKUP_DIR/core/guards/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.ps1" "*.sh"
 else
-    check_sync_tree "$BACKUP_DIR/global/hooks" "$GLOBAL_DST/hooks" "hooks" top "*.sh"
-    check_sync_tree "$BACKUP_DIR/global/hooks/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.sh"
+    check_sync_tree "$BACKUP_DIR/adapters/claude/hooks" "$GLOBAL_DST/hooks" "hooks" top "*.sh"
+    check_sync_tree "$BACKUP_DIR/adapters/claude/hooks/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.sh"
+    check_sync_tree "$BACKUP_DIR/core/guards" "$GLOBAL_DST/hooks/guards" "hooks/guards" top "*.sh"
+    check_sync_tree "$BACKUP_DIR/core/guards/lib" "$GLOBAL_DST/hooks/lib" "hooks/lib" top "*.sh"
 fi
 for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
     if [ -f "$BACKUP_DIR/hooks/lib/$lib" ]; then

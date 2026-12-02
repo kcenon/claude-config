@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Import shared module
-$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 if (-not (Test-Path $ModulePath)) {
-    $ModulePath = Join-Path $PSScriptRoot '..' 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+    $ModulePath = Join-Path $PSScriptRoot '..' 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 }
 Import-Module $ModulePath -Force -WarningAction SilentlyContinue
 

@@ -6,7 +6,7 @@
 # pr-language-guard, pr-target-guard, pre-edit-read-guard,
 # sensitive-file-guard and team-limit-guard; the hook that remains is:
 #
-#   1. global/hooks/merge-gate-guard.sh      (deny_response, allow_response)
+#   1. adapters/claude/hooks/merge-gate-guard.sh      (deny_response, allow_response)
 #
 # Each hook MUST escape user-controlled `reason` strings via
 # `jq -nc --arg ... ...` so that adversarial characters
@@ -230,13 +230,13 @@ echo "=== hook-json-escape group 2 (issue #579) ==="
 # 1. merge-gate-guard.sh — deny_response(reason), allow_response()
 test_deny_allow_pair \
     "merge-gate-guard" \
-    "$REPO_ROOT/global/hooks/merge-gate-guard.sh" \
+    "$REPO_ROOT/adapters/claude/hooks/merge-gate-guard.sh" \
     "deny_response" "allow_response" "no"
 
 # ---- Acceptance: no remaining heredoc with bare `$reason` interpolation ----
 echo
 echo "=== Acceptance: no remaining heredoc with bare \$reason ==="
-HOOK_GLOBS="$REPO_ROOT/global/hooks/merge-gate-guard.sh"
+HOOK_GLOBS="$REPO_ROOT/adapters/claude/hooks/merge-gate-guard.sh"
 # shellcheck disable=SC2086
 hits=$(grep -nE 'permissionDecisionReason":"\$' $HOOK_GLOBS 2>/dev/null || true)
 if [ -z "$hits" ]; then

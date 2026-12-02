@@ -6,8 +6,8 @@
 #
 # Windows routes some matchers through a dispatcher that runs the guards in one
 # process instead of one process per guard: PreToolUse/Bash through
-# global/hooks/bash-guard-dispatcher.ps1 (issue #895) and
-# PreToolUse/Edit|Write through global/hooks/edit-guard-dispatcher.ps1
+# adapters/claude/hooks/bash-guard-dispatcher.ps1 (issue #895) and
+# PreToolUse/Edit|Write through adapters/claude/hooks/edit-guard-dispatcher.ps1
 # (issue #920). A naive basename diff would compare the POSIX guards against a
 # single dispatcher entry and report drift for every guard, which would force an
 # allow-list so broad that the test stops guaranteeing anything. Instead each
@@ -43,8 +43,8 @@ DIFF=$("$PYTHON" - <<'PY' "$UNIX_JSON" "$WIN_JSON"
 import json, os, re, sys
 
 DISPATCHERS = {
-    "bash-guard-dispatcher": "global/hooks/bash-guard-dispatcher.ps1",
-    "edit-guard-dispatcher": "global/hooks/edit-guard-dispatcher.ps1",
+    "bash-guard-dispatcher": "adapters/claude/hooks/bash-guard-dispatcher.ps1",
+    "edit-guard-dispatcher": "adapters/claude/hooks/edit-guard-dispatcher.ps1",
 }
 
 _guard_cache = {}

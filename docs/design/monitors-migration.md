@@ -89,7 +89,7 @@ Optional fields: `when` (trigger condition) and `${VAR}` substitution in `comman
 | `gh pr checks` polling in `pr-work` SKILL.md | Synchronous read-back is part of the skill contract |
 | `sleep N` post-push waits in `build-verification.md` | One-shot delays — `Bash --run-in-background` handles this |
 | `tests/batch_drift_*` | GitHub Actions, not session-scoped |
-| `global/hooks/lib/timeout-wrapper.sh:77` `sleep 1` | Internal timeout primitive |
+| `core/guards/lib/timeout-wrapper.sh:77` `sleep 1` | Internal timeout primitive |
 
 ## Decision Matrix
 

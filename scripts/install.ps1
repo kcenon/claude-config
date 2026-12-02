@@ -105,7 +105,7 @@ function Copy-InstallHookFiles {
 function Deploy-InstallHooks {
     param([Parameter(Mandatory)][string]$ClaudeDir)
 
-    $hooksSource = Join-Path $BackupDir "global/hooks"
+    $hooksSource = Join-Path $BackupDir "adapters/claude/hooks"
     if (-not (Test-Path -LiteralPath $hooksSource -PathType Container)) {
         throw "hook source directory missing: $hooksSource"
     }
@@ -115,12 +115,23 @@ function Deploy-InstallHooks {
     # parity with container-side command rewriting.
     Copy-InstallHookFiles -SourceDir $hooksSource -DestinationDir $hooksDir -Filters @('*.ps1', '*.sh', '*.json') -KeyPrefix 'hooks'
 
-    # Deploy global/hooks/lib/ shared libraries. The top-level hook copy is
-    # non-recursive, and several runtime guards source these libraries.
+    # Deploy adapters/claude/hooks/lib/ (CommonHelpers.psm1). The top-level
+    # hook copy is non-recursive.
     $hooksLibSource = Join-Path $hooksSource 'lib'
     if (Test-Path -LiteralPath $hooksLibSource -PathType Container) {
         $hooksLibDir = Join-Path $hooksDir 'lib'
         Copy-InstallHookFiles -SourceDir $hooksLibSource -DestinationDir $hooksLibDir -Filters @('*.ps1', '*.psm1', '*.sh') -KeyPrefix 'hooks/lib'
+    }
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name dot-source or source them; the .sh guards serve WSL and
+    # the container path. The libraries the bash guards source keep their
+    # installed place in hooks/lib/, which a core guard reads when no lib/
+    # sits beside it.
+    $guardsSource = Join-Path $BackupDir 'core/guards'
+    if (Test-Path -LiteralPath $guardsSource -PathType Container) {
+        Copy-InstallHookFiles -SourceDir $guardsSource -DestinationDir (Join-Path $hooksDir 'guards') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/guards'
+        Copy-InstallHookFiles -SourceDir (Join-Path $guardsSource 'lib') -DestinationDir (Join-Path $hooksDir 'lib') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/lib'
     }
 
     # Shared bash validator libraries used by deployed bash hook variants.
@@ -191,7 +202,7 @@ function Install-GlobalSettingsAndHooks {
     # final settings.json is published only after hook deployment succeeds.
     $settingsSource = Join-Path $BackupDir "global/settings.windows.json"
     if (-not (Test-Path -LiteralPath $settingsSource)) {
-        $hooksSource = Join-Path $BackupDir "global/hooks"
+        $hooksSource = Join-Path $BackupDir "adapters/claude/hooks"
         if (Test-Path -LiteralPath $hooksSource -PathType Container) {
             try {
                 Deploy-InstallHooks -ClaudeDir $ClaudeDir
@@ -806,7 +817,7 @@ if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
             Write-Warn "Hook pairing audit found orphans:"
             foreach ($stem in $missingSh)  { Write-Host "    - $stem.ps1 has no matching $stem.sh (Linux container hook will 'not found')" }
             foreach ($stem in $missingPs1) { Write-Host "    - $stem.sh has no matching $stem.ps1 (Windows host hook will 'not found')" }
-            Write-Host "  Add the missing variant to global/hooks/ and re-run install.ps1 to fix."
+            Write-Host "  Add the missing variant to adapters/claude/hooks/ and re-run install.ps1 to fix."
         } else {
             Write-Success "Hook pairing audit passed (all .ps1/.sh stems matched)."
         }

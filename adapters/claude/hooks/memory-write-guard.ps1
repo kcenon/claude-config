@@ -78,7 +78,7 @@ function Find-Validator {
     $candidates = @(
         (Join-Path (Join-Path (Join-Path $home_dir '.claude') 'scripts') (Join-Path 'memory' $Name)),
         (Join-Path (Join-Path $home_dir '.claude') (Join-Path 'memory-scripts' $Name)),
-        (Join-Path $PSScriptRoot (Join-Path '..' (Join-Path '..' (Join-Path 'scripts' (Join-Path 'memory' $Name)))))
+        (Join-Path $PSScriptRoot (Join-Path '..' (Join-Path '..' (Join-Path '..' (Join-Path 'scripts' (Join-Path 'memory' $Name))))))
     )
     foreach ($c in $candidates) {
         if (Test-Path -LiteralPath $c) { return $c }

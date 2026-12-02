@@ -1,9 +1,19 @@
 #Requires -Version 7.0
-$ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot 'lib' 'CommonHelpers.psm1') -Force -WarningAction SilentlyContinue
 
-# bash-sensitive-read-guard.ps1
+# bash-sensitive-read-guard.ps1 (core guard)
 # Blocks reading sensitive files via the Bash tool channel on Windows.
+# Input: a shell command string; no hook payload.
+# Verdict: allow or block (deny), with a reason (#1077). It never asks.
+#
+# Two ways to use this file:
+#   Library: define Respond-Deny <reason> and Respond-Allow, dot-source this
+#     file, then call Invoke-BashSensitiveReadGuard -cmd <command>. It ends in
+#     exactly one of the two, and neither may return. The Claude Code entry
+#     adapters/claude/hooks/bash-sensitive-read-guard.ps1 defines them to
+#     answer in Claude Code's JSON.
+#   CLI: pwsh -NoProfile -File bash-sensitive-read-guard.ps1 <command>
+#     exit 0 allow, exit 2 block with a non-empty reason on stderr. Any other
+#     end, a missing argument among them, becomes exit 2 with a reason.
 #
 # Windows-only since #964. On macOS and Linux the bash twin
 # (bash-sensitive-read-guard.sh) was removed in favor of the Bash sandbox
@@ -20,19 +30,6 @@ Import-Module (Join-Path $PSScriptRoot 'lib' 'CommonHelpers.psm1') -Force -Warni
 # arrives with a string command identical to its POSIX form, and (b) the
 # sensitive-path patterns are themselves anchored enough that a
 # whitespace-aware scan catches the documented attack classes.
-
-$json = Read-HookInput
-if (-not $json) {
-    New-HookAllowResponse
-    exit 0
-}
-
-$cmd = ''
-try { $cmd = [string]$json.tool_input.command } catch {}
-if ([string]::IsNullOrEmpty($cmd)) {
-    New-HookAllowResponse
-    exit 0
-}
 
 # Sensitive-path regex set. Mirrors the deny patterns in
 # bash-sensitive-read-guard.sh (case-insensitive where applicable).
@@ -93,16 +90,47 @@ $readToolPrefix = '\b(cat|head|tail|less|more|bat|view|grep|egrep|fgrep|rg|find|
 # sensitive token in the same command still does. The placeholder is
 # deliberately dot-free and slash-free so it cannot match any pattern above.
 $envTemplateMention = '(?i)(^|[\s/\\])\.env\.(?:example(?:\.[^\s''";|&]*)?|sample|template)(?=[\s''";|&]|$)'
-$scanCmd = [regex]::Replace($cmd, $envTemplateMention, '${1}env_template_placeholder')
 
-foreach ($pattern in $sensitivePatterns) {
-    $combined = "$readToolPrefix.*$pattern"
-    if ($scanCmd -match $combined) {
-        $reason = "Bash read of sensitive file blocked: matched pattern $pattern"
-        New-HookDenyResponse -Reason $reason
-        exit 0
+# Invoke-BashSensitiveReadGuard -cmd <command>
+# The verdict on <command>. Ends in Respond-Deny or Respond-Allow; does not
+# return.
+function Invoke-BashSensitiveReadGuard {
+    param([string]$cmd)
+
+    $scanCmd = [regex]::Replace($cmd, $envTemplateMention, '${1}env_template_placeholder')
+
+    foreach ($pattern in $sensitivePatterns) {
+        $combined = "$readToolPrefix.*$pattern"
+        if ($scanCmd -match $combined) {
+            $reason = "Bash read of sensitive file blocked: matched pattern $pattern"
+            Respond-Deny $reason
+        }
     }
+
+    Respond-Allow
 }
 
-New-HookAllowResponse
-exit 0
+# CLI: run directly, not dot-sourced. A block always carries a reason on
+# stderr: on Codex an exit code 2 with empty stderr does not block
+# (docs/design/tool-neutral-layout.md, Run Results). An end without a verdict
+# (a missing argument, an error) becomes a block with a reason.
+if ($MyInvocation.InvocationName -ne '.') {
+    $ErrorActionPreference = 'Stop'
+    function Respond-Deny {
+        param([string]$Reason)
+        if (-not $Reason) { $Reason = 'bash-sensitive-read-guard: blocked without a reason (fail-closed)' }
+        [Console]::Error.WriteLine($Reason)
+        exit 2
+    }
+    function Respond-Allow { exit 0 }
+
+    if ($args.Count -lt 1) {
+        Respond-Deny 'usage: bash-sensitive-read-guard.ps1 <command>; no command given, blocking (fail-closed)'
+    }
+    try {
+        Invoke-BashSensitiveReadGuard -cmd ([string]$args[0])
+    } catch {
+        Respond-Deny "bash-sensitive-read-guard: the guard failed ($($_.Exception.Message)), blocking (fail-closed)"
+    }
+    Respond-Deny 'bash-sensitive-read-guard: the guard ended without a verdict, blocking (fail-closed)'
+}

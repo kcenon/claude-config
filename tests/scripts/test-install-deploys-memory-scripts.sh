@@ -71,7 +71,7 @@ make_fixture() {
 
     mkdir -p \
         "$fixture/scripts/lib" \
-        "$fixture/global/hooks/lib" \
+        "$fixture/global" "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" \
         "$fixture/hooks/lib"
 
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
@@ -84,14 +84,14 @@ make_fixture() {
     # The real profile, so the memory-hook registration (#1024) is checked
     # against the handlers it actually ships.
     cp "$REPO_ROOT/global/settings.json" "$fixture/global/settings.json"
-    cp "$REPO_ROOT/global/hooks/memory-write-guard.sh" "$fixture/global/hooks/"
+    cp "$REPO_ROOT/adapters/claude/hooks/memory-write-guard.sh" "$fixture/adapters/claude/hooks/"
     # The template the project install copies to CLAUDE.local.md, and one
     # tracked project file, so that the install writes a project manifest
     # (#1064).
     mkdir -p "$fixture/project"
     cp "$REPO_ROOT/project/CLAUDE.local.md.template" "$REPO_ROOT/project/.claudeignore" "$fixture/project/"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/hooks/lib/$lib"

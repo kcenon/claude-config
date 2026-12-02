@@ -10,7 +10,7 @@
 # A stub `gh` on PATH supplies controllable bucket/state/startedAt so no real
 # GitHub call is made.
 
-HOOK="global/hooks/merge-gate-guard.sh"
+HOOK="adapters/claude/hooks/merge-gate-guard.sh"
 PASS=0
 FAIL=0
 ERRORS=()

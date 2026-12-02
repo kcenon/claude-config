@@ -13,7 +13,7 @@ on:
       - 'scripts/memory-sync.sh'
       - 'scripts/memory/**'
       - 'tests/memory/**'
-      - 'global/hooks/memory-write-guard.sh'
+      - 'adapters/claude/hooks/memory-write-guard.sh'
       - '.github/workflows/validate-memory.yml'
   schedule:
     # Nightly at 04:17 UTC (13:17 KST). Off-minute to avoid fleet congestion

@@ -41,10 +41,12 @@ risk that no automated control fully closes.
   `kcenon/claude-memory`.
 - The sync engine [`memory-sync.sh`](../scripts/memory-sync.sh) and its
   pre-push and post-pull validation stages.
-- The PreToolUse [`memory-write-guard.sh`](../global/hooks/memory-write-guard.sh),
-  SessionStart [`memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh),
-  and PostToolUse [`memory-access-logger.sh`](../global/hooks/memory-access-logger.sh)
-  hooks.
+- The PreToolUse [`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh),
+  SessionStart [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh),
+  and PostToolUse [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh)
+  hooks. They are Claude Code hooks only, so they live with the Claude
+  adapter in `adapters/claude/hooks/`; the command guards whose rules are
+  tool-neutral sit in `core/guards/` (#1077) and are out of scope here.
 - The validators `validate.sh`, `secret-check.sh`, `injection-check.sh` (in
   the `claude-memory` repository).
 - The weekly `audit.sh` and optional monthly `semantic-review.sh`.
@@ -109,7 +111,7 @@ Five primary layers form the core defense, plus orthogonal layers:
 
 | # | Layer | Implementation | Catches | Gate type |
 |---|-------|---------------|---------|-----------|
-| 1 | Write-time | [`memory-write-guard.sh`](../global/hooks/memory-write-guard.sh) (PreToolUse, [#521](https://github.com/kcenon/claude-config/issues/521)) | Bad writes the moment Claude attempts an Edit/Write on a memory file | Block (deny) |
+| 1 | Write-time | [`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) (PreToolUse, [#521](https://github.com/kcenon/claude-config/issues/521)) | Bad writes the moment Claude attempts an Edit/Write on a memory file | Block (deny) |
 | 2 | Pre-commit | claude-memory `.git/hooks/pre-commit` ([#517](https://github.com/kcenon/claude-config/issues/517)) | Bad commits the moment the author commits | Block (refuse commit) |
 | 3 | Sync pre-push | [`memory-sync.sh`](../scripts/memory-sync.sh) Stage 4 ([#520](https://github.com/kcenon/claude-config/issues/520)) | Bad commits before they leave this machine | Block (exit 1) |
 | 4 | Sync post-pull | `memory-sync.sh` Stage 7 ([#520](https://github.com/kcenon/claude-config/issues/520)) | Bad commits incoming from another machine | Quarantine (move to `quarantine/`, alert) |
@@ -121,9 +123,9 @@ Five primary layers form the core defense, plus orthogonal layers:
 |-------|---------------|------|
 | Server-side | [`memory-validation.yml`](https://github.com/kcenon/claude-memory) GitHub Actions ([#519](https://github.com/kcenon/claude-config/issues/519)) | Mirror of layers 2–3; rejects pushes that bypass local hooks (e.g. `--no-verify`) |
 | Branch protection | `kcenon/claude-memory` `main` requires signed commits | Forgery cannot land via signed-but-stolen-key without per-machine compromise |
-| SessionStart visibility | [`memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh) ([#522](https://github.com/kcenon/claude-config/issues/522)) | Surfaces last-sync age and unread alerts before any session work begins |
+| SessionStart visibility | [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) ([#522](https://github.com/kcenon/claude-config/issues/522)) | Surfaces last-sync age and unread alerts before any session work begins |
 | Monthly semantic review | `semantic-review.sh` ([#530](https://github.com/kcenon/claude-config/issues/530)), opt-in | Catches subtle injection that heuristic checks miss (self-reinforcing instructions, compositional injection) |
-| Access logging | [`memory-access-logger.sh`](../global/hooks/memory-access-logger.sh) ([#531](https://github.com/kcenon/claude-config/issues/531)) | Path-only record; feeds unused-memory check; supports forensic review |
+| Access logging | [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) ([#531](https://github.com/kcenon/claude-config/issues/531)) | Path-only record; feeds unused-memory check; supports forensic review |
 | Trust tiers | `verified` / `inferred` / `quarantined` ([`MEMORY_TRUST_MODEL.md`](./MEMORY_TRUST_MODEL.md)) | Auto-application gate: only `verified` is auto-applied; `inferred` is shown with marker; `quarantined` never auto-applied |
 | Settings-tier redirection | `autoMemoryDirectory` user/policy-only ([#673](https://github.com/kcenon/claude-config/issues/673)) | When auto-memory storage is redirected to the shared clone via `autoMemoryDirectory`, the setting is honored only from user/policy settings and `--settings`; project/local settings are rejected, so a cloned repository cannot point memory writes at an attacker-controlled path. Strictly stronger than the filesystem symlink it replaces, which any process with write access could repoint |
 
@@ -160,7 +162,7 @@ Not adversarial — environmental. The triggers are:
 
 ### Detection layer
 
-- **Primary**: [`memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh)
+- **Primary**: [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh)
   ([#522](https://github.com/kcenon/claude-config/issues/522)). Runs at every
   `SessionStart` and prints a warning when last sync exceeds 24 hours.
 - **Secondary**: `scripts/memory-status.sh --detail` ([#523](https://github.com/kcenon/claude-config/issues/523))
@@ -186,7 +188,7 @@ happens. A scheduled push notification or external dead-man monitor could
 close this gap; not implemented because it adds infrastructure for a
 single-user system. Operators uncomfortable with the 24h window can lower
 `SYNC_STALE_SECS` in
-[`memory-integrity-check.sh`](../global/hooks/memory-integrity-check.sh).
+[`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh).
 
 ---
 

@@ -15,6 +15,23 @@ claude_config_backup/
 │       ├── security.md         # 보안 규칙 템플릿
 │       └── compliance.md       # 컴플라이언스 규칙 템플릿
 │
+├── core/                        # 도구 중립 원본 (에픽 #1074)
+│   └── guards/                 # 명령 가드: 명령 문자열을 받아 allow/block/ask와 이유를 돌려줌 (#1077)
+│       ├── dangerous-command-guard.sh/.ps1
+│       ├── merge-gate-guard.sh/.ps1
+│       ├── bash-sensitive-read-guard.ps1   # Windows 전용
+│       ├── shell-env-secret-guard.ps1      # Windows 전용
+│       └── lib/               # bash 가드가 source하는 라이브러리
+│           ├── timeout-wrapper.sh
+│           └── tokenize-shell.sh
+│
+├── adapters/                    # 도구별 어댑터 (에픽 #1074)
+│   └── claude/
+│       └── hooks/              # Claude Code 훅, ~/.claude/hooks/로 설치 — 전체 정본 목록은 HOOKS.md 참조
+│           ├── *.sh/.ps1      # 진입점: 페이로드를 읽고 core 가드를 실행해 Claude Code JSON으로 응답
+│           └── lib/
+│               └── CommonHelpers.psm1  # PowerShell 공유 모듈
+│
 ├── global/                      # 글로벌 설정 백업 (~/.claude/)
 │   ├── CLAUDE.md               # 메인 설정 파일
 │   ├── settings.json           # Hook 설정 (macOS/Linux)
@@ -22,11 +39,6 @@ claude_config_backup/
 │   ├── commit-settings.md      # 커밋/PR 정책 (Claude 정보 비활성화)
 │   ├── tmux.conf               # tmux 자동 로깅 설정
 │   ├── ccstatusline/           # 상태줄 설정
-│   ├── hooks/                  # 훅 스크립트(.sh + .ps1) — 전체 정본 목록은 HOOKS.md 참조
-│   │   └── lib/               # 공유 라이브러리
-│   │       ├── CommonHelpers.psm1  # PowerShell 공유 모듈
-│   │       ├── timeout-wrapper.sh
-│   │       └── tokenize-shell.sh
 │   ├── scripts/                # 유틸리티 스크립트
 │   │   ├── statusline-command.sh/.ps1
 │   │   └── weekly-usage.sh
@@ -191,6 +203,6 @@ claude_config_backup/
 
 ## 목표 구조
 
-위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작하며, 아직 옮긴 파일은 없습니다.
+위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작합니다. 지금까지 옮긴 것은 명령 가드(`core/guards/`)와 Claude Code 훅(`adapters/claude/hooks/`)이며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md)에 목표 트리, 도구별 설치 위치, 단계 순서, 각 선택의 근거가 된 도구 사실과 아직 검증하지 않은 항목이 있습니다.

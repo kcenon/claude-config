@@ -23,7 +23,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ModulePath = Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+$ModulePath = Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 Import-Module $ModulePath -Force
 
 # =============================================================================

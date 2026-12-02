@@ -28,9 +28,9 @@ done
 
 | Tool | Min version | Used by |
 |------|------------:|---------|
-| `pwsh` (PowerShell) | 7.0+ | Windows hook scripts (`global/hooks/*.ps1`); not needed on macOS/Linux unless you maintain the `.ps1` counterparts |
+| `pwsh` (PowerShell) | 7.0+ | Windows hook scripts (`adapters/claude/hooks/*.ps1`, `core/guards/*.ps1`); not needed on macOS/Linux unless you maintain the `.ps1` counterparts |
 | `python3` | 3.8+ | Path-resolution fallback in `memory-write-guard.sh` and `memory-access-logger.sh`; `tests/scripts/*.py`; `scripts/spec_lint.py` |
-| `shellcheck` | 0.7+ | Optional lint for `global/hooks/*.sh`; required only if running `validate-hooks.yml` locally |
+| `shellcheck` | 0.7+ | Optional lint for `adapters/claude/hooks/*.sh` and `core/guards/*.sh`; required only if running `validate-hooks.yml` locally |
 | `coreutils` (`gtimeout`) | — | Faster `merge-gate-guard` timeout; the perl-alarm fallback in `lib/timeout-wrapper.sh` works without it |
 
 ## Auto-installed by bootstrap

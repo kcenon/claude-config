@@ -1,7 +1,7 @@
 # Plugin vs. Global Suite
 
 The Claude Config plugin (`plugin/`) ships a reduced standalone subset of
-the security guards in the full global suite (`global/hooks/`). Its
+the security guards in the full global suite (`adapters/claude/hooks/`). Its
 sensitive-file guard matches the same filename pattern set as the
 global suite's `permissions.deny` rules (the canonical
 `sensitive-file-guard.sh` until #964), but the plugin's guards
@@ -55,7 +55,7 @@ Schema:
 - `schema` is an integer. Only `1` is recognised today; other values
   are treated as unknown and fall back to the safe default.
 - `hooks` is a flat map from canonical hook name (matching the script
-  filename in `global/hooks/`, without extension) to a boolean. `true`
+  filename in `adapters/claude/hooks/`, without extension) to a boolean. `true`
   means "the global suite owns this hook on this machine." `false` or a
   missing key means "the plugin should keep its inline fallback active
   for this hook."

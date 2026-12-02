@@ -2,7 +2,7 @@
 
 This document describes the Hook settings included in claude-config.
 
-> **Authoritative inventory**: the [Auto-Generated Hook Catalog](#auto-generated-hook-catalog) at the bottom of this document is the single source of truth for the list of hooks shipped under `global/hooks/`. It is regenerated from the leading comment block of each hook script by `scripts/gen-hooks-md.sh` and verified in CI by `.github/workflows/validate-hooks-doc.yml`. The narrative sections that follow provide additional context for the most-used hooks but defer to that catalog for the canonical list.
+> **Authoritative inventory**: the [Auto-Generated Hook Catalog](#auto-generated-hook-catalog) at the bottom of this document is the single source of truth for the list of hooks shipped under `adapters/claude/hooks/`. It is regenerated from the leading comment block of each hook script by `scripts/gen-hooks-md.sh` and verified in CI by `.github/workflows/validate-hooks-doc.yml`. The narrative sections that follow provide additional context for the most-used hooks but defer to that catalog for the canonical list.
 
 ## Overview
 
@@ -59,13 +59,13 @@ Issue #964 removed 32 registrations and #1023 four more. A reinstall prunes thei
 
 ### Shared libraries and their consumers
 
-The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a consumer. Remove a library once it loses its last consumer: the install manifest then prunes the installed copy on the next reinstall (#975).
+The installers deploy these libraries to `~/.claude/hooks/lib/`; the two that the core guards source keep that installed place, and an installed core guard reads `~/.claude/hooks/lib/` when no `lib/` sits beside it (#1077). Each one has a consumer. Remove a library once it loses its last consumer: the install manifest then prunes the installed copy on the next reinstall (#975).
 
 | Library | Source | Consumer |
 |---------|--------|----------|
-| `tokenize-shell.sh` | `global/hooks/lib/` | Sourced by `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
-| `timeout-wrapper.sh` | `global/hooks/lib/` | Sourced by `merge-gate-guard.sh` |
-| `CommonHelpers.psm1` | `global/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `scripts/weekly-usage.ps1` |
+| `tokenize-shell.sh` | `core/guards/lib/` | Sourced by the core `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
+| `timeout-wrapper.sh` | `core/guards/lib/` | Sourced by the core `merge-gate-guard.sh` |
+| `CommonHelpers.psm1` | `adapters/claude/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `scripts/weekly-usage.ps1` |
 | `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.claude/commit-settings.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
 | `validate-language.sh` | `hooks/lib/` | `~/.claude/commit-settings.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
 | `validate-traceability.sh` | `hooks/lib/` | The `pr-work` skill: `reference/traceability-impact-template.md` resolves `../../../../hooks/lib/validate-traceability.sh`, which is this copy once installed. The `pre-push` git hook uses its own copy in `.git/hooks/lib/` |
@@ -125,7 +125,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a 
 
 *Stops irreversible mistakes before they happen, and asks before destructive ones.*
 
-**Files**: `global/hooks/dangerous-command-guard.sh`, `global/hooks/dangerous-command-guard.ps1`. The file name predates #964 and is kept: installed plugins read it as a probe key, and the decision log and the Windows dispatcher entry use it.
+**Files**: `adapters/claude/hooks/dangerous-command-guard.sh`, `adapters/claude/hooks/dangerous-command-guard.ps1` (Claude Code entries: payload, JSON answer, decision log); the rules are in `core/guards/dangerous-command-guard.sh`, `core/guards/dangerous-command-guard.ps1` (see [Core guards](#core-guards)). The file name predates #964 and is kept: installed plugins read it as a probe key, and the decision log and the Windows dispatcher entry use it.
 
 **Deny** (irreversible and reaching beyond the working tree or shared state):
 - recursive `rm` of `/`, a top-level directory, a home directory, `~` or `$HOME`, or of a path that reaches one of them through `..` or a symbolic link; see [Absolute paths](#absolute-paths)
@@ -185,7 +185,7 @@ The path is normalized first, so `//usr/./` is `/usr` and `/tmp/claude-501/../..
 
 **Trigger**: on POSIX, `Bash` tool calls containing `gh pr merge`, through the handler's `if` rule `Bash(*gh pr merge*)`. The leading wildcard keeps `bash -c`, `env` and `command` forms in scope (#996). On Windows, the [dispatcher](#bash-guard-dispatcher-windows) routes any command containing `gh` to it.
 
-**Files**: `global/hooks/merge-gate-guard.sh`, `global/hooks/merge-gate-guard.ps1`
+**Files**: `adapters/claude/hooks/merge-gate-guard.sh`, `adapters/claude/hooks/merge-gate-guard.ps1` (Claude Code entries); the rule is in `core/guards/merge-gate-guard.sh`, `core/guards/merge-gate-guard.ps1` (see [Core guards](#core-guards))
 
 **Logic**:
 1. Scope gate: only process `gh pr merge` commands (all others pass through).
@@ -251,6 +251,28 @@ See [docs/MEMORY_SYNC.md](docs/MEMORY_SYNC.md) for operations and [docs/THREAT_M
 *Keeps your project permission rules clean without manual intervention.*
 
 **`prune-permission-rules`** removes `permissions.allow` entries that can never match again from the project's `settings.local.json` (#923). It fails open: any parse, classification or IO error leaves the file byte-identical.
+
+### Core guards
+
+The rules of the four command guards live in `core/guards/` (#1077): `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, and the Windows-only `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. A core guard takes a command string, not a hook payload, and gives one verdict: allow, block or ask, with a reason. The installers copy them to `~/.claude/hooks/guards/`.
+
+The Claude Code hook of the same name in `adapters/claude/hooks/` reads the payload, sources (bash) or dot-sources (PowerShell) the core guard into its own process, and answers in Claude Code's JSON. It looks for the core guard in `guards/` beside itself (installed) and then in `../../../core/guards/` (repository). The settings files register the entries only, so the registered commands are unchanged. The decision log `dangerous-command-guard.log` is written by the Claude entry, not by the core guard.
+
+Run directly, a core guard is a CLI:
+
+```
+bash core/guards/dangerous-command-guard.sh '<command>' [<cwd>]
+bash core/guards/merge-gate-guard.sh '<command>'
+pwsh -NoProfile -File core/guards/<guard>.ps1 '<command>' [<cwd>]
+```
+
+| Exit code | Verdict | Output |
+|-----------|---------|--------|
+| 0 | allow | Nothing, or a note for the model on stdout (`shell-env-secret-guard` warning, `merge-gate-guard` pending-timeout downgrade) |
+| 2 | block | The reason on stderr, never empty |
+| 3 | ask | The reason on stderr, never empty (`dangerous-command-guard` only) |
+
+A missing command argument, an error, or an end without a verdict exits 2 with a reason. `<cwd>` is used only by `dangerous-command-guard` and defaults to the current directory. The CLI writes no decision log. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` pin this contract.
 
 ### Hook Response Format
 
@@ -569,7 +591,7 @@ same no-silent-truncation rule as the Bash dispatcher.
 
 **Payload delivery**: as with the Bash dispatcher, the payload reaches each guard
 through the process-lifetime cache in `Read-HookInput`
-(`global/hooks/lib/CommonHelpers.psm1`), not through a parameter — no guard
+(`adapters/claude/hooks/lib/CommonHelpers.psm1`), not through a parameter — no guard
 declares a `param()` block, so the `-HookInput` argument lands in `$args` and is
 ignored. `tests/hooks/test-edit-guard-dispatcher.ps1` asserts the deny *reason*,
 not just the decision, because a broken cache would still produce a deny.
@@ -791,13 +813,13 @@ which clang-format
 <!-- This section is regenerated by scripts/gen-hooks-md.sh.
      Do not edit by hand — your changes will be overwritten.
      To update: edit the leading comment block of the
-     relevant `global/hooks/*.sh` script and re-run the
+     relevant `adapters/claude/hooks/*.sh` script and re-run the
      generator. -->
 
 ## Auto-Generated Hook Catalog
 
 The catalog below is built from the leading comment block
-of each hook script under `global/hooks/`. It is the
+of each hook script under `adapters/claude/hooks/`. It is the
 authoritative listing — the hand-written sections elsewhere
 in this document provide narrative context but defer to
 this catalog for the canonical hook inventory.
@@ -836,7 +858,7 @@ Decides in the hook's own bash process whether a Bash call needs the guards, as 
 | Response format | hookSpecificOutput with hookEventName |
 | Fail policy | anything this stage cannot read as a Bash payload goes to bash-guard-dispatcher.ps1, which fails closed |
 | PowerShell counterpart | none: `bash-guard-dispatcher.ps1` is the next stage of the same dispatcher |
-| Source | `global/hooks/bash-guard-dispatcher.sh` |
+| Source | `adapters/claude/hooks/bash-guard-dispatcher.sh` |
 
 ### dangerous-command-guard
 
@@ -853,7 +875,8 @@ Denies irreversible shell operations and asks before destructive local ones.
 | Exit codes | 0 (always — decision is in JSON) |
 | Response format | hookSpecificOutput with hookEventName |
 | PowerShell counterpart | present (`dangerous-command-guard.ps1`) |
-| Source | `global/hooks/dangerous-command-guard.sh` |
+| Source | `adapters/claude/hooks/dangerous-command-guard.sh` |
+| Core guard | `core/guards/dangerous-command-guard.sh` |
 
 ### memory-access-logger
 
@@ -870,7 +893,7 @@ Logs Claude Code Read tool calls targeting memory files (path only).
 | Exit codes | 0 (always — this is a passive logger; failure must NOT affect tool flow) |
 | Response format | empty stdout (PostToolUse cannot influence the past tool call) |
 | PowerShell counterpart | present (`memory-access-logger.ps1`) |
-| Source | `global/hooks/memory-access-logger.sh` |
+| Source | `adapters/claude/hooks/memory-access-logger.sh` |
 
 ### memory-integrity-check
 
@@ -887,7 +910,7 @@ Prints a brief memory health summary at SessionStart. Reads ~/.claude/memory-sha
 | Exit codes | 0 always (SessionStart must never block the session) |
 | Response format | — |
 | PowerShell counterpart | present (`memory-integrity-check.ps1`) |
-| Source | `global/hooks/memory-integrity-check.sh` |
+| Source | `adapters/claude/hooks/memory-integrity-check.sh` |
 
 ### memory-write-guard
 
@@ -904,7 +927,7 @@ Validates Claude Code Edit/Write tool calls targeting memory files BEFORE disk w
 | Exit codes | 0 (always — decision is encoded in JSON response) |
 | Response format | hookSpecificOutput with hookEventName "PreToolUse" |
 | PowerShell counterpart | present (`memory-write-guard.ps1`) |
-| Source | `global/hooks/memory-write-guard.sh` |
+| Source | `adapters/claude/hooks/memory-write-guard.sh` |
 
 ### merge-gate-guard
 
@@ -922,7 +945,8 @@ Blocks gh pr merge commands when any PR check is not passing.
 | Response format | hookSpecificOutput with hookEventName |
 | Fail policy | FAIL-OPEN on gh CLI errors. If gh is missing, unauthenticated, |
 | PowerShell counterpart | present (`merge-gate-guard.ps1`) |
-| Source | `global/hooks/merge-gate-guard.sh` |
+| Source | `adapters/claude/hooks/merge-gate-guard.sh` |
+| Core guard | `core/guards/merge-gate-guard.sh` |
 
 ### prune-permission-rules
 
@@ -940,6 +964,6 @@ Prunes permissions.allow entries that can never match again from the project-sco
 | Response format | none (lifecycle event, no JSON output needed) |
 | Fail policy | fail-open - any parse, classification, or IO error leaves the file byte-identical |
 | PowerShell counterpart | present (`prune-permission-rules.ps1`) |
-| Source | `global/hooks/prune-permission-rules.sh` |
+| Source | `adapters/claude/hooks/prune-permission-rules.sh` |
 
 <!-- END AUTO-GENERATED HOOKS -->

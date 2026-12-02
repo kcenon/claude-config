@@ -15,7 +15,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'bash-sensitive-read-guard.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-sensitive-read-guard.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()
@@ -236,7 +236,7 @@ if (-not $hookBash) {
         'done < "$2"'
     ) -join "`n"
     [System.IO.File]::WriteAllText($snippetFile, $snippet + "`n")
-    $stage = (Join-Path $script:RepoRoot 'global' 'hooks' 'bash-guard-dispatcher.sh') -replace '\\', '/'
+    $stage = (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.sh') -replace '\\', '/'
     $skipped = @(& $hookBash ($snippetFile -replace '\\', '/') $stage ($listFile -replace '\\', '/') 2>$null | Where-Object { $_ -match '^\d+$' })
     $ran = ($LASTEXITCODE -eq 0)
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue

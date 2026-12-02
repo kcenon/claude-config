@@ -327,9 +327,10 @@ copy_bootstrap_files() {
 }
 
 deploy_bootstrap_hooks() {
-    local hooks_src="$INSTALL_DIR/global/hooks"
+    local hooks_src="$INSTALL_DIR/adapters/claude/hooks"
     local hooks_dst="$CLAUDE_DIR/hooks"
     local hooks_lib_src="$hooks_src/lib"
+    local guards_src="$INSTALL_DIR/core/guards"
     local shared_lib_src="$INSTALL_DIR/hooks/lib"
     local lib
 
@@ -340,11 +341,20 @@ deploy_bootstrap_hooks() {
 
     copy_bootstrap_files "$hooks_src" "$hooks_dst" "*.sh" 1 "hooks" || return 1
 
-    # global/hooks/lib/*.sh 배포 (issue #586). 위 *.sh glob은 비재귀적이라
-    # tokenize-shell.sh 등 공유 라이브러리는 별도 복사 없이는 누락된다.
-    # dangerous-command-guard 등 4개 Bash 가드가 런타임에 이를 source한다.
+    # adapters/claude/hooks/lib/*.sh (issue #586). The *.sh glob above does not
+    # recurse, so libraries under lib/ need their own copy.
     if [ -d "$hooks_lib_src" ]; then
         copy_bootstrap_files "$hooks_lib_src" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
+    fi
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name source them. tokenize-shell.sh and timeout-wrapper.sh,
+    # which dangerous-command-guard and merge-gate-guard source at run time,
+    # keep their installed place in hooks/lib/; a core guard reads it when no
+    # lib/ sits beside it.
+    if [ -d "$guards_src" ]; then
+        copy_bootstrap_files "$guards_src" "$hooks_dst/guards" "*.sh" 1 "hooks/guards" || return 1
+        copy_bootstrap_files "$guards_src/lib" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
     fi
 
     # 공유 검증 라이브러리 설치. 이를 쓰던 PreToolUse 가드는 #964에서 제거되었지만
