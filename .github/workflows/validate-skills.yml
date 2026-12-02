@@ -24,6 +24,7 @@ on:
       - 'reference-map.yml'
       - 'skill-drift-contract.yml'
       - 'scripts/validate-doc-index.sh'
+      - 'scripts/refresh-doc-index.sh'
       - 'scripts/check_agents.sh'
       - 'scripts/check_agents.ps1'
       - 'tests/scripts/test-check-agents.sh'
@@ -253,6 +254,12 @@ jobs:
 
       - name: Run doc-index manifest validator tests
         run: bash tests/doc-index/test-validate-doc-index.sh
+
+      - name: Run doc-index manifest refresh tests
+        # Pins what refresh-doc-index.sh may change: the size and sections
+        # of entries whose document changed, and nothing when an indexed
+        # heading is gone.
+        run: bash tests/doc-index/test-refresh-doc-index.sh
 
       - name: Validate generated doc index manifest
         run: bash scripts/validate-doc-index.sh
