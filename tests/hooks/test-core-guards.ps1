@@ -176,14 +176,16 @@ try {
         Set-Content -LiteralPath (Join-Path $bin 'gh.cmd') -Value "@echo off`r`nif `"%MOCK_MODE%`"==`"pass`" (echo [{`"bucket`":`"pass`",`"name`":`"build`",`"state`":`"COMPLETED`"}]) else (echo [{`"bucket`":`"fail`",`"name`":`"build`",`"state`":`"FAILURE`"}])`r`n"
     } else {
         $stub = Join-Path $bin 'gh'
-        Set-Content -LiteralPath $stub -Value @'
+        # The here-string has this file's line ends, which are CRLF in a
+        # checkout; a CR after the interpreter line stops the stub from starting.
+        Set-Content -LiteralPath $stub -Value (@'
 #!/bin/sh
 if [ "$MOCK_MODE" = pass ]; then
     echo '[{"bucket":"pass","name":"build","state":"COMPLETED"}]'
 else
     echo '[{"bucket":"fail","name":"build","state":"FAILURE"}]'
 fi
-'@
+'@ -replace "`r", '')
         & chmod +x $stub
     }
     $origPath = $env:PATH
