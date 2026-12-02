@@ -323,6 +323,21 @@ preserved: ...`. To use connectors again, remove the key from that file; a
 connector that the profiles deny also needs its deny entry removed from both
 profiles (`docs/TOKEN_OPTIMIZATION.md`, "Unused Tool Definitions").
 
+## Backup and Hook Scripts
+
+`scripts/backup.sh` and `scripts/backup.ps1` copy the user's settings files
+from `~/.claude` into the repository. They do not copy the scripts under
+`~/.claude/hooks/` (#1089): those are installed from
+`adapters/claude/hooks/` and `core/guards/`, and a copy in `global/hooks/`
+would be read by nothing. When `~/.claude/hooks/` exists, the backup
+prints that hook scripts are not backed up and where an edit belongs.
+
+An installed hook that was edited by hand is kept by the next install (see
+Copy Decision) and reported as different by `verify.sh` and `verify.ps1`.
+To keep the edit across machines, make it in the source file and
+reinstall. `tests/scripts/test-backup-hooks.sh` and
+`tests/scripts/test-backup-hooks.ps1` cover this.
+
 ## Regression Test
 
 `tests/scripts/test-install-preserves-customization.sh` covers keep,

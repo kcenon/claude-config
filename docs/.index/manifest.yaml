@@ -10,7 +10,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 152704
+    size: 153926
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
@@ -18,51 +18,51 @@ documents:
       - {h: "Added", l: 10, e: 21}
       - {h: "Changed", l: 22, e: 31}
       - {h: "Removed", l: 32, e: 35}
-      - {h: "Fixed", l: 36, e: 55}
-      - {h: "1.17.0 - 2026-11-17", l: 56, e: 62}
-      - {h: "Added", l: 63, e: 69}
-      - {h: "Changed", l: 70, e: 82}
-      - {h: "Removed", l: 83, e: 86}
-      - {h: "Fixed", l: 87, e: 104}
-      - {h: "1.16.0 - 2026-10-30", l: 105, e: 125}
-      - {h: "Removed", l: 126, e: 159}
-      - {h: "Changed", l: 160, e: 198}
-      - {h: "Fixed", l: 199, e: 260}
-      - {h: "1.15.0 - 2026-10-23", l: 261, e: 262}
-      - {h: "Added", l: 263, e: 274}
-      - {h: "Changed", l: 275, e: 305}
-      - {h: "Fixed", l: 306, e: 312}
-      - {h: "1.14.0 - 2026-09-29", l: 313, e: 314}
-      - {h: "Added", l: 315, e: 323}
-      - {h: "Changed", l: 324, e: 346}
-      - {h: "Removed", l: 347, e: 378}
-      - {h: "Fixed", l: 379, e: 420}
-      - {h: "Security", l: 421, e: 457}
-      - {h: "1.13.0 - 2026-09-13", l: 458, e: 459}
-      - {h: "Added", l: 460, e: 645}
-      - {h: "Changed", l: 646, e: 698}
-      - {h: "Fixed", l: 699, e: 832}
-      - {h: "Security", l: 833, e: 851}
-      - {h: "Known limitation", l: 852, e: 859}
-      - {h: "1.12.0 - 2026-08-01", l: 860, e: 861}
-      - {h: "Added", l: 862, e: 993}
-      - {h: "Fixed", l: 994, e: 1236}
-      - {h: "1.11.0 - 2026-07-03", l: 1237, e: 1238}
-      - {h: "Fixed", l: 1239, e: 1252}
-      - {h: "Security", l: 1253, e: 1330}
-      - {h: "Added", l: 1331, e: 1359}
-      - {h: "Changed", l: 1360, e: 1406}
-      - {h: "1.10.0 - 2026-04-20", l: 1407, e: 1415}
-      - {h: "1.9.0 - 2026-04-13", l: 1416, e: 1425}
-      - {h: "1.8.0 - 2026-04-13", l: 1426, e: 1431}
-      - {h: "1.7.0 - 2026-04-06", l: 1432, e: 1446}
-      - {h: "1.6.0 - 2026-04-03", l: 1447, e: 1459}
-      - {h: "1.5.0 - 2026-03-21", l: 1460, e: 1478}
-      - {h: "1.4.0 - 2026-01-22", l: 1479, e: 1484}
-      - {h: "1.3.0 - 2026-01-15", l: 1485, e: 1493}
-      - {h: "1.2.0 - 2026-01-15", l: 1494, e: 1502}
-      - {h: "1.1.0 - 2025-01-15", l: 1503, e: 1513}
-      - {h: "1.0.0 - 2025-12-03", l: 1514, e: 1520}
+      - {h: "Fixed", l: 36, e: 57}
+      - {h: "1.17.0 - 2026-11-17", l: 58, e: 64}
+      - {h: "Added", l: 65, e: 71}
+      - {h: "Changed", l: 72, e: 84}
+      - {h: "Removed", l: 85, e: 88}
+      - {h: "Fixed", l: 89, e: 106}
+      - {h: "1.16.0 - 2026-10-30", l: 107, e: 127}
+      - {h: "Removed", l: 128, e: 161}
+      - {h: "Changed", l: 162, e: 200}
+      - {h: "Fixed", l: 201, e: 262}
+      - {h: "1.15.0 - 2026-10-23", l: 263, e: 264}
+      - {h: "Added", l: 265, e: 276}
+      - {h: "Changed", l: 277, e: 307}
+      - {h: "Fixed", l: 308, e: 314}
+      - {h: "1.14.0 - 2026-09-29", l: 315, e: 316}
+      - {h: "Added", l: 317, e: 325}
+      - {h: "Changed", l: 326, e: 348}
+      - {h: "Removed", l: 349, e: 380}
+      - {h: "Fixed", l: 381, e: 422}
+      - {h: "Security", l: 423, e: 459}
+      - {h: "1.13.0 - 2026-09-13", l: 460, e: 461}
+      - {h: "Added", l: 462, e: 647}
+      - {h: "Changed", l: 648, e: 700}
+      - {h: "Fixed", l: 701, e: 834}
+      - {h: "Security", l: 835, e: 853}
+      - {h: "Known limitation", l: 854, e: 861}
+      - {h: "1.12.0 - 2026-08-01", l: 862, e: 863}
+      - {h: "Added", l: 864, e: 995}
+      - {h: "Fixed", l: 996, e: 1238}
+      - {h: "1.11.0 - 2026-07-03", l: 1239, e: 1240}
+      - {h: "Fixed", l: 1241, e: 1254}
+      - {h: "Security", l: 1255, e: 1332}
+      - {h: "Added", l: 1333, e: 1361}
+      - {h: "Changed", l: 1362, e: 1408}
+      - {h: "1.10.0 - 2026-04-20", l: 1409, e: 1417}
+      - {h: "1.9.0 - 2026-04-13", l: 1418, e: 1427}
+      - {h: "1.8.0 - 2026-04-13", l: 1428, e: 1433}
+      - {h: "1.7.0 - 2026-04-06", l: 1434, e: 1448}
+      - {h: "1.6.0 - 2026-04-03", l: 1449, e: 1461}
+      - {h: "1.5.0 - 2026-03-21", l: 1462, e: 1480}
+      - {h: "1.4.0 - 2026-01-22", l: 1481, e: 1486}
+      - {h: "1.3.0 - 2026-01-15", l: 1487, e: 1495}
+      - {h: "1.2.0 - 2026-01-15", l: 1496, e: 1504}
+      - {h: "1.1.0 - 2025-01-15", l: 1505, e: 1515}
+      - {h: "1.0.0 - 2025-12-03", l: 1516, e: 1522}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -1722,17 +1722,17 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 5242
+    size: 5631
     tags: [docs,hook,hooks]
     sections:
-      - {h: "Ownership Table", l: 13, e: 76}
-      - {h: "Adding a new hook", l: 77, e: 86}
+      - {h: "Ownership Table", l: 13, e: 83}
+      - {h: "Adding a new hook", l: 84, e: 93}
   - path: "docs/install.md"
     title: "Install Behavior"
     description: ""
     category: docs
     scope: docs
-    size: 16867
+    size: 17629
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
@@ -1744,7 +1744,8 @@ documents:
       - {h: "Template Files", l: 177, e: 242}
       - {h: "Tracked Files", l: 243, e: 276}
       - {h: "Machine-local settings keys", l: 277, e: 325}
-      - {h: "Regression Test", l: 326, e: 349}
+      - {h: "Backup and Hook Scripts", l: 326, e: 340}
+      - {h: "Regression Test", l: 341, e: 364}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""

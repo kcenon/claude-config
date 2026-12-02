@@ -140,11 +140,13 @@ if [ "$BACKUP_TYPE" = "1" ] || [ "$BACKUP_TYPE" = "3" ] || [ "$BACKUP_TYPE" = "5
         success "settings.json 백업됨"
     fi
 
-    # hooks 디렉토리 백업
-    if [ -d "$HOME/.claude/hooks" ] && [ -n "$(ls -A "$HOME/.claude/hooks"/*.sh 2>/dev/null)" ]; then
-        mkdir -p "$TEMP_BACKUP/global/hooks"
-        cp "$HOME/.claude/hooks"/*.sh "$TEMP_BACKUP/global/hooks/" || error "hooks 디렉토리 백업 실패"
-        success "hooks 디렉토리 백업됨"
+    # Hook scripts are not backed up (#1089). They are repository sources
+    # (adapters/claude/hooks, core/guards) that the installer copies; nothing
+    # reads a global/hooks directory any more.
+    if [ -d "$HOME/.claude/hooks" ]; then
+        info "Hook scripts are not backed up: they are installed from this repository."
+        echo "  An edited installed hook is reported by ./scripts/verify.sh; put the edit into"
+        echo "  adapters/claude/hooks/ or core/guards/ to keep it."
     fi
 fi
 
@@ -293,10 +295,7 @@ if [ -d "$BACKUP_DIR/enterprise" ] && [ "$(ls -A "$BACKUP_DIR/enterprise" 2>/dev
 fi
 
 echo "  📂 글로벌 설정:"
-ls -1 "$BACKUP_DIR/global/" 2>/dev/null | grep -v "^hooks$" | sed 's/^/    - /' || echo "    (없음)"
-if [ -d "$BACKUP_DIR/global/hooks" ] && [ "$(ls -A "$BACKUP_DIR/global/hooks" 2>/dev/null)" ]; then
-    echo "    - hooks/"
-fi
+ls -1 "$BACKUP_DIR/global/" 2>/dev/null | sed 's/^/    - /' || echo "    (없음)"
 
 echo ""
 echo "  📂 프로젝트 설정:"

@@ -108,20 +108,14 @@ if ($backupType -eq '1' -or $backupType -eq '3' -or $backupType -eq '5') {
         }
     }
 
-    # hooks directory backup
+    # Hook scripts are not backed up (#1089). They are repository sources
+    # (adapters/claude/hooks, core/guards) that the installer copies; nothing
+    # reads a global/hooks directory any more.
     $hooksDir = Join-Path $claudeHome 'hooks'
     if (Test-Path -LiteralPath $hooksDir -PathType Container) {
-        $hooksBackup = Join-Path $tempBackup 'global' 'hooks'
-        Ensure-Directory $hooksBackup | Out-Null
-        $items = Get-ChildItem -Path $hooksDir -Filter '*.sh'
-        if ($items.Count -gt 0) {
-            try {
-                Copy-Item -Path (Join-Path $hooksDir '*.sh') -Destination $hooksBackup -Force -ErrorAction Stop
-                Write-SuccessMessage "hooks 디렉토리 백업됨"
-            } catch {
-                Write-ErrorMessage "hooks 디렉토리 백업 실패: $_"
-            }
-        }
+        Write-InfoMessage "Hook scripts are not backed up: they are installed from this repository."
+        Write-Host "  An edited installed hook is reported by .\scripts\verify.ps1; put the edit into"
+        Write-Host "  adapters/claude/hooks/ or core/guards/ to keep it."
     }
 }
 
@@ -316,10 +310,6 @@ if (Test-Path $globalDir) {
         Where-Object { $_.Name -ne 'hooks' }
     foreach ($f in $globalFiles) {
         Write-Host "    - $($f.Name)"
-    }
-    $hooksDir = Join-Path $globalDir 'hooks'
-    if ((Test-Path $hooksDir) -and (Get-ChildItem $hooksDir -ErrorAction SilentlyContinue).Count -gt 0) {
-        Write-Host "    - hooks/"
     }
 }
 else {
