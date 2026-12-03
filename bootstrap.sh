@@ -437,6 +437,15 @@ install_bootstrap_settings_and_hooks() {
     }
     carried_keys="$(printf '%s' "$carried_keys" | tr '\n' ' ' | sed -e 's/ *$//')"
 
+    # The guard ask mode (#1094): INSTALL_GUARD_ASK_MODE (ask, resolve or
+    # auto), else the installed one.
+    local guard_mode="${INSTALL_GUARD_ASK_MODE:-}"
+    [ -n "$guard_mode" ] || guard_mode="$(guard_ask_mode_of_settings "$settings_dst")"
+    apply_guard_ask_mode "$settings_tmp" "$guard_mode" || {
+        rm -f "$settings_tmp"
+        error "the guard ask mode could not be written. settings.json was not changed."
+    }
+
     # Status 1 means there is no jq, which the summary below reports.
     local update_status=0
     update_claude_settings_json "$settings_tmp" "$agent_language" "$content_language" || update_status=$?
@@ -480,6 +489,9 @@ install_bootstrap_settings_and_hooks() {
     fi
     if [ -n "$dropped_memory_hooks" ]; then
         info "memory sync not set up, so these hooks are not registered: $dropped_memory_hooks (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    fi
+    if [ "$guard_mode" != "ask" ]; then
+        warning "guard ask mode: $guard_mode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with INSTALL_GUARD_ASK_MODE=ask to turn it off."
     fi
     if [ "$settings_updated" = "1" ]; then
         success "settings.json (에이전트: $agent_language, 컨텐츠: $content_language) 설치 완료"

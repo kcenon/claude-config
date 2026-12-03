@@ -610,6 +610,103 @@ update_claude_settings_json() {
     fi
 }
 
+# Guard ask mode (#1094), off unless asked for. Parity with the functions of
+# the same purpose in install-manifest.ps1.
+#   ask      the default: the guards ask the user. Nothing is written.
+#   resolve  env.CLAUDE_GUARD_ASK_MODE=resolve: an ask the model can resolve
+#            itself is refused with the steps that resolve it (HOOKS.md).
+#   auto     resolve, and auto mode with the profile below: the asks without
+#            such steps, and every call no guard refuses, go to the auto mode
+#            classifier instead of the user. env.CLAUDE_GUARD_AUTO_PROFILE=1
+#            marks the profile for the hook entries, which give no decision
+#            under auto mode only with it.
+# The auto mode profile: permissions.defaultMode "auto" without
+# permissions.disableAutoMode, and an autoMode block that keeps the built-in
+# rules ("$defaults"), adds the guard's ask categories that have no remedy as
+# soft_deny rules, and sets classifyAllShell, so that a narrow allow rule such
+# as Bash(git push:*) no longer passes a command without the classifier.
+# disableBypassPermissionsMode stays.
+GUARD_ASK_MODES='ask resolve auto'
+GUARD_AUTO_MODE_SOFT_DENY='[
+  "$defaults",
+  "Guard Ask - Recursive Local Delete: a recursive rm of the current directory, a parent directory, a glob over one of them, .git, the repository top level, a path outside the repository, or an absolute path outside a session temp directory",
+  "Guard Ask - Stash Discard: git stash drop or git stash clear, which discard stashed changes for good",
+  "Guard Ask - Remote Ref Delete: git push --delete, git push -d or git push <remote> :<ref>, which delete a branch or a tag on the remote",
+  "Guard Ask - GitHub Resource Delete: gh <group> delete, gh release delete-asset, or gh api -X DELETE, which delete a GitHub resource for good"
+]'
+
+# guard_ask_mode_of_settings <settings_json_path>
+# Prints the guard ask mode a settings.json holds: auto, resolve or ask. A
+# missing or unreadable file, or no jq, is ask.
+guard_ask_mode_of_settings() {
+    local path="$1" mode=""
+    if [ -f "$path" ] && command -v jq > /dev/null 2>&1; then
+        mode="$(jq -r '
+            if (.env.CLAUDE_GUARD_ASK_MODE? // "") != "resolve" then "ask"
+            elif (.env.CLAUDE_GUARD_AUTO_PROFILE? // "") == "1" then "auto"
+            else "resolve" end
+        ' "$path" 2> /dev/null | tr -d '\r')" || mode=""
+    fi
+    case "$mode" in
+        resolve|auto) printf '%s\n' "$mode" ;;
+        *) printf 'ask\n' ;;
+    esac
+}
+
+# apply_guard_ask_mode <settings_json_path> <mode>
+# Writes <mode> into a staged settings.json, after merge_local_settings_keys,
+# which carries env.CLAUDE_GUARD_ASK_MODE and autoMode over from the live file.
+# ask removes env.CLAUDE_GUARD_ASK_MODE and env.CLAUDE_GUARD_AUTO_PROFILE and
+# leaves the file untouched when it has neither; an autoMode block stays, inert while the profile disables auto
+# mode. Returns 1, with the file unchanged and a message on stderr, on an
+# unknown mode, without jq for a mode other than ask, or when the file cannot
+# be written.
+apply_guard_ask_mode() {
+    local settings_path="$1" mode="$2"
+    case " $GUARD_ASK_MODES " in
+        *" $mode "*) ;;
+        *)
+            printf 'install-manifest: the guard ask mode must be ask, resolve or auto, not %s\n' "$mode" >&2
+            return 1
+            ;;
+    esac
+    [ -f "$settings_path" ] || return 0
+    if ! command -v jq > /dev/null 2>&1; then
+        [ "$mode" = ask ] && return 0
+        printf 'install-manifest: jq is needed to write the guard ask mode %s\n' "$mode" >&2
+        return 1
+    fi
+    if [ "$mode" = ask ] \
+        && [ "$(jq -r '.env | type == "object" and (has("CLAUDE_GUARD_ASK_MODE") or has("CLAUDE_GUARD_AUTO_PROFILE"))' "$settings_path" 2> /dev/null | tr -d '\r')" != true ]; then
+        return 0
+    fi
+
+    local tmpfile
+    tmpfile="$(manifest_mktemp settings)" || return 1
+    if jq --arg mode "$mode" --argjson soft "$GUARD_AUTO_MODE_SOFT_DENY" '
+        if $mode == "ask" then
+            del(.env.CLAUDE_GUARD_ASK_MODE, .env.CLAUDE_GUARD_AUTO_PROFILE)
+            | if .env == {} then del(.env) else . end
+        else
+            .env = (.env // {}) | .env.CLAUDE_GUARD_ASK_MODE = "resolve"
+            | del(.env.CLAUDE_GUARD_AUTO_PROFILE)
+            | if $mode == "auto" then
+                .env.CLAUDE_GUARD_AUTO_PROFILE = "1"
+                | .permissions = ((.permissions // {}) | del(.disableAutoMode) | .defaultMode = "auto")
+                | .autoMode = ((.autoMode // {})
+                    | .classifyAllShell = true
+                    | .soft_deny = reduce $soft[] as $r ((.soft_deny // []);
+                        if any(.[]; . == $r) then . else . + [$r] end))
+              else . end
+        end
+    ' "$settings_path" > "$tmpfile" 2> /dev/null && mv "$tmpfile" "$settings_path"; then
+        return 0
+    fi
+    rm -f "$tmpfile"
+    printf 'install-manifest: cannot write the guard ask mode into %s\n' "$settings_path" >&2
+    return 1
+}
+
 # Hook handlers that only do work where memory sync is set up (#1024),
 # matched as substrings of the handler command so one list covers both
 # profiles. On Windows the Edit|Write entry runs edit-guard-dispatcher.ps1,

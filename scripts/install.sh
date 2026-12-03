@@ -13,6 +13,7 @@
 #   scripts/install.sh --uninstall-memory-sync
 #   scripts/install.sh --codex                # also install the Codex CLI guards
 #   scripts/install.sh --codex-only           # only the Codex CLI guards (~/.codex)
+#   scripts/install.sh --guard-ask-mode resolve  # ask, resolve or auto (HOOKS.md)
 #
 # Non-interactive environment overrides (combined with or without --yes):
 #   INSTALL_TYPE        1-5   install type selection
@@ -21,6 +22,7 @@
 #   PROJECT_DIR         absolute path to project directory
 #   INSTALL_NPM         y | n  (install ccstatusline / claude-limitline)
 #   INSTALL_CODEX       y | only | n  (Codex CLI guards; see docs/guides/CODEX.md)
+#   INSTALL_GUARD_ASK_MODE  ask | resolve | auto  (unset: keep the installed one)
 #
 # When --yes is given, prompts not covered by env vars fall back to the same
 # defaults that the interactive prompts show (INSTALL_TYPE=3, AGENT_LANGUAGE
@@ -39,11 +41,17 @@ for _arg in "$@"; do
         _arg_prev=""
         continue
     fi
+    if [ "$_arg_prev" = "--guard-ask-mode" ]; then
+        # The guard ask mode is off unless asked for (#1094).
+        INSTALL_GUARD_ASK_MODE="$_arg"
+        _arg_prev=""
+        continue
+    fi
     case "$_arg" in
         --yes|-y)
             FORCE_MODE=1
             ;;
-        --type)
+        --type|--guard-ask-mode)
             # value is the next argument; handled via _arg_prev
             ;;
         --uninstall-memory-sync)
@@ -57,7 +65,7 @@ for _arg in "$@"; do
             INSTALL_CODEX=only
             ;;
         -h|--help)
-            sed -n '3,27p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -418,6 +426,14 @@ install_global_settings_and_hooks() {
     }
     carried_keys="$(printf '%s' "$carried_keys" | tr '\n' ' ' | sed -e 's/ *$//')"
 
+    # The guard ask mode (#1094): the one asked for, else the installed one.
+    local guard_mode="${INSTALL_GUARD_ASK_MODE:-}"
+    [ -n "$guard_mode" ] || guard_mode="$(guard_ask_mode_of_settings "$settings_dst")"
+    apply_guard_ask_mode "$settings_tmp" "$guard_mode" || {
+        rm -f "$settings_tmp"
+        error "the guard ask mode could not be written. settings.json was not changed."
+    }
+
     # CLAUDE_CONTENT_LANGUAGE env 주입 및 Agent Language 속성 업데이트
     # Status 1 means there is no jq, which the summary below reports.
     local update_status=0
@@ -458,6 +474,9 @@ install_global_settings_and_hooks() {
     fi
     if [ -n "$dropped_memory_hooks" ]; then
         info "memory sync not set up, so these hooks are not registered: $dropped_memory_hooks (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    fi
+    if [ "$guard_mode" != "ask" ]; then
+        warning "guard ask mode: $guard_mode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with --guard-ask-mode ask to turn it off."
     fi
     if [ "$settings_updated" = "1" ]; then
         success "settings.json: language=$AGENT_LANGUAGE, CLAUDE_CONTENT_LANGUAGE=$CONTENT_LANGUAGE 업데이트 완료."
@@ -801,6 +820,13 @@ if [ "$INSTALL_CODEX" != "n" ]; then
     # shellcheck disable=SC1091
     source "$BACKUP_DIR/scripts/lib/codex-target.sh"
 fi
+
+# Guard ask mode (#1094): --guard-ask-mode or INSTALL_GUARD_ASK_MODE. Unset
+# keeps the mode the installed settings.json holds (ask when there is none).
+case "${INSTALL_GUARD_ASK_MODE:-}" in
+    ''|ask|resolve|auto) ;;
+    *) error "INSTALL_GUARD_ASK_MODE must be ask, resolve or auto, not '${INSTALL_GUARD_ASK_MODE}'" ;;
+esac
 if [ "$INSTALL_CODEX" = "only" ]; then
     # shellcheck disable=SC1091
     source "$BACKUP_DIR/scripts/install-manifest.sh"

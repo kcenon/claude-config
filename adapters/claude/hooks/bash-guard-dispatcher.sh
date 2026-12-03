@@ -144,6 +144,13 @@ bgd_main() {
     if bgd_needs_guards "$p"; then
         exec pwsh -NoProfile -File "$here/bash-guard-dispatcher.ps1" <<< "$p"
     fi
+    # Opt-in resolve mode with the auto mode profile, under auto mode (#1094):
+    # no decision, so that the auto mode classifier judges the call; an allow
+    # would skip it. A payload in another layout keeps the allow, as before.
+    if [ "${CLAUDE_GUARD_ASK_MODE:-}" = "resolve" ] && [ "${CLAUDE_GUARD_AUTO_PROFILE:-}" = "1" ] \
+        && [[ "$p" =~ \"permission_mode\"[[:space:]]*:[[:space:]]*\"auto\" ]]; then
+        exit 0
+    fi
     printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
     exit 0
 }

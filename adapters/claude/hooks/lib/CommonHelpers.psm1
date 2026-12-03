@@ -87,6 +87,63 @@ function New-HookAllowResponse {
 }
 
 # ──────────────────────────────────────────────────────────────
+# Opt-in resolve mode (#1094)
+# CLAUDE_GUARD_ASK_MODE=resolve: an ask with a remedy becomes a deny that tells
+# the model how to remove the concern; in auto mode with the installer's auto
+# mode profile (CLAUDE_GUARD_AUTO_PROFILE=1) a guard gives no decision
+# instead of allow or an ask without a remedy, so that the auto mode classifier
+# judges the call. A guard answer of allow skips that classifier (Claude Code
+# 2.1.335). The bash entries hold the same rules and the same text.
+# ──────────────────────────────────────────────────────────────
+
+function Test-GuardResolveMode {
+    return ($env:CLAUDE_GUARD_ASK_MODE -ceq 'resolve')
+}
+
+function Test-GuardDefersToClassifier {
+    <#
+    .SYNOPSIS
+        True in resolve mode with the auto mode profile when the hook input
+        reports auto mode. Only with the profile: its classifyAllShell keeps an
+        allow rule such as Bash(git stash:*) from passing a deferred ask
+        without the classifier.
+    #>
+    param($HookInput)
+    if (-not (Test-GuardResolveMode)) { return $false }
+    if ($env:CLAUDE_GUARD_AUTO_PROFILE -cne '1') { return $false }
+    $mode = $null
+    try { $mode = $HookInput.permission_mode } catch {}
+    return ($mode -is [string] -and $mode -ceq 'auto')
+}
+
+function Get-GuardResolveReason {
+    <#
+    .SYNOPSIS
+        The deny reason of an ask that resolve mode answers itself.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$Reason,
+        [Parameter(Mandatory)][string]$Remedy
+    )
+    return "$Reason`nResolve mode (CLAUDE_GUARD_ASK_MODE=resolve): the user is not asked to confirm this command. Do not ask them; remove the concern yourself, then run the command again. $Remedy"
+}
+
+function New-HookNoDecisionResponse {
+    <#
+    .SYNOPSIS
+        No permissionDecision: the call goes on through the normal permission
+        flow. Writes nothing unless there is context for the model.
+    #>
+    param(
+        [string]$AdditionalContext = '',
+        [string]$EventName = 'PreToolUse'
+    )
+    if (-not $AdditionalContext) { return }
+    $response = @{ hookSpecificOutput = @{ hookEventName = $EventName; additionalContext = $AdditionalContext } }
+    return ($response | ConvertTo-Json -Depth 3 -Compress)
+}
+
+# ──────────────────────────────────────────────────────────────
 # Group 3: Hook Input Reader
 # Replaces bash INPUT=$(cat) + jq parsing
 # ──────────────────────────────────────────────────────────────
@@ -476,6 +533,10 @@ Export-ModuleMember -Function @(
     'New-HookDenyResponse'
     'New-HookAskResponse'
     'New-HookAllowResponse'
+    'Test-GuardResolveMode'
+    'Test-GuardDefersToClassifier'
+    'Get-GuardResolveReason'
+    'New-HookNoDecisionResponse'
     'Read-HookInput'
     'Get-Platform'
     'Get-EnterprisePath'

@@ -120,6 +120,7 @@ PowerShell read-only discovery allowlist.
 | `effortLevel` | Stable | 2.0.0+ | Valid: `low`, `medium`, `high`, `xhigh`. **Note:** `max` is NOT officially supported despite our local schema permitting it ([tracked](https://github.com/kcenon/claude-config/issues/336)). |
 | `autoUpdatesChannel` | Stable | 2.1.0+ | `"stable"` or `"latest"`. |
 | `skipDangerousModePermissionPrompt` | Stable | 2.0.0+ | Ignored in project settings (security). |
+| `autoMode.classifyAllShell` / `soft_deny` | Documented | 2.1.335 (run) | Written only by the `auto` [guard ask mode](HOOKS.md#guard-ask-mode) (#1094), with `permissions.defaultMode: "auto"` and without `disableAutoMode`. Read from user, managed and `--settings` settings, not from project settings. Run on 2.1.335: with `classifyAllShell` a Bash allow rule no longer passes a command without the classifier; a hook `allow` still skips it, so the entries give no decision instead. |
 | `includeGitInstructions` | Stable | 2.0.0+ | Disables extra generated Git workflow guidance so repo rules remain authoritative. |
 | `skillListingBudgetFraction` | Stable | 2.1.0+ | Caps skill listing token budget. |
 | `disableSkillShellExecution` | Stable | 2.1.0+ | Prevents skill frontmatter shell execution. |
@@ -137,6 +138,8 @@ PowerShell read-only discovery allowlist.
 | `env.MAX_MCP_OUTPUT_TOKENS` | Undocumented | 2.0.0+ | MCP output token cap. Not on env-vars reference page. |
 | `env.SSL_CERT_FILE` | POSIX-only | — | CA bundle path for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
 | `env.SSL_CERT_DIR` | POSIX-only | — | CA directory for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
+| `env.CLAUDE_GUARD_ASK_MODE` | claude-config | 2.1.335 (run) | Not a Claude Code field: read by the guard entries. `resolve` turns on the [guard ask mode](HOOKS.md#guard-ask-mode); absent by default. Relies on the `permission_mode` field of the `PreToolUse` input (run on 2.1.335). |
+| `env.CLAUDE_GUARD_AUTO_PROFILE` | claude-config | 2.1.335 (run) | Not a Claude Code field: `1` marks the `auto` profile of the guard ask mode; without it the entries never leave a call to the auto mode classifier. |
 
 ### Operational guidance
 

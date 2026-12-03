@@ -663,6 +663,94 @@ function Update-ClaudeSettingsJson {
     }
 }
 
+# Guard ask mode (#1094), off unless asked for: ask (the default, nothing is
+# written), resolve (env.CLAUDE_GUARD_ASK_MODE=resolve) or auto (resolve, and
+# auto mode with the profile below). Parity with GUARD_ASK_MODES,
+# GUARD_AUTO_MODE_SOFT_DENY, guard_ask_mode_of_settings and
+# apply_guard_ask_mode in install-manifest.sh, which explain the profile.
+$script:GuardAskModes = @('ask', 'resolve', 'auto')
+$script:GuardAutoModeSoftDeny = @(
+    '$defaults'
+    'Guard Ask - Recursive Local Delete: a recursive rm of the current directory, a parent directory, a glob over one of them, .git, the repository top level, a path outside the repository, or an absolute path outside a session temp directory'
+    'Guard Ask - Stash Discard: git stash drop or git stash clear, which discard stashed changes for good'
+    'Guard Ask - Remote Ref Delete: git push --delete, git push -d or git push <remote> :<ref>, which delete a branch or a tag on the remote'
+    'Guard Ask - GitHub Resource Delete: gh <group> delete, gh release delete-asset, or gh api -X DELETE, which delete a GitHub resource for good'
+)
+
+function Get-GuardAskModeOfSettings {
+    <#
+    .SYNOPSIS
+    The guard ask mode a settings.json holds: auto, resolve or ask. A missing
+    or unreadable file is ask. Mirrors guard_ask_mode_of_settings.
+    #>
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return 'ask' }
+    try { $s = Get-Content -Raw -LiteralPath $Path | ConvertFrom-Json } catch { return 'ask' }
+    $envProp = $s.PSObject.Properties['env']
+    $value = if ($envProp -and $envProp.Value) { $envProp.Value.PSObject.Properties['CLAUDE_GUARD_ASK_MODE'] } else { $null }
+    if (-not $value -or $value.Value -cne 'resolve') { return 'ask' }
+    $marker = $envProp.Value.PSObject.Properties['CLAUDE_GUARD_AUTO_PROFILE']
+    if ($marker -and $marker.Value -ceq '1') { return 'auto' }
+    return 'resolve'
+}
+
+function Set-GuardAskMode {
+    <#
+    .SYNOPSIS
+    Writes a guard ask mode into a staged settings.json, after
+    Merge-LocalSettingsKeys. ask removes env.CLAUDE_GUARD_ASK_MODE and
+    env.CLAUDE_GUARD_AUTO_PROFILE and leaves the file untouched when it has
+    neither. Throws on an unknown mode or a file
+    that cannot be written. Mirrors apply_guard_ask_mode.
+    #>
+    param(
+        [Parameter(Mandatory)][string]$SettingsPath,
+        [Parameter(Mandatory)][string]$Mode
+    )
+    if ($script:GuardAskModes -notcontains $Mode) {
+        throw "the guard ask mode must be ask, resolve or auto, not $Mode"
+    }
+    if (-not (Test-Path -LiteralPath $SettingsPath -PathType Leaf)) { return }
+    $s = Get-Content -Raw -LiteralPath $SettingsPath | ConvertFrom-Json
+    $envProp = $s.PSObject.Properties['env']
+
+    if ($Mode -eq 'ask') {
+        if (-not ($envProp -and $envProp.Value -and ($envProp.Value.PSObject.Properties['CLAUDE_GUARD_ASK_MODE'] -or $envProp.Value.PSObject.Properties['CLAUDE_GUARD_AUTO_PROFILE']))) { return }
+        $envProp.Value.PSObject.Properties.Remove('CLAUDE_GUARD_ASK_MODE')
+        $envProp.Value.PSObject.Properties.Remove('CLAUDE_GUARD_AUTO_PROFILE')
+        if (@($envProp.Value.PSObject.Properties).Count -eq 0) { $s.PSObject.Properties.Remove('env') }
+    }
+    else {
+        if (-not ($envProp -and $envProp.Value)) {
+            $s | Add-Member -NotePropertyName 'env' -NotePropertyValue ([PSCustomObject]@{}) -Force
+        }
+        $s.env | Add-Member -NotePropertyName 'CLAUDE_GUARD_ASK_MODE' -NotePropertyValue 'resolve' -Force
+        $s.env.PSObject.Properties.Remove('CLAUDE_GUARD_AUTO_PROFILE')
+        if ($Mode -eq 'auto') {
+            $s.env | Add-Member -NotePropertyName 'CLAUDE_GUARD_AUTO_PROFILE' -NotePropertyValue '1' -Force
+            if (-not $s.PSObject.Properties['permissions'] -or -not $s.permissions) {
+                $s | Add-Member -NotePropertyName 'permissions' -NotePropertyValue ([PSCustomObject]@{}) -Force
+            }
+            $s.permissions.PSObject.Properties.Remove('disableAutoMode')
+            $s.permissions | Add-Member -NotePropertyName 'defaultMode' -NotePropertyValue 'auto' -Force
+            if (-not $s.PSObject.Properties['autoMode'] -or -not $s.autoMode) {
+                $s | Add-Member -NotePropertyName 'autoMode' -NotePropertyValue ([PSCustomObject]@{}) -Force
+            }
+            $s.autoMode | Add-Member -NotePropertyName 'classifyAllShell' -NotePropertyValue $true -Force
+            $rules = [System.Collections.Generic.List[string]]::new()
+            if ($s.autoMode.PSObject.Properties['soft_deny']) {
+                foreach ($r in @($s.autoMode.soft_deny)) { $rules.Add([string]$r) }
+            }
+            foreach ($r in $script:GuardAutoModeSoftDeny) {
+                if (-not $rules.Contains($r)) { $rules.Add($r) }
+            }
+            $s.autoMode | Add-Member -NotePropertyName 'soft_deny' -NotePropertyValue $rules.ToArray() -Force
+        }
+    }
+    ($s | ConvertTo-Json -Depth 32) | Set-Content -LiteralPath $SettingsPath -Encoding UTF8
+}
+
 # Hook handlers that only do work where memory sync is set up (#1024),
 # matched as substrings of the handler command so one list covers both
 # profiles. On Windows the Edit|Write entry runs edit-guard-dispatcher.ps1,

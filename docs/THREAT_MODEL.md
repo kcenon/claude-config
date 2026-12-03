@@ -1,7 +1,7 @@
 # Memory Sync — Threat Model
 
-**Version**: 1.1.0
-**Last updated**: 2026-12-02
+**Version**: 1.2.0
+**Last updated**: 2026-12-03
 **Status**: Active
 **Issue**: [#534](https://github.com/kcenon/claude-config/issues/534)
 **Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
@@ -24,6 +24,7 @@
 12. [Residual Risks](#12-residual-risks)
 13. [Versioning](#13-versioning)
 - [Appendix A — Command Guards on Codex CLI](#appendix-a--command-guards-on-codex-cli)
+- [Appendix B — Guard ask mode](#appendix-b--guard-ask-mode)
 
 ---
 
@@ -583,6 +584,7 @@ recoverability over zero-tolerance enforcement.
 |---------|------|--------|
 | 1.0.0 | 2026-05-01 | Initial publication. Covers R1–R7 from epic [#505](https://github.com/kcenon/claude-config/issues/505) risk table; aligns with `MEMORY_SYNC.md` v1.0.0. |
 | 1.1.0 | 2026-12-02 | Appendix A: what the command guards cover on Codex CLI ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
+| 1.2.0 | 2026-12-03 | Appendix B: what the opt-in guard ask mode removes and what stays ([#1094](https://github.com/kcenon/claude-config/issues/1094)). Sections 1 to 12 are unchanged. |
 
 Subsequent versions follow the version-bump rules in
 [`MEMORY_SYNC.md`](./MEMORY_SYNC.md#18-versioning).
@@ -607,6 +609,25 @@ cover when the optional Codex target is installed
 | Fail policy | Fail-closed: a missing guard, unreadable input or a guard without a verdict blocks with a reason. `merge-gate-guard` keeps its own fail-open on `gh` errors. |
 | Memory hooks | Not registered on Codex. Codex does not read or write `~/.claude/memory-shared/`; a write there from a Codex session would skip Layer 1 (`memory-write-guard`) and meet the pre-commit and sync validators of Layers 2 and 3 first. |
 | Decision log | Not written on Codex. |
+
+---
+
+## Appendix B — Guard ask mode
+
+Also outside the scope of Section 1. This appendix records, as
+[#1094](https://github.com/kcenon/claude-config/issues/1094) asks, what the
+opt-in guard ask mode removes and what stays
+([HOOKS.md: Guard ask mode](../HOOKS.md#guard-ask-mode)). The mode is off
+unless the installer is asked for it (`--guard-ask-mode resolve|auto`).
+
+| Point | With the mode |
+|-------|---------------|
+| What it removes | **A person's review of the commands that `dangerous-command-guard` asks about.** In `resolve` mode, an ask with a remedy is refused with steps for the model; the model takes them and runs the command again, and nobody sees it: a dirty-tree `git reset --hard` after a stash, `--force-with-lease` instead of `--force`, an `rm` of the paths `git clean -n` or `find` listed, a command rewritten into a form the guard can inspect. With the `auto` profile, the asks without a remedy (recursive `rm` of `.`, `..`, `.git`, the repository top level or a path outside it or outside the session temp roots; `git stash drop` / `clear`; `git push --delete`; `gh ... delete`, `gh api -X DELETE`) and every command no guard refuses go to the auto mode classifier instead of the user. |
+| What the remedies rely on | The existing rules: after the steps, the same command, or the safer one named, is allowed by them. A remedy does not widen a rule; a step the remedy names that a rule refuses is still refused. The changes a stash keeps stay in `git stash list` until a later `git stash drop`, which is itself an ask without a remedy. |
+| What a model can still do | Delete the files it listed, stash and reset, push with a lease. These are the actions a person used to confirm; the mode takes the person out of the loop for them. |
+| The classifier | A model, so it can allow a command a person would refuse. Run on Claude Code 2.1.335 with the `auto` profile: `git stash drop`, named by the user in the prompt, was allowed; the same command read from a file was blocked ("Auto mode classifier blocked action"). The `soft_deny` rules of the profile do not stop a command the user asks for in so many words. After 3 blocks in a row or 20 in a session, auto mode falls back to prompts. |
+| What stays | `permissions.deny`; every guard deny and its reason (the deny corpus is checked in each mode); the sandbox and its read-deny; the secret-read rules; `disableBypassPermissionsMode`; the decision log (a refusal is `deny`, a deferred ask `defer`). No hook answers an ask with `allow`, and no `PermissionRequest` hook approves anything. Without `CLAUDE_GUARD_AUTO_PROFILE=1` the entries never defer: an allow rule such as `Bash(git stash:*)` would otherwise run a deferred command with no review at all, because without `classifyAllShell` it is not sent to the classifier (run). |
+| Not covered | A user who removes `classifyAllShell` but keeps the marker reopens that path; `verify` compares hooks and permissions only and does not report it. The Edit and Write tools keep the `allow` of `memory-write-guard`, which skips the classifier in auto mode. `claude -p` without the mode refuses an ask (run), so an unattended session stalls as before. |
 
 ---
 

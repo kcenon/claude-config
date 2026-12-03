@@ -538,7 +538,8 @@ check_sync_settings() {
     fi
 
     # The installers leave the memory hooks out where memory sync is not set
-    # up (#1024), so compare with the profile as this machine receives it. The
+    # up (#1024), and write the guard ask mode the deployed file holds into it
+    # (#1094), so compare with the profile as this machine receives it. The
     # installer's own helper builds it, in a subshell so that the set -e and
     # globals of install-manifest.sh stay out of this script.
     #
@@ -552,7 +553,8 @@ check_sync_settings() {
     elif ! build_error="$(cp "$src" "$expected" 2>&1)"; then
         [ -n "$build_error" ] || build_error="cannot copy the profile"
     elif build_error="$( ( . "$BACKUP_DIR/scripts/install-manifest.sh" \
-            && drop_memory_hooks_unless_synced "$expected" > /dev/null ) 2>&1 )"; then
+            && drop_memory_hooks_unless_synced "$expected" > /dev/null \
+            && apply_guard_ask_mode "$expected" "$(guard_ask_mode_of_settings "$dst")" ) 2>&1 )"; then
         build_error=""
         src="$expected"
     elif [ -z "$build_error" ]; then
@@ -678,6 +680,17 @@ else
 fi
 if [ -f "$BACKUP_DIR/global/$settings_profile" ]; then
     check_sync_settings "$BACKUP_DIR/global/$settings_profile" "$GLOBAL_DST/settings.json"
+fi
+# Which guard ask mode is installed (#1094). Not a sync check: the mode is the
+# user's choice, and the check above already compares the profile of that mode.
+if [ -f "$GLOBAL_DST/settings.json" ]; then
+    INSTALLED_GUARD_ASK_MODE="$( ( . "$BACKUP_DIR/scripts/install-manifest.sh" \
+        && guard_ask_mode_of_settings "$GLOBAL_DST/settings.json" ) 2> /dev/null )" || INSTALLED_GUARD_ASK_MODE=""
+    case "${INSTALLED_GUARD_ASK_MODE:-ask}" in
+        ask) info "guard ask mode: ask (the guards ask you to confirm)" ;;
+        resolve) warning "guard ask mode: resolve -- an ask the model can resolve is refused with the steps instead of reaching you (HOOKS.md, Guard ask mode)" ;;
+        auto) warning "guard ask mode: auto -- the asks without such steps, and every call no guard refuses, go to the auto mode classifier instead of you (HOOKS.md, Guard ask mode)" ;;
+    esac
 fi
 
 # Global skills: every file, not only *.md -- skills also ship scripts and

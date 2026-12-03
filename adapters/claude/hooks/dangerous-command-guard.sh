@@ -22,6 +22,14 @@
 # with no additionalContext (pass-path context is token noise on every Bash
 # call). Only the coarse-scan allow (degraded inspection warning) keeps
 # additionalContext.
+#
+# Opt-in resolve mode (#1094), CLAUDE_GUARD_ASK_MODE=resolve: an ask with a
+# remedy is answered deny, with the reason and the steps that remove the
+# concern; an ask without one stays ask. When the installer's auto mode profile
+# is on (CLAUDE_GUARD_AUTO_PROFILE=1) and the hook input reports
+# permission_mode "auto", an ask without a remedy and an allow give no decision
+# (logged as defer), so that the auto mode classifier judges the call. Unset or
+# any other value: as before.
 
 set -euo pipefail
 
@@ -58,6 +66,13 @@ log_decision() {
     fi
 }
 
+# Opt-in resolve mode (#1094): CLAUDE_GUARD_ASK_MODE=resolve, from the env
+# block of settings.json. Unset or any other value keeps the asks. DCG_DEFER is
+# 1 in resolve mode with the auto mode profile (CLAUDE_GUARD_AUTO_PROFILE=1)
+# when the hook input reports permission_mode "auto".
+DCG_RESOLVE=0
+DCG_DEFER=0
+
 deny_response() {
     local reason="$1"
     log_decision "deny" "$reason" "${CMD:-}"
@@ -74,7 +89,19 @@ deny_response() {
 ask_response() {
     # "ask" makes Claude Code prompt the user, who sees the reason in the
     # permission prompt (hooks reference, PreToolUse decision control).
-    local reason="$1"
+    local reason="$1" remedy="${2:-}"
+    # Resolve mode: an ask with a remedy is refused with the steps that remove
+    # its concern; under auto mode an ask without one is left to the auto mode
+    # classifier. Never an allow.
+    if [ "$DCG_RESOLVE" = 1 ]; then
+        if [ -n "$remedy" ]; then
+            deny_response "${reason}"$'\n'"Resolve mode (CLAUDE_GUARD_ASK_MODE=resolve): the user is not asked to confirm this command. Do not ask them; remove the concern yourself, then run the command again. ${remedy}"
+        fi
+        if [ "$DCG_DEFER" = 1 ]; then
+            log_decision "defer" "$reason" "${CMD:-}"
+            exit 0
+        fi
+    fi
     log_decision "ask" "$reason" "${CMD:-}"
     jq -nc \
         --arg reason "$reason" \
@@ -84,6 +111,9 @@ ask_response() {
 
 allow_response() {
     # Plain allow is silent on stdout (issue #715) and not logged (#964).
+    # In resolve mode under auto mode, no decision: an allow would skip the
+    # auto mode classifier (#1094).
+    [ "$DCG_DEFER" = 0 ] || exit 0
     jq -nc \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}}'
     exit 0
@@ -94,6 +124,12 @@ allow_with_context() {
     # (e.g. degraded coarse-scan inspection), so it stays on stdout under
     # additionalContext; permissionDecisionReason is reserved for deny/ask.
     local reason="$1"
+    if [ "$DCG_DEFER" = 1 ]; then
+        jq -nc \
+            --arg reason "$reason" \
+            '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $reason}}'
+        exit 0
+    fi
     jq -nc \
         --arg reason "$reason" \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", additionalContext: $reason}}'
@@ -133,6 +169,19 @@ fi
 
 if [ -z "$CMD" ]; then
     CMD="${CLAUDE_TOOL_INPUT:-}"
+fi
+
+# The mode field is read only in resolve mode, so the default path starts no
+# extra process.
+if [ "${CLAUDE_GUARD_ASK_MODE:-}" = "resolve" ]; then
+    DCG_RESOLVE=1
+    DCG_PERMISSION_MODE=$(echo "$INPUT" | jq -r '.permission_mode // empty | strings' 2>/dev/null || true)
+    # A native Windows jq ends the value in CR (#1046).
+    # Only with the profile: its classifyAllShell keeps an allow rule such as
+    # Bash(git stash:*) from passing a deferred ask without the classifier.
+    if [ "${DCG_PERMISSION_MODE%$'\r'}" = "auto" ] && [ "${CLAUDE_GUARD_AUTO_PROFILE:-}" = "1" ]; then
+        DCG_DEFER=1
+    fi
 fi
 
 # The work tree checks resolve paths against the session directory the hook

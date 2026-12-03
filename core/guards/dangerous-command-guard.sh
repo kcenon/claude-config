@@ -8,7 +8,8 @@
 #   Library: define the four verdict functions, source this file, then call
 #     dcg_check <command> <cwd>. It ends in exactly one call of
 #       deny_response <reason>       block
-#       ask_response <reason>        ask
+#       ask_response <reason> [<remedy>]
+#                                    ask
 #       allow_response               allow
 #       allow_with_context <note>    allow, with a note for the model
 #     and none of them may return. The Claude Code entry
@@ -16,9 +17,17 @@
 #     in Claude Code's JSON and to write the decision log.
 #   CLI: bash dangerous-command-guard.sh <command> [<cwd>]
 #     exit 0 allow (a note, if any, on stdout), exit 2 block, exit 3 ask. The
-#     reason of a block or an ask is on stderr and never empty. Any other end,
-#     a missing argument among them, becomes exit 2 with a reason. <cwd>
-#     defaults to the current directory. The CLI writes no decision log.
+#     reason of a block or an ask is on stderr and never empty. An ask with a
+#     remedy has the remedy on stdout. Any other end, a missing argument among
+#     them, becomes exit 2 with a reason. <cwd> defaults to the current
+#     directory. The CLI writes no decision log.
+#
+# Remedy (#1094): an ask whose concern the caller can remove by itself carries
+# a second text, the steps that remove it (dcg_remedy). After those steps the
+# same command is allowed by the rules below, or a safer command they allow
+# replaces it. An ask of several sub-commands has a remedy only when each of
+# its asks has one. The guard does not decide what a tool does with the remedy;
+# the Claude Code entry uses it in the opt-in mode CLAUDE_GUARD_ASK_MODE=resolve.
 # The code was written for set -euo pipefail; the Claude entry and the CLI
 # both run it so.
 #
@@ -91,9 +100,58 @@ coarse_has() {
     [ "${n:-0}" -gt 0 ]
 }
 
+# The line that separates an ask reason from its remedy in what inspect_command
+# prints: a newline and an ASCII record separator. Only the last one counts.
+DCG_RS=$'\n\036'
+
+# dcg_remedy <reason>: sets DCG_REMEDY to the remedy of one ask reason, or to
+# "" when the ask has none (#1094). The reasons are the ones this file writes;
+# dangerous-command-guard.ps1 holds the same table. An ask without a remedy is
+# one whose concern no step of the caller removes: a recursive rm of ., .., a
+# glob, .git, the repository top level or an absolute path outside the temp
+# roots; git stash drop/clear; git push --delete; gh deletes.
+dcg_remedy() {
+    DCG_REMEDY=""
+    case "$1" in
+        "Input of "*" bytes exceeds the tokenizer budget"*)
+            DCG_REMEDY="Run the commands as separate, shorter Bash calls, each below the tokenizer budget, so that each is inspected in full. Long data can go to a file through the Write tool; do not move the commands themselves into a script and run it, because a script is not inspected."
+            ;;
+        "git "*" discards uncommitted changes, and the work tree at "*"; they cannot be recovered afterwards. Confirm to proceed, or commit or stash them first.")
+            DCG_REMEDY="Save the changes first with git stash push --include-untracked (or commit them) in that work tree, then run the same command again: on a clean work tree it is allowed, and git stash list keeps the changes recoverable."
+            ;;
+        "git "*" discards uncommitted changes, and the work tree it targets cannot be determined statically. Confirm to proceed.")
+            DCG_REMEDY="Name the work tree with a literal path, as git -C <path> or after cd <path>, with no variable or substitution and without --git-dir or --work-tree, then run the command again so that the work tree can be checked."
+            ;;
+        "git clean -f permanently deletes untracked files, which git history cannot restore. Confirm to proceed, or preview with git clean -n.")
+            DCG_REMEDY="List what it would delete with git clean -n and the same other flags. Then set those files aside with git stash push --include-untracked (add --all when the command has -x), which keeps them recoverable, or delete the listed paths by name with rm."
+            ;;
+        "git push --force overwrites remote history that other clones may depend on; prefer --force-with-lease. Confirm to proceed.")
+            DCG_REMEDY="Push with --force-with-lease instead of --force, -f or a + refspec, to the same remote and branch: it refuses to overwrite remote commits this clone has not seen."
+            ;;
+        "find -delete removes every match permanently. Confirm to proceed, or run the same find with -print first.")
+            DCG_REMEDY="Run the same find without -delete to list the matches, check them, then remove them by name with rm."
+            ;;
+        "rm through xargs, parallel or find -exec removes every input permanently. Confirm to proceed, or list the inputs first.")
+            DCG_REMEDY="Run the command that produces the inputs on its own to list them, check them, then remove them by name with rm."
+            ;;
+        "The command name comes from "*)
+            DCG_REMEDY="Find out what the command name stands for (for example with echo or command -v), then run the command again with the name written literally, so that it can be inspected."
+            ;;
+        "A download reaches a command name that cannot be resolved ("*)
+            DCG_REMEDY="Write the receiving command name literally instead of a variable or substitution, so that it can be inspected; a download piped to a shell or an interpreter stays refused."
+            ;;
+        "The text that "*" reads as commands on standard input holds an expansion, an escape or a printf format that cannot be inspected statically. Confirm to proceed.")
+            DCG_REMEDY="Run those commands directly, or pass them as literal text (bash -c '<commands>'), instead of through an expansion, an escape or a printf format, so that they can be inspected."
+            ;;
+    esac
+    return 0
+}
+
 # coarse_ask <what>: the ask decision of the coarse scan.
 coarse_ask() {
-    ask_response "Input of ${#CMD} bytes exceeds the tokenizer budget (${DCG_TOKENIZER_MAX_BYTES} bytes) and contains $1, so it was not inspected in full. Confirm to proceed."
+    local reason="Input of ${#CMD} bytes exceeds the tokenizer budget (${DCG_TOKENIZER_MAX_BYTES} bytes) and contains $1, so it was not inspected in full. Confirm to proceed."
+    dcg_remedy "$reason"
+    ask_response "$reason" "$DCG_REMEDY"
 }
 
 # coarse_prepare <text>: the text the coarse regexes read (#981). Joins `\`
@@ -1778,6 +1836,7 @@ inspect_stdin_shell() {
     done
     [ -n "$reason" ] || return 0
     if [ "$kind" = unresolved ]; then
+        reason="${reason%"$DCG_RS"*}"
         echo "The command name comes from ${head}, which cannot be resolved statically; if it is a shell, the text on its standard input would be refused (${reason}). Confirm to proceed."
     else
         echo "$reason"
@@ -1945,6 +2004,7 @@ inspect_unresolved_head() {
             shift
             reason=$(inspect_inline_shell "$head" -c "$@") || rc=$?
             [ "$rc" != 0 ] || return 0
+            reason="${reason%"$DCG_RS"*}"
             echo "The command name comes from ${head}, which cannot be resolved statically; if it is a shell, this payload would be refused (${reason}). Confirm to proceed."
             return 2
         fi
@@ -2004,12 +2064,35 @@ inspect_var_head() {
     inspect_unresolved_head "$head" "$@"
 }
 
-# add_ask <reason>: collect an ask in the caller's `asks`, once.
+# add_ask <reason>: collect an ask in the caller's `asks`, once, and its remedy
+# in the caller's `remedies`; `unremedied` becomes 1 when an ask has none
+# (#1094). A reason that inspect_command printed for a payload ends in DCG_RS
+# and the remedy of all its asks, empty when one of them has none; any other
+# reason is one ask, looked up in dcg_remedy.
 add_ask() {
-    case "; $asks; " in
-        *"; $1; "*) ;;
-        *) asks="${asks:+$asks; }$1" ;;
+    local reason="$1" remedy
+    case "$reason" in
+        *"$DCG_RS"*)
+            remedy="${reason##*"$DCG_RS"}"
+            reason="${reason%"$DCG_RS"*}"
+            ;;
+        *)
+            dcg_remedy "$reason"
+            remedy="$DCG_REMEDY"
+            ;;
     esac
+    case "; $asks; " in
+        *"; $reason; "*) return 0 ;;
+    esac
+    asks="${asks:+$asks; }$reason"
+    if [ -z "$remedy" ]; then
+        unremedied=1
+    else
+        case " $remedies " in
+            *" $remedy "*) ;;
+            *) remedies="${remedies:+$remedies }$remedy" ;;
+        esac
+    fi
 }
 
 # Run inspection across every sub-command. A deny short-circuits; asks are
@@ -2018,7 +2101,7 @@ inspect_command() {
     # A backslash-newline is no separator: `rm \<newline>-rf ~` is one command.
     local continuation=$'\\\n'
     local cmd="${1//"$continuation"/}"
-    local asks="" sub rc reason head t k
+    local asks="" remedies="" unremedied=0 sub rc reason head t k
     local prev_fetch=0 prev2_fetch=0 this_fetch
     local prev_sub="" prev_head="" prev2_sub="" prev2_head="" psub fetched stdin_check
     # A payload of `xargs sh -c '...'` runs once per input as well.
@@ -2157,7 +2240,9 @@ inspect_command() {
         done
     done < <(flatten_subcommands "$cmd")
     if [ -n "$asks" ]; then
-        echo "$asks"
+        # The remedy follows DCG_RS; add_ask and dcg_check take it off again.
+        [ "$unremedied" = 0 ] || remedies=""
+        printf '%s%s%s\n' "$asks" "$DCG_RS" "$remedies"
         return 2
     fi
     return 0
@@ -2200,7 +2285,12 @@ dcg_check() {
     REASON=$(inspect_command "$CMD") || RC=$?
     case "$RC" in
         0) allow_response ;;
-        2) ask_response "$REASON" ;;
+        2)
+            case "$REASON" in
+                *"$DCG_RS"*) ask_response "${REASON%"$DCG_RS"*}" "${REASON##*"$DCG_RS"}" ;;
+                *) ask_response "$REASON" "" ;;
+            esac
+            ;;
         *) deny_response "${REASON:-dangerous-command-guard: inspection failed (fail-closed)}" ;;
     esac
 }
@@ -2216,13 +2306,17 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
         GUARD_VERDICT_GIVEN=1
         case "$1" in
             0) [ -z "${2:-}" ] || printf '%s\n' "$2" ;;
-            3) printf '%s\n' "${2:-dangerous-command-guard: asks without a reason}" >&2 ;;
+            3)
+                printf '%s\n' "${2:-dangerous-command-guard: asks without a reason}" >&2
+                # The remedy of an ask, if it has one (#1094).
+                [ -z "${3:-}" ] || printf '%s\n' "$3"
+                ;;
             *) printf '%s\n' "${2:-dangerous-command-guard: blocked without a reason (fail-closed)}" >&2 ;;
         esac
         exit "$1"
     }
     deny_response() { dcg_cli_verdict 2 "${1:-}"; }
-    ask_response() { dcg_cli_verdict 3 "${1:-}"; }
+    ask_response() { dcg_cli_verdict 3 "${1:-}" "${2:-}"; }
     allow_response() { dcg_cli_verdict 0 ""; }
     allow_with_context() { dcg_cli_verdict 0 "${1:-}"; }
     dcg_cli_exit() {

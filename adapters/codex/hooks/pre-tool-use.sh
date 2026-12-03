@@ -16,7 +16,8 @@
 #          allow (the coarse-scan note, a merge-gate diagnostic) is dropped.
 #   block  exit 2, the guard's reason on stderr.
 #   ask    exit 2, the guard's reason and a line saying that the user has to
-#          run the command: a Codex hook cannot ask.
+#          run the command: a Codex hook cannot ask. An ask with a remedy
+#          (#1094) has a line with the remedy before that one.
 # A missing core guard, input that cannot be read, a guard that ends without a
 # verdict, or any other end of this script exits 2 with a reason. No path
 # exits 2 with empty stderr: Codex does not block on that (X5).
@@ -35,6 +36,8 @@
 set -uo pipefail
 
 CPT_ASK_NOTE="A Codex hook cannot ask for approval, so this command was blocked. If it is intended, the user has to run it in their own terminal."
+# Put before the remedy of an ask that has one (#1094).
+CPT_REMEDY_NOTE="To go on without the user, remove the concern and run the command again:"
 CPT_VERDICT_GIVEN=0
 
 # cpt_block <reason>: answer block and end. An empty reason is replaced, never
@@ -92,22 +95,29 @@ CPT_GUARDS="$CPT_DIR/guards"
 
 BLOCKS=()
 ASKS=()
+REMEDIES=()
 
 # cpt_run <guard> <args...>: runs one core guard as a CLI and files its verdict.
 cpt_run() {
-    local name="$1" core err rc=0
+    local name="$1" core err remedy rc=0
     shift
     core="$CPT_GUARDS/$name.sh"
     if [ ! -f "$core" ]; then
         BLOCKS+=("$name: core guard missing (looked in $CPT_DIR/guards), blocking (fail-closed)")
         return
     fi
-    # stderr is the reason; stdout carries only an allow note, which is dropped.
+    # stderr is the reason; stdout carries an allow note, which is dropped, or
+    # the remedy of an ask (#1094), which is read by a second run on an ask
+    # only, so that an allow costs no more than before.
     err="$(bash "$core" "$@" 2>&1 > /dev/null)" || rc=$?
     case "$rc" in
         0) ;;
         2) BLOCKS+=("${err:-$name: blocked without a reason (fail-closed)}") ;;
-        3) ASKS+=("${err:-$name: asks without a reason}") ;;
+        3)
+            ASKS+=("${err:-$name: asks without a reason}")
+            remedy="$(bash "$core" "$@" 2> /dev/null)" || true
+            [ -z "$remedy" ] || REMEDIES+=("$remedy")
+            ;;
         *) BLOCKS+=("$name: ended with exit $rc and no verdict, blocking (fail-closed)${err:+: $err}") ;;
     esac
 }
@@ -121,6 +131,9 @@ if [ "${#BLOCKS[@]}" -gt 0 ]; then
     cpt_block "$(printf '%s\n' "${BLOCKS[@]}")"
 fi
 if [ "${#ASKS[@]}" -gt 0 ]; then
+    if [ "${#REMEDIES[@]}" -gt 0 ]; then
+        cpt_block "$(printf '%s\n' "${ASKS[@]}" "$CPT_REMEDY_NOTE ${REMEDIES[*]}" "$CPT_ASK_NOTE")"
+    fi
     cpt_block "$(printf '%s\n' "${ASKS[@]}" "$CPT_ASK_NOTE")"
 fi
 cpt_allow

@@ -283,6 +283,16 @@ jobs:
         # (-CodexOnly). The Windows job below runs it natively.
         run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
 
+      - name: Run guard ask mode installer test
+        # #1094: install.sh --guard-ask-mode, bootstrap.sh and verify.sh in a
+        # scratch HOME; nothing changes unless the mode is asked for.
+        run: bash tests/scripts/test-install-guard-ask-mode.sh
+
+      - name: Run guard ask mode installer test (PowerShell)
+        # Same contract for install.ps1 (INSTALL_GUARD_ASK_MODE) and verify.ps1.
+        # The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-guard-ask-mode.ps1
+
       - name: Run backup hook-script test
         # #1089: backup.sh and backup.ps1 copy no installed hook script into
         # the repository and say where an edited hook belongs.
@@ -352,6 +362,12 @@ jobs:
         # starts it on Windows.
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-codex.ps1
+
+      - name: Run guard ask mode installer test on native Windows
+        # #1094: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job that proves an auto install is in sync.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-guard-ask-mode.ps1
 
       - name: Run CLAUDE.local.md installer test on native Windows
         # #1064: a reinstall does not put a removed CLAUDE.local.md back.

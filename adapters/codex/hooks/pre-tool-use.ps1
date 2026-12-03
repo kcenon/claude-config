@@ -18,7 +18,8 @@
 #          merge-gate diagnostic) is dropped.
 #   block  exit 2, the guard's reason on stderr.
 #   ask    exit 2, the guard's reason and a line saying that the user has to
-#          run the command: a Codex hook cannot ask.
+#          run the command: a Codex hook cannot ask. An ask with a remedy
+#          (#1094) has a line with the remedy before that one.
 # A missing core guard, input that cannot be read, a guard that ends without a
 # verdict, or an error in this script exits 2 with a reason. No path exits 2
 # with empty stderr: Codex does not block on that (X5).
@@ -42,6 +43,8 @@
 $ErrorActionPreference = 'Stop'
 
 $AskNote = 'A Codex hook cannot ask for approval, so this command was blocked. If it is intended, the user has to run it in their own terminal.'
+# Put before the remedy of an ask that has one (#1094).
+$RemedyNote = 'To go on without the user, remove the concern and run the command again:'
 
 function Send-Block {
     param([string]$Reason)
@@ -68,7 +71,7 @@ function Invoke-CoreGuard {
         [Console]::SetError($origErr)
         [Console]::SetOut($origOut)
     }
-    return @{ Code = $global:LASTEXITCODE; Err = $errWriter.ToString().Trim() }
+    return @{ Code = $global:LASTEXITCODE; Err = $errWriter.ToString().Trim(); Out = $outWriter.ToString().Trim() }
 }
 
 try {
@@ -114,6 +117,7 @@ try {
 
     $blocks = [System.Collections.Generic.List[string]]::new()
     $asks = [System.Collections.Generic.List[string]]::new()
+    $remedies = [System.Collections.Generic.List[string]]::new()
     foreach ($g in $guards) {
         $name = $g[0]
         $path = Join-Path $guardDir "$name.ps1"
@@ -130,7 +134,11 @@ try {
         switch ($r.Code) {
             0 { }
             2 { $blocks.Add($(if ($r.Err) { $r.Err } else { "${name}: blocked without a reason (fail-closed)" })) }
-            3 { $asks.Add($(if ($r.Err) { $r.Err } else { "${name}: asks without a reason" })) }
+            3 {
+                $asks.Add($(if ($r.Err) { $r.Err } else { "${name}: asks without a reason" }))
+                # The remedy of an ask, on stdout (#1094).
+                if ($r.Out) { $remedies.Add($r.Out) }
+            }
             default {
                 $tail = if ($r.Err) { ": $($r.Err)" } else { '' }
                 $blocks.Add("${name}: ended with exit $($r.Code) and no verdict, blocking (fail-closed)$tail")
@@ -142,6 +150,9 @@ try {
         Send-Block ($blocks -join "`n")
     }
     if ($asks.Count -gt 0) {
+        if ($remedies.Count -gt 0) {
+            Send-Block ((@($asks) + "$RemedyNote $($remedies -join ' ')" + $AskNote) -join "`n")
+        }
         Send-Block ((@($asks) + $AskNote) -join "`n")
     }
     exit 0

@@ -591,7 +591,8 @@ function Test-SyncSettings {
     }
 
     # The installers leave the memory hooks out where memory sync is not set
-    # up (#1024), so compare with the profile as this machine receives it. The
+    # up (#1024), and write the guard ask mode the deployed file holds into it
+    # (#1094), so compare with the profile as this machine receives it. The
     # installer's own helper builds it, in a child scope so that the functions
     # and variables of install-manifest.ps1 stay out of this function.
     $expected = Join-Path ([System.IO.Path]::GetTempPath()) "verify-settings_$([guid]::NewGuid()).json"
@@ -600,6 +601,7 @@ function Test-SyncSettings {
         & {
             . (Join-Path $ScriptDir 'install-manifest.ps1')
             Remove-MemoryHooksUnlessSynced -SettingsPath $expected -ClaudeDir (Split-Path -Parent $Destination) | Out-Null
+            Set-GuardAskMode -SettingsPath $expected -Mode (Get-GuardAskModeOfSettings -Path $Destination)
         }
         $Source = $expected
     }
@@ -718,6 +720,20 @@ $settingsProfile = if ($IsWindows) { 'settings.windows.json' } else { 'settings.
 $settingsSrc = Join-Path $BackupDir 'global' $settingsProfile
 if (Test-Path -LiteralPath $settingsSrc -PathType Leaf) {
     Test-SyncSettings -Source $settingsSrc -Destination (Join-Path $GlobalDst 'settings.json')
+}
+# Which guard ask mode is installed (#1094). Not a sync check: the mode is the
+# user's choice, and the check above already compares the profile of that mode.
+$installedSettings = Join-Path $GlobalDst 'settings.json'
+if (Test-Path -LiteralPath $installedSettings -PathType Leaf) {
+    $installedGuardMode = & {
+        . (Join-Path $ScriptDir 'install-manifest.ps1')
+        Get-GuardAskModeOfSettings -Path $installedSettings
+    }
+    switch ($installedGuardMode) {
+        'resolve' { Write-WarningMessage 'guard ask mode: resolve -- an ask the model can resolve is refused with the steps instead of reaching you (HOOKS.md, Guard ask mode)' }
+        'auto' { Write-WarningMessage 'guard ask mode: auto -- the asks without such steps, and every call no guard refuses, go to the auto mode classifier instead of you (HOOKS.md, Guard ask mode)' }
+        default { Write-InfoMessage 'guard ask mode: ask (the guards ask you to confirm)' }
+    }
 }
 
 # Global skills

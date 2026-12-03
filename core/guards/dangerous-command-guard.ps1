@@ -10,7 +10,7 @@
 #     call Invoke-DangerousCommandGuard -CMD <command> -hookCwd <cwd>. It ends
 #     in exactly one call of
 #       Respond-Deny <reason>              block
-#       Respond-Ask <reason>               ask
+#       Respond-Ask <reason> [<remedy>]    ask
 #       Respond-Allow                      allow
 #       Respond-AllowWithContext <note>    allow, with a note for the model
 #     and none of them may return. The Claude Code entry
@@ -18,9 +18,14 @@
 #     in Claude Code's JSON and to write the decision log.
 #   CLI: pwsh -NoProfile -File dangerous-command-guard.ps1 <command> [<cwd>]
 #     exit 0 allow (a note, if any, on stdout), exit 2 block, exit 3 ask. The
-#     reason of a block or an ask is on stderr and never empty. Any other end,
-#     a missing argument among them, becomes exit 2 with a reason. <cwd>
-#     defaults to the current directory. The CLI writes no decision log.
+#     reason of a block or an ask is on stderr and never empty. An ask with a
+#     remedy has the remedy on stdout. Any other end, a missing argument among
+#     them, becomes exit 2 with a reason. <cwd> defaults to the current
+#     directory. The CLI writes no decision log.
+#
+# Remedy (#1094): an ask whose concern the caller can remove by itself carries
+# a second text, the steps that remove it (Get-DcgRemedy, the same table as
+# dcg_remedy in the bash twin, which explains the rule).
 #
 # PowerShell twin of dangerous-command-guard.sh; the decision tiers, payload
 # scanning and logging rules are documented there and mirrored here:
@@ -84,7 +89,8 @@ function Test-CoarseMatch {
 
 function Respond-CoarseAsk {
     param([string]$What, [int]$Budget)
-    Respond-Ask "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($Budget bytes) and contains $What, so it was not inspected in full. Confirm to proceed."
+    $reason = "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($Budget bytes) and contains $What, so it was not inspected in full. Confirm to proceed."
+    Respond-Ask $reason (Get-DcgRemedy $reason)
 }
 
 # The text the coarse regexes read (#981); see coarse_prepare in the bash twin.
@@ -688,8 +694,60 @@ function Strip-Wrappers {
 }
 
 function New-Verdict {
-    param([string]$D, [string]$R = '')
-    return @{ D = $D; R = $R }
+    param([string]$D, [string]$R = '', $M = $null)
+    # M: the remedy of an ask (#1094); $null when it is still to be looked up
+    # with Get-DcgRemedy, '' when the ask has none.
+    return @{ D = $D; R = $R; M = $M }
+}
+
+# The remedy of one ask reason, or '' when the ask has none (#1094). The same
+# table as dcg_remedy in dangerous-command-guard.sh, which explains it.
+function Get-DcgRemedy {
+    param([string]$Reason)
+    if ($Reason -clike 'Input of * bytes exceeds the tokenizer budget*') {
+        return 'Run the commands as separate, shorter Bash calls, each below the tokenizer budget, so that each is inspected in full. Long data can go to a file through the Write tool; do not move the commands themselves into a script and run it, because a script is not inspected.'
+    }
+    if ($Reason.StartsWith('git ', [StringComparison]::Ordinal) -and $Reason.Contains(' discards uncommitted changes, and the work tree at ') -and $Reason.EndsWith('; they cannot be recovered afterwards. Confirm to proceed, or commit or stash them first.', [StringComparison]::Ordinal)) {
+        return 'Save the changes first with git stash push --include-untracked (or commit them) in that work tree, then run the same command again: on a clean work tree it is allowed, and git stash list keeps the changes recoverable.'
+    }
+    if ($Reason.StartsWith('git ', [StringComparison]::Ordinal) -and $Reason.EndsWith(' discards uncommitted changes, and the work tree it targets cannot be determined statically. Confirm to proceed.', [StringComparison]::Ordinal)) {
+        return 'Name the work tree with a literal path, as git -C <path> or after cd <path>, with no variable or substitution and without --git-dir or --work-tree, then run the command again so that the work tree can be checked.'
+    }
+    switch -CaseSensitive ($Reason) {
+        'git clean -f permanently deletes untracked files, which git history cannot restore. Confirm to proceed, or preview with git clean -n.' {
+            return 'List what it would delete with git clean -n and the same other flags. Then set those files aside with git stash push --include-untracked (add --all when the command has -x), which keeps them recoverable, or delete the listed paths by name with rm.'
+        }
+        'git push --force overwrites remote history that other clones may depend on; prefer --force-with-lease. Confirm to proceed.' {
+            return 'Push with --force-with-lease instead of --force, -f or a + refspec, to the same remote and branch: it refuses to overwrite remote commits this clone has not seen.'
+        }
+        'find -delete removes every match permanently. Confirm to proceed, or run the same find with -print first.' {
+            return 'Run the same find without -delete to list the matches, check them, then remove them by name with rm.'
+        }
+        'rm through xargs, parallel or find -exec removes every input permanently. Confirm to proceed, or list the inputs first.' {
+            return 'Run the command that produces the inputs on its own to list them, check them, then remove them by name with rm.'
+        }
+    }
+    if ($Reason.StartsWith('The command name comes from ', [StringComparison]::Ordinal)) {
+        return 'Find out what the command name stands for (for example with echo or command -v), then run the command again with the name written literally, so that it can be inspected.'
+    }
+    if ($Reason.StartsWith('A download reaches a command name that cannot be resolved (', [StringComparison]::Ordinal)) {
+        return 'Write the receiving command name literally instead of a variable or substitution, so that it can be inspected; a download piped to a shell or an interpreter stays refused.'
+    }
+    if ($Reason.StartsWith('The text that ', [StringComparison]::Ordinal) -and $Reason.EndsWith(' reads as commands on standard input holds an expansion, an escape or a printf format that cannot be inspected statically. Confirm to proceed.', [StringComparison]::Ordinal)) {
+        return "Run those commands directly, or pass them as literal text (bash -c '<commands>'), instead of through an expansion, an escape or a printf format, so that they can be inspected."
+    }
+    return ''
+}
+
+# Add-AskVerdict: collect an ask once in $Asks and its remedy in $Remedies, as
+# add_ask does; $State.Unremedied becomes $true when an ask has none.
+function Add-AskVerdict {
+    param($Asks, $Remedies, $State, $Verdict)
+    if ($Asks.Contains($Verdict.R)) { return }
+    $Asks.Add($Verdict.R)
+    $m = if ($null -ne $Verdict.M) { [string]$Verdict.M } else { Get-DcgRemedy $Verdict.R }
+    if (-not $m) { $State.Unremedied = $true }
+    elseif (-not $Remedies.Contains($m)) { $Remedies.Add($m) }
 }
 
 # --- Path and work tree helpers ----------------------------------------------
@@ -1823,16 +1881,19 @@ function Inspect-StdinShell {
     if ($texts.Count -eq 0 -and -not $unknown) { return $null }
 
     $reason = ''
+    # The remedy of a payload's ask goes with its reason (#1094).
+    $remedy = $null
     if ($unknown) {
         $reason ="The text that $head reads as commands on standard input holds an expansion, an escape or a printf format that cannot be inspected statically. Confirm to proceed."
     }
     foreach ($t in $texts) {
         $r = Inspect-Payload -Label $label -Payload $t -Depth $Depth -Cwd $Cwd
         if ($r.D -eq 'ask') {
-            if (-not $reason) { $reason = $r.R }
+            if (-not $reason) { $reason = $r.R; $remedy = $r.M }
         } elseif ($r.D -eq 'deny') {
             if ($kind -eq 'shell') { return $r }
             $reason = $r.R
+            $remedy = $null
             break
         }
     }
@@ -1840,7 +1901,7 @@ function Inspect-StdinShell {
     if ($kind -eq 'unresolved') {
         return (New-Verdict 'ask' "The command name comes from $head, which cannot be resolved statically; if it is a shell, the text on its standard input would be refused ($reason). Confirm to proceed.")
     }
-    return (New-Verdict 'ask' $reason)
+    return (New-Verdict 'ask' $reason $remedy)
 }
 
 # Where a `cd`/`pushd` sub-command moves the directory later checks use.
@@ -1860,6 +1921,9 @@ function Inspect-Command {
     # A backslash-newline is no separator: `rm \<newline>-rf ~` is one command.
     $Cmd = $Cmd.Replace("\`r`n", '').Replace("\`n", '')
     $asks = New-Object System.Collections.Generic.List[string]
+    # The remedies of the asks (#1094); see Add-AskVerdict.
+    $remedies = New-Object System.Collections.Generic.List[string]
+    $askState = @{ Unremedied = $false }
     # Shell variable names are case-sensitive.
     $vars = [System.Collections.Generic.Dictionary[string,string]]::new([System.StringComparer]::Ordinal)
     $cwdStack = New-Object System.Collections.Generic.Stack[string]
@@ -1897,7 +1961,7 @@ function Inspect-Command {
             }
             if ($v) {
                 if ($v.D -eq 'deny') { return $v }
-                if (-not $asks.Contains($v.R)) { $asks.Add($v.R) }
+                Add-AskVerdict $asks $remedies $askState $v
             }
 
             # A shell that reads its commands from standard input: a here-string,
@@ -1919,7 +1983,7 @@ function Inspect-Command {
                 $v = Inspect-StdinShell -Sub $sub -ProducerSub $psub -Fetched $fetched -Depth $Depth -Cwd $Cwd
                 if ($v) {
                     if ($v.D -eq 'deny') { return $v }
-                    if (-not $asks.Contains($v.R)) { $asks.Add($v.R) }
+                    Add-AskVerdict $asks $remedies $askState $v
                 }
             }
 
@@ -1940,7 +2004,7 @@ function Inspect-Command {
             }
             $r = Inspect-Argv -Tokens $tokens -Depth $Depth -Cwd $Cwd -Vars $vars
             if ($r.D -eq 'deny') { return $r }
-            if ($r.D -eq 'ask' -and -not $asks.Contains($r.R)) { $asks.Add($r.R) }
+            if ($r.D -eq 'ask') { Add-AskVerdict $asks $remedies $askState $r }
 
             # A subshell's `cd` ends with it.
             for ($k = 0; $k -lt $compound.Closes -and $cwdStack.Count -gt 0; $k++) { $Cwd = $cwdStack.Pop() }
@@ -1949,7 +2013,10 @@ function Inspect-Command {
     finally {
         $script:EachInput = $eachInput
     }
-    if ($asks.Count -gt 0) { return (New-Verdict 'ask' ($asks -join '; ')) }
+    if ($asks.Count -gt 0) {
+        $m = if ($askState.Unremedied) { '' } else { $remedies -join ' ' }
+        return (New-Verdict 'ask' ($asks -join '; ') $m)
+    }
     return (New-Verdict 'allow')
 }
 
@@ -1985,7 +2052,8 @@ function Invoke-DangerousCommandGuard {
             }
             Invoke-CoarseScan -Text $coarseText -Budget $maxBytes
         } catch {
-            Respond-Ask "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($maxBytes bytes) and the coarse scan did not finish ($($_.Exception.Message)), so it was not inspected. Confirm to proceed."
+            $reason = "Input of $($CMD.Length) bytes exceeds the tokenizer budget ($maxBytes bytes) and the coarse scan did not finish ($($_.Exception.Message)), so it was not inspected. Confirm to proceed."
+            Respond-Ask $reason (Get-DcgRemedy $reason)
         }
         Respond-AllowWithContext "Coarse-scan allow (input exceeds tokenizer budget of $maxBytes bytes)"
     }
@@ -1997,7 +2065,10 @@ function Invoke-DangerousCommandGuard {
     }
     switch ($verdict.D) {
         'deny' { Respond-Deny $verdict.R }
-        'ask'  { Respond-Ask $verdict.R }
+        'ask'  {
+            $m = if ($null -ne $verdict.M) { [string]$verdict.M } else { Get-DcgRemedy $verdict.R }
+            Respond-Ask $verdict.R $m
+        }
     }
     Respond-Allow
 }
@@ -2009,7 +2080,7 @@ function Invoke-DangerousCommandGuard {
 if ($MyInvocation.InvocationName -ne '.') {
     $ErrorActionPreference = 'Stop'
     function Send-CoreVerdict {
-        param([int]$Code, [string]$Text)
+        param([int]$Code, [string]$Text, [string]$Remedy = '')
         if ($Code -eq 0) {
             if ($Text) { [Console]::Out.WriteLine($Text) }
         } else {
@@ -2017,11 +2088,13 @@ if ($MyInvocation.InvocationName -ne '.') {
                 $Text = if ($Code -eq 3) { 'dangerous-command-guard: asks without a reason' } else { 'dangerous-command-guard: blocked without a reason (fail-closed)' }
             }
             [Console]::Error.WriteLine($Text)
+            # The remedy of an ask, if it has one (#1094).
+            if ($Code -eq 3 -and $Remedy) { [Console]::Out.WriteLine($Remedy) }
         }
         exit $Code
     }
     function Respond-Deny { param([string]$Reason) Send-CoreVerdict 2 $Reason }
-    function Respond-Ask { param([string]$Reason) Send-CoreVerdict 3 $Reason }
+    function Respond-Ask { param([string]$Reason, [string]$Remedy = '') Send-CoreVerdict 3 $Reason $Remedy }
     function Respond-Allow { Send-CoreVerdict 0 '' }
     function Respond-AllowWithContext { param([string]$Reason) Send-CoreVerdict 0 $Reason }
 
