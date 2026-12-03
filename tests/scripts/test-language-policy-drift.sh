@@ -64,10 +64,11 @@ CONTRACT_MARKER='tmpl-contract'
 # in-repo .md (e.g. conversation-language).
 #   format: <tmpl> | <canonical .md or -> | <space-separated expected-substring keys>
 TEMPLATES=(
-    "global/commit-settings.md.tmpl|global/commit-settings.md|content"
+    "core/instructions/global.md.tmpl|core/instructions/global.md|content"
+    "core/instructions/project.md.tmpl|core/instructions/project.md|content"
+    "core/instructions/project.md.tmpl|project/AGENTS.md|content"
     "global/conversation-language.md.tmpl|-|agent"
     "project/.claude/rules/core/communication.md.tmpl|project/.claude/rules/core/communication.md|content agent agentlang"
-    "project/.claude/rules/workflow/git-commit-format.md.tmpl|project/.claude/rules/workflow/git-commit-format.md|content"
 )
 
 # Presets: name | CONTENT_LANGUAGE | AGENT_DISPLAY_LANG | AGENT_LANGUAGE

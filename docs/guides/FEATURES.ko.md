@@ -69,7 +69,7 @@
 | `korean_plus_english` | issue #447 이전 설치 호환 (인라인 혼용 의존 시) | ASCII + 한글 음절 / 자모 / 호환 자모 |
 | `any` | 모든 언어 기여를 받는 OSS 저장소 | 언어 검증 전체 생략 |
 
-Installer는 선택된 phrase를 세 규칙 문서 템플릿 (`global/commit-settings.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`, `project/.claude/rules/workflow/git-commit-format.md.tmpl`)에 치환합니다. 규칙 문서의 표현과 검증자의 실제 동작이 일치하도록 유지합니다.
+Installer는 선택된 phrase를 세 규칙 문서 템플릿 (`core/instructions/global.md.tmpl`, `core/instructions/project.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`)에 치환합니다. 규칙 문서의 표현과 검증자의 실제 동작이 일치하도록 유지합니다.
 
 재설치 시 prompt 기본값은 기존 `settings.json`에서 seed되어 이전 `.language`와 `CLAUDE_CONTENT_LANGUAGE` 선택을 유지합니다. 명시적인 `AGENT_LANGUAGE` 및 `CONTENT_LANGUAGE` 환경 변수 override가 있으면 그 값이 우선합니다.
 

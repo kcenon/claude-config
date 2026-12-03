@@ -161,7 +161,8 @@ validate_import_syntax() {
 
     # @로 시작하되 ./, ~/, /, http로 시작하지 않는 import 찾기
     # 단, 예제 구문(@load:, @skip:, @focus:, @context:)과 Python 데코레이터(@app., @pytest. 등)는 제외
-    invalid_imports=$(grep -n '^@[^./~@]' "$file" 2>/dev/null | grep -v '^@https' | grep -v '^@load:' | grep -v '^@skip:' | grep -v '^@focus:' | grep -v '^@context:' | grep -v '@app\.' | grep -v '@pytest\.' | grep -v '@limiter\.' | grep -v '@before_' | grep -v '@after_' || true)
+    # @AGENTS.md는 Claude Code 문서가 쓰는 형태 그대로 허용 (#1079)
+    invalid_imports=$(grep -n '^@[^./~@]' "$file" 2>/dev/null | grep -v '^[0-9]*:@AGENTS\.md$' | grep -v '^@https' | grep -v '^@load:' | grep -v '^@skip:' | grep -v '^@focus:' | grep -v '^@context:' | grep -v '@app\.' | grep -v '@pytest\.' | grep -v '@limiter\.' | grep -v '@before_' | grep -v '@after_' || true)
 
     if [ -n "$invalid_imports" ]; then
         error "Invalid import syntax in $file"
@@ -220,6 +221,8 @@ echo ""
 
 check_file "$BACKUP_DIR/global/CLAUDE.md" "CLAUDE.md"
 check_file "$BACKUP_DIR/global/commit-settings.md" "commit-settings.md"
+check_file "$BACKUP_DIR/core/instructions/global.md.tmpl" "core/instructions/global.md.tmpl (shared instructions)"
+check_file "$BACKUP_DIR/core/instructions/project.md.tmpl" "core/instructions/project.md.tmpl (project AGENTS.md)"
 check_file "$BACKUP_DIR/global/settings.json" "settings.json (Hook 설정)"
 check_file "$BACKUP_DIR/global/ccstatusline/settings.json" "ccstatusline/settings.json (설치 대상: ~/.config/ccstatusline/)"
 
@@ -627,9 +630,9 @@ PY
 
 GLOBAL_DST="$HOME/.claude"
 
-# commit-settings.md is deployed from commit-settings.md.tmpl, rendered with the
-# content-language policy of the install, so it equals the english-canonical
-# commit-settings.md only under the english policy. Render the template the way
+# A file deployed from a .tmpl (the shared instructions since #1079) is rendered
+# with the content-language policy of the install, so it equals the
+# english-canonical .md only under the english policy. Render the template the way
 # the installer does (render_policy_tmpl), for the policy the installed
 # settings.json records, and compare with that (#974).
 # shellcheck disable=SC1091
@@ -662,6 +665,9 @@ for f in CLAUDE.md commit-settings.md .claudeignore; do
         check_sync "$BACKUP_DIR/global/$f" "$GLOBAL_DST/$f" "$f"
     fi
 done
+# The shared instructions ~/.claude/CLAUDE.md imports (#1079).
+check_sync_policy_tmpl "$BACKUP_DIR/core/instructions/global.md.tmpl" "$HOME/.agents/instructions.md" \
+    "~/.agents/instructions.md (rendered: $INSTALLED_CONTENT_LANGUAGE)"
 
 # A Windows tree publishes settings.windows.json as ~/.claude/settings.json,
 # and this script also runs under Git Bash / MSYS on such a tree.
@@ -741,6 +747,8 @@ else
             check_sync "$BACKUP_DIR/project/$f" "$PROJECT_DIR/$f" "project/$f"
         fi
     done
+    check_sync_policy_tmpl "$BACKUP_DIR/core/instructions/project.md.tmpl" "$PROJECT_DIR/AGENTS.md" \
+        "project/AGENTS.md (rendered: $INSTALLED_CONTENT_LANGUAGE)"
     for d in rules reference skills commands agents; do
         check_sync_tree "$BACKUP_DIR/project/.claude/$d" "$PROJECT_DIR/.claude/$d" "project/.claude/$d" all "*"
     done

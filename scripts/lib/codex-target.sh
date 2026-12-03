@@ -9,6 +9,10 @@
 #   hooks/guards/*.sh       the core guards, from core/guards/
 #   hooks/lib/*.sh          the libraries they source, from core/guards/lib/
 #   hooks.json              the PreToolUse registration of the entry
+#   AGENTS.md               the shared global instructions (#1079), rendered
+#                           from core/instructions/global.md.tmpl like
+#                           ~/.agents/instructions.md; Codex expands no import
+#                           and reads its global file from its home (X7)
 #   .install-manifest.json  SHA-256 of each file above, for local-edit checks
 # Nothing under ~/.claude or .claude is read or written, and config.toml is
 # never written: the registration lives in hooks.json, which Codex reads beside
@@ -17,7 +21,9 @@
 # hooks.json is replaced only when it is the file a previous run wrote, unedited.
 # A hooks.json the user wrote, or edited after the install, is kept, and the
 # registration goes to hooks.json.claude-config beside it with a note on how to
-# merge it.
+# merge it. AGENTS.md is placed the same way: one the user wrote, or edited
+# after the install, is kept, and the shared text goes to
+# AGENTS.md.claude-config beside it.
 #
 # Codex runs a hook from the user layer only after the user trusts it in the
 # /hooks browser of an interactive session (X11); `codex exec` skips an
@@ -34,6 +40,7 @@
 CODEX_TARGET_ENTRY='pre-tool-use.sh'
 CODEX_TARGET_TIMEOUT=30
 CODEX_TARGET_ASIDE='hooks.json.claude-config'
+CODEX_TARGET_AGENTS_ASIDE='AGENTS.md.claude-config'
 
 codex_target_home() {
     printf '%s\n' "${CODEX_HOME:-$HOME/.codex}"
@@ -93,6 +100,13 @@ install_codex_target() {
     status="$CODEX_TARGET_PLACED"
     rm -f "$new_json"
 
+    codex_target_install_agents_md "$repo" "$home" || {
+        MANIFEST_PATH="$prev_manifest"
+        MANIFEST_MANAGED_KEYS=()
+        [ "${#prev_keys[@]}" -eq 0 ] || MANIFEST_MANAGED_KEYS=("${prev_keys[@]}")
+        return 1
+    }
+
     manifest_prune_tracked "$home"
     MANIFEST_PATH="$prev_manifest"
     MANIFEST_MANAGED_KEYS=()
@@ -118,35 +132,80 @@ install_codex_target() {
 # codex_target_place_hooks_json <new file> <codex home>
 #   Sets CODEX_TARGET_PLACED to new, updated, current or aside.
 codex_target_place_hooks_json() {
-    local new="$1" home="$2" dest stored new_sha dest_sha
-    dest="$home/hooks.json"
+    _codex_target_place "$1" "$2" "hooks.json" "$CODEX_TARGET_ASIDE"
+}
+
+# _codex_target_place <new file> <codex home> <name> <aside name>
+#   Writes <name> when it is missing or is the unedited file of an earlier
+#   run; otherwise writes <aside name> beside it. Sets CODEX_TARGET_PLACED to
+#   new, updated, current or aside.
+_codex_target_place() {
+    local new="$1" home="$2" name="$3" aside="$4" dest stored new_sha dest_sha
+    dest="$home/$name"
     new_sha="$(_manifest_hash "$new")"
     if [ ! -f "$dest" ]; then
-        cp "$new" "$dest" && _manifest_write "hooks.json" "$new_sha"
-        manifest_track_key "hooks.json"
+        cp "$new" "$dest" && _manifest_write "$name" "$new_sha"
+        manifest_track_key "$name"
         CODEX_TARGET_PLACED=new
         return
     fi
     dest_sha="$(_manifest_hash "$dest")"
-    stored="$(_manifest_read "hooks.json")"
+    stored="$(_manifest_read "$name")"
     if [ "$dest_sha" = "$new_sha" ]; then
-        [ "$stored" = "$new_sha" ] || _manifest_write "hooks.json" "$new_sha"
-        manifest_track_key "hooks.json"
+        [ "$stored" = "$new_sha" ] || _manifest_write "$name" "$new_sha"
+        manifest_track_key "$name"
         CODEX_TARGET_PLACED=current
         return
     fi
     if [ -n "$stored" ] && [ "$dest_sha" = "$stored" ]; then
-        cp "$new" "$dest" && _manifest_write "hooks.json" "$new_sha"
-        manifest_track_key "hooks.json"
+        cp "$new" "$dest" && _manifest_write "$name" "$new_sha"
+        manifest_track_key "$name"
         CODEX_TARGET_PLACED=updated
         return
     fi
     # Not ours, or ours with local edits. While it is tracked, keep the key so
     # the prune below does not delete an edited copy either.
-    [ -z "$stored" ] || manifest_track_key "hooks.json"
-    cp "$new" "$home/$CODEX_TARGET_ASIDE" && _manifest_write "$CODEX_TARGET_ASIDE" "$new_sha"
-    manifest_track_key "$CODEX_TARGET_ASIDE"
+    [ -z "$stored" ] || manifest_track_key "$name"
+    cp "$new" "$home/$aside" && _manifest_write "$aside" "$new_sha"
+    manifest_track_key "$aside"
     CODEX_TARGET_PLACED=aside
+}
+
+# codex_target_install_agents_md <repo dir> <codex home>
+#   Renders the shared global instructions for CONTENT_LANGUAGE (english when
+#   unset) and places them as AGENTS.md. Warns when the text is at or above
+#   the 32 KiB Codex reads by default (X8).
+codex_target_install_agents_md() {
+    local repo="$1" home="$2" tmp size
+    # shellcheck disable=SC1091
+    . "$repo/scripts/lib/shared-instructions.sh"
+    tmp="$(manifest_mktemp codex-agents)" || return 1
+    if ! shared_instructions_render "$repo" global "$tmp"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    size="$(wc -c < "$tmp" | tr -d ' ')"
+    _codex_target_place "$tmp" "$home" "AGENTS.md" "$CODEX_TARGET_AGENTS_ASIDE"
+    rm -f "$tmp"
+    # A mktemp copy is 0600; the instructions are a world-readable document,
+    # like ~/.agents/instructions.md.
+    case "$CODEX_TARGET_PLACED" in
+        new|updated) chmod 644 "$home/AGENTS.md" ;;
+        aside) chmod 644 "$home/$CODEX_TARGET_AGENTS_ASIDE" ;;
+    esac
+    case "$CODEX_TARGET_PLACED" in
+        new|updated) success "Codex AGENTS.md written: $home/AGENTS.md (shared instructions, $size bytes)" ;;
+        current) info "Codex AGENTS.md already current: $home/AGENTS.md" ;;
+        aside)
+            warning "Codex AGENTS.md kept: it was not written by this installer, or it was edited since."
+            warning "  The shared instructions were written to $home/$CODEX_TARGET_AGENTS_ASIDE instead."
+            echo "  Codex reads only AGENTS.md: copy the parts you want from that file into it."
+            ;;
+    esac
+    if [ "$size" -ge "$SHARED_INSTRUCTIONS_CODEX_LIMIT" ]; then
+        warning "The shared instructions are $size bytes; Codex reads at most $SHARED_INSTRUCTIONS_CODEX_LIMIT by default (project_doc_max_bytes)."
+    fi
+    return 0
 }
 
 # codex_target_trust_notice <changed|aside|"">: changed when this run replaced
@@ -187,6 +246,7 @@ verify_codex_target() {
         _codex_verify_file "$src" "$hooks/lib/$rel" "codex hooks/lib/$rel"
     done
     _codex_verify_registration "$home"
+    _codex_verify_agents_md "$repo" "$home"
     _codex_verify_trust "$home"
 }
 
@@ -227,6 +287,41 @@ _codex_verify_registration() {
         warning "MISS: $label"
         CODEX_VERIFY_MISS=$((CODEX_VERIFY_MISS + 1))
     fi
+}
+
+# AGENTS.md counts when it is the shared text rendered for one of the content
+# language policies: verify does not read ~/.claude, where the chosen policy is
+# recorded. The aside file is reported as a difference: Codex does not read it.
+_codex_verify_agents_md() {
+    local repo="$1" home="$2" label="codex AGENTS.md (shared instructions)" tmp policy
+    if [ ! -f "$home/AGENTS.md" ]; then
+        warning "MISS: $label"
+        CODEX_VERIFY_MISS=$((CODEX_VERIFY_MISS + 1))
+        return
+    fi
+    # shellcheck disable=SC1091
+    . "$repo/scripts/lib/shared-instructions.sh"
+    tmp="$(mktemp "${TMPDIR:-/tmp}/codex-verify.XXXXXX")" || {
+        error "DIFF: $label -- could not render the shared instructions"
+        CODEX_VERIFY_DIFF=$((CODEX_VERIFY_DIFF + 1))
+        return
+    }
+    while IFS= read -r policy; do
+        CONTENT_LANGUAGE="$policy" shared_instructions_render "$repo" global "$tmp" 2> /dev/null || continue
+        if cmp -s <(tr -d '\r' < "$tmp") <(tr -d '\r' < "$home/AGENTS.md"); then
+            rm -f "$tmp"
+            success "SYNC: $label (rendered: $policy)"
+            CODEX_VERIFY_OK=$((CODEX_VERIFY_OK + 1))
+            return
+        fi
+    done < <(all_policy_values)
+    rm -f "$tmp"
+    if [ -f "$home/$CODEX_TARGET_AGENTS_ASIDE" ]; then
+        error "DIFF: $label -- AGENTS.md is not the shared text; it is in $home/$CODEX_TARGET_AGENTS_ASIDE, which Codex does not read"
+    else
+        error "DIFF: $label"
+    fi
+    CODEX_VERIFY_DIFF=$((CODEX_VERIFY_DIFF + 1))
 }
 
 # Trust is reported, never counted: it is a step the user takes in Codex, and

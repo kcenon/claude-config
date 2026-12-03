@@ -381,6 +381,23 @@ The forked subagent does not see the calling conversation's history. Each skill 
 
 > Tracked in issue [#335](https://github.com/kcenon/claude-config/issues/335) (parent epic [#328](https://github.com/kcenon/claude-config/issues/328)).
 
+### Where a Project's Own Rule Goes
+
+**Type**: Repository-internal convention (#1079)
+
+A rule that every coding agent should follow in a project goes in the project's `AGENTS.md`. Codex CLI reads that file directly, and Claude Code reads it through the `@AGENTS.md` import in the project's `CLAUDE.md`; Claude Code reads `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so keep that import line. A rule that names a Claude Code feature (a hook, `settings.json`, a slash command, a skill) goes in `CLAUDE.md` below the import, or in `.claude/rules/` when it should apply only to some paths (`paths:` frontmatter, which only Claude Code reads).
+
+| The rule | Put it in |
+|---|---|
+| Applies to every agent in every session of the project | `AGENTS.md` |
+| Applies to Claude Code only | `CLAUDE.md`, below `@AGENTS.md` |
+| Applies to some files only | `.claude/rules/<name>.md` with `paths:` (Claude Code only, until #1082 adds a routing table for the other tools) |
+| Applies to every project of one person | `~/.agents/instructions.md` for every agent, `~/.claude/CLAUDE.md` for Claude Code only |
+
+Codex CLI stops adding instruction files once their combined size reaches 32 KiB (`project_doc_max_bytes`), so a long `AGENTS.md` is cut off there without a message. The installed `AGENTS.md` is a file the installer owns until you edit it: after an edit a reinstall keeps your file and asks before it replaces it.
+
+In this repository the shared text lives in `core/instructions/` (`global.md.tmpl`, `project.md.tmpl`), and the installers render it into `~/.agents/instructions.md`, `~/.codex/AGENTS.md` and the project `AGENTS.md`.
+
 ## Using This Configuration Elsewhere
 
 ### What Works Out of the Box

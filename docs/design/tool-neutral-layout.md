@@ -240,6 +240,18 @@ Findings:
 - The registration goes to an adapter-owned `hooks.json` in `$CODEX_HOME`, not to `config.toml`, because the installer does not write the user's `config.toml`. A `hooks.json` the installer did not write is kept, and the registration goes beside it with merge steps.
 - The installed `hooks.json`, the trust step and the Windows entry were not run against Codex. CI runs the Windows entry through `cmd.exe /C`, as Codex starts a hook there.
 
+### Stage 5 Results
+
+#1079 moved the always-on rules to `core/instructions/global.md.tmpl` and `core/instructions/project.md.tmpl` (`scripts/lib/shared-instructions.{sh,ps1}`; see [STRUCTURE.md](../guides/STRUCTURE.md#always-on-instructions)). The files are templates because the content-language phrase is rendered at install time, as before; the English renders are kept beside them as `global.md` and `project.md`, and `project/AGENTS.md` is the same text as `project.md`. A rule went to the shared text when it names no feature of one tool, and stayed with the Claude Code adapter when it does: the `gh` sandbox note, the skill aliases and routing, the conversation language, the `settings.json` attribution setting, the `permissions.allow` note of `environment.md`, and all of `session-resume.md`, which is about `.claude/resume.md` and the Read tool.
+
+Claude Code 2.1.335 was started in print mode in a temporary HOME holding a fresh install, with an `InstructionsLoaded` hook passed through `--settings` (macOS, 2026-12-03). The session ended at the sign-in check, after the instruction files had loaded; no model was called. The hook reported `~/.agents/instructions.md` as a `User` file with `load_reason` `include` and `~/.claude/CLAUDE.md` as its parent, and the project `AGENTS.md` as a `Project` file included by the project `CLAUDE.md`; no approval was asked. Before the change the same run loaded `principles.md` and `branching-strategy.md` as rule files; after it they come through `AGENTS.md`, and the other files are the same. This adds a run to C5 for an import in `~/.claude/CLAUDE.md` and to C6 for `@AGENTS.md`.
+
+How #1079 handles the Cowork case of C5: it does not. In a Cowork session an import in a user-scope file that resolves outside the working directory is skipped, and so is `~/.agents/instructions.md`. The imports `~/.claude/CLAUDE.md` had before, `@./commit-settings.md` and `@./conversation-language.md`, resolve to `~/.claude/` and are outside the working directory as well, so a Cowork session already loaded only `~/.claude/CLAUDE.md` itself; it now misses the shared invariants as it missed the commit and language rules. Not run: no Cowork session was available.
+
+U4 stays open: Codex was not run. The Codex file is a rendered copy, which does not depend on the answer. The installed `~/.codex/AGENTS.md` was not loaded by Codex in this stage either; `tests/scripts/test-install-codex.{sh,ps1}` check the file and its ownership without Codex.
+
+A consumer that mounts only `~/.claude` (claude-docker, [CLAUDE_DOCKER_CONTRACT.md](../CLAUDE_DOCKER_CONTRACT.md#shared-instructions-outside-claude)) does not see `~/.agents/instructions.md`, so Claude Code there cannot load the shared instructions. What it prints for an import whose file is missing was not checked.
+
 ### Stage 7 Results
 
 #1081 moved the nine roles to `core/agents/<name>.md` (`name`, `description`, `writes`, instructions) and their Claude Code settings to `adapters/claude/agents/<name>.yaml`. `tools/gen_agents.py` writes `project/.claude/agents/<name>.md` and `adapters/codex/agents/<name>.toml`, and CI runs it with `--check`. The installers do not copy the Codex files yet; that is #1083.

@@ -89,8 +89,9 @@ version. A file aligned by hand is recognized on the next run: its bytes equal
 the source, so the stored hash is refreshed and the following upstream change
 upgrades it silently.
 
-`commit-settings.md` is guarded once, as the rendering of
-`commit-settings.md.tmpl`; the raw `commit-settings.md` is not copied first.
+`commit-settings.md` is guarded once. Since #1079 it has no template: the
+content-language rule it rendered moved to `~/.agents/instructions.md`,
+which has its own manifest, `~/.agents/.install-manifest.json`.
 
 ## Prune Decision
 

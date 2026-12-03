@@ -30,7 +30,7 @@ Deploy Claude Code project configuration to a target directory.
 
 Options:
   --profile <level>   Configuration profile (default: standard)
-                        minimal  — CLAUDE.md + core and coding rules + .claudeignore
+                        minimal  — AGENTS.md + CLAUDE.md + core and coding rules + .claudeignore
                         standard — minimal + workflow rules + reference docs
                         full     — standard + api + operations + agents + skills
   --force             Overwrite existing files
@@ -131,6 +131,9 @@ copy_item() {
 
 # Profile: minimal
 copy_minimal() {
+    # AGENTS.md holds the rules every coding agent reads; the template
+    # CLAUDE.md imports it (#1079).
+    copy_item "$PROJECT_TEMPLATE/AGENTS.md" "$TARGET/AGENTS.md"
     copy_item "$PROJECT_TEMPLATE/CLAUDE.md" "$TARGET/CLAUDE.md"
     copy_item "$PROJECT_TEMPLATE/.claudeignore" "$TARGET/.claudeignore"
     copy_item "$PROJECT_TEMPLATE/.claude/rules/core" "$TARGET/.claude/rules/core"
@@ -176,6 +179,13 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 success "$COPIED items copied, $SKIPPED skipped (already exist)."
+
+# Claude Code reads AGENTS.md by itself only when the project has no CLAUDE.md,
+# so a CLAUDE.md kept above without the import hides the shared rules (#1079).
+if [[ -f "$TARGET/CLAUDE.md" ]] && ! tr -d '\r' < "$TARGET/CLAUDE.md" | grep -qx '@AGENTS.md'; then
+    warn "CLAUDE.md does not import AGENTS.md, so Claude Code does not read the shared project rules."
+    echo "  Add this line to $TARGET/CLAUDE.md: @AGENTS.md"
+fi
 
 # Git hooks installation
 IS_GIT_REPO=false

@@ -214,3 +214,16 @@ claude_config_backup/
 위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작합니다. 지금까지 옮긴 것은 명령 가드(`core/guards/`)와 Claude Code 훅(`adapters/claude/hooks/`)이며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다. 에이전트 역할은 `core/agents/`에 한 번만 씁니다(#1081). 역할은 거기서, 역할의 Claude Code 설정은 `adapters/claude/agents/`에서 고친 뒤 `python3 tools/gen_agents.py`를 실행하면 `project/.claude/agents/`와 `adapters/codex/agents/`가 다시 써집니다. 생성 파일이 스크립트 출력과 다르면 CI가 실패합니다.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md)에 목표 트리, 도구별 설치 위치, 단계 순서, 각 선택의 근거가 된 도구 사실과 아직 검증하지 않은 항목이 있습니다.
+
+## 항상 적용되는 지침
+
+#1079부터 모든 세션이 읽는 규칙의 원본은 `core/instructions/` 하나이고, 도구마다 그 원본에서 만든 진입 파일을 받습니다. 위 트리에는 아직 `project/.claude/rules/` 아래에 `core/principles.md`, `workflow/branching-strategy.md`, `workflow/git-commit-format.md`가 있지만, 이 내용은 이제 프로젝트 지침에 있습니다. `communication.md`와 `environment.md`에는 Claude Code 기능을 가리키는 줄만 남았습니다.
+
+| 원본 | 설치 위치 | Claude Code가 읽는 방법 | Codex CLI가 읽는 방법 |
+|---|---|---|---|
+| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `~/.claude/CLAUDE.md`의 `@~/.agents/instructions.md` | `~/.codex/AGENTS.md`에 둔 사본(`--codex`) |
+| `core/instructions/project.md.tmpl` | 프로젝트의 `AGENTS.md` | 프로젝트 `CLAUDE.md`의 `@AGENTS.md` | `AGENTS.md`를 바로 읽음 |
+| `global/CLAUDE.md`, `global/commit-settings.md`, `global/conversation-language.md.tmpl` | `~/.claude/` | 바로 읽음 | 읽지 않음 |
+| `project/CLAUDE.md`, `project/.claude/rules/` | 프로젝트 | 바로 읽음 | 읽지 않음 |
+
+설치기는 `.tmpl` 파일을 설치 시 고른 산출물 언어 정책에 맞춰 렌더링합니다. `core/instructions/global.md`, `core/instructions/project.md`, `project/AGENTS.md`는 영어 렌더링 결과로 저장소에 두며, `tests/scripts/test-language-policy-drift.sh`가 템플릿과 일치하는지 확인합니다. Claude Code는 프로젝트에 `CLAUDE.md`가 없을 때만 `AGENTS.md`를 스스로 읽으므로 템플릿 `CLAUDE.md`가 이를 import 하며, `tests/scripts/test-shared-instructions.sh`가 import 줄이 있는지 확인합니다.

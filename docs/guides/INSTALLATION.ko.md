@@ -126,6 +126,20 @@ claude --plugin-dir ./plugin-lite
 
 자세한 내용은 [plugin-lite/README.md](../../plugin-lite/README.md)를 참조하세요.
 
+## 프로젝트가 받는 파일
+
+`scripts/install.sh`(설치 타입 2 또는 3), `bootstrap.sh`, `scripts/init-project.sh`와 각각의 PowerShell 판은 프로젝트에 다음 파일을 둡니다.
+
+| 파일 | 읽는 도구 | 내용 |
+|---|---|---|
+| `AGENTS.md` | Codex CLI는 바로, Claude Code는 `CLAUDE.md`의 import로 | 모든 코딩 에이전트가 따르는 프로젝트 규칙: 원칙, 작업 환경, 코드·문서 언어, 커밋 형식, 브랜치 전략 |
+| `CLAUDE.md` | Claude Code | `@AGENTS.md`와 Claude Code만 읽는 내용 |
+| `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | 경로별 규칙, 나머지 Claude 상시 규칙, 참고 문서, 권한 |
+
+`AGENTS.md`는 `core/instructions/project.md.tmpl`을 설치 시 고른 산출물 언어 정책에 맞춰 렌더링한 것입니다. 글로벌 설치는 짝이 되는 `~/.agents/instructions.md`를 쓰고 `~/.claude/CLAUDE.md`가 이를 import 하며, `--codex`를 주면 같은 글이 `~/.codex/AGENTS.md`에도 들어갑니다.
+
+이미 자기 `CLAUDE.md`나 `AGENTS.md`가 있는 프로젝트는 그 파일을 그대로 둡니다. 설치기는 다른 파일과 마찬가지로, 자신이 썼고 그 뒤 아무도 고치지 않은 파일만 바꿉니다. Claude Code는 프로젝트에 `CLAUDE.md`가 없을 때만 `AGENTS.md`를 스스로 읽으므로, 남겨 둔 `CLAUDE.md`에 `@AGENTS.md` 줄이 없으면 설치기가 이를 알리고 추가할 줄을 출력합니다.
+
 ## Enterprise 설정
 
 Enterprise 설정은 조직의 모든 개발자에게 적용되는 조직 전체 정책을 제공합니다. Claude Code의 메모리 계층에서 **가장 높은 우선순위**를 가집니다.

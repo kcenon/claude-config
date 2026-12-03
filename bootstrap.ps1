@@ -468,20 +468,10 @@ function Install-GlobalSettings {
     $displayLang = $script:displayLang
     $contentLanguage = $script:contentLanguage
 
-    # commit-settings.md: the same rendered file scripts/install.ps1 deploys.
-    $commitSettingsTmpl = Join-Path $InstallDir 'global' 'commit-settings.md.tmpl'
-    if (Test-Path -LiteralPath $commitSettingsTmpl) {
-        $tmpFile = Join-Path ([System.IO.Path]::GetTempPath()) "policy_$([guid]::NewGuid()).md"
-        Invoke-PolicyTemplate -Source $commitSettingsTmpl -Destination $tmpFile `
-            -ContentLanguage $script:contentLanguage -AgentDisplay $script:displayLang -AgentLanguage $script:agentLanguage
-        if (Invoke-ManifestTrackedCopy -Src $tmpFile -Dest (Join-Path $ClaudeDir 'commit-settings.md') -Key 'commit-settings.md') {
-            Write-Ok "commit-settings.md 설치됨 (policy phrase: $(Get-PolicyPhrase -Policy $script:contentLanguage))"
-        }
-        else {
-            Write-Info "commit-settings.md 로컬 변경 유지"
-        }
-        Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue
-    }
+    # Shared instructions (#1079): the same rendered ~/.agents/instructions.md
+    # scripts/install.ps1 deploys, imported by ~/.claude/CLAUDE.md.
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-SharedInstructions -RepoDir $InstallDir -ContentLanguage $script:contentLanguage
 
     # conversation-language.md 템플릿 처리
     $tmplPath = Join-Path $InstallDir 'global' 'conversation-language.md.tmpl'
@@ -727,6 +717,10 @@ function Install-ProjectSettings {
 
     # Copy files
     $null = Invoke-ManifestTrackedCopy -Src (Join-Path $InstallDir 'project' 'CLAUDE.md') -Dest (Join-Path $projDir 'CLAUDE.md') -Key 'CLAUDE.md'
+
+    # AGENTS.md, which the template CLAUDE.md imports (#1079).
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-ProjectAgentsMd -RepoDir $InstallDir -ProjectDir $projDir -ContentLanguage $script:contentLanguage
 
     $rulesDir = Join-Path $InstallDir 'project' '.claude' 'rules'
     if (Test-Path $rulesDir) {

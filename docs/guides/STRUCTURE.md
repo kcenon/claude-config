@@ -224,3 +224,16 @@ claude_config_backup/
 The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them. Moved so far: the command guards to `core/guards/` and the Claude Code hooks to `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change. The agent roles are written once in `core/agents/` (#1081): edit a role there and its Claude Code settings in `adapters/claude/agents/`, then run `python3 tools/gen_agents.py`, which writes `project/.claude/agents/` and `adapters/codex/agents/`. CI fails when a generated file differs from what the script writes.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md) holds the target tree, the installed locations per tool, the order of the stages, and the tool facts each choice rests on, with what is not verified yet.
+
+## Always-on Instructions
+
+Since #1079 the rules every session loads have one source, `core/instructions/`, and each tool gets its own entry file built from it. The tree above still lists `core/principles.md`, `workflow/branching-strategy.md` and `workflow/git-commit-format.md` under `project/.claude/rules/`; their text is now in the project instructions, and `communication.md` and `environment.md` keep only the lines that name a Claude Code feature.
+
+| Source | Installed to | Claude Code reads it through | Codex CLI reads it through |
+|---|---|---|---|
+| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `@~/.agents/instructions.md` in `~/.claude/CLAUDE.md` | a copy at `~/.codex/AGENTS.md` (`--codex`) |
+| `core/instructions/project.md.tmpl` | `AGENTS.md` in the project | `@AGENTS.md` in the project `CLAUDE.md` | `AGENTS.md`, read directly |
+| `global/CLAUDE.md`, `global/commit-settings.md`, `global/conversation-language.md.tmpl` | `~/.claude/` | read directly | not read |
+| `project/CLAUDE.md`, `project/.claude/rules/` | the project | read directly | not read |
+
+The installers render the `.tmpl` files for the content-language policy of the install. `core/instructions/global.md`, `core/instructions/project.md` and `project/AGENTS.md` are the English renders, kept in the repository and checked against their templates by `tests/scripts/test-language-policy-drift.sh`. Claude Code reads a project's `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so the template `CLAUDE.md` imports it, and `tests/scripts/test-shared-instructions.sh` checks that the import line is there.

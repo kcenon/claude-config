@@ -130,6 +130,22 @@ The hand-made Codex port that this target replaces is not in the repository yet.
 
 Not part of #1078 at all: the global instructions in `~/.codex/AGENTS.md` (#1079), the shared skills (#1080), and the agent definitions (#1081, see [Agent Roles](#agent-roles)). The six roles the port marks read-only are not read-only on Codex: `sandbox_mode` in an agent file does not override the parent session (Run Results, check 5).
 
+## Global Instructions (AGENTS.md)
+
+Since #1079 the Codex target also writes `$CODEX_HOME/AGENTS.md`, the global instructions Codex reads in every session (fact X7). It is built, not linked or imported:
+
+1. The source is `core/instructions/global.md.tmpl`, the same text `~/.claude/CLAUDE.md` imports from `~/.agents/instructions.md`.
+2. The installer renders it for the content-language policy: the one chosen in the same run with `--codex`, or `CONTENT_LANGUAGE` from the environment (English when unset) with `--codex-only`, which asks no language question. The developer comment of the template is dropped.
+3. The result is placed like `hooks.json`: written when there is no `AGENTS.md`, replaced when it is byte for byte the file the last install wrote, and otherwise kept, with the new text written to `AGENTS.md.claude-config` beside it. Copy what you want from that file into `AGENTS.md`; Codex reads only `AGENTS.md` (or `AGENTS.override.md`).
+
+A copy, because Codex reads no global file outside its home directory and no documentation or source read for the design says it expands an `@` import (U4); a copy is right either way. `~/.agents/` is not written by `--codex-only`.
+
+Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default (X8). The global text is about 2.5 KB and the project `AGENTS.md` about 5 KB; `tests/scripts/test-shared-instructions.sh` fails when either, or both together, reach 32 KiB under any content-language policy, and the installer warns when the rendered file does.
+
+`verify --codex` and `--codex-only` count `AGENTS.md` as in sync when it is the shared text rendered for one of the four policies; they do not read `~/.claude`, where the chosen policy is recorded. An `AGENTS.md` that differs is a difference, and the message names `AGENTS.md.claude-config` when the shared text is only there. To remove it, delete `AGENTS.md` if the installer wrote it (its hash is in `.install-manifest.json`) and `AGENTS.md.claude-config` if present.
+
+A project's `AGENTS.md` is written by the project install of the Claude Code installers and `scripts/init-project.*`, not by this target; see [INSTALLATION.md](INSTALLATION.md#files-a-project-gets). The project `.codex/` layer is not written.
+
 ## Coverage on Codex
 
 See [THREAT_MODEL.md](../THREAT_MODEL.md) for what the guards cover on Codex. In short: the guards see only Bash calls; on POSIX there is no counterpart of the Claude Code sandbox read-deny, so a read of a secret file through Bash is not stopped; and nothing is guarded before the trust step.

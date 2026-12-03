@@ -29,6 +29,9 @@ esac
 for f in CLAUDE.md commit-settings.md .claudeignore; do
     cp "$REPO_ROOT/global/$f" "$CLAUDE/$f"
 done
+# The shared instructions CLAUDE.md imports, rendered for english (#1079).
+mkdir -p "$HOME_DIR/.agents"
+cp "$REPO_ROOT/core/instructions/global.md" "$HOME_DIR/.agents/instructions.md"
 if [ "$win" -eq 1 ]; then
     settings_profile="$REPO_ROOT/global/settings.windows.json"
 else
@@ -71,6 +74,7 @@ fi
 
 # Project layer. The installers render rules/X.md.tmpl over X.md.
 cp "$REPO_ROOT/project/CLAUDE.md" "$REPO_ROOT/project/.claudeignore" "$PROJ/"
+cp "$REPO_ROOT/core/instructions/project.md" "$PROJ/AGENTS.md"
 cp "$REPO_ROOT/project/.claude/settings.json" "$PROJ/.claude/"
 for d in rules reference skills commands agents; do
     if [ -d "$REPO_ROOT/project/.claude/$d" ]; then
@@ -126,24 +130,31 @@ run_verify "$TMP" --project-dir "$PROJ"
 expect "SYNC: project/CLAUDE.md"
 echo "project detection: PASS"
 
-# 3. commit-settings.md is deployed rendered from its .tmpl for the content
-# policy, so verify compares it with the rendering for the policy the installed
-# settings.json records, not with the english-canonical .md (#974).
+# 3. The shared instructions (~/.agents/instructions.md, and the project's
+# AGENTS.md) are deployed rendered from core/instructions/*.md.tmpl for the
+# content policy, so verify compares them with the rendering for the policy the
+# installed settings.json records, not with the english-canonical .md (#974,
+# moved from commit-settings.md by #1079).
 # shellcheck disable=SC1091
 . "$REPO_ROOT/scripts/lib/install-prompts.sh"
 cp "$CLAUDE/settings.json" "$TMP/settings.json.orig"
 jq '.env.CLAUDE_CONTENT_LANGUAGE = "exclusive_bilingual"' "$TMP/settings.json.orig" > "$CLAUDE/settings.json"
 CONTENT_LANGUAGE=exclusive_bilingual render_policy_tmpl \
-    "$REPO_ROOT/global/commit-settings.md.tmpl" "$CLAUDE/commit-settings.md"
+    "$REPO_ROOT/core/instructions/global.md.tmpl" "$HOME_DIR/.agents/instructions.md"
+CONTENT_LANGUAGE=exclusive_bilingual render_policy_tmpl \
+    "$REPO_ROOT/core/instructions/project.md.tmpl" "$PROJ/AGENTS.md"
 run_verify "$PROJ"
 [ -z "$(findings)" ] || fail "an exclusive_bilingual install reported differences"
-expect "SYNC: commit-settings.md (rendered: exclusive_bilingual)"
+expect "SYNC: ~/.agents/instructions.md (rendered: exclusive_bilingual)"
+expect "SYNC: project/AGENTS.md (rendered: exclusive_bilingual)"
 cp "$TMP/settings.json.orig" "$CLAUDE/settings.json"
 run_verify "$PROJ"
-expect "DIFF: commit-settings.md (rendered: english)"
-[ "$(findings | wc -l | tr -d ' ')" -eq 1 ] || fail "expected exactly 1 finding for a policy mismatch"
-cp "$REPO_ROOT/global/commit-settings.md" "$CLAUDE/commit-settings.md"
-echo "rendered commit-settings.md: PASS"
+expect "DIFF: ~/.agents/instructions.md (rendered: english)"
+expect "DIFF: project/AGENTS.md (rendered: english)"
+[ "$(findings | wc -l | tr -d ' ')" -eq 2 ] || fail "expected exactly 2 findings for a policy mismatch"
+cp "$REPO_ROOT/core/instructions/global.md" "$HOME_DIR/.agents/instructions.md"
+cp "$REPO_ROOT/core/instructions/project.md" "$PROJ/AGENTS.md"
+echo "rendered shared instructions: PASS"
 
 # 4. settings.json is compared with the profile as this machine receives it
 # (#1024). Without memory sync, a deployed file that still registers the memory

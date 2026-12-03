@@ -1,7 +1,10 @@
 # Universal Development Guidelines
 
-Conventions for this repository. Works with `~/.claude/CLAUDE.md` (global).
-Rules use YAML frontmatter for automatic loading. Defer to language-specific conventions (PEP 8, C++ Core Guidelines, etc.).
+Conventions for this repository. Works with `~/.claude/CLAUDE.md` (global). The rules every coding agent follows are in `AGENTS.md`, imported here; this file adds what only Claude Code reads.
+
+@AGENTS.md
+
+Rules use YAML frontmatter for automatic loading.
 
 ## Reference Docs
 

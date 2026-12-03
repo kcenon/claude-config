@@ -218,12 +218,13 @@ if command -v jq > /dev/null 2>&1; then
     INSTALL_FIXTURE="$WORK/install-fixture"
     FAKE_BIN="$WORK/fake-bin"
     mkdir -p "$INSTALL_FIXTURE/scripts/lib" "$INSTALL_FIXTURE/global" "$INSTALL_FIXTURE/adapters/claude/hooks" "$INSTALL_FIXTURE/core/guards/lib" \
-        "$INSTALL_FIXTURE/hooks/lib" "$FAKE_BIN"
+        "$INSTALL_FIXTURE/core/instructions" "$INSTALL_FIXTURE/hooks/lib" "$FAKE_BIN"
     printf '%s\n' '#!/bin/sh' 'echo "claude test"' > "$FAKE_BIN/claude"
     chmod +x "$FAKE_BIN/claude"
     cp scripts/install.sh scripts/install-manifest.sh "$INSTALL_FIXTURE/scripts/"
-    cp scripts/lib/install-prompts.sh "$INSTALL_FIXTURE/scripts/lib/"
-    cp global/commit-settings.md global/commit-settings.md.tmpl "$INSTALL_FIXTURE/global/"
+    cp scripts/lib/install-prompts.sh scripts/lib/shared-instructions.sh "$INSTALL_FIXTURE/scripts/lib/"
+    cp global/commit-settings.md "$INSTALL_FIXTURE/global/"
+    cp core/instructions/global.md.tmpl "$INSTALL_FIXTURE/core/instructions/"
     printf 'CLAUDE.md v1\n' > "$INSTALL_FIXTURE/global/CLAUDE.md"
     printf '%s\n' '{"fixture": "974", "env": {"ENABLE_TOOL_SEARCH": "auto:10"}}' \
         > "$INSTALL_FIXTURE/global/settings.json"

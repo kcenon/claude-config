@@ -147,6 +147,20 @@ claude --plugin-dir ./plugin-lite
 
 See [plugin-lite/README.md](../../plugin-lite/README.md) for more details.
 
+## Files a Project Gets
+
+`scripts/install.sh` (install type 2 or 3), `bootstrap.sh`, `scripts/init-project.sh` and their PowerShell counterparts put these files in a project:
+
+| File | Read by | Holds |
+|---|---|---|
+| `AGENTS.md` | Codex CLI directly; Claude Code through the import in `CLAUDE.md` | The project rules every coding agent follows: principles, work environment, code and documentation language, commit format, branching strategy |
+| `CLAUDE.md` | Claude Code | `@AGENTS.md` and what only Claude Code reads |
+| `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | Path-scoped rules, the rest of the always-on Claude rules, reference documents, permissions |
+
+`AGENTS.md` is rendered for the content-language policy of the install, from `core/instructions/project.md.tmpl`. A global install writes the matching global file, `~/.agents/instructions.md`, which `~/.claude/CLAUDE.md` imports; with `--codex` the same text goes to `~/.codex/AGENTS.md`.
+
+A project that already has a `CLAUDE.md` or an `AGENTS.md` of its own keeps it: the installers replace only a file they wrote and nobody edited since, as for every other file. Claude Code reads `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so when the kept `CLAUDE.md` lacks the line `@AGENTS.md` the installer says so and prints the line to add.
+
 ## Enterprise Settings
 
 Enterprise settings provide organization-wide policies that apply to all developers in your organization. These have the **highest priority** in Claude Code's memory hierarchy.

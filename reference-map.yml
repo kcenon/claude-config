@@ -1,8 +1,5 @@
 version: 1
 references:
-  - source: project/.claude/rules/workflow/git-commit-format.md
-    target: project/.claude/skills/project-workflow/reference/git-commit-format.md
-    mode: exact
   - source: project/.claude/rules/workflow/github-issue-5w1h.md
     target: project/.claude/skills/project-workflow/reference/github-issue-5w1h.md
     mode: exact
@@ -45,9 +42,6 @@ references:
   - source: project/.claude/reference/operations/ops.md
     target: project/.claude/skills/documentation/reference/cleanup.md
     mode: exact
-  - source: project/.claude/rules/core/communication.md
-    target: project/.claude/skills/documentation/reference/communication.md
-    mode: exact
   - source: project/.claude/reference/project-management/documentation.md
     target: project/.claude/skills/documentation/reference/documentation.md
     mode: exact
@@ -66,14 +60,8 @@ references:
   - source: project/.claude/rules/project-management/build.md
     target: project/.claude/skills/project-workflow/reference/build.md
     mode: exact
-  - source: project/.claude/rules/core/principles.md
-    target: project/.claude/skills/project-workflow/reference/problem-solving.md
-    mode: exact
   - source: project/.claude/reference/project-management/testing.md
     target: project/.claude/skills/project-workflow/reference/testing.md
-    mode: exact
-  - source: project/.claude/rules/core/principles.md
-    target: project/.claude/skills/project-workflow/reference/workflow-problem-solving.md
     mode: exact
   - source: project/.claude/rules/api/api-design.md
     target: project/.claude/skills/security-audit/reference/api-design.md
@@ -83,9 +71,6 @@ references:
     mode: exact
   - source: project/.claude/reference/security.md
     target: project/.claude/skills/security-audit/reference/security.md
-    mode: exact
-  - source: project/.claude/rules/workflow/git-commit-format.md
-    target: plugin/skills/project-workflow/reference/git-commit-format.md
     mode: exact
   - source: project/.claude/rules/workflow/github-issue-5w1h.md
     target: plugin/skills/project-workflow/reference/github-issue-5w1h.md

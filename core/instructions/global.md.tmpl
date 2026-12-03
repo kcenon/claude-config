@@ -1,8 +1,20 @@
-<!-- tmpl-contract: committed commit-settings.md is the english-canonical generated artifact — edit this .tmpl, not the .md; the installer re-renders {{CONTENT_LANGUAGE_POLICY}} per the selected language preset. -->
-# Commit, Issue, and PR Settings
+<!-- tmpl-contract: committed global.md is the english-canonical generated artifact — edit this .tmpl, not the .md; the installers render {{CONTENT_LANGUAGE_POLICY}} per the selected language preset into ~/.agents/instructions.md (imported by ~/.claude/CLAUDE.md) and ~/.codex/AGENTS.md. -->
+# Global Instructions
+
+Rules that apply in every session, whatever the coding agent.
+
+## Always-on Invariants
+
+- 3-fail rule: stop and propose alternatives after 3 identical failures
+- CI gate: task is NOT complete while any `gh pr checks` entry is failing, pending, or incomplete
+- Protected branches: never direct-push to `main` or `develop`; PR + squash merge only
+- Conflicts: never auto-resolve source code; `git merge --abort` if intractable
+- Command length: keep each Bash/PowerShell call short enough to parse (target <~900 bytes); extract longer logic to a `.ps1`/`.sh` file and invoke by path
+
+## Commit, Issue, and PR Settings
 
 No AI/Claude attribution in commits, issues, or PRs.
-Enforced by `settings.json` (`attribution: ""`) and the `commit-msg` git hook installed by `hooks/install-hooks.sh` (commit messages). No hook checks PR, issue or release text: follow this rule there as an instruction.
+Enforced for commit messages by the `commit-msg` git hook installed by `hooks/install-hooks.sh`. No hook checks PR, issue or release text: follow this rule there as an instruction.
 
 Filename references to project root config files (`CLAUDE.md`, `CLAUDE.local.md`) and narrative mentions of the config (e.g. "the CLAUDE config loader") are allowed in commit subjects — only attribution patterns (`Co-Authored-By:` trailers, bot emoji adjacent to Claude/Anthropic, "generated/created/authored {with|by|using} {Claude|Anthropic}" prose) are rejected. See the three-pattern design comment in `hooks/lib/validate-commit-message.sh` for the exact rules.
 
@@ -16,5 +28,3 @@ All GitHub Issues and Pull Requests must follow the active `CLAUDE_CONTENT_LANGU
 | `any`                     | Skip language validation. |
 
 Sub-agents and skills MUST resolve the runtime policy from `CLAUDE_CONTENT_LANGUAGE` rather than hard-coding "English only". When in doubt, defer to this file and the dispatcher in `validate-language.sh`.
-
-Conversation language (the language Claude uses to *talk to the user* and reason in `<thinking>`) is a separate axis governed by `conversation-language.md` and `settings.json` `language`. Artifact language ≠ conversation language: a Korean-speaking user may publish English-only PRs (or vice versa) depending on the policy above.

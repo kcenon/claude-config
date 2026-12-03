@@ -109,6 +109,41 @@ run_verify "$H" --codex-only
 check "verify fails on a changed guard and names it" "[ '$VRC' = 1 ] && grep -q 'DIFF: codex hooks/guards/merge-gate-guard.sh' '$OUT'"
 
 echo ""
+echo "=== AGENTS.md (shared instructions, #1079) ==="
+# shellcheck disable=SC1091
+. "$REPO_ROOT/scripts/lib/install-prompts.sh"
+CONTENT_LANGUAGE=english render_policy_tmpl "$REPO_ROOT/core/instructions/global.md.tmpl" "$WORK/agents-english.md"
+# Defect: Codex gets no global instructions; it reads no import and no file
+# outside its home (X7), so the text has to be copied there.
+check "codex-only install writes ~/.codex/AGENTS.md, the shared text for the policy" \
+    "cmp -s '$WORK/agents-english.md' '$H/.codex/AGENTS.md'"
+check "codex-only install writes no ~/.agents" "[ ! -e '$H/.agents' ]"
+# Defect: verify passes while AGENTS.md is not the shared text.
+printf 'local note\n' >> "$H/.codex/AGENTS.md"
+run_verify "$H" --codex-only
+check "verify fails on a changed AGENTS.md and names it" "[ '$VRC' = 1 ] && grep -q 'DIFF: codex AGENTS.md' '$OUT'"
+# Defect: a reinstall overwrites an AGENTS.md edited after the install.
+cp "$H/.codex/AGENTS.md" "$WORK/edited-agents.md"
+run_install "$H" --codex-only
+check "an edited AGENTS.md is kept, and the shared text goes beside it" \
+    "cmp -s '$WORK/edited-agents.md' '$H/.codex/AGENTS.md' && cmp -s '$WORK/agents-english.md' '$H/.codex/AGENTS.md.claude-config' && grep -q 'Codex AGENTS.md kept' '$OUT'"
+run_verify "$H" --codex-only
+check "verify fails while the shared text is only beside AGENTS.md" \
+    "[ '$VRC' = 1 ] && grep -q 'AGENTS.md.claude-config, which Codex does not read' '$OUT'"
+# Defect: verify reports AGENTS.md as different although it is the shared
+# text again, so the aside file left beside it misleads the check.
+cp "$WORK/agents-english.md" "$H/.codex/AGENTS.md"
+run_verify "$H" --codex-only
+# (The guard edited above is still different, so only this line is checked.)
+check "an AGENTS.md brought back to the shared text is in sync again" "grep -q 'SYNC: codex AGENTS.md' '$OUT'"
+# Defect: an AGENTS.md the user wrote before any install is overwritten.
+H4="$(new_home own-agents)"
+mkdir -p "$H4/.codex"
+printf '# My Codex rules\n' > "$H4/.codex/AGENTS.md"
+run_install "$H4" --codex-only
+check "an AGENTS.md the installer did not write is kept" "[ \"\$(cat '$H4/.codex/AGENTS.md')\" = '# My Codex rules' ]"
+
+echo ""
 echo "=== hooks.json ownership ==="
 
 # Defect: a reinstall treats the installer's own unedited hooks.json as the
@@ -160,6 +195,14 @@ check "--codex leaves the ~/.claude tree byte for byte as a Claude-only install"
     "[ \"\$(tree_digest '$HA/.claude')\" = \"\$(tree_digest '$HB/.claude')\" ]"
 run_verify "$HB" --codex
 check "verify --codex counts the Codex checks into the sync summary" "grep -q 'SYNC: codex hooks.json' '$OUT'"
+# Defect: the Codex copy and the file Claude Code imports are rendered for
+# different policies in one install.
+HC="$(new_home claude-c)"
+env -u CODEX_HOME HOME="$HC" USERPROFILE="$HC" PATH="$WORK/bin:$PATH" \
+    AGENT_LANGUAGE=korean CONTENT_LANGUAGE=exclusive_bilingual INSTALL_NPM=n CREATE_LOCAL=n \
+    bash "$REPO_ROOT/scripts/install.sh" --type 1 --yes --codex < /dev/null > "$OUT" 2>&1 || fail "Claude + Codex install (exclusive_bilingual) exits 0"
+check "with --codex, ~/.codex/AGENTS.md equals ~/.agents/instructions.md for a non-default policy" \
+    "cmp -s '$HC/.agents/instructions.md' '$HC/.codex/AGENTS.md' && grep -q 'document-exclusive' '$HC/.codex/AGENTS.md'"
 
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="

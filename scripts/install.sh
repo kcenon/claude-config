@@ -1021,22 +1021,13 @@ if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
         success "메모리 동기화 스크립트 및 검증기 (scripts/memory/) 설치 완료!"
     fi
 
-    # commit-settings.md 설치 (CLAUDE.md에서 @./commit-settings.md로 참조)
-    # issue #411: .tmpl이 있으면 정책 phrase를 치환해서 생성. 없으면 원본 복사.
-    if [ -f "$BACKUP_DIR/global/commit-settings.md.tmpl" ]; then
-        tmp_commit_settings="$(manifest_mktemp commit-settings)" || error "commit-settings.md could not be rendered."
-        render_policy_tmpl "$BACKUP_DIR/global/commit-settings.md.tmpl" "$tmp_commit_settings"
-        if manifest_copy_file "$tmp_commit_settings" "$HOME/.claude/commit-settings.md" "commit-settings.md"; then
-            chmod 644 "$HOME/.claude/commit-settings.md"
-            success "commit-settings.md 설치 완료 (policy phrase: $(get_policy_phrase))"
-        else
-            info "commit-settings.md 로컬 변경 유지"
-        fi
-        rm -f "$tmp_commit_settings"
-    elif [ -f "$BACKUP_DIR/global/commit-settings.md" ]; then
-        manifest_copy_file "$BACKUP_DIR/global/commit-settings.md" "$HOME/.claude/commit-settings.md" "commit-settings.md" || true
-        success "commit-settings.md 설치 완료!"
-    fi
+    # Shared instructions (#1079): core/instructions/global.md.tmpl rendered
+    # for the content-language policy to ~/.agents/instructions.md, which
+    # ~/.claude/CLAUDE.md imports. commit-settings.md now holds only the
+    # Claude Code part and is copied by the loop above.
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$BACKUP_DIR" || error "~/.agents/instructions.md could not be installed."
 
     # .claudeignore 설치
     if [ -f "$BACKUP_DIR/global/.claudeignore" ]; then
@@ -1199,6 +1190,13 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
         info "프로젝트 CLAUDE.md 로컬 변경 유지"
     fi
 
+    # AGENTS.md: the rules every coding agent reads, which the template
+    # CLAUDE.md imports (#1079). A CLAUDE.md kept above without the import
+    # gets a warning with the line to add.
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_project_agents_md "$BACKUP_DIR" "$PROJECT_DIR" || error "AGENTS.md could not be installed."
+
     # .claude 디렉토리 설치
 
     # settings.json 설치 (권한 설정)
@@ -1279,6 +1277,7 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     # 프로젝트별 커스터마이징 안내
     echo ""
     info "프로젝트에 맞게 설정을 커스터마이즈하세요:"
+    echo "  - AGENTS.md: 모든 코딩 에이전트가 읽는 프로젝트 규칙"
     echo "  - CLAUDE.md: 프로젝트 개요 수정"
     echo "  - .claude/rules/: 프로젝트별 코딩 표준 조정"
     echo "  - CLAUDE.local.md: 개인 환경 설정 (커밋 제외)"
@@ -1313,6 +1312,7 @@ fi
 
 if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" = "5" ]; then
     echo "  📂 글로벌 설정:"
+    echo "    - ~/.agents/instructions.md (shared instructions, imported by CLAUDE.md)"
     echo "    - ~/.claude/CLAUDE.md"
     echo "    - ~/.claude/commit-settings.md"
     for gf in conversation-language.md git-identity.md token-management.md; do
@@ -1329,6 +1329,7 @@ fi
 
 if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" = "5" ]; then
     echo "  📂 프로젝트 설정:"
+    echo "    - $PROJECT_DIR/AGENTS.md (shared rules, imported by CLAUDE.md)"
     echo "    - $PROJECT_DIR/CLAUDE.md"
     echo "    - $PROJECT_DIR/.claudeignore (Token Optimization)"
     echo "    - $PROJECT_DIR/.claude/rules/ (Guidelines)"
