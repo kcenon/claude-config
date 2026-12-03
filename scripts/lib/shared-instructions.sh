@@ -10,6 +10,9 @@
 #                                      ~/.codex/AGENTS.md
 #   core/instructions/project.md.tmpl  rendered to a project's AGENTS.md,
 #                                      which the project CLAUDE.md imports
+#   core/rules/                        copied beside each of the two, to
+#                                      ~/.agents/rules/ and .agents/rules/
+#                                      (shared-rules.sh, #1082)
 #
 # The render is render_policy_tmpl of install-prompts.sh: the content-language
 # phrase of the chosen policy. The conversation language stays with the Claude
@@ -19,6 +22,8 @@
 
 # shellcheck disable=SC1091
 . "$(dirname "${BASH_SOURCE[0]}")/install-prompts.sh"
+# shellcheck disable=SC1091
+. "$(dirname "${BASH_SOURCE[0]}")/shared-rules.sh"
 
 # Codex stops adding instruction files at 32 KiB by default (X8 in
 # docs/design/tool-neutral-layout.md).
@@ -41,9 +46,10 @@ shared_instructions_render() {
 }
 
 # install_shared_instructions <repo>
-#   Installs ~/.agents/instructions.md under its own manifest,
-#   ~/.agents/.install-manifest.json. A local edit is kept, as for every
-#   other installed file. Returns 1 with a reason on stderr when it cannot.
+#   Installs ~/.agents/instructions.md and ~/.agents/rules/ under their own
+#   manifest, ~/.agents/.install-manifest.json. A local edit is kept, as for
+#   every other installed file; an unedited file the source no longer has is
+#   removed. Returns 1 with a reason on stderr when it cannot.
 install_shared_instructions() {
     local repo="$1" home tmp prev_manifest="${MANIFEST_PATH:-}" prev_keys=() rc=0
     home="$(shared_instructions_home)"
@@ -62,6 +68,10 @@ install_shared_instructions() {
     else
         info "~/.agents/instructions.md local changes preserved"
     fi
+    install_shared_rules "$repo" "$home/rules" "rules" "~/.agents/rules/"
+    # Every key of this manifest is managed above, so the prune removes only
+    # files an earlier install wrote and this one does not.
+    manifest_prune_tracked "$home"
     [ -f "$home/instructions.md" ] || rc=1
     rm -f "$tmp"
     MANIFEST_PATH="$prev_manifest"
@@ -81,7 +91,8 @@ shared_instructions_imports_agents() {
 # install_project_agents_md <repo> <project dir>
 #   Installs the project's AGENTS.md through the project manifest the caller
 #   set in MANIFEST_PATH: a missing file is written, an unedited earlier copy
-#   is updated, a file the user wrote or edited is kept. Then warns when the
+#   is updated, a file the user wrote or edited is kept. The rule files its
+#   routing table names go to .agents/rules/ the same way. Then warns when the
 #   project's CLAUDE.md does not import it.
 install_project_agents_md() {
     local repo="$1" dir="$2" tmp
@@ -97,6 +108,7 @@ install_project_agents_md() {
         info "AGENTS.md local changes preserved"
     fi
     rm -f "$tmp"
+    install_shared_rules "$repo" "$dir/.agents/rules" ".agents/rules" ".agents/rules/"
     shared_instructions_warn_import "$dir"
 }
 

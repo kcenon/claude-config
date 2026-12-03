@@ -67,6 +67,7 @@ function New-Fixture {
     Copy-Item -LiteralPath (Join-Path $RootDir 'scripts' 'lib' 'InstallPrompts.psm1') -Destination $scriptLib -Force
     # The shared instructions install.ps1 renders (#1079).
     Copy-Item -LiteralPath (Join-Path $RootDir 'scripts' 'lib' 'shared-instructions.ps1') -Destination $scriptLib -Force
+    Copy-Item -LiteralPath (Join-Path $RootDir 'scripts' 'lib' 'shared-rules.ps1') -Destination $scriptLib -Force
     $instructionsDir = Join-Path $Path 'core' 'instructions'
     New-Item -ItemType Directory -Path $instructionsDir -Force | Out-Null
     Get-ChildItem -LiteralPath (Join-Path $RootDir 'core' 'instructions') -Filter '*.md.tmpl' -File |

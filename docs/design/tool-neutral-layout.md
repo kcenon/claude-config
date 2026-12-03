@@ -72,7 +72,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | done; see [Stage 5 Results](#stage-5-results) |
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
-| 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | open |
+| 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | done; see [Stage 8 Results](#stage-8-results) |
 | 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | open |
 | decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | open |
 | last | #1085 | Rename the repository to a tool-neutral name | #1083 | open |
@@ -260,6 +260,18 @@ A consumer that mounts only `~/.claude` (claude-docker, [CLAUDE_DOCKER_CONTRACT.
 - The Claude Code file cannot carry the source note on its first line, which has to be `---`. The note is a YAML comment on line 2; it is the only difference from the files before the move. Claude Code 2.1.334 listed the nine roles with the same descriptions and tools with and without that line (print mode, macOS, 2026-12-03).
 - The Codex file holds only `name`, `description` and `developer_instructions` (check 6). It has no `sandbox_mode`: the key does not limit the agent (X10, check 5), so the six roles with `writes: false` start their instructions with a line saying that Codex does not enforce it. [docs/guides/CODEX.md](../guides/CODEX.md#agent-roles) lists them. Codex CLI 0.172.0 accepted the nine files declared with `-c agents.<name>.config_file=...` and offered all nine as agent types (macOS, 2026-12-03); no role was spawned.
 - The roles of the hand-made Codex port were not compared; the port was not available.
+
+### Stage 8 Results
+
+#1082 moved the 21 path-scoped rules of `project/.claude/rules/` to `core/rules/<area>/` and the 29 documents of `project/.claude/reference/` to `core/rules/reference/`; none was merged or dropped, and no text changed. `tools/gen_rules.py` writes `project/.claude/rules/` and `project/.claude/reference/` back as byte-for-byte copies and the section Rules Read on Demand of `core/instructions/project.md.tmpl` (and its English renders) from the same `paths:`; CI runs it with `--check` (see [STRUCTURE.md](../guides/STRUCTURE.md#rules-read-on-demand)). The installers copy `core/rules/` to `~/.agents/rules/` and to a project's `.agents/rules/` beside the instructions that name it.
+
+- The `paths:` and `alwaysApply:` frontmatter stays in the shared file. The table is built from it, the Claude Code copy is then the same bytes, and a tool without path triggers reads a few lines of YAML as text (C3, X2 and G3 say the same of skill frontmatter; for a rule nothing parses it).
+- The three always-on rules that #1079 left with the Claude Code adapter (`core/communication.md` with its template, `core/environment.md`, `workflow/session-resume.md`) are not in `core/rules/`, whose rules are path-scoped by definition (C8: a rule without `paths` loads at launch). They moved to `adapters/claude/rules/`, and the generator copies them into `project/.claude/rules/`.
+- The list of reference documents moved from `project/CLAUDE.md` to the project instructions, under Reference Documents, so every tool sees it. The project `AGENTS.md` grew from about 5.0 KB to 11.4 KB; the global and project text together stay under the 32 KiB of X8 for every content-language policy.
+
+Claude Code 2.1.335 was started in print mode in a temporary HOME holding a fresh install (`--type 3`) of the tree before and after the change, with an `InstructionsLoaded` hook passed through `--settings` (macOS, 2026-12-03). The session ended at the sign-in check; no model was called. Both runs loaded the same nine files: `~/.claude/CLAUDE.md` with its three imports, the project `CLAUDE.md` with `AGENTS.md`, and the three always-on rules. No file under `.agents/rules/` was loaded at launch, though the second install had written 50 of them there, and the installed `.claude/rules/` and `.claude/reference/` were identical to the first install's. This adds a run to C8 for a rule directory other than `.claude/rules/`. A path-scoped rule loading on a matching file needs a model turn and was not run; the files and their frontmatter did not change.
+
+Not run: Codex was not started. Whether a Codex session reads a rule named in the table when the work matches is model behavior, not a tool fact, and running Codex would have written session state under the user's `~/.codex`.
 
 ## Not Verified
 

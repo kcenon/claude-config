@@ -311,9 +311,22 @@ loads unconditionally:
 `scripts/validate-rule-frontmatter.sh` enforces this contract in CI
 (`.github/workflows/validate-rule-frontmatter.yml`).
 
+### On-Demand Rules Across Tools (#1082)
+
+Loading a rule when a matching file is touched is a Claude Code feature; Codex CLI has no equivalent. Since #1082 a rule reaches a session in one of two ways, and both come from the same file in `core/rules/`:
+
+| | Automatic trigger | Routing table |
+|---|---|---|
+| Read by | Claude Code | every tool that reads `AGENTS.md`, Codex CLI among them |
+| Where | `.claude/rules/<area>/<name>.md` in the project | the section Rules Read on Demand of `AGENTS.md`, which names `rules/<area>/<name>.md` under `.agents/` (or `~/.agents/`) |
+| When the rule enters the context | when Claude works with a file that matches the rule's `paths:` | when the model sees that the work matches a row and reads the file; nothing forces it |
+| Cost while the rule is unused | nothing | its table row, loaded with `AGENTS.md` in every session |
+
+`tools/gen_rules.py` builds the table from the `paths:` of each rule, so the two cannot disagree. Measured on the template at #1082: the table is about 5.2 KB and the list of reference documents moved from `project/CLAUDE.md` about 1.2 KB, so the project `AGENTS.md` grew from about 5.0 KB to 11.4 KB and `project/CLAUDE.md` shrank from 2.2 KB to 1.5 KB. Claude Code loads `AGENTS.md` through `@AGENTS.md`, so a Claude Code session also loads the table, about 1,300 more tokens at the usual four bytes per token. `tests/scripts/test-shared-instructions.sh` keeps the global and the project text under the 32 KiB Codex reads. `project/CLAUDE.md` tells Claude Code that a rule it has loaded by its trigger need not be read again from `.agents/rules/`.
+
 ## Using Reference Documents
 
-Reference documents are excluded by default but easily accessible when needed.
+Reference documents are excluded by default but easily accessible when needed. Claude Code has them in `.claude/reference/`; every tool has the same files in `.agents/rules/reference/` (or `~/.agents/rules/reference/`), listed under Reference Documents in `AGENTS.md` (#1082).
 
 ### Method 1: Explicit File Path
 

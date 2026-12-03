@@ -190,7 +190,7 @@ Reference files consumed by both rule loading and skill imports are mapped in `r
 
 The map covers workflow references, copy-derived plugin skill references, and explicitly duplicated plugin-internal references. Curated or synthesized plugin files remain outside the map.
 
-**Editing**: Modify the canonical source listed in `reference-map.yml`. Regenerate mirrors with:
+**Editing**: Modify the canonical source listed in `reference-map.yml`. Since #1082 the canonical rule and reference sources are in `core/rules/`, not in `project/.claude/`. Regenerate mirrors with:
 
 ```bash
 scripts/sync_references.sh      # macOS / Linux / WSL
@@ -244,7 +244,10 @@ Every rule file must therefore be exactly one of:
 `NO-FRONTMATTER`, `NO-PATHS-TRIGGER`, `CATCH-ALL-GLOB`, or `WRONG-KEY` per
 offending file. Reference documents under `project/.claude/reference/` are not
 checked: they sit outside the rules tree, and that placement is what defers
-them.
+them. Since #1082 `project/.claude/rules/` is generated from `core/rules/` and
+`adapters/claude/rules/` (see the next section), so the guard checks the copies
+Claude Code receives; `tools/gen_rules.py` also refuses a rule in `core/rules/`
+without `paths:` or with a catch-all pattern.
 
 **CI enforcement**: `.github/workflows/validate-rule-frontmatter.yml` runs the
 guard on every PR touching the rules tree. The job additionally seeds one
@@ -253,6 +256,22 @@ fixture set that must pass — so the guard cannot silently degrade into a check
 that detects nothing. Measured impact when the contract was first enforced
 (#880): the always-resident rule set went from 11 files (~6,496 est. tokens) to
 6 (~2,516). See `docs/TOKEN_OPTIMIZATION.md` for the measurement history.
+
+### Rules Read on Demand (generated Claude tree and routing table)
+
+**Type**: Repository-internal convention (#1082)
+
+A rule that applies to some files only, or a reference document, is written once in `core/rules/`, and every tool reads the same text: Claude Code through its `paths:` trigger, every other tool through the table Rules Read on Demand in `AGENTS.md`.
+
+To add a rule that every tool reads:
+
+1. Write `core/rules/<area>/<name>.md` with frontmatter `alwaysApply: false` and a `paths:` list of the files it applies to (not a catch-all), then a `# Title` line. The title and the patterns become the table row.
+2. Run `python3 tools/gen_rules.py`. It copies the rule to `project/.claude/rules/<area>/<name>.md` and writes its row into `core/instructions/project.md.tmpl`, `core/instructions/project.md` and `project/AGENTS.md`.
+3. Commit the source and the generated files together. CI runs `python3 tools/gen_rules.py --check` and fails on a hand edit of a generated file, a rule without a row, or a file in `project/.claude/rules/` that no source produces.
+
+A reference document goes to `core/rules/reference/` and is copied to `project/.claude/reference/`; add a line for it under Reference Documents in `core/instructions/project.md.tmpl` (and the two English renders) by hand, since it has no trigger. A rule that names a Claude Code feature and loads in every Claude session goes to `adapters/claude/rules/` with `alwaysApply: true`; it is copied to `project/.claude/rules/` and no other tool is pointed at it. A rule every agent follows in every session belongs in `core/instructions/`, not here.
+
+The installers copy `core/rules/` to `~/.agents/rules/` and to `.agents/rules/` of a project beside the instructions that name it; `scripts/verify.sh` compares both with the source.
 
 ### Agent Role Source (generated definitions)
 
@@ -391,7 +410,7 @@ A rule that every coding agent should follow in a project goes in the project's 
 |---|---|
 | Applies to every agent in every session of the project | `AGENTS.md` |
 | Applies to Claude Code only | `CLAUDE.md`, below `@AGENTS.md` |
-| Applies to some files only | `.claude/rules/<name>.md` with `paths:` (Claude Code only, until #1082 adds a routing table for the other tools) |
+| Applies to some files only | `.claude/rules/<name>.md` with `paths:` for Claude Code, and the same file in `.agents/rules/` with a row in the table Rules Read on Demand of `AGENTS.md` for the other tools (#1082) |
 | Applies to every project of one person | `~/.agents/instructions.md` for every agent, `~/.claude/CLAUDE.md` for Claude Code only |
 
 Codex CLI stops adding instruction files once their combined size reaches 32 KiB (`project_doc_max_bytes`), so a long `AGENTS.md` is cut off there without a message. The installed `AGENTS.md` is a file the installer owns until you edit it: after an edit a reinstall keeps your file and asks before it replaces it.

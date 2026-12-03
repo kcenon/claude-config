@@ -3,7 +3,8 @@
 # The always-on instructions from one source (#1079): core/instructions/ is
 # rendered to ~/.agents/instructions.md (imported by ~/.claude/CLAUDE.md), to
 # a project's AGENTS.md (imported by the template CLAUDE.md) and to Codex's
-# ~/.codex/AGENTS.md. Installs run in a temporary HOME.
+# ~/.codex/AGENTS.md. Since #1082 core/rules/ goes beside the first two, to
+# ~/.agents/rules/ and .agents/rules/. Installs run in a temporary HOME.
 #
 # Each case names the defect it catches. The Codex placement of AGENTS.md
 # (ownership, verify) is in test-install-codex.sh.
@@ -78,6 +79,36 @@ expand() {
             printf '%s\n' "$line"
         fi
     done < "$file"
+}
+
+# routed_files <instructions file>: the rule files the table Rules Read on
+# Demand names, one per line, relative to .agents/.
+routed_files() {
+    awk '/^## Rules Read on Demand$/ { on = 1; next } on && /^## / { on = 0 }
+        on && /^\| `rules\// { split($0, a, "`"); print a[2] }' "$1"
+}
+
+# all_exist <base dir> <list file>: every listed path exists under the base.
+all_exist() {
+    local rel
+    while IFS= read -r rel; do
+        [ -f "$1/$rel" ] || { echo "    missing: $1/$rel"; return 1; }
+    done < "$2"
+}
+
+# claude_rule_names: the files the installers put in .claude/rules/, from
+# core/rules/ without reference/ and adapters/claude/rules/, a .md.tmpl
+# rendered over its .md.
+claude_rule_names() {
+    {
+        (cd "$REPO_ROOT/core/rules" && find . -type f ! -path './reference/*')
+        (cd "$REPO_ROOT/adapters/claude/rules" && find . -type f ! -name '*.md.tmpl')
+    } | sed 's|^\./||' | LC_ALL=C sort
+}
+
+# tree_names <dir>: the files under the directory, relative to it.
+tree_names() {
+    (cd "$1" && find . -type f) | sed 's|^\./||' | LC_ALL=C sort
 }
 
 # contains_all <haystack file> <needle file>: every non-empty line of the
@@ -169,6 +200,23 @@ check "the loaded project text holds all of AGENTS.md" "contains_all '$WORK/load
 # always-on Claude rule, and Claude Code reads it twice.
 check "the moved rule files are not installed" \
     "[ ! -e '$P/.claude/rules/core/principles.md' ] && [ ! -e '$P/.claude/rules/workflow/branching-strategy.md' ] && [ ! -e '$P/.claude/rules/workflow/git-commit-format.md' ]"
+# Defect: the table names rule files the installer does not write, so a tool
+# that follows it finds nothing (#1082).
+routed_files "$P/AGENTS.md" > "$WORK/routed.txt"
+check "the project AGENTS.md routes at least 20 rules" "[ \$(wc -l < '$WORK/routed.txt') -ge 20 ]"
+check "every routed rule is installed in the project .agents/" "all_exist '$P/.agents' '$WORK/routed.txt'"
+check "every routed rule is installed in ~/.agents/" "all_exist '$H/.agents' '$WORK/routed.txt'"
+# Defect: the shared rule tree is installed incomplete or altered.
+check "the project .agents/rules/ is core/rules/" "diff -r '$REPO_ROOT/core/rules' '$P/.agents/rules' > /dev/null"
+check "~/.agents/rules/ is core/rules/" "diff -r '$REPO_ROOT/core/rules' '$H/.agents/rules' > /dev/null"
+# Defect: the Claude rule tree changes with the move: a reference document
+# lands in .claude/rules/ (loaded by Claude Code), or a rule drops out.
+claude_rule_names > "$WORK/expect-claude-rules.txt"
+tree_names "$P/.claude/rules" > "$WORK/got-claude-rules.txt"
+check "the project .claude/rules/ holds the Claude rules and nothing else" \
+    "cmp -s '$WORK/expect-claude-rules.txt' '$WORK/got-claude-rules.txt'"
+check "the project .claude/reference/ is core/rules/reference/" \
+    "diff -r '$REPO_ROOT/core/rules/reference' '$P/.claude/reference' > /dev/null"
 # Defect: the Codex target is on by default.
 check "a Claude-only install creates no ~/.codex" "[ ! -e '$H/.codex' ]"
 # Defect: verify does not know the new files, or reports them as different.
@@ -193,6 +241,29 @@ PY
 run_install "$H" "$P" exclusive_bilingual --type 3 --yes || fail "reinstall exits 0"
 check "an unedited rule file of the previous layout is pruned" "[ ! -e '$P/.claude/rules/core/principles.md' ]"
 check "a reinstall asks nothing" "! grep -q 'Local changes detected' '$OUT'"
+
+echo ""
+echo "=== Reinstall after a rule left core/rules/ ==="
+# Defect: a rule removed from the source stays in ~/.agents/rules/ for good,
+# because nothing prunes the shared manifest; a rule the user edited must stay.
+H3="$WORK/home-prune"
+P5="$WORK/proj-prune"
+mkdir -p "$H3" "$P5"
+run_install "$H3" "$P5" english --type 3 --yes || fail "install for the prune case exits 0"
+printf 'retired\n' > "$H3/.agents/rules/retired.md"
+printf 'mine\n' > "$H3/.agents/rules/edited.md"
+python3 - "$H3/.agents/.install-manifest.json" "$H3/.agents/rules" << 'PY'
+import hashlib, json, sys
+p, base = sys.argv[1], sys.argv[2]
+m = json.load(open(p))
+m["files"]["rules/retired.md"] = hashlib.sha256(open(base + "/retired.md", "rb").read()).hexdigest()
+m["files"]["rules/edited.md"] = hashlib.sha256(b"upstream\n").hexdigest()
+json.dump(m, open(p, "w"), indent=2, sort_keys=True)
+PY
+run_install "$H3" "$P5" english --type 3 --yes || fail "reinstall for the prune case exits 0"
+check "an unedited rule the source dropped is removed from ~/.agents/rules/" "[ ! -e '$H3/.agents/rules/retired.md' ]"
+check "an edited rule the source dropped is kept" "grep -qx mine '$H3/.agents/rules/edited.md'"
+check "the instructions survive the prune" "[ -f '$H3/.agents/instructions.md' ]"
 
 echo ""
 echo "=== A project with its own CLAUDE.md and AGENTS.md ==="
@@ -221,6 +292,10 @@ printf '# Mine\n' > "$P4/CLAUDE.md"
 bash "$REPO_ROOT/scripts/init-project.sh" "$P3" --profile minimal --no-hooks > "$OUT" 2>&1 || fail "init-project exits 0"
 check "init-project copies AGENTS.md with the minimal profile" "cmp -s '$REPO_ROOT/project/AGENTS.md' '$P3/AGENTS.md'"
 check "init-project gives no import warning for the template CLAUDE.md" "! grep -q 'does not import AGENTS.md' '$OUT'"
+# Defect: the minimal profile copies an AGENTS.md whose table names files it
+# does not copy.
+routed_files "$P3/AGENTS.md" > "$WORK/routed-init.txt"
+check "init-project copies every rule the table names to .agents/rules/" "all_exist '$P3/.agents' '$WORK/routed-init.txt'"
 bash "$REPO_ROOT/scripts/init-project.sh" "$P4" --profile minimal --no-hooks > "$OUT" 2>&1 || fail "init-project over an own CLAUDE.md exits 0"
 check "init-project keeps an own CLAUDE.md and says to add the import" \
     "grep -qx '# Mine' '$P4/CLAUDE.md' && grep -q 'Add this line to .*/proj-init-own/CLAUDE.md: @AGENTS.md' '$OUT'"

@@ -30,7 +30,7 @@ Deploy Claude Code project configuration to a target directory.
 
 Options:
   --profile <level>   Configuration profile (default: standard)
-                        minimal  — AGENTS.md + CLAUDE.md + core and coding rules + .claudeignore
+                        minimal  — AGENTS.md + .agents/rules + CLAUDE.md + core and coding rules + .claudeignore
                         standard — minimal + workflow rules + reference docs
                         full     — standard + api + operations + agents + skills
   --force             Overwrite existing files
@@ -134,6 +134,8 @@ copy_minimal() {
     # AGENTS.md holds the rules every coding agent reads; the template
     # CLAUDE.md imports it (#1079).
     copy_item "$PROJECT_TEMPLATE/AGENTS.md" "$TARGET/AGENTS.md"
+    # The rule files its routing table names, for every agent (#1082).
+    copy_item "$REPO_DIR/core/rules" "$TARGET/.agents/rules"
     copy_item "$PROJECT_TEMPLATE/CLAUDE.md" "$TARGET/CLAUDE.md"
     copy_item "$PROJECT_TEMPLATE/.claudeignore" "$TARGET/.claudeignore"
     copy_item "$PROJECT_TEMPLATE/.claude/rules/core" "$TARGET/.claude/rules/core"

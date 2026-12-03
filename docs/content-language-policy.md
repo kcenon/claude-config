@@ -194,7 +194,8 @@ Three rule documents ship as a `.tmpl` containing the
 - `core/instructions/global.md.tmpl`, rendered to `~/.agents/instructions.md`
   and, with `--codex`, `~/.codex/AGENTS.md`
 - `core/instructions/project.md.tmpl`, rendered to a project's `AGENTS.md`
-- `project/.claude/rules/core/communication.md.tmpl`
+- `adapters/claude/rules/core/communication.md.tmpl`, copied to
+  `project/.claude/rules/core/` by `tools/gen_rules.py` since #1082
 
 Until #1079 the first two were `global/commit-settings.md.tmpl` and
 `project/.claude/rules/workflow/git-commit-format.md.tmpl`.

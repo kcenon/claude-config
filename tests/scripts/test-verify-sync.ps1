@@ -63,6 +63,8 @@ try {
     $agentsHome = Join-Path $tmp 'home' '.agents'
     New-Item -ItemType Directory -Path $agentsHome -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'global.md') -Destination (Join-Path $agentsHome 'instructions.md')
+    # The rule files the shared instructions name (#1082).
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'rules') -Destination (Join-Path $agentsHome 'rules') -Recurse
     $profileName = if ($IsWindows) { 'settings.windows.json' } else { 'settings.json' }
     $settingsProfile = Join-Path $repoRoot 'global' $profileName
     # This .claude has no memory sync, so the installers publish the profile
@@ -90,6 +92,8 @@ try {
     # Project layer. The installers render rules/X.md.tmpl over X.md.
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' 'CLAUDE.md') -Destination $proj
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'project.md') -Destination (Join-Path $proj 'AGENTS.md')
+    New-Item -ItemType Directory -Path (Join-Path $proj '.agents') -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'rules') -Destination (Join-Path $proj '.agents' 'rules') -Recurse
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claudeignore') -Destination $proj
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claude' 'settings.json') -Destination (Join-Path $proj '.claude')
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {

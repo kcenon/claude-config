@@ -1,120 +1,120 @@
 version: 1
 references:
-  - source: project/.claude/rules/workflow/github-issue-5w1h.md
+  - source: core/rules/workflow/github-issue-5w1h.md
     target: project/.claude/skills/project-workflow/reference/github-issue-5w1h.md
     mode: exact
-  - source: project/.claude/rules/workflow/github-pr-5w1h.md
+  - source: core/rules/workflow/github-pr-5w1h.md
     target: project/.claude/skills/project-workflow/reference/github-pr-5w1h.md
     mode: exact
-  - source: project/.claude/rules/workflow/performance-analysis.md
+  - source: core/rules/workflow/performance-analysis.md
     target: project/.claude/skills/project-workflow/reference/performance-analysis.md
     mode: exact
-  - source: project/.claude/rules/api/api-design.md
+  - source: core/rules/api/api-design.md
     target: project/.claude/skills/api-design/reference/api-design.md
     mode: exact
-  - source: project/.claude/rules/api/architecture.md
+  - source: core/rules/api/architecture.md
     target: project/.claude/skills/api-design/reference/architecture.md
     mode: exact
-  - source: project/.claude/rules/api/observability.md
+  - source: core/rules/api/observability.md
     target: project/.claude/skills/api-design/reference/logging.md
     mode: exact
-  - source: project/.claude/rules/api/observability.md
+  - source: core/rules/api/observability.md
     target: project/.claude/skills/api-design/reference/observability.md
     mode: exact
-  - source: project/.claude/reference/coding/safety.md
+  - source: core/rules/reference/coding/safety.md
     target: project/.claude/skills/coding-guidelines/reference/concurrency.md
     mode: exact
-  - source: project/.claude/reference/coding/error-handling.md
+  - source: core/rules/reference/coding/error-handling.md
     target: project/.claude/skills/coding-guidelines/reference/error-handling.md
     mode: exact
-  - source: project/.claude/reference/coding/standards.md
+  - source: core/rules/reference/coding/standards.md
     target: project/.claude/skills/coding-guidelines/reference/general.md
     mode: exact
-  - source: project/.claude/reference/coding/safety.md
+  - source: core/rules/reference/coding/safety.md
     target: project/.claude/skills/coding-guidelines/reference/memory.md
     mode: exact
-  - source: project/.claude/reference/coding/performance.md
+  - source: core/rules/reference/coding/performance.md
     target: project/.claude/skills/coding-guidelines/reference/performance.md
     mode: exact
-  - source: project/.claude/reference/coding/standards.md
+  - source: core/rules/reference/coding/standards.md
     target: project/.claude/skills/coding-guidelines/reference/quality.md
     mode: exact
-  - source: project/.claude/reference/operations/ops.md
+  - source: core/rules/reference/operations/ops.md
     target: project/.claude/skills/documentation/reference/cleanup.md
     mode: exact
-  - source: project/.claude/reference/project-management/documentation.md
+  - source: core/rules/reference/project-management/documentation.md
     target: project/.claude/skills/documentation/reference/documentation.md
     mode: exact
-  - source: project/.claude/reference/coding/safety.md
+  - source: core/rules/reference/coding/safety.md
     target: project/.claude/skills/performance-review/reference/concurrency.md
     mode: exact
-  - source: project/.claude/reference/coding/safety.md
+  - source: core/rules/reference/coding/safety.md
     target: project/.claude/skills/performance-review/reference/memory.md
     mode: exact
-  - source: project/.claude/reference/operations/ops.md
+  - source: core/rules/reference/operations/ops.md
     target: project/.claude/skills/performance-review/reference/monitoring.md
     mode: exact
-  - source: project/.claude/reference/coding/performance.md
+  - source: core/rules/reference/coding/performance.md
     target: project/.claude/skills/performance-review/reference/performance.md
     mode: exact
-  - source: project/.claude/rules/project-management/build.md
+  - source: core/rules/project-management/build.md
     target: project/.claude/skills/project-workflow/reference/build.md
     mode: exact
-  - source: project/.claude/reference/project-management/testing.md
+  - source: core/rules/reference/project-management/testing.md
     target: project/.claude/skills/project-workflow/reference/testing.md
     mode: exact
-  - source: project/.claude/rules/api/api-design.md
+  - source: core/rules/api/api-design.md
     target: project/.claude/skills/security-audit/reference/api-design.md
     mode: exact
-  - source: project/.claude/reference/coding/error-handling.md
+  - source: core/rules/reference/coding/error-handling.md
     target: project/.claude/skills/security-audit/reference/error-handling.md
     mode: exact
-  - source: project/.claude/reference/security.md
+  - source: core/rules/reference/security.md
     target: project/.claude/skills/security-audit/reference/security.md
     mode: exact
-  - source: project/.claude/rules/workflow/github-issue-5w1h.md
+  - source: core/rules/workflow/github-issue-5w1h.md
     target: plugin/skills/project-workflow/reference/github-issue-5w1h.md
     mode: exact
-  - source: project/.claude/rules/workflow/github-pr-5w1h.md
+  - source: core/rules/workflow/github-pr-5w1h.md
     target: plugin/skills/project-workflow/reference/github-pr-5w1h.md
     mode: exact
-  - source: project/.claude/rules/workflow/performance-analysis.md
+  - source: core/rules/workflow/performance-analysis.md
     target: plugin/skills/project-workflow/reference/performance-analysis.md
     mode: exact
-  - source: project/.claude/rules/api/api-design.md
+  - source: core/rules/api/api-design.md
     target: plugin/skills/api-design/reference/api-design.md
     mode: strip-source-frontmatter
-  - source: project/.claude/rules/api/api-design.md
+  - source: core/rules/api/api-design.md
     target: plugin/skills/security-audit/reference/api-design.md
     mode: strip-source-frontmatter
-  - source: project/.claude/rules/api/architecture.md
+  - source: core/rules/api/architecture.md
     target: plugin/skills/api-design/reference/architecture.md
     mode: strip-source-frontmatter
-  - source: project/.claude/rules/api/observability.md
+  - source: core/rules/api/observability.md
     target: plugin/skills/api-design/reference/observability.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/coding/error-handling.md
+  - source: core/rules/reference/coding/error-handling.md
     target: plugin/skills/coding-guidelines/reference/error-handling.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/coding/error-handling.md
+  - source: core/rules/reference/coding/error-handling.md
     target: plugin/skills/security-audit/reference/error-handling.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/coding/performance.md
+  - source: core/rules/reference/coding/performance.md
     target: plugin/skills/coding-guidelines/reference/performance.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/coding/performance.md
+  - source: core/rules/reference/coding/performance.md
     target: plugin/skills/performance-review/reference/performance.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/project-management/documentation.md
+  - source: core/rules/reference/project-management/documentation.md
     target: plugin/skills/documentation/reference/documentation.md
     mode: strip-source-frontmatter
-  - source: project/.claude/rules/project-management/build.md
+  - source: core/rules/project-management/build.md
     target: plugin/skills/project-workflow/reference/build.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/project-management/testing.md
+  - source: core/rules/reference/project-management/testing.md
     target: plugin/skills/project-workflow/reference/testing.md
     mode: strip-source-frontmatter
-  - source: project/.claude/reference/security.md
+  - source: core/rules/reference/security.md
     target: plugin/skills/security-audit/reference/security.md
     mode: strip-source-frontmatter
   - source: project/.claude/skills/ci-debugging/reference/common-failures.md

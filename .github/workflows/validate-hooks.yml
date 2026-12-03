@@ -10,6 +10,7 @@ on:
       - 'adapters/claude/hooks/**'
       - 'adapters/codex/**'
       - 'core/guards/**'
+      - 'core/rules/**'
       - 'hooks/**'
       - 'tests/hooks/**'
       - 'tests/hooks/fixtures/**'
@@ -269,7 +270,9 @@ jobs:
         # #1079: the always-on rules from core/instructions/ reach
         # ~/.agents/instructions.md, a project's AGENTS.md and the Codex
         # AGENTS.md; the text Codex loads stays under 32 KiB, and the template
-        # CLAUDE.md imports AGENTS.md.
+        # CLAUDE.md imports AGENTS.md. #1082: core/rules/ reaches
+        # ~/.agents/rules/ and .agents/rules/, every rule the table names is
+        # installed, and .claude/rules/ keeps the files it had.
         run: bash tests/scripts/test-shared-instructions.sh
 
       - name: Run Codex target installer test

@@ -132,7 +132,8 @@ claude --plugin-dir ./plugin-lite
 
 | 파일 | 읽는 도구 | 내용 |
 |---|---|---|
-| `AGENTS.md` | Codex CLI는 바로, Claude Code는 `CLAUDE.md`의 import로 | 모든 코딩 에이전트가 따르는 프로젝트 규칙: 원칙, 작업 환경, 코드·문서 언어, 커밋 형식, 브랜치 전략 |
+| `AGENTS.md` | Codex CLI는 바로, Claude Code는 `CLAUDE.md`의 import로 | 모든 코딩 에이전트가 따르는 프로젝트 규칙: 원칙, 작업 환경, 코드·문서 언어, 커밋 형식, 브랜치 전략, 필요할 때 읽는 규칙의 표 |
+| `.agents/rules/` | `AGENTS.md`의 표가 파일을 가리킬 때 모든 코딩 에이전트 (#1082) | 필요할 때 읽는 규칙과, `reference/` 아래의 참고 문서 |
 | `CLAUDE.md` | Claude Code | `@AGENTS.md`와 Claude Code만 읽는 내용 |
 | `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | 경로별 규칙, 나머지 Claude 상시 규칙, 참고 문서, 권한 |
 
