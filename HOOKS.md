@@ -79,6 +79,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`; the two that th
 | Know which hooks run and why | [Hook Policy](#hook-policy) |
 | Protect sensitive files from being read | [Sensitive File Protection](#1-sensitive-file-protection-permissionsdeny) |
 | Deny or confirm destructive commands | [Destructive Command Guard](#2-destructive-command-guard-pretooluse) |
+| Let the model resolve a confirmation instead of asking me | [Guard ask mode](#guard-ask-mode) |
 | Block gh pr merge when any check is non-passing | [Merge Gate Guard](#3-merge-gate-guard-pretooluse) |
 | Guard and observe the shared memory repository | [Memory Hooks](#4-memory-hooks) |
 | Prune dead permission rules | [Session-End Housekeeping](#5-session-end-housekeeping-sessionend) |
@@ -177,6 +178,40 @@ A recursive `rm` of an absolute path, or of one spelled through `~/`, `$HOME/` o
 
 The path is normalized first, so `//usr/./` is `/usr` and `/tmp/claude-501/../../etc` is `/etc`. When the path exists, the path it resolves to is judged as well: `<root>/link/` where `link` points to `/usr` is denied, and an allow needs the resolved path to stay below a root too. `rm` removes a link itself, so a last component is resolved only when a `/`, `.` or `..` ends the path; `rm -rf <root>/link` is allowed. A temp root that is itself in the deny tier, such as `TMPDIR=/tmp`, is not a root. A target in a variable other than `$HOME`, such as `"$TMPDIR/venv"`, is not resolved and is skipped, as before. Until #1027 every absolute path was denied, with the reason "at root directory"; the reason now names what matched.
 
+#### Guard ask mode
+
+Off unless asked for (#1094). With `CLAUDE_GUARD_ASK_MODE=resolve` in the `env` block of `settings.json`, an ask that the model can resolve by itself is not sent to the user: the Claude Code entry answers `deny`, with the reason, a line that tells the model not to ask the user but to remove the concern and run the command again, and the steps that remove it (the remedy). After those steps the same command, or the safer form the remedy names, is allowed by the existing rules. An ask without a remedy stays an ask. Unset, `ask`, or any other value: the guard asks as before.
+
+The installer writes the switch only on request: `scripts/install.sh --guard-ask-mode <ask|resolve|auto>`, or `INSTALL_GUARD_ASK_MODE` for `install.sh`, `install.ps1`, `bootstrap.sh` and `bootstrap.ps1`. A reinstall without the option keeps the installed mode; `ask` removes it. `scripts/verify.{sh,ps1}` reports the installed mode (`guard ask mode: ...`).
+
+| Mode | What the installer writes |
+|---|---|
+| `ask` (default) | Nothing. The installed `settings.json` is byte for byte the same as before #1094. |
+| `resolve` | `env.CLAUDE_GUARD_ASK_MODE=resolve`. Auto mode stays disabled. |
+| `auto` | `resolve`, plus `env.CLAUDE_GUARD_AUTO_PROFILE=1` and the auto mode profile: `permissions.defaultMode: "auto"`, no `permissions.disableAutoMode`, and an `autoMode` block with `classifyAllShell: true` and `soft_deny` rules: `"$defaults"` and the four guard ask categories without a remedy (recursive local delete, stash discard, remote ref delete, GitHub resource delete). A user's own `autoMode` entries are kept. `disableBypassPermissionsMode` stays. |
+
+With the `auto` profile, and only when the hook input reports `permission_mode: "auto"`, the entries give no decision where they would allow, and for an ask without a remedy, so that the auto mode classifier judges the call: Claude Code skips the classifier on a hook `allow`. This holds for `dangerous-command-guard`, `merge-gate-guard` and both dispatchers; a deny stays a deny, and the Windows dispatcher merges deny > ask > no decision. The marker is needed because without `classifyAllShell` an allow rule such as `Bash(git stash:*)` runs a command that got no hook decision without the classifier (run on Claude Code 2.1.335).
+
+| Rule family | `resolve` | `auto` profile, in auto mode |
+|---|---|---|
+| `git reset --hard`, `checkout -f` / `.` / `-- <path>`, `switch -f`, `restore` on a dirty tree | deny; stash with `--include-untracked` or commit, then run it again | same |
+| the same, on a work tree that cannot be determined statically | deny; name the work tree with a literal path | same |
+| `git clean -f` | deny; list with `git clean -n`, then stash with `--include-untracked` (`--all` with `-x`) or `rm` the listed paths | same |
+| `git push --force` / `-f` / `+<ref>` | deny; use `--force-with-lease` | same |
+| `find -delete`; `rm` through `xargs`, `parallel` or `find -exec` | deny; list the matches, then `rm` them by name | same |
+| an unresolved command head that would be `rm` or a shell; a fetch into an unresolved receiver; shell text on standard input that cannot be inspected | deny; write the command name or the text literally | same |
+| input over the tokenizer budget (and the `.ps1` coarse-scan timeout) | deny; split into shorter calls, not into a script | same |
+| recursive `rm` of `.`, `..`, a glob over them, `.git`, the repository top level, a path outside the repository, or an absolute path outside the session temp roots | ask | classifier |
+| `git stash drop` / `clear` | ask | classifier |
+| `git push --delete` / `-d` / `<remote> :<ref>`, also with `--force` | ask | classifier |
+| `gh <group> delete` / `delete-asset`, `gh api -X DELETE` | ask | classifier |
+| every guard deny | unchanged | unchanged |
+| a command every guard allows | allow | classifier |
+
+A command with several asks gets the remedies only when each ask has one; otherwise it is an ask (classifier under the profile). The asks without a remedy have no step after which the same command is allowed: the guard asks about the command itself. The core guard CLI writes the remedy on stdout with exit 3 (see [Core guards](#core-guards)); the Codex entry adds it to its block reason in every mode.
+
+What the mode never changes: `permissions.deny`, every guard block, the sandbox, the secret-read rules, and an install that does not ask for the mode. No `PermissionRequest` hook approves anything ([docs/design/permission-event-hooks.md](docs/design/permission-event-hooks.md)). What it removes is a person's review of the commands in the table: see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md#appendix-b--guard-ask-mode). A refusal is logged as `deny` and a deferred ask as `defer` in the decision log.
+
 ### 3. Merge Gate Guard (PreToolUse)
 
 *Hard-blocks `gh pr merge` when any PR check is failing, pending, or cancelled — eliminates the rule drift that lets failing CI rationalizations slip through in long-running batch workflows.*
@@ -270,11 +305,11 @@ pwsh -NoProfile -File core/guards/<guard>.ps1 '<command>' [<cwd>]
 |-----------|---------|--------|
 | 0 | allow | Nothing, or a note for the model on stdout (`shell-env-secret-guard` warning, `merge-gate-guard` pending-timeout downgrade) |
 | 2 | block | The reason on stderr, never empty |
-| 3 | ask | The reason on stderr, never empty (`dangerous-command-guard` only) |
+| 3 | ask | The reason on stderr, never empty (`dangerous-command-guard` only); the remedy on stdout when the ask has one ([Guard ask mode](#guard-ask-mode)), else nothing |
 
 A missing command argument, an error, or an end without a verdict exits 2 with a reason. `<cwd>` is used only by `dangerous-command-guard` and defaults to the current directory. The CLI writes no decision log. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` pin this contract.
 
-The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed only on request, to `~/.codex/hooks/`; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
+The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. When the ask has a remedy, a line before that note gives it: "To go on without the user, remove the concern and run the command again:" and the steps (#1094), with or without `CLAUDE_GUARD_ASK_MODE`. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed only on request, to `~/.codex/hooks/`; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 ### Hook Response Format
 
@@ -388,6 +423,8 @@ The Windows profile intentionally keeps these guardrails:
 
 - `permissions.defaultMode` remains `default`.
 - `disableBypassPermissionsMode` and `disableAutoMode` remain `disable`.
+  Only an install that asks for the `auto` [guard ask mode](#guard-ask-mode)
+  changes `defaultMode` and drops `disableAutoMode`, on both profiles.
 - No broad `PowerShell(*)` rule is allowed.
 - Direct content reads such as `Get-Content`, file mutation cmdlets, remote
   execution cmdlets, and state-changing `gh` commands are not allowlisted.

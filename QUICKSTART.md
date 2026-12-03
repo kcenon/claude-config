@@ -86,6 +86,8 @@ Select installation type:
 Selection (1-4) [default: 1]: 1
 ```
 
+**Guard ask mode (optional, off by default):** `./scripts/install.sh --guard-ask-mode resolve` (or `INSTALL_GUARD_ASK_MODE=resolve`; `auto` also turns on auto mode) lets the model resolve a confirmation the guard can explain, such as a `git reset --hard` on a dirty tree, instead of asking you. It removes your review of those commands; read [HOOKS.md: Guard ask mode](HOOKS.md#guard-ask-mode) first. `--guard-ask-mode ask` turns it off.
+
 **Codex CLI (optional):** `./scripts/install.sh --codex-only` (Windows: `$env:INSTALL_CODEX = 'only'` before `.\scripts\install.ps1`) registers the command guards for Codex under `~/.codex/`. Trust the hook once in Codex's `/hooks`, or the guards do not run. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 ### Step 3: Verify Git Identity (30 seconds)

@@ -230,6 +230,10 @@ function Install-GlobalSettingsAndHooks {
         $retiredKeys = Get-RetiredLocalSettingsKeys -StagedPath $settingsTmp -LivePath $destSettings
         $carriedKeys = Merge-LocalSettingsKeys -StagedPath $settingsTmp -LivePath $destSettings
 
+        # The guard ask mode (#1094): the one asked for, else the installed one.
+        $guardMode = if ($env:INSTALL_GUARD_ASK_MODE) { $env:INSTALL_GUARD_ASK_MODE } else { Get-GuardAskModeOfSettings -Path $destSettings }
+        Set-GuardAskMode -SettingsPath $settingsTmp -Mode $guardMode
+
         $settingsUpdated = Update-ClaudeSettingsJson -SettingsPath $settingsTmp -AgentLang $agentLanguage -ContentLang $contentLanguage
 
         # The memory hooks are registered only where memory sync is set up (#1024).
@@ -254,6 +258,9 @@ function Install-GlobalSettingsAndHooks {
     }
     if ($droppedMemoryHooks -and $droppedMemoryHooks.Count -gt 0) {
         Write-Info "memory sync not set up, so these hooks are not registered: $($droppedMemoryHooks -join ', ') (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    }
+    if ($guardMode -ne 'ask') {
+        Write-Warn "guard ask mode: $guardMode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with INSTALL_GUARD_ASK_MODE=ask to turn it off."
     }
     if ($settingsUpdated) {
         Write-Success "settings.json updated with language=$agentLanguage and CLAUDE_CONTENT_LANGUAGE=$contentLanguage"
@@ -594,6 +601,13 @@ if ($installCodex -notin @('y', 'only', 'n')) {
 }
 if ($installCodex -ne 'n') {
     . (Join-Path $ScriptDir 'lib' 'codex-target.ps1')
+}
+
+# Guard ask mode (#1094): INSTALL_GUARD_ASK_MODE (ask, resolve or auto). Unset
+# keeps the mode the installed settings.json holds (ask when there is none).
+if ($env:INSTALL_GUARD_ASK_MODE -and $env:INSTALL_GUARD_ASK_MODE -cnotin @('ask', 'resolve', 'auto')) {
+    Write-Err "INSTALL_GUARD_ASK_MODE must be ask, resolve or auto, not '$env:INSTALL_GUARD_ASK_MODE'"
+    exit 1
 }
 if ($installCodex -eq 'only') {
     . (Join-Path $ScriptDir 'install-manifest.ps1')

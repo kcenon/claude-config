@@ -346,6 +346,11 @@ function Install-BootstrapSettingsAndHooks {
         $retiredKeys = Get-RetiredLocalSettingsKeys -StagedPath $settingsTmp -LivePath $settingsDst
         $carriedKeys = Merge-LocalSettingsKeys -StagedPath $settingsTmp -LivePath $settingsDst
 
+        # The guard ask mode (#1094): INSTALL_GUARD_ASK_MODE (ask, resolve or
+        # auto), else the installed one.
+        $guardMode = if ($env:INSTALL_GUARD_ASK_MODE) { $env:INSTALL_GUARD_ASK_MODE } else { Get-GuardAskModeOfSettings -Path $settingsDst }
+        Set-GuardAskMode -SettingsPath $settingsTmp -Mode $guardMode
+
         $settingsUpdated = Update-ClaudeSettingsJson -SettingsPath $settingsTmp -AgentLang $agentLanguage -ContentLang $contentLanguage
 
         # The memory hooks are registered only where memory sync is set up (#1024).
@@ -369,6 +374,9 @@ function Install-BootstrapSettingsAndHooks {
     }
     if ($droppedMemoryHooks -and $droppedMemoryHooks.Count -gt 0) {
         Write-Info "memory sync not set up, so these hooks are not registered: $($droppedMemoryHooks -join ', ') (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    }
+    if ($guardMode -and $guardMode -ne 'ask') {
+        Write-Info "guard ask mode: $guardMode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with INSTALL_GUARD_ASK_MODE=ask to turn it off."
     }
     if ($settingsUpdated) {
         Write-Ok "settings.json (에이전트: $agentLanguage, 컨텐츠: $contentLanguage) 설치 완료"

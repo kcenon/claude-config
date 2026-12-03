@@ -76,11 +76,11 @@ Codex blocks a tool call on exit code 2 with a reason on stderr, does not block 
 |---|---|
 | allow | exit 0, no output; a note that comes with it is dropped |
 | block | exit 2, the guard's reason on stderr |
-| ask | exit 2, the guard's reason and the line "A Codex hook cannot ask for approval, so this command was blocked. If it is intended, the user has to run it in their own terminal." |
+| ask | exit 2, the guard's reason; when the ask has a remedy, the line "To go on without the user, remove the concern and run the command again:" with the steps (#1094); then the line "A Codex hook cannot ask for approval, so this command was blocked. If it is intended, the user has to run it in their own terminal." |
 | no guard file, unreadable input, a Bash call without `tool_input.command`, a guard that ends without a verdict, no `jq` (POSIX) | exit 2 with a reason |
 | a tool call that is not `Bash` (`apply_patch`, an MCP tool) | exit 0 |
 
-With several verdicts a block wins over an ask. The guards run are those Claude Code registers on the same platform: `dangerous-command-guard` on every Bash call and `merge-gate-guard` when the command names `merge` (POSIX) or `gh` (Windows); on Windows also `bash-sensitive-read-guard` and `shell-env-secret-guard`. The rules and reasons are those of the core guards; see [HOOKS.md](../../HOOKS.md#core-guards). No decision log is written.
+The remedies are those of [HOOKS.md: Guard ask mode](../../HOOKS.md#guard-ask-mode); the remedy line is added in every mode, since a Codex hook never asks, and `CLAUDE_GUARD_ASK_MODE` is not read on Codex. A block of several asks gets the line only when each ask has a remedy. With several verdicts a block wins over an ask. The guards run are those Claude Code registers on the same platform: `dangerous-command-guard` on every Bash call and `merge-gate-guard` when the command names `merge` (POSIX) or `gh` (Windows); on Windows also `bash-sensitive-read-guard` and `shell-env-secret-guard`. The rules and reasons are those of the core guards; see [HOOKS.md](../../HOOKS.md#core-guards). No decision log is written.
 
 What Codex shows the model, from a run with `codex-cli 0.172.0` on 2026-12-02: `Command blocked by PreToolUse hook: <reason>. Command: <command>`.
 

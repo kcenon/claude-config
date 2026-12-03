@@ -27,8 +27,16 @@
 # permanently blocking user work — the policy is "best-effort gate", not
 # "hard-fail on tool unavailability". Server-side branch protection rules
 # remain as the authoritative gate.
+#
+# Opt-in resolve mode (#1094), CLAUDE_GUARD_ASK_MODE=resolve with the
+# installer's auto mode profile (CLAUDE_GUARD_AUTO_PROFILE=1): when the hook
+# input reports permission_mode "auto", an allow gives no decision instead, so
+# that the auto mode classifier judges the merge; an allow would skip it. A
+# deny stays a deny.
 
 set -euo pipefail
+
+MGG_DEFER=0
 
 # --- Response helpers ---
 # Use jq -nc --arg reason ... so the JSON library handles all escaping
@@ -44,6 +52,7 @@ deny_response() {
 }
 
 allow_response() {
+    [ "${MGG_DEFER:-0}" != 1 ] || exit 0
     jq -nc \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}}'
     exit 0
@@ -54,6 +63,12 @@ allow_response() {
 # path never reaches this.
 allow_with_context() {
     local context="$1"
+    if [ "${MGG_DEFER:-0}" = 1 ]; then
+        jq -nc \
+            --arg context "$context" \
+            '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $context}}'
+        exit 0
+    fi
     jq -nc \
         --arg context "$context" \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow", additionalContext: $context}}'
@@ -66,6 +81,13 @@ INPUT=$(cat)
 # Empty input: fail open — nothing to validate
 if [ -z "$INPUT" ]; then
     allow_response
+fi
+
+if [ "${CLAUDE_GUARD_ASK_MODE:-}" = "resolve" ]; then
+    MGG_PERMISSION_MODE=$(echo "$INPUT" | jq -r '.permission_mode // empty | strings' 2>/dev/null || true)
+    if [ "${MGG_PERMISSION_MODE%$'\r'}" = "auto" ] && [ "${CLAUDE_GUARD_AUTO_PROFILE:-}" = "1" ]; then
+        MGG_DEFER=1
+    fi
 fi
 
 # A native Windows jq writes CR LF for every newline inside the command. Under

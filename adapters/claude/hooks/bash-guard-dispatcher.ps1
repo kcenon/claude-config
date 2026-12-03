@@ -75,7 +75,9 @@ if ($cmd -match '(?i)(^|[\s`(;&|])gh\s') {
 #   deny > ask > allow, the precedence Claude Code itself applies across
 #   PreToolUse hooks. Any deny (including a fail-closed guard crash) wins;
 #   otherwise any ask becomes one ask whose reason joins every guard's
-#   reason, so the user sees all of them in the permission prompt.
+#   reason, so the user sees all of them in the permission prompt. In the
+#   opt-in resolve mode under auto mode (#1094) the allow is left out: no
+#   decision, so that the auto mode classifier judges the call.
 # ──────────────────────────────────────────────────────────────
 $denies   = [System.Collections.Generic.List[string]]::new()
 $asks     = [System.Collections.Generic.List[string]]::new()
@@ -125,6 +127,11 @@ if ($denies.Count -gt 0) {
     New-HookDenyResponse -Reason ($denies -join "`n")
 } elseif ($asks.Count -gt 0) {
     New-HookAskResponse -Reason ($asks -join "`n") -AdditionalContext ($contexts -join "`n")
+} elseif (Test-GuardDefersToClassifier -HookInput $json) {
+    # Resolve mode under auto mode (#1094): no decision, so that the auto mode
+    # classifier judges the call; an allow would skip it. A guard in that mode
+    # answers its own asks with a deny or with no decision, never with allow.
+    New-HookNoDecisionResponse -AdditionalContext ($contexts -join "`n")
 } else {
     New-HookAllowResponse -AdditionalContext ($contexts -join "`n")
 }
