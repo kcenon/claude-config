@@ -716,6 +716,12 @@ Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'g
 # The rule files the shared instructions name (#1082).
 Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') `
     -DestDir (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'rules') -LabelPrefix '~/.agents/rules' -Recurse
+# The global shared skills, which Codex reads there (#1080).
+. (Join-Path $ScriptDir 'lib' 'shared-skills.ps1')
+foreach ($skill in (Get-SharedSkillNames -RepoDir $BackupDir -Scope global)) {
+    Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'skills' $skill) `
+        -DestDir (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'skills' $skill) -LabelPrefix "~/.agents/skills/$skill" -Recurse
+}
 
 # Windows publishes settings.windows.json as ~/.claude/settings.json; comparing
 # against the POSIX profile reported a permanent DIFF here before #914.
@@ -809,6 +815,10 @@ else {
         -Label "project/AGENTS.md (rendered: $installedContentLanguage)"
     Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') -DestDir (Join-Path $ProjectDir '.agents' 'rules') `
         -LabelPrefix 'project/.agents/rules' -Recurse
+    foreach ($skill in (Get-SharedSkillNames -RepoDir $BackupDir -Scope project)) {
+        Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'skills' $skill) `
+            -DestDir (Join-Path $ProjectDir '.agents' 'skills' $skill) -LabelPrefix "project/.agents/skills/$skill" -Recurse
+    }
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {
         Test-SyncTree -SourceDir (Join-Path $projectSrc '.claude' $d) -DestDir (Join-Path $ProjectDir '.claude' $d) `
             -LabelPrefix "project/.claude/$d" -Recurse

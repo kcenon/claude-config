@@ -70,7 +70,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | done; see [Guard CLI Contract](#guard-cli-contract) |
 | 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | adapter merged, port comparison open; see [Stage 4 Results](#stage-4-results) |
 | 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | done; see [Stage 5 Results](#stage-5-results) |
-| 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
+| 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | done; see [Stage 6 Results](#stage-6-results) |
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | done; see [Stage 8 Results](#stage-8-results) |
 | 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | open |
@@ -251,6 +251,18 @@ How #1079 handles the Cowork case of C5: it does not. In a Cowork session an imp
 U4 stays open: Codex was not run. The Codex file is a rendered copy, which does not depend on the answer. The installed `~/.codex/AGENTS.md` was not loaded by Codex in this stage either; `tests/scripts/test-install-codex.{sh,ps1}` check the file and its ownership without Codex.
 
 A consumer that mounts only `~/.claude` (claude-docker, [CLAUDE_DOCKER_CONTRACT.md](../CLAUDE_DOCKER_CONTRACT.md#shared-instructions-outside-claude)) does not see `~/.agents/instructions.md`, so Claude Code there cannot load the shared instructions. What it prints for an import whose file is missing was not checked.
+
+### Stage 6 Results
+
+#1080 moved 23 skills to `core/skills/<name>/`, one level deep: the 11 of `project/.claude/skills/` and 12 of `global/skills/_internal/` (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`). The seven that direct Claude Code features (`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`, `soup-inventory`) moved to `adapters/claude/skills/` unchanged. `tools/gen_skills.py` writes `global/skills/_internal/<name>/` and `project/.claude/skills/<name>/` back as byte-for-byte copies; CI runs it with `--check` (see [STRUCTURE.md](../guides/STRUCTURE.md#skills)). The installers copy the shared skills of each scope to `~/.agents/skills/` and to a project's `.agents/skills/` beside the instructions.
+
+- The Claude Code copies stay where they were, `_internal/` included, and are not flattened to `~/.claude/skills/<name>/`. Under `_internal/` the keyword-aliased skills are not in Claude Code's `/` menu ([FEATURES.md](../guides/FEATURES.md)); a flat copy would have put twelve of them there, a change to Claude Code behavior that the stage does not ask for. The one-level rule holds for the shared tree, which is what Gemini CLI reads (G2). So the alias path in `global/CLAUDE.md` did not change. Flattening is one constant in the generator and the alias line, if it is wanted later.
+- The 11 project skills and `doc-index` and `sonar-fix` needed no rewording. The other ten had 20 lines reworded: a question tool became "ask the user to choose", a subagent tool call "delegate each partition to its own general-purpose subagent", a `~/.claude/skills/_internal/<sibling>/` path the sibling's name with `../<sibling>/`, `/loop` "a loop that re-runs it", and the two `.claude/` paths of `implement-all-levels` the shared rule paths of #1082. The count of #1080 (Claude Code tool names, `~/.claude`, `CLAUDE.md`, `/loop`), widened to `.claude/`, is 0 for every `core/skills/` body; the generator rejects a body that names one, and `tests/scripts/test_gen_skills.py` counts again with the pattern of the issue. Frontmatter, `reference/` and `scripts/` were not reworded; `doc-review`, for one, still describes its team mode with Claude Code Agent Teams in `reference/team-mode.md`.
+- For the 14 shared skills with `disable-model-invocation: true` the generator writes `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (X12, read in the documentation again on 2026-12-03: implicit invocation off, `$<skill>` still works). It is left out of the Claude Code copies.
+- A Claude-only install (`--type 3`, macOS, 2026-12-03, fresh clones in a temporary HOME) of the tree before and after the change listed the same 19 global and 11 project skill directories with the same `name:` fields and the same files; the ten reworded `SKILL.md` and `_policy.md` differ in content. The installed `~/.agents/skills/` holds the 12 global shared skills and the project `.agents/skills/` the 11 project ones.
+- `--codex-only` still writes nothing under `~/.agents`, so it installs no skills; with `--codex` the global install writes them. Installing the shared tree for a Codex-only install is #1083.
+
+Not run: no Codex or Claude Code session was started against the installed skills, so that Codex lists the twelve global skills from `~/.agents/skills/` (X1, check 7 ran a project path only) and honours `allow_implicit_invocation` is read, not observed. `research` names `_shared/invariants.md`, which is installed for Claude Code only. U11 stays open; the shared tree does not need the answer.
 
 ### Stage 7 Results
 

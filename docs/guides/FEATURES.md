@@ -118,6 +118,8 @@ Skills come in two invocation modes:
 
 The tables below mark each command's mode.
 
+Other coding agents get the skills that do not depend on Claude Code features (#1080): the project skills and twelve of the keyword-aliased ones (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`) are installed to `.agents/skills/` and `~/.agents/skills/` as well, where Codex CLI reads them. `issue-work`, `pr-work`, `release`, `harness`, `fleet-orchestrator`, `memory-review` and `soup-inventory` stay with Claude Code. In Claude Code nothing changes: the same skills, at the same paths. See [STRUCTURE.md](STRUCTURE.md#skills) and [CODEX.md](CODEX.md#skills).
+
 ### Workflow Automation
 
 All commands in this group are **keyword-aliased** (no slash-autocomplete; resolved by the Skill Aliases list).

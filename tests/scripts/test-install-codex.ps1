@@ -193,6 +193,14 @@ try {
     $r = Invoke-Child $hb $Installer -InstallCodex 'y' -Stdin "1`nn`n"
     Check ($r.Code -eq 0 -and (Test-Path -LiteralPath (Join-Path $hb '.codex' 'hooks.json'))) 'INSTALL_CODEX=y adds the Codex target'
     Check ((Get-TreeDigest (Join-Path $ha '.claude')) -ceq (Get-TreeDigest (Join-Path $hb '.claude'))) 'INSTALL_CODEX=y leaves the ~/.claude tree byte for byte as a Claude-only install'
+    # Defect (#1080): with the Codex target, Codex finds none of the shared
+    # skills where it reads them, gets one that directs Claude Code features,
+    # or gets a hidden skill without the policy that keeps Codex from starting
+    # it by itself.
+    $hbSkills = Join-Path $hb '.agents' 'skills'
+    Check ((Get-TreeDigest (Join-Path $RootDir 'core' 'skills' 'ci-fix')) -ceq (Get-TreeDigest (Join-Path $hbSkills 'ci-fix'))) 'with INSTALL_CODEX=y, ~/.agents/skills/ holds the global shared skills'
+    Check (-not (Test-Path -LiteralPath (Join-Path $hbSkills 'pr-work')) -and -not (Test-Path -LiteralPath (Join-Path $hbSkills 'git-status'))) 'with INSTALL_CODEX=y, ~/.agents/skills/ holds no Claude-only or project skill'
+    Check (@([System.IO.File]::ReadAllLines((Join-Path $hbSkills 'ci-fix' 'agents' 'openai.yaml')) | Where-Object { $_ -ceq '  allow_implicit_invocation: false' }).Count -eq 1) 'with INSTALL_CODEX=y, a hidden shared skill has allow_implicit_invocation: false'
 
     Write-Host ''
     Write-Host '=== Shared instructions (#1079) ==='

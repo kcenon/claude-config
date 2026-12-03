@@ -241,4 +241,4 @@ After completion, provide summary:
 
 ## Side Effects and Loop-Safety
 
-This skill is `loop_safe: false`. It deletes merged and stale local/remote branches. Repeated invocation is a destructive cascade with nothing left to do after the first pass, and could race against concurrent branch creation. Run it once per cleanup; do not wrap it in `/loop`.
+This skill is `loop_safe: false`. It deletes merged and stale local/remote branches. Repeated invocation is a destructive cascade with nothing left to do after the first pass, and could race against concurrent branch creation. Run it once per cleanup; do not wrap it in a loop that re-runs it.

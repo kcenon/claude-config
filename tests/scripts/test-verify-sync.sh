@@ -34,6 +34,19 @@ mkdir -p "$HOME_DIR/.agents"
 cp "$REPO_ROOT/core/instructions/global.md" "$HOME_DIR/.agents/instructions.md"
 # The rule files the shared instructions name (#1082).
 cp -R "$REPO_ROOT/core/rules" "$HOME_DIR/.agents/rules"
+# The shared skills of each scope (#1080): those with a Claude Code copy
+# under global/skills/_internal/ go to ~/.agents/skills/, those under
+# project/.claude/skills/ to the project .agents/skills/.
+copy_shared_skills() {
+    local claude_copy="$1" dest="$2" dir name
+    mkdir -p "$dest"
+    for dir in "$REPO_ROOT"/core/skills/*/; do
+        name="$(basename "$dir")"
+        [ -f "$claude_copy/$name/SKILL.md" ] && cp -R "${dir%/}" "$dest/$name"
+    done
+    return 0
+}
+copy_shared_skills "$REPO_ROOT/global/skills/_internal" "$HOME_DIR/.agents/skills"
 if [ "$win" -eq 1 ]; then
     settings_profile="$REPO_ROOT/global/settings.windows.json"
 else
@@ -79,6 +92,7 @@ cp "$REPO_ROOT/project/CLAUDE.md" "$REPO_ROOT/project/.claudeignore" "$PROJ/"
 cp "$REPO_ROOT/core/instructions/project.md" "$PROJ/AGENTS.md"
 mkdir -p "$PROJ/.agents"
 cp -R "$REPO_ROOT/core/rules" "$PROJ/.agents/rules"
+copy_shared_skills "$REPO_ROOT/project/.claude/skills" "$PROJ/.agents/skills"
 cp "$REPO_ROOT/project/.claude/settings.json" "$PROJ/.claude/"
 for d in rules reference skills commands agents; do
     if [ -d "$REPO_ROOT/project/.claude/$d" ]; then

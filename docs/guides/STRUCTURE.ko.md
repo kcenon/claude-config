@@ -54,7 +54,7 @@ claude_config_backup/
 │   │   ├── statusline-command.sh/.ps1
 │   │   └── weekly-usage.sh
 │   └── skills/                 # 글로벌 Skills (사용자 호출형)
-│       └── _internal/          # claude-config 전용 스킬 (strict 검증)
+│       └── _internal/          # Claude Code 사본, core/skills/와 adapters/claude/skills/에서 생성 (스킬 절 참고)
 │           ├── _shared/        # 스킬 공통 헬퍼 (invariants.md)
 │           ├── branch-cleanup/ # 병합/오래된 브랜치 정리
 │           ├── ci-fix/         # CI 실패 수정 워크플로우
@@ -242,3 +242,15 @@ claude_config_backup/
 | `adapters/claude/rules/` | 프로젝트의 `.claude/rules/` | 시작할 때 로드(`alwaysApply: true`) | 읽지 않음 |
 
 `python3 tools/gen_rules.py`는 `project/.claude/rules/`와 `project/.claude/reference/`를 바이트 단위로 같은 사본으로 쓰므로, Claude Code 프로젝트 설치는 옮기기 전과 같은 파일을 받습니다. 또 `core/instructions/project.md.tmpl`, `core/instructions/project.md`, `project/AGENTS.md`에 규칙마다 한 행씩 `paths:` 패턴을 담은 표를 씁니다. CI가 `--check`로 실행하므로 표와 Claude Code 트리거는 어긋날 수 없고, 행이 없는 규칙은 실패합니다. `~/.agents/instructions.md`와 프로젝트 `AGENTS.md`를 쓰는 설치기는 그 옆에 `core/rules/`를 복사하고, `scripts/init-project.sh`는 모든 프로필에서 복사합니다.
+
+## 스킬
+
+#1080부터 스킬의 원본은 두 곳입니다. `core/skills/<이름>/`에는 한 에이전트의 도구가 아니라 동작을 적은 23개 스킬이 있습니다. 프로젝트 스킬 11개와 글로벌 스킬 12개(`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`)입니다. `adapters/claude/skills/<이름>/`에는 Claude Code 기능을 지시하는 7개(`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`, `soup-inventory`)가 있습니다. Gemini CLI가 한 단계보다 깊이 찾지 않으므로 공유 트리는 한 단계 깊이입니다. 두 트리의 규칙은 `global/skills/_policy.md`에 있습니다.
+
+| 원본 | 설치 위치 | Claude Code가 읽는 방법 | Codex CLI가 읽는 방법 |
+|---|---|---|---|
+| `core/skills/<이름>/`, 글로벌 | `~/.agents/skills/<이름>/` | 이전과 같은 `~/.claude/skills/_internal/<이름>/`의 사본 | `~/.agents/skills/`를 직접 읽음 |
+| `core/skills/<이름>/`, 프로젝트 | 프로젝트의 `.agents/skills/<이름>/` | 이전과 같은 `.claude/skills/<이름>/`의 사본 | `.agents/skills/`를 직접 읽음 |
+| `adapters/claude/skills/<이름>/` | `~/.claude/skills/_internal/<이름>/` | 직접 읽음 | 읽지 않음 |
+
+`python3 tools/gen_skills.py`는 Claude Code 사본 `global/skills/_internal/<이름>/`과 `project/.claude/skills/<이름>/`을 바이트 단위로 같게 씁니다. 그래서 Claude Code 설치는 옮기기 전과 같은 스킬 이름과 경로를 받고, `global/CLAUDE.md`의 키워드 별칭 경로도 그대로입니다. `disable-model-invocation: true`인 공유 스킬에는 `policy.allow_implicit_invocation: false`를 담은 `agents/openai.yaml`도 써서 Codex가 그 스킬을 스스로 시작하지 않게 합니다. 이 파일은 Claude Code 사본에 넣지 않습니다. 생성기는 `SKILL.md` 본문에 Claude Code 도구, 경로, `CLAUDE.md`, `/loop`를 적은 공유 스킬을 거부하고, CI는 `--check`로 실행합니다. `~/.agents/instructions.md`와 프로젝트 `AGENTS.md`를 쓰는 설치기는 그 범위의 공유 스킬을 옆에 복사하고, `scripts/init-project.sh`는 full 프로필에서 프로젝트 스킬을 복사합니다.

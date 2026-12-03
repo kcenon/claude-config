@@ -119,6 +119,8 @@ paths:
 
 아래 표에 각 명령의 호출 모드를 표시합니다.
 
+Claude Code 기능에 기대지 않는 스킬은 다른 코딩 에이전트도 받습니다(#1080). 프로젝트 스킬과 키워드 별칭 스킬 중 12개(`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`)는 Codex CLI가 읽는 `.agents/skills/`와 `~/.agents/skills/`에도 설치됩니다. `issue-work`, `pr-work`, `release`, `harness`, `fleet-orchestrator`, `memory-review`, `soup-inventory`는 Claude Code에만 남습니다. Claude Code에서는 달라지는 것이 없습니다. 같은 스킬이 같은 경로에 있습니다. [STRUCTURE.ko.md](STRUCTURE.ko.md#스킬)와 [CODEX.md](CODEX.md#skills)를 보세요.
+
 ### 워크플로우 자동화
 
 이 그룹의 모든 명령은 **키워드 별칭** 호출입니다 (슬래시 자동완성 없음, Skill Aliases 목록이 처리).

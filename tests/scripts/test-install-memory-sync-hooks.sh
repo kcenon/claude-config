@@ -65,6 +65,7 @@ make_fixture() {
     # The shared instructions install.sh renders (#1079).
     cp "$REPO_ROOT/scripts/lib/shared-instructions.sh" "$fixture/scripts/lib/shared-instructions.sh"
     cp "$REPO_ROOT/scripts/lib/shared-rules.sh" "$fixture/scripts/lib/shared-rules.sh"
+    cp "$REPO_ROOT/scripts/lib/shared-skills.sh" "$fixture/scripts/lib/shared-skills.sh"
     mkdir -p "$fixture/core/instructions"
     cp "$REPO_ROOT"/core/instructions/*.md.tmpl "$fixture/core/instructions/"
     cp "$REPO_ROOT/scripts/launchd/com.kcenon.claude-memory-sync.plist" "$fixture/scripts/launchd/"

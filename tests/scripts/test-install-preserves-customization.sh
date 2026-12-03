@@ -222,7 +222,7 @@ if command -v jq > /dev/null 2>&1; then
     printf '%s\n' '#!/bin/sh' 'echo "claude test"' > "$FAKE_BIN/claude"
     chmod +x "$FAKE_BIN/claude"
     cp scripts/install.sh scripts/install-manifest.sh "$INSTALL_FIXTURE/scripts/"
-    cp scripts/lib/install-prompts.sh scripts/lib/shared-instructions.sh scripts/lib/shared-rules.sh "$INSTALL_FIXTURE/scripts/lib/"
+    cp scripts/lib/install-prompts.sh scripts/lib/shared-instructions.sh scripts/lib/shared-rules.sh scripts/lib/shared-skills.sh "$INSTALL_FIXTURE/scripts/lib/"
     cp global/commit-settings.md "$INSTALL_FIXTURE/global/"
     cp core/instructions/global.md.tmpl "$INSTALL_FIXTURE/core/instructions/"
     printf 'CLAUDE.md v1\n' > "$INSTALL_FIXTURE/global/CLAUDE.md"

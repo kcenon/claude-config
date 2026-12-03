@@ -195,6 +195,16 @@ check "--codex leaves the ~/.claude tree byte for byte as a Claude-only install"
     "[ \"\$(tree_digest '$HA/.claude')\" = \"\$(tree_digest '$HB/.claude')\" ]"
 run_verify "$HB" --codex
 check "verify --codex counts the Codex checks into the sync summary" "grep -q 'SYNC: codex hooks.json' '$OUT'"
+# Defect (#1080): with the Codex target, Codex finds none of the shared skills
+# where it reads them (X1), gets one that directs Claude Code features, or
+# gets a skill Claude Code runs only on request without the policy that keeps
+# Codex from starting it by itself.
+check "with --codex, ~/.agents/skills/ holds the global shared skills" \
+    "[ -f '$HB/.agents/skills/ci-fix/SKILL.md' ] && diff -r '$REPO_ROOT/core/skills/ci-fix' '$HB/.agents/skills/ci-fix' > /dev/null"
+check "with --codex, ~/.agents/skills/ holds no Claude-only or project skill" \
+    "[ ! -e '$HB/.agents/skills/pr-work' ] && [ ! -e '$HB/.agents/skills/git-status' ]"
+check "with --codex, a hidden shared skill has allow_implicit_invocation: false" \
+    "grep -qx '  allow_implicit_invocation: false' '$HB/.agents/skills/ci-fix/agents/openai.yaml'"
 # Defect: the Codex copy and the file Claude Code imports are rendered for
 # different policies in one install.
 HC="$(new_home claude-c)"

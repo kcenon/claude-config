@@ -91,6 +91,13 @@ references:
     & git -C $RepoGit update-index --add --cacheinfo "120000,$linkBlob,project/.claude/skills/demo/reference/link.md"
     & pwsh -NoProfile -File $Check $RepoGit (Join-Path $RepoGit 'reference-map.yml') *> $null
     Assert-Exit 2 $LASTEXITCODE 'tracked project reference symlink exits 2'
+
+    # Since #1080 core/skills/ is the canonical tree the project copies come
+    # from; a link there is the same defect one step earlier.
+    & git -C $RepoGit rm -q --cached 'project/.claude/skills/demo/reference/link.md'
+    & git -C $RepoGit update-index --add --cacheinfo "120000,$linkBlob,core/skills/demo/reference/link.md"
+    & pwsh -NoProfile -File $Check $RepoGit (Join-Path $RepoGit 'reference-map.yml') *> $null
+    Assert-Exit 2 $LASTEXITCODE 'tracked shared skill reference symlink exits 2'
 }
 finally {
     Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue

@@ -12,6 +12,7 @@ if (-not (Get-Command Invoke-PolicyTemplate -ErrorAction SilentlyContinue)) {
     Import-Module (Join-Path $PSScriptRoot 'InstallPrompts.psm1') -Force -DisableNameChecking
 }
 . (Join-Path $PSScriptRoot 'shared-rules.ps1')
+. (Join-Path $PSScriptRoot 'shared-skills.ps1')
 
 function Get-SharedInstructionsHome {
     return (Join-Path $HOME '.agents')
@@ -32,8 +33,8 @@ function Invoke-SharedInstructionsRender {
     Invoke-PolicyTemplate -Source $tmpl -Destination $Destination -ContentLanguage $ContentLanguage
 }
 
-# Installs ~/.agents/instructions.md and ~/.agents/rules/ under their own
-# manifest. A local edit is kept, as for every other installed file; an
+# Installs ~/.agents/instructions.md, ~/.agents/rules/ and ~/.agents/skills/
+# under their own manifest. A local edit is kept, as for every other installed file; an
 # unedited file the source no longer has is removed. Throws when it cannot
 # install.
 function Install-SharedInstructions {
@@ -57,6 +58,7 @@ function Install-SharedInstructions {
             Write-Host '  ~/.agents/instructions.md local changes preserved' -ForegroundColor Blue
         }
         Install-SharedRules -RepoDir $RepoDir -Destination (Join-Path $agentsHome 'rules') -KeyPrefix 'rules' -Label '~/.agents/rules/'
+        Install-SharedSkills -RepoDir $RepoDir -Scope global -Destination (Join-Path $agentsHome 'skills') -KeyPrefix 'skills' -Label '~/.agents/skills/'
         # Every key of this manifest is managed above, so the prune removes
         # only files an earlier install wrote and this one does not.
         Invoke-ManifestPruneTracked -Root $agentsHome | Out-Null
@@ -90,8 +92,8 @@ function Write-SharedInstructionsImportWarning {
 }
 
 # Installs the project's AGENTS.md through the project manifest the caller set
-# in $env:MANIFEST_PATH, and the rule files its routing table names to
-# .agents/rules/; then warns when the project's CLAUDE.md does not import it.
+# in $env:MANIFEST_PATH, the rule files its routing table names to
+# .agents/rules/ and the shared project skills to .agents/skills/; then warns when the project's CLAUDE.md does not import it.
 function Install-ProjectAgentsMd {
     param(
         [Parameter(Mandatory)][string]$RepoDir,
@@ -110,5 +112,6 @@ function Install-ProjectAgentsMd {
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
     }
     Install-SharedRules -RepoDir $RepoDir -Destination (Join-Path $ProjectDir '.agents' 'rules') -KeyPrefix '.agents/rules' -Label '.agents/rules/'
+    Install-SharedSkills -RepoDir $RepoDir -Scope project -Destination (Join-Path $ProjectDir '.agents' 'skills') -KeyPrefix '.agents/skills' -Label '.agents/skills/'
     Write-SharedInstructionsImportWarning -ProjectDir $ProjectDir
 }
