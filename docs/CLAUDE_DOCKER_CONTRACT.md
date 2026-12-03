@@ -110,6 +110,10 @@ However, on Windows hosts the bind mount may later surface CRLF artifacts if a t
 
 This is defense-in-depth, **not** a substitute for invariant compliance: claude-config does not promise to detect or repair externally introduced CRLF.
 
+## Shared Instructions Outside `~/.claude`
+
+Since claude-config #1079 a global install also writes `~/.agents/instructions.md`, the always-on rules shared with other coding agents, and `~/.claude/CLAUDE.md` imports it with `@~/.agents/instructions.md`. The file is outside the `~/.claude/` subtree of invariant #1. A container that mounts only `~/.claude/` does not have it, so Claude Code there loads `CLAUDE.md` without the shared rules (the 3-fail rule, the CI gate, the protected branches, the conflict rule, the command length, and the attribution and content-language rules). Until claude-docker mounts or copies `~/.agents/` as well, under the process below, a container session runs without those rules.
+
 ## Breaking-Change Process
 
 If claude-config needs to break any invariant above:

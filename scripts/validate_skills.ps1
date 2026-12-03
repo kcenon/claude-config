@@ -331,6 +331,7 @@ function Test-ClaudeMd {
         if (($line -match '^\s*[-*+]\s') -or
             ($line -match '^\|') -or
             ($line -match '^\s*@\./') -or
+            ($line -match '^@AGENTS\.md$') -or
             ($line -match '^>')) {
             $routing++
         }

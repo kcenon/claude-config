@@ -2,7 +2,7 @@
 
 What gets blocked, by which layer, and how to unblock it. Read in five minutes. For the full hook catalog, see [HOOKS.md](HOOKS.md). For prerequisites, see [PREREQUISITES.md](PREREQUISITES.md).
 
-Since #964 the Claude Code hooks guard destructive operations only: they **deny** an operation that is irreversible and reaches beyond the working tree or shared state, **ask** before one that is irreversible but local or that rewrites or deletes a shared ref, and **allow** everything recoverable. Policy rules (commit format, content language, attribution, branch naming, read-before-edit) are instructions in `global/CLAUDE.md` and `global/commit-settings.md`, or native controls; see the [Hook Policy](HOOKS.md#hook-policy) section of HOOKS.md.
+Since #964 the Claude Code hooks guard destructive operations only: they **deny** an operation that is irreversible and reaches beyond the working tree or shared state, **ask** before one that is irreversible but local or that rewrites or deletes a shared ref, and **allow** everything recoverable. Policy rules (commit format, content language, attribution, branch naming, read-before-edit) are instructions in `global/CLAUDE.md` and the shared `core/instructions/global.md.tmpl` it imports, or native controls; see the [Hook Policy](HOOKS.md#hook-policy) section of HOOKS.md.
 
 The four command guards (`dangerous-command-guard`, `merge-gate-guard`, and on Windows `bash-sensitive-read-guard` and `shell-env-secret-guard`) keep their rules in a core guard in `core/guards/`, which takes a command string and returns allow, block or ask with a reason. The Claude Code hook of the same name in `adapters/claude/hooks/` reads the hook payload, runs the core guard in its own process and answers in Claude Code's JSON (#1077). The table below names the guard; the decision is the same through either file.
 
@@ -37,7 +37,7 @@ Issue #964 removed the hooks that enforced these rules. They stay as instruction
 | Rule | Remaining layer |
 |------|-----------------|
 | Conventional Commits, no attribution, no emojis in commits | `commit-msg` git hook; `settings.json` `attribution: ""` |
-| PR / issue / release text follows `CLAUDE_CONTENT_LANGUAGE` and carries no attribution | `global/commit-settings.md` instruction; the skills resolve the policy before they write |
+| PR / issue / release text follows `CLAUDE_CONTENT_LANGUAGE` and carries no attribution | Shared instruction in `core/instructions/global.md.tmpl` (installed as `~/.agents/instructions.md`); the skills resolve the policy before they write |
 | PRs into `main` come from `develop` or `release/*` | `validate-pr-target.yml` (server-side) |
 | Merge method | Repository merge settings |
 | No `git merge` / `rebase` / `pull` on a dirty tree or during another operation | git itself refuses most of these |
@@ -100,4 +100,4 @@ These run on GitHub Actions and gate the PR independently of the local hooks abo
 - [HOOKS.md › Auto-Generated Hook Catalog](HOOKS.md#auto-generated-hook-catalog) — full list, regenerated from script headers.
 - [PREREQUISITES.md](PREREQUISITES.md) — install commands per OS.
 - [docs/branching-strategy.md](docs/branching-strategy.md) — branch model and CI policy in detail.
-- [global/commit-settings.md](global/commit-settings.md) — attribution and language policy.
+- [core/instructions/global.md](core/instructions/global.md) — attribution and language policy (rendered from `global.md.tmpl`; `global/commit-settings.md` keeps the Claude Code part).

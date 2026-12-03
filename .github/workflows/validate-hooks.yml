@@ -245,8 +245,9 @@ jobs:
         run: pwsh tests/scripts/test-bootstrap-atomic-deploy.ps1
 
       - name: Run bootstrap commit-settings render test
-        # #984: bootstrap.sh deploys commit-settings.md rendered for the resolved
-        # language policy, also on a reinstall, byte-identical to install.sh.
+        # #984: bootstrap.sh deploys the content-language rule rendered for the
+        # resolved language policy, also on a reinstall, byte-identical to
+        # install.sh. Since #1079 the rule is in ~/.agents/instructions.md.
         run: bash tests/scripts/test-bootstrap-policy-render.sh
 
       - name: Run bootstrap commit-settings render test (PowerShell)
@@ -263,6 +264,13 @@ jobs:
         # Mirrors the Bash clone installer settings/hooks deployment contract
         # for scripts/install.ps1 using an isolated fixture and HOME.
         run: pwsh tests/scripts/test-install-atomic-deploy.ps1
+
+      - name: Run shared instructions test
+        # #1079: the always-on rules from core/instructions/ reach
+        # ~/.agents/instructions.md, a project's AGENTS.md and the Codex
+        # AGENTS.md; the text Codex loads stays under 32 KiB, and the template
+        # CLAUDE.md imports AGENTS.md.
+        run: bash tests/scripts/test-shared-instructions.sh
 
       - name: Run Codex target installer test
         # #1078: install.sh --codex / --codex-only and verify.sh --codex-only in

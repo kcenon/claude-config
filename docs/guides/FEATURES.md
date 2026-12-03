@@ -69,7 +69,7 @@ The validator additionally accepts two legacy values that are **not surfaced in 
 | `korean_plus_english` | Pre-issue-#447 installs that rely on inline mixing | ASCII + Hangul Syllables / Jamo / Compat Jamo |
 | `any` | OSS repositories accepting any language | Skip language validation entirely |
 
-The installer substitutes the chosen phrase into three rule-document templates (`global/commit-settings.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`, `project/.claude/rules/workflow/git-commit-format.md.tmpl`) so the documented rule matches the validator behavior.
+The installer substitutes the chosen phrase into three rule-document templates (`core/instructions/global.md.tmpl`, `core/instructions/project.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`) so the documented rule matches the validator behavior.
 
 On reinstall, the prompt defaults are seeded from the existing `settings.json` so the prior `.language` and `CLAUDE_CONTENT_LANGUAGE` choices are preserved. Explicit `AGENT_LANGUAGE` and `CONTENT_LANGUAGE` environment overrides still win.
 

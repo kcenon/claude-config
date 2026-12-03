@@ -31,7 +31,7 @@ $scratch = Join-Path ([System.IO.Path]::GetTempPath()) "install-codex-ps1-$([gui
 New-Item -ItemType Directory -Path $scratch -Force | Out-Null
 $pwshPath = (Get-Process -Id $PID).Path
 $saved = @{}
-foreach ($name in 'HOME', 'USERPROFILE', 'PATH', 'CODEX_HOME', 'INSTALL_CODEX', 'AGENT_LANGUAGE', 'CONTENT_LANGUAGE') {
+foreach ($name in 'HOME', 'USERPROFILE', 'PATH', 'CODEX_HOME', 'INSTALL_CODEX', 'AGENT_LANGUAGE', 'CONTENT_LANGUAGE', 'CREATE_LOCAL') {
     $saved[$name] = [Environment]::GetEnvironmentVariable($name)
 }
 
@@ -49,6 +49,13 @@ function Invoke-Child {
     } finally {
         foreach ($name in 'HOME', 'USERPROFILE') { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
     }
+}
+
+# The text of a file without BOM and CR, as verify compares it.
+function Get-CodexText {
+    param([string]$Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
+    return ([System.IO.File]::ReadAllText($Path)).TrimStart([char]0xFEFF).Replace("`r`n", "`n")
 }
 
 function New-Home {
@@ -132,6 +139,33 @@ try {
     Check ($r.Code -eq 1 -and $r.Out -match 'DIFF: codex hooks/guards/merge-gate-guard.ps1') 'verify fails on a changed guard and names it'
 
     Write-Host ''
+    Write-Host '=== AGENTS.md (shared instructions, #1079) ==='
+    Import-Module (Join-Path $RootDir 'scripts' 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking
+    $agentsEnglish = Join-Path $scratch 'agents-english.md'
+    Invoke-PolicyTemplate -Source (Join-Path $RootDir 'core' 'instructions' 'global.md.tmpl') -Destination $agentsEnglish -ContentLanguage 'english'
+    $codexAgents = Join-Path $codex 'AGENTS.md'
+    # Defect: Codex gets no global instructions; it reads no import and no
+    # file outside its home, so the text has to be copied there.
+    Check ((Test-Path -LiteralPath $codexAgents) -and (Get-CodexText $codexAgents) -ceq (Get-CodexText $agentsEnglish)) 'codex-only install writes ~/.codex/AGENTS.md, the shared text for the policy'
+    Check (-not (Test-Path -LiteralPath (Join-Path $h '.agents'))) 'codex-only install writes no ~/.agents'
+    # Defect: verify passes while AGENTS.md is not the shared text.
+    Add-Content -LiteralPath $codexAgents -Value 'local note'
+    $r = Invoke-Child $h $Verifier @('-CodexOnly')
+    Check ($r.Code -eq 1 -and $r.Out -match 'DIFF: codex AGENTS.md') 'verify fails on a changed AGENTS.md and names it'
+    # Defect: a reinstall overwrites an AGENTS.md edited after the install.
+    $edited = Get-CodexText $codexAgents
+    $r = Invoke-Child $h $Installer -InstallCodex 'only'
+    Check ((Get-CodexText $codexAgents) -ceq $edited -and (Get-CodexText (Join-Path $codex 'AGENTS.md.claude-config')) -ceq (Get-CodexText $agentsEnglish) -and $r.Out -match 'Codex AGENTS.md kept') 'an edited AGENTS.md is kept, and the shared text goes beside it'
+    $r = Invoke-Child $h $Verifier @('-CodexOnly')
+    Check ($r.Code -eq 1 -and $r.Out -match 'AGENTS.md.claude-config, which Codex does not read') 'verify fails while the shared text is only beside AGENTS.md'
+    # Defect: an AGENTS.md the user wrote before any install is overwritten.
+    $h4 = New-Home 'own-agents'
+    New-Item -ItemType Directory -Path (Join-Path $h4 '.codex') -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $h4 '.codex' 'AGENTS.md'), "# My Codex rules`n")
+    $null = Invoke-Child $h4 $Installer -InstallCodex 'only'
+    Check ([System.IO.File]::ReadAllText((Join-Path $h4 '.codex' 'AGENTS.md')) -ceq "# My Codex rules`n") 'an AGENTS.md the installer did not write is kept'
+
+    Write-Host ''
     Write-Host '=== hooks.json ownership ==='
     # Defect: the installer overwrites a hooks.json the user wrote.
     $h3 = New-Home 'own'
@@ -159,6 +193,34 @@ try {
     $r = Invoke-Child $hb $Installer -InstallCodex 'y' -Stdin "1`nn`n"
     Check ($r.Code -eq 0 -and (Test-Path -LiteralPath (Join-Path $hb '.codex' 'hooks.json'))) 'INSTALL_CODEX=y adds the Codex target'
     Check ((Get-TreeDigest (Join-Path $ha '.claude')) -ceq (Get-TreeDigest (Join-Path $hb '.claude'))) 'INSTALL_CODEX=y leaves the ~/.claude tree byte for byte as a Claude-only install'
+
+    Write-Host ''
+    Write-Host '=== Shared instructions (#1079) ==='
+    # Defect: the global install does not write the file ~/.claude/CLAUDE.md
+    # imports, or the import is gone, so Claude Code loses the shared rules.
+    $haShared = Join-Path $ha '.agents' 'instructions.md'
+    Check ((Test-Path -LiteralPath $haShared) -and (Get-CodexText $haShared) -ceq (Get-CodexText $agentsEnglish)) 'a Claude-only install writes ~/.agents/instructions.md, the shared text for the policy'
+    Check (@([System.IO.File]::ReadAllLines((Join-Path $ha '.claude' 'CLAUDE.md')) | Where-Object { $_.TrimEnd("`r") -ceq '@~/.agents/instructions.md' }).Count -eq 1) '~/.claude/CLAUDE.md imports it'
+    # Defect: the Codex copy and the file Claude Code imports differ in one install.
+    Check ((Get-CodexText (Join-Path $hb '.codex' 'AGENTS.md')) -ceq (Get-CodexText (Join-Path $hb '.agents' 'instructions.md'))) 'with INSTALL_CODEX=y, ~/.codex/AGENTS.md equals ~/.agents/instructions.md'
+
+    # Project install (type 2). Defect: the project gets no AGENTS.md, or the
+    # installer overwrites a CLAUDE.md the user wrote, or keeps it without
+    # saying that Claude Code then reads none of the shared project rules.
+    $agentsProject = Join-Path $scratch 'agents-project.md'
+    Invoke-PolicyTemplate -Source (Join-Path $RootDir 'core' 'instructions' 'project.md.tmpl') -Destination $agentsProject -ContentLanguage 'english'
+    $env:CREATE_LOCAL = 'n'
+    $pa = Join-Path $scratch 'proj-a'
+    New-Item -ItemType Directory -Path $pa -Force | Out-Null
+    $r = Invoke-Child $ha $Installer -Stdin "2`n$pa`n"
+    Check ($r.Code -eq 0 -and (Get-CodexText (Join-Path $pa 'AGENTS.md')) -ceq (Get-CodexText $agentsProject)) 'a project install writes AGENTS.md, the shared project rules for the policy'
+    Check ($r.Out -notmatch 'does not import AGENTS.md') 'no import warning for the template CLAUDE.md'
+    $pb = Join-Path $scratch 'proj-own'
+    New-Item -ItemType Directory -Path $pb -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $pb 'CLAUDE.md'), "# My project`n")
+    $r = Invoke-Child $ha $Installer -Stdin "2`n$pb`nk`n"
+    Check ([System.IO.File]::ReadAllText((Join-Path $pb 'CLAUDE.md')) -ceq "# My project`n") 'a CLAUDE.md the user wrote is kept'
+    Check ($r.Out -match 'Add this line to .*CLAUDE.md: @AGENTS.md') 'the install says to add the import line'
 } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
     Remove-Item -LiteralPath $scratch -Recurse -Force -ErrorAction SilentlyContinue

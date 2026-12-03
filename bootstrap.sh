@@ -546,19 +546,11 @@ install_global() {
     # Language policy selection (Unified Language Profile)
     prompt_language_profile
 
-    # commit-settings.md: the same rendered file scripts/install.sh deploys.
-    if [ -f "$INSTALL_DIR/global/commit-settings.md.tmpl" ]; then
-        local tmp_commit_settings
-        tmp_commit_settings="$(manifest_mktemp commit-settings)" || error "commit-settings.md could not be rendered."
-        render_policy_tmpl "$INSTALL_DIR/global/commit-settings.md.tmpl" "$tmp_commit_settings"
-        if manifest_copy_file "$tmp_commit_settings" "$CLAUDE_DIR/commit-settings.md" "commit-settings.md"; then
-            chmod 644 "$CLAUDE_DIR/commit-settings.md"
-            success "commit-settings.md 설치됨 (policy phrase: $(get_policy_phrase))"
-        else
-            info "commit-settings.md 로컬 변경 유지"
-        fi
-        rm -f "$tmp_commit_settings"
-    fi
+    # Shared instructions (#1079): the same rendered ~/.agents/instructions.md
+    # scripts/install.sh deploys, imported by ~/.claude/CLAUDE.md.
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$INSTALL_DIR" || error "~/.agents/instructions.md could not be installed."
 
     # conversation-language.md 템플릿 처리
     if [ -f "$INSTALL_DIR/global/conversation-language.md.tmpl" ]; then
@@ -746,6 +738,11 @@ install_project() {
     else
         info "프로젝트 CLAUDE.md 로컬 변경 유지"
     fi
+
+    # AGENTS.md, which the template CLAUDE.md imports (#1079).
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+    install_project_agents_md "$INSTALL_DIR" "$PROJECT_DIR" || error "AGENTS.md could not be installed."
 
     # .claude 디렉토리 설치
     if [ -d "$INSTALL_DIR/project/.claude/rules" ]; then

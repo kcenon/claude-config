@@ -10,7 +10,7 @@ Hooks are user-defined commands that automatically execute during specific Claud
 
 ## Hook Policy
 
-Since #964 claude-config registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and `global/commit-settings.md`, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
+Since #964 claude-config registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and the shared `core/instructions/global.md.tmpl` it imports, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
 
 The rules for a review loop between an orchestrator, a worker and a reviewer are of that kind. The [verification contract](global/skills/_internal/harness/reference/verification-contract.md) is guidance, enforced by the templates of the `harness` skill: no hook reads its evidence ledger, counts its rounds or blocks a tool call because of it (#1057).
 
@@ -47,7 +47,7 @@ Issue #964 removed 32 registrations and #1023 four more. A reinstall prunes thei
 | `bash-sensitive-read-guard`, `shell-env-secret-guard` (`.sh`) | The Bash sandbox read-deny covers secret files under the working directory on macOS and Linux, plus the home credential files [listed in ENFORCEMENT.md](ENFORCEMENT.md#secrets-outside-the-working-directory), which also names the ones left readable on purpose. Nothing there replaces the check on printing a secret-bearing environment variable. The `.ps1` guards stay on Windows |
 | `gh-write-verb-guard`, `github-api-preflight` | The destructive `gh` arms of `dangerous-command-guard`; no `additionalContext` injection |
 | `commit-message-guard`, `attribution-guard` | The `commit-msg` git hook; `settings.json` `attribution: ""` |
-| `pr-language-guard`, `traceability-guard` | The `commit-settings.md` instruction; the `pre-push` git hook and the skills check traceability |
+| `pr-language-guard`, `traceability-guard` | The shared instruction in `~/.agents/instructions.md`; the `pre-push` git hook and the skills check traceability |
 | `conflict-guard` | git refuses most operations during a merge or rebase |
 | `pr-target-guard`, `push-target-guard` | `validate-pr-target.yml` (server-side); the protected-branch push arm moved into `dangerous-command-guard` |
 | `team-limit-guard` | Nothing; creating a team is not destructive |
@@ -66,8 +66,8 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`; the two that th
 | `tokenize-shell.sh` | `core/guards/lib/` | Sourced by the core `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
 | `timeout-wrapper.sh` | `core/guards/lib/` | Sourced by the core `merge-gate-guard.sh` |
 | `CommonHelpers.psm1` | `adapters/claude/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `scripts/weekly-usage.ps1` |
-| `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.claude/commit-settings.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
-| `validate-language.sh` | `hooks/lib/` | `~/.claude/commit-settings.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
+| `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.agents/instructions.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
+| `validate-language.sh` | `hooks/lib/` | `~/.agents/instructions.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
 | `validate-traceability.sh` | `hooks/lib/` | The `pr-work` skill: `reference/traceability-impact-template.md` resolves `../../../../hooks/lib/validate-traceability.sh`, which is this copy once installed. The `pre-push` git hook uses its own copy in `.git/hooks/lib/` |
 
 `hooks/lib/installer-fetch.sh` and `hooks/lib/InstallerFetch.psm1` are used by the installers from the repository checkout and are not deployed.

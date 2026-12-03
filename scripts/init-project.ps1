@@ -31,7 +31,7 @@ Deploy Claude Code project configuration to a target directory.
 
 Parameters:
   -Profile <level>    Configuration profile (default: standard)
-                        minimal  - CLAUDE.md + core and coding rules + .claudeignore
+                        minimal  - AGENTS.md + CLAUDE.md + core and coding rules + .claudeignore
                         standard - minimal + workflow rules + reference docs
                         full     - standard + api + operations + agents + skills
   -Force              Overwrite existing files
@@ -100,6 +100,9 @@ function Copy-Item-Safe {
 }
 
 function Copy-Minimal {
+    # AGENTS.md holds the rules every coding agent reads; the template
+    # CLAUDE.md imports it (#1079).
+    Copy-Item-Safe "$ProjectTemplate\AGENTS.md" "$Target\AGENTS.md"
     Copy-Item-Safe "$ProjectTemplate\CLAUDE.md" "$Target\CLAUDE.md"
     Copy-Item-Safe "$ProjectTemplate\.claudeignore" "$Target\.claudeignore"
     Copy-Item-Safe "$ProjectTemplate\.claude\rules\core" "$Target\.claude\rules\core"
@@ -141,6 +144,11 @@ if ($DryRun) {
 }
 
 Write-Host "  $($Script:Copied) items copied, $($Script:Skipped) skipped." -ForegroundColor Green
+
+# Claude Code reads AGENTS.md by itself only when the project has no CLAUDE.md,
+# so a CLAUDE.md kept above without the import hides the shared rules (#1079).
+. (Join-Path $PSScriptRoot 'lib' 'shared-instructions.ps1')
+Write-SharedInstructionsImportWarning -ProjectDir $Target
 
 # Git hooks
 $isGitRepo = $false

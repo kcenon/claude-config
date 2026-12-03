@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 156304
+    size: 159835
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 23}
-      - {h: "Changed", l: 24, e: 33}
-      - {h: "Removed", l: 34, e: 37}
-      - {h: "Fixed", l: 38, e: 59}
-      - {h: "1.17.0 - 2026-11-17", l: 60, e: 66}
-      - {h: "Added", l: 67, e: 73}
-      - {h: "Changed", l: 74, e: 86}
-      - {h: "Removed", l: 87, e: 90}
-      - {h: "Fixed", l: 91, e: 108}
-      - {h: "1.16.0 - 2026-10-30", l: 109, e: 129}
-      - {h: "Removed", l: 130, e: 163}
-      - {h: "Changed", l: 164, e: 202}
-      - {h: "Fixed", l: 203, e: 264}
-      - {h: "1.15.0 - 2026-10-23", l: 265, e: 266}
-      - {h: "Added", l: 267, e: 278}
-      - {h: "Changed", l: 279, e: 309}
-      - {h: "Fixed", l: 310, e: 316}
-      - {h: "1.14.0 - 2026-09-29", l: 317, e: 318}
-      - {h: "Added", l: 319, e: 327}
-      - {h: "Changed", l: 328, e: 350}
-      - {h: "Removed", l: 351, e: 382}
-      - {h: "Fixed", l: 383, e: 424}
-      - {h: "Security", l: 425, e: 461}
-      - {h: "1.13.0 - 2026-09-13", l: 462, e: 463}
-      - {h: "Added", l: 464, e: 649}
-      - {h: "Changed", l: 650, e: 702}
-      - {h: "Fixed", l: 703, e: 836}
-      - {h: "Security", l: 837, e: 855}
-      - {h: "Known limitation", l: 856, e: 863}
-      - {h: "1.12.0 - 2026-08-01", l: 864, e: 865}
-      - {h: "Added", l: 866, e: 997}
-      - {h: "Fixed", l: 998, e: 1240}
-      - {h: "1.11.0 - 2026-07-03", l: 1241, e: 1242}
-      - {h: "Fixed", l: 1243, e: 1256}
-      - {h: "Security", l: 1257, e: 1334}
-      - {h: "Added", l: 1335, e: 1363}
-      - {h: "Changed", l: 1364, e: 1410}
-      - {h: "1.10.0 - 2026-04-20", l: 1411, e: 1419}
-      - {h: "1.9.0 - 2026-04-13", l: 1420, e: 1429}
-      - {h: "1.8.0 - 2026-04-13", l: 1430, e: 1435}
-      - {h: "1.7.0 - 2026-04-06", l: 1436, e: 1450}
-      - {h: "1.6.0 - 2026-04-03", l: 1451, e: 1463}
-      - {h: "1.5.0 - 2026-03-21", l: 1464, e: 1482}
-      - {h: "1.4.0 - 2026-01-22", l: 1483, e: 1488}
-      - {h: "1.3.0 - 2026-01-15", l: 1489, e: 1497}
-      - {h: "1.2.0 - 2026-01-15", l: 1498, e: 1506}
-      - {h: "1.1.0 - 2025-01-15", l: 1507, e: 1517}
-      - {h: "1.0.0 - 2025-12-03", l: 1518, e: 1524}
+      - {h: "Changed", l: 24, e: 35}
+      - {h: "Removed", l: 36, e: 39}
+      - {h: "Fixed", l: 40, e: 61}
+      - {h: "1.17.0 - 2026-11-17", l: 62, e: 68}
+      - {h: "Added", l: 69, e: 75}
+      - {h: "Changed", l: 76, e: 88}
+      - {h: "Removed", l: 89, e: 92}
+      - {h: "Fixed", l: 93, e: 110}
+      - {h: "1.16.0 - 2026-10-30", l: 111, e: 131}
+      - {h: "Removed", l: 132, e: 165}
+      - {h: "Changed", l: 166, e: 204}
+      - {h: "Fixed", l: 205, e: 266}
+      - {h: "1.15.0 - 2026-10-23", l: 267, e: 268}
+      - {h: "Added", l: 269, e: 280}
+      - {h: "Changed", l: 281, e: 311}
+      - {h: "Fixed", l: 312, e: 318}
+      - {h: "1.14.0 - 2026-09-29", l: 319, e: 320}
+      - {h: "Added", l: 321, e: 329}
+      - {h: "Changed", l: 330, e: 352}
+      - {h: "Removed", l: 353, e: 384}
+      - {h: "Fixed", l: 385, e: 426}
+      - {h: "Security", l: 427, e: 463}
+      - {h: "1.13.0 - 2026-09-13", l: 464, e: 465}
+      - {h: "Added", l: 466, e: 651}
+      - {h: "Changed", l: 652, e: 704}
+      - {h: "Fixed", l: 705, e: 838}
+      - {h: "Security", l: 839, e: 857}
+      - {h: "Known limitation", l: 858, e: 865}
+      - {h: "1.12.0 - 2026-08-01", l: 866, e: 867}
+      - {h: "Added", l: 868, e: 999}
+      - {h: "Fixed", l: 1000, e: 1242}
+      - {h: "1.11.0 - 2026-07-03", l: 1243, e: 1244}
+      - {h: "Fixed", l: 1245, e: 1258}
+      - {h: "Security", l: 1259, e: 1336}
+      - {h: "Added", l: 1337, e: 1365}
+      - {h: "Changed", l: 1366, e: 1412}
+      - {h: "1.10.0 - 2026-04-20", l: 1413, e: 1421}
+      - {h: "1.9.0 - 2026-04-13", l: 1422, e: 1431}
+      - {h: "1.8.0 - 2026-04-13", l: 1432, e: 1437}
+      - {h: "1.7.0 - 2026-04-06", l: 1438, e: 1452}
+      - {h: "1.6.0 - 2026-04-03", l: 1453, e: 1465}
+      - {h: "1.5.0 - 2026-03-21", l: 1466, e: 1484}
+      - {h: "1.4.0 - 2026-01-22", l: 1485, e: 1490}
+      - {h: "1.3.0 - 2026-01-15", l: 1491, e: 1499}
+      - {h: "1.2.0 - 2026-01-15", l: 1500, e: 1508}
+      - {h: "1.1.0 - 2025-01-15", l: 1509, e: 1519}
+      - {h: "1.0.0 - 2025-12-03", l: 1520, e: 1526}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -97,7 +97,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 14697
+    size: 14879
     tags: [config]
     sections:
       - {h: "At-a-glance", l: 9, e: 32}
@@ -112,7 +112,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 63467
+    size: 63507
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -191,7 +191,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 6137
+    size: 6921
     tags: []
     sections:
       - {h: "Contents", l: 7, e: 23}
@@ -200,18 +200,18 @@ documents:
       - {h: "Step 2: Install (1 minute)", l: 42, e: 90}
       - {h: "Step 3: Verify Git Identity (30 seconds)", l: 91, e: 122}
       - {h: "Step 4: Restart (30 seconds)", l: 123, e: 131}
-      - {h: "Verification", l: 132, e: 143}
-      - {h: "Daily Usage", l: 144, e: 145}
-      - {h: "Backup (after settings change)", l: 146, e: 153}
-      - {h: "Sync (between multiple systems)", l: 154, e: 164}
-      - {h: "Troubleshooting", l: 165, e: 166}
-      - {h: "Scripts won't run", l: 167, e: 178}
-      - {h: "File not found", l: 179, e: 186}
-      - {h: "Worried about overwriting", l: 187, e: 196}
-      - {h: "Learn More", l: 197, e: 205}
-      - {h: "What's Next", l: 206, e: 207}
-      - {h: "Try a skill", l: 208, e: 221}
-      - {h: "Choose your path", l: 222, e: 235}
+      - {h: "Verification", l: 132, e: 153}
+      - {h: "Daily Usage", l: 154, e: 155}
+      - {h: "Backup (after settings change)", l: 156, e: 163}
+      - {h: "Sync (between multiple systems)", l: 164, e: 174}
+      - {h: "Troubleshooting", l: 175, e: 176}
+      - {h: "Scripts won't run", l: 177, e: 188}
+      - {h: "File not found", l: 189, e: 196}
+      - {h: "Worried about overwriting", l: 197, e: 206}
+      - {h: "Learn More", l: 207, e: 215}
+      - {h: "What's Next", l: 216, e: 217}
+      - {h: "Try a skill", l: 218, e: 231}
+      - {h: "Choose your path", l: 232, e: 245}
   - path: "README.ko.md"
     title: "Claude Configuration Backup & Deployment System"
     description: ""
@@ -264,7 +264,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 12382
+    size: 13095
     tags: [docs]
     sections:
       - {h: "Scope", l: 5, e: 10}
@@ -273,15 +273,15 @@ documents:
       - {h: "2. Hook Command Grammar", l: 52, e: 61}
       - {h: "3. Dual-Variant Pairing", l: 62, e: 84}
       - {h: "4. Probe Contract", l: 85, e: 96}
-      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 112}
-      - {h: "Breaking-Change Process", l: 113, e: 121}
-      - {h: "Out of Scope", l: 122, e: 129}
+      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 116}
+      - {h: "Breaking-Change Process", l: 117, e: 125}
+      - {h: "Out of Scope", l: 126, e: 133}
   - path: "docs/CUSTOM_EXTENSIONS.md"
     title: "Custom Extensions vs Official Features"
     description: ""
     category: docs
     scope: docs
-    size: 28535
+    size: 30181
     tags: [docs,documentation]
     sections:
       - {h: "Custom Extensions vs Official Features", l: 1, e: 10}
@@ -309,14 +309,14 @@ documents:
       - {h: "Repo-wide lint (strict; same flag CI uses)", l: 342, e: 344}
       - {h: "Single file or mode-specific", l: 345, e: 347}
       - {h: "Fast path via sync.sh", l: 348, e: 369}
-      - {h: "Skill Context Isolation (`context: fork`)", l: 370, e: 383}
-      - {h: "Using This Configuration Elsewhere", l: 384, e: 385}
-      - {h: "What Works Out of the Box", l: 386, e: 394}
-      - {h: "What Requires Adaptation", l: 395, e: 401}
-      - {h: "Migration Checklist", l: 402, e: 412}
-      - {h: "Official Documentation References", l: 413, e: 423}
-      - {h: "ADR / Design Doc Frontmatter (#624)", l: 424, e: 467}
-      - {h: "Reporting Issues", l: 468, e: 478}
+      - {h: "Skill Context Isolation (`context: fork`)", l: 370, e: 400}
+      - {h: "Using This Configuration Elsewhere", l: 401, e: 402}
+      - {h: "What Works Out of the Box", l: 403, e: 411}
+      - {h: "What Requires Adaptation", l: 412, e: 418}
+      - {h: "Migration Checklist", l: 419, e: 429}
+      - {h: "Official Documentation References", l: 430, e: 440}
+      - {h: "ADR / Design Doc Frontmatter (#624)", l: 441, e: 484}
+      - {h: "Reporting Issues", l: 485, e: 495}
   - path: "docs/MEMORY_MIGRATION.md"
     title: "Memory Sync — Single-Machine Migration Runbook"
     description: ""
@@ -1042,25 +1042,25 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 12173
+    size: 14178
     tags: [docs]
     sections:
       - {h: "Installer UI (simplified)", l: 13, e: 34}
       - {h: "Default preset", l: 35, e: 45}
       - {h: "Drift guards", l: 46, e: 67}
       - {h: "Legacy migration warning", l: 68, e: 76}
-      - {h: "Enforcement", l: 77, e: 90}
-      - {h: "Policies (full validator surface)", l: 91, e: 115}
-      - {h: "The `exclusive_bilingual` Policy (issue #447)", l: 116, e: 122}
-      - {h: "Mode selection", l: 123, e: 136}
-      - {h: "Allowed ASCII containers in Korean mode", l: 137, e: 152}
-      - {h: "Accept / reject matrix", l: 153, e: 170}
-      - {h: "When to choose this policy", l: 171, e: 187}
-      - {h: "Install-time Substitution", l: 188, e: 206}
-      - {h: "Enterprise Conflict Detection", l: 207, e: 215}
-      - {h: "Drift Test", l: 216, e: 229}
-      - {h: "Changing Policy After Install", l: 230, e: 245}
-      - {h: "Sources of Truth", l: 246, e: 257}
+      - {h: "Enforcement", l: 77, e: 91}
+      - {h: "Policies (full validator surface)", l: 92, e: 116}
+      - {h: "The `exclusive_bilingual` Policy (issue #447)", l: 117, e: 123}
+      - {h: "Mode selection", l: 124, e: 137}
+      - {h: "Allowed ASCII containers in Korean mode", l: 138, e: 153}
+      - {h: "Accept / reject matrix", l: 154, e: 171}
+      - {h: "When to choose this policy", l: 172, e: 188}
+      - {h: "Install-time Substitution", l: 189, e: 234}
+      - {h: "Enterprise Conflict Detection", l: 235, e: 243}
+      - {h: "Drift Test", l: 244, e: 257}
+      - {h: "Changing Policy After Install", l: 258, e: 273}
+      - {h: "Sources of Truth", l: 274, e: 285}
   - path: "docs/contributing/README_POLICY.md"
     title: "README Evidence Policy"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 10723
+    size: 12999
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1516,15 +1516,15 @@ documents:
       - {h: "Trusting the Hook", l: 50, e: 70}
       - {h: "How a Verdict Reaches Codex", l: 71, e: 86}
       - {h: "Checked With Codex", l: 87, e: 122}
-      - {h: "Not Ported Yet", l: 123, e: 132}
-      - {h: "Coverage on Codex", l: 133, e: 136}
-      - {h: "Removing It", l: 137, e: 139}
+      - {h: "Not Ported Yet", l: 123, e: 148}
+      - {h: "Coverage on Codex", l: 149, e: 152}
+      - {h: "Removing It", l: 153, e: 155}
   - path: "docs/guides/FEATURES.ko.md"
     title: "기능과 설정"
     description: ""
     category: docs
     scope: docs
-    size: 14701
+    size: 14680
     tags: [docs]
     sections:
       - {h: "기능과 설정", l: 1, e: 4}
@@ -1563,7 +1563,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13754
+    size: 13733
     tags: [docs]
     sections:
       - {h: "Features and Configuration", l: 1, e: 4}
@@ -1602,7 +1602,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 9964
+    size: 11444
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
@@ -1614,23 +1614,23 @@ documents:
       - {h: "Plugin 설치 (Beta)", l: 67, e: 87}
       - {h: "Windows (PowerShell)", l: 88, e: 101}
       - {h: "Docker 호환 dual-variant 설치", l: 102, e: 107}
-      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 108, e: 128}
-      - {h: "Enterprise 설정", l: 129, e: 132}
-      - {h: "메모리 계층", l: 133, e: 142}
-      - {h: "OS별 Enterprise 경로", l: 143, e: 150}
-      - {h: "Enterprise 설정 설치", l: 151, e: 162}
-      - {h: "Enterprise 템플릿 내용", l: 163, e: 174}
-      - {h: "개인 설정 (CLAUDE.local.md)", l: 175, e: 187}
-      - {h: "고급 사용법", l: 188, e: 189}
-      - {h: "GitHub Actions 자동 동기화", l: 190, e: 211}
-      - {h: "특정 파일만 백업", l: 212, e: 221}
-      - {h: "환경 변수로 커스터마이즈", l: 222, e: 242}
+      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 108, e: 142}
+      - {h: "Enterprise 설정", l: 143, e: 146}
+      - {h: "메모리 계층", l: 147, e: 156}
+      - {h: "OS별 Enterprise 경로", l: 157, e: 164}
+      - {h: "Enterprise 설정 설치", l: 165, e: 176}
+      - {h: "Enterprise 템플릿 내용", l: 177, e: 188}
+      - {h: "개인 설정 (CLAUDE.local.md)", l: 189, e: 201}
+      - {h: "고급 사용법", l: 202, e: 203}
+      - {h: "GitHub Actions 자동 동기화", l: 204, e: 225}
+      - {h: "특정 파일만 백업", l: 226, e: 235}
+      - {h: "환경 변수로 커스터마이즈", l: 236, e: 256}
   - path: "docs/guides/INSTALLATION.md"
     title: "Installation Guide"
     description: ""
     category: docs
     scope: docs
-    size: 9920
+    size: 11276
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}
@@ -1642,23 +1642,23 @@ documents:
       - {h: "Windows (PowerShell)", l: 69, e: 88}
       - {h: "Docker-compatible dual-variant install", l: 89, e: 107}
       - {h: "Plugin Installation (Beta)", l: 108, e: 128}
-      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 129, e: 149}
-      - {h: "Enterprise Settings", l: 150, e: 153}
-      - {h: "Memory Hierarchy", l: 154, e: 163}
-      - {h: "Enterprise Paths by OS", l: 164, e: 171}
-      - {h: "Installing Enterprise Settings", l: 172, e: 183}
-      - {h: "Enterprise Template Contents", l: 184, e: 195}
-      - {h: "Personal Settings (CLAUDE.local.md)", l: 196, e: 208}
-      - {h: "Advanced Usage", l: 209, e: 210}
-      - {h: "GitHub Actions Auto-Sync", l: 211, e: 232}
-      - {h: "Backup Specific Files Only", l: 233, e: 242}
-      - {h: "Customize with Environment Variables", l: 243, e: 263}
+      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 129, e: 163}
+      - {h: "Enterprise Settings", l: 164, e: 167}
+      - {h: "Memory Hierarchy", l: 168, e: 177}
+      - {h: "Enterprise Paths by OS", l: 178, e: 185}
+      - {h: "Installing Enterprise Settings", l: 186, e: 197}
+      - {h: "Enterprise Template Contents", l: 198, e: 209}
+      - {h: "Personal Settings (CLAUDE.local.md)", l: 210, e: 222}
+      - {h: "Advanced Usage", l: 223, e: 224}
+      - {h: "GitHub Actions Auto-Sync", l: 225, e: 246}
+      - {h: "Backup Specific Files Only", l: 247, e: 256}
+      - {h: "Customize with Environment Variables", l: 257, e: 277}
   - path: "docs/guides/STRUCTURE.ko.md"
     title: "저장소 구조"
     description: ""
     category: docs
     scope: docs
-    size: 13497
+    size: 15236
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
@@ -1669,7 +1669,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13732
+    size: 15357
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
@@ -1732,20 +1732,20 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 17629
+    size: 17704
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
       - {h: "Manifest", l: 7, e: 61}
-      - {h: "Copy Decision", l: 62, e: 94}
-      - {h: "Prune Decision", l: 95, e: 118}
-      - {h: "Non-Interactive Override", l: 119, e: 165}
-      - {h: "Toolchain Fallback", l: 166, e: 176}
-      - {h: "Template Files", l: 177, e: 242}
-      - {h: "Tracked Files", l: 243, e: 276}
-      - {h: "Machine-local settings keys", l: 277, e: 325}
-      - {h: "Backup and Hook Scripts", l: 326, e: 340}
-      - {h: "Regression Test", l: 341, e: 364}
+      - {h: "Copy Decision", l: 62, e: 95}
+      - {h: "Prune Decision", l: 96, e: 119}
+      - {h: "Non-Interactive Override", l: 120, e: 166}
+      - {h: "Toolchain Fallback", l: 167, e: 177}
+      - {h: "Template Files", l: 178, e: 243}
+      - {h: "Tracked Files", l: 244, e: 277}
+      - {h: "Machine-local settings keys", l: 278, e: 326}
+      - {h: "Backup and Hook Scripts", l: 327, e: 341}
+      - {h: "Regression Test", l: 342, e: 365}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""
@@ -1890,13 +1890,13 @@ documents:
     description: ""
     category: config
     scope: global
-    size: 2876
+    size: 2532
     tags: [config,global]
     sections:
-      - {h: "Core Settings", l: 5, e: 9}
-      - {h: "Always-on Invariants", l: 10, e: 18}
-      - {h: "Routing", l: 19, e: 28}
-      - {h: "Skill Aliases", l: 29, e: 39}
+      - {h: "Core Settings", l: 5, e: 10}
+      - {h: "Always-on Invariants (Claude Code)", l: 11, e: 16}
+      - {h: "Routing", l: 17, e: 26}
+      - {h: "Skill Aliases", l: 27, e: 37}
   - path: "global/VERSION_HISTORY.md"
     title: "Global Configuration Version History"
     description: ""
@@ -1911,7 +1911,7 @@ documents:
     description: ""
     category: root
     scope: global
-    size: 2304
+    size: 691
     tags: [commit,global]
   - path: "global/git-identity.md"
     title: "Git Identity"
@@ -4973,7 +4973,7 @@ documents:
     description: ""
     category: reference
     scope: project
-    size: 14472
+    size: 14544
     tags: [coding,project,reference]
     sections:
       - {h: "1. Challenge the Request", l: 16, e: 21}
@@ -5789,35 +5789,21 @@ documents:
       - {h: "§9 Risk Management Review", l: 144, e: 151}
       - {h: "§10 Production and Post-Production Activities", l: 152, e: 176}
   - path: "project/.claude/rules/core/communication.md"
-    title: "Code and Documentation Language"
+    title: "Conversation Language"
     description: ""
     category: rule
     scope: project
-    size: 944
+    size: 342
     tags: [documentation,project,rule]
-    sections:
-      - {h: "Scope", l: 10, e: 16}
-      - {h: "Relationship with Conversation Language", l: 17, e: 21}
-      - {h: "Special Cases", l: 22, e: 26}
   - path: "project/.claude/rules/core/environment.md"
-    title: "Work Environment"
+    title: "Work Environment (Claude Code)"
     description: ""
     category: rule
     scope: project
-    size: 883
+    size: 464
     tags: [project,rule]
     sections:
-      - {h: "Platform Notes", l: 11, e: 15}
-      - {h: "Command Construction (Bash / PowerShell)", l: 16, e: 21}
-  - path: "project/.claude/rules/core/principles.md"
-    title: "Core Principles"
-    description: ""
-    category: rule
-    scope: project
-    size: 1054
-    tags: [ci,project,rule]
-    sections:
-      - {h: "Behavioral Guardrails", l: 14, e: 20}
+      - {h: "Command Construction (Bash / PowerShell)", l: 9, e: 14}
   - path: "project/.claude/rules/operations/ops.md"
     title: "Operations: Cleanup & Monitoring"
     description: ""
@@ -5878,18 +5864,6 @@ documents:
       - {h: "Repository Maintenance", l: 31, e: 36}
       - {h: "Quick Reference", l: 37, e: 48}
       - {h: "Error Handling", l: 49, e: 51}
-  - path: "project/.claude/rules/workflow/branching-strategy.md"
-    title: "Branching Strategy"
-    description: ""
-    category: rule
-    scope: project
-    size: 1762
-    tags: [project,rule,workflow]
-    sections:
-      - {h: "Branch Model", l: 8, e: 15}
-      - {h: "Workflow", l: 16, e: 23}
-      - {h: "CI Policy", l: 24, e: 37}
-      - {h: "Enforcement Layers", l: 38, e: 45}
   - path: "project/.claude/rules/workflow/build-verification.md"
     title: "Build Verification Workflow"
     description: ""
@@ -5923,17 +5897,6 @@ documents:
     tags: [ci,project,rule,workflow]
     sections:
       - {h: "CI Resilience Patterns", l: 13, e: 19}
-  - path: "project/.claude/rules/workflow/git-commit-format.md"
-    title: "Git Commit Message Format"
-    description: ""
-    category: rule
-    scope: project
-    size: 864
-    tags: [commit,git,project,rule,workflow]
-    sections:
-      - {h: "Types", l: 12, e: 15}
-      - {h: "Rules", l: 16, e: 23}
-      - {h: "Attribution Policy", l: 24, e: 28}
   - path: "project/.claude/rules/workflow/git-conflict-resolution.md"
     title: "Git Conflict Resolution"
     description: ""
@@ -6839,12 +6802,12 @@ documents:
     description: ""
     category: config
     scope: project
-    size: 2167
+    size: 2221
     tags: [config,project]
     sections:
-      - {h: "Reference Docs", l: 6, e: 24}
-      - {h: "Skills", l: 25, e: 32}
-      - {h: "MCP", l: 33, e: 36}
+      - {h: "Reference Docs", l: 9, e: 27}
+      - {h: "Skills", l: 28, e: 35}
+      - {h: "MCP", l: 36, e: 39}
   - path: "project/VERSION_HISTORY.md"
     title: "Project Guidelines Version History"
     description: ""

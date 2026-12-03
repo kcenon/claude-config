@@ -8,16 +8,20 @@
 #   hooks/pre-tool-use.ps1  the Codex entry, from adapters/codex/hooks/
 #   hooks/guards/*.ps1      the core guards, from core/guards/
 #   hooks.json              the PreToolUse registration of the entry
+#   AGENTS.md               the shared global instructions (#1079), rendered
+#                           from core/instructions/global.md.tmpl
 #   .install-manifest.json  SHA-256 of each file above, for local-edit checks
 # Nothing under ~/.claude or .claude is read or written, and config.toml is
 # never written. hooks.json is replaced only when it is the file a previous run
 # wrote, unedited; otherwise the registration goes to hooks.json.claude-config
-# beside it. The header of codex-target.sh says what verify can and cannot tell
+# beside it; AGENTS.md likewise, with AGENTS.md.claude-config beside it. The
+# header of codex-target.sh says what verify can and cannot tell
 # about the trust Codex records for the hook.
 
 $script:CodexTargetEntry = 'pre-tool-use.ps1'
 $script:CodexTargetTimeout = 30
 $script:CodexTargetAside = 'hooks.json.claude-config'
+$script:CodexTargetAgentsAside = 'AGENTS.md.claude-config'
 
 function Get-CodexTargetHome {
     if ($env:CODEX_HOME) { return $env:CODEX_HOME }
@@ -58,7 +62,12 @@ function New-CodexTargetHooksJson {
 # Needs install-manifest.ps1 dot-sourced. Throws with a reason when it cannot
 # install.
 function Install-CodexTarget {
-    param([Parameter(Mandatory)][string]$RepoDir)
+    param(
+        [Parameter(Mandatory)][string]$RepoDir,
+        # The content-language policy of the shared instructions in AGENTS.md;
+        # $env:CONTENT_LANGUAGE, else english, when not given.
+        [string]$ContentLanguage = $(if ($env:CONTENT_LANGUAGE) { $env:CONTENT_LANGUAGE } else { 'english' })
+    )
 
     $codexHome = Get-CodexTargetHome
     $hooksDir = Join-Path $codexHome 'hooks'
@@ -86,6 +95,7 @@ function Install-CodexTarget {
         } finally {
             Remove-Item -LiteralPath $newJson -Force -ErrorAction SilentlyContinue
         }
+        $agentsPlaced = Install-CodexTargetAgentsMd -RepoDir $RepoDir -CodexHome $codexHome -ContentLanguage $ContentLanguage
         $null = Invoke-ManifestPruneTracked -Root $codexHome
     } finally {
         $env:MANIFEST_PATH = $prevManifest
@@ -105,39 +115,76 @@ function Install-CodexTarget {
             Write-Host "  $(Join-Path $codexHome 'hooks.json'), or register the same command under [hooks] in config.toml."
         }
     }
+    $agentsMd = Join-Path $codexHome 'AGENTS.md'
+    switch ($agentsPlaced.Placed) {
+        { $_ -in 'new', 'updated' } { Write-CodexNote "Codex AGENTS.md written: $agentsMd (shared instructions, $($agentsPlaced.Size) bytes)" 'Green' }
+        'current' { Write-CodexNote "Codex AGENTS.md already current: $agentsMd" }
+        'aside' {
+            Write-CodexNote 'Codex AGENTS.md kept: it was not written by this installer, or it was edited since.' 'Yellow'
+            Write-CodexNote "  The shared instructions were written to $(Join-Path $codexHome $script:CodexTargetAgentsAside) instead." 'Yellow'
+            Write-Host '  Codex reads only AGENTS.md: copy the parts you want from that file into it.'
+        }
+    }
+    if ($agentsPlaced.Size -ge $script:SharedInstructionsCodexLimit) {
+        Write-CodexNote "The shared instructions are $($agentsPlaced.Size) bytes; Codex reads at most $($script:SharedInstructionsCodexLimit) by default (project_doc_max_bytes)." 'Yellow'
+    }
     Write-CodexTrustNotice -Changed $changed
+}
+
+# Renders the shared global instructions for the policy and places them as
+# AGENTS.md. Returns @{ Placed; Size }.
+function Install-CodexTargetAgentsMd {
+    param([string]$RepoDir, [string]$CodexHome, [string]$ContentLanguage = 'english')
+    . (Join-Path $RepoDir 'scripts' 'lib' 'shared-instructions.ps1')
+    $policy = $ContentLanguage
+    $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "claude-codex-agents-$([guid]::NewGuid()).md"
+    try {
+        Invoke-SharedInstructionsRender -RepoDir $RepoDir -Scope global -Destination $tmp -ContentLanguage $policy
+        $size = (Get-Item -LiteralPath $tmp).Length
+        $placed = Set-CodexTargetOwnedFile -NewFile $tmp -CodexHome $CodexHome -Name 'AGENTS.md' -Aside $script:CodexTargetAgentsAside
+    } finally {
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    }
+    return @{ Placed = $placed; Size = $size }
 }
 
 # Returns new, updated, current or aside.
 function Set-CodexTargetHooksJson {
     param([string]$NewFile, [string]$CodexHome)
-    $dest = Join-Path $CodexHome 'hooks.json'
+    return (Set-CodexTargetOwnedFile -NewFile $NewFile -CodexHome $CodexHome -Name 'hooks.json' -Aside $script:CodexTargetAside)
+}
+
+# Writes <Name> when it is missing or is the unedited file of an earlier run;
+# otherwise writes <Aside> beside it. Returns new, updated, current or aside.
+function Set-CodexTargetOwnedFile {
+    param([string]$NewFile, [string]$CodexHome, [string]$Name, [string]$Aside)
+    $dest = Join-Path $CodexHome $Name
     $newSha = Get-FileSha256 -Path $NewFile
     if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) {
         Copy-Item -LiteralPath $NewFile -Destination $dest -Force
-        Write-ManifestEntry -Key 'hooks.json' -Sha $newSha
-        Add-ManifestManagedKey -Key 'hooks.json'
+        Write-ManifestEntry -Key $Name -Sha $newSha
+        Add-ManifestManagedKey -Key $Name
         return 'new'
     }
     $destSha = Get-FileSha256 -Path $dest
-    $stored = Read-ManifestEntry -Key 'hooks.json'
+    $stored = Read-ManifestEntry -Key $Name
     if ($destSha -eq $newSha) {
-        if ($stored -ne $newSha) { Write-ManifestEntry -Key 'hooks.json' -Sha $newSha }
-        Add-ManifestManagedKey -Key 'hooks.json'
+        if ($stored -ne $newSha) { Write-ManifestEntry -Key $Name -Sha $newSha }
+        Add-ManifestManagedKey -Key $Name
         return 'current'
     }
     if ($stored -and $destSha -eq $stored) {
         Copy-Item -LiteralPath $NewFile -Destination $dest -Force
-        Write-ManifestEntry -Key 'hooks.json' -Sha $newSha
-        Add-ManifestManagedKey -Key 'hooks.json'
+        Write-ManifestEntry -Key $Name -Sha $newSha
+        Add-ManifestManagedKey -Key $Name
         return 'updated'
     }
     # Not ours, or ours with local edits. While it is tracked, keep the key so
     # the prune does not delete an edited copy either.
-    if ($stored) { Add-ManifestManagedKey -Key 'hooks.json' }
-    Copy-Item -LiteralPath $NewFile -Destination (Join-Path $CodexHome $script:CodexTargetAside) -Force
-    Write-ManifestEntry -Key $script:CodexTargetAside -Sha $newSha
-    Add-ManifestManagedKey -Key $script:CodexTargetAside
+    if ($stored) { Add-ManifestManagedKey -Key $Name }
+    Copy-Item -LiteralPath $NewFile -Destination (Join-Path $CodexHome $Aside) -Force
+    Write-ManifestEntry -Key $Aside -Sha $newSha
+    Add-ManifestManagedKey -Key $Aside
     return 'aside'
 }
 
@@ -207,6 +254,37 @@ function Test-CodexTarget {
     } else {
         Write-CodexNote "MISS: $label" 'Yellow'
         $result.Miss++
+    }
+
+    # AGENTS.md counts when it is the shared text rendered for one of the
+    # content-language policies; the aside file is a difference.
+    . (Join-Path $RepoDir 'scripts' 'lib' 'shared-instructions.ps1')
+    $label = 'codex AGENTS.md (shared instructions)'
+    $agentsMd = Join-Path $codexHome 'AGENTS.md'
+    if (-not (Test-Path -LiteralPath $agentsMd -PathType Leaf)) {
+        Write-CodexNote "MISS: $label" 'Yellow'
+        $result.Miss++
+    } else {
+        $matched = $null
+        $tmp = Join-Path ([System.IO.Path]::GetTempPath()) "codex-verify-$([guid]::NewGuid()).md"
+        try {
+            foreach ($policy in (Get-AllPolicyValues)) {
+                Invoke-SharedInstructionsRender -RepoDir $RepoDir -Scope global -Destination $tmp -ContentLanguage $policy
+                if ((Get-CodexSyncText $tmp) -ceq (Get-CodexSyncText $agentsMd)) { $matched = $policy; break }
+            }
+        } finally {
+            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        }
+        if ($matched) {
+            Write-CodexNote "SYNC: $label (rendered: $matched)" 'Green'
+            $result.Ok++
+        } elseif (Test-Path -LiteralPath (Join-Path $codexHome $script:CodexTargetAgentsAside) -PathType Leaf) {
+            Write-CodexNote "DIFF: $label -- AGENTS.md is not the shared text; it is in $(Join-Path $codexHome $script:CodexTargetAgentsAside), which Codex does not read" 'Red'
+            $result.Diff++
+        } else {
+            Write-CodexNote "DIFF: $label" 'Red'
+            $result.Diff++
+        }
     }
 
     # Trust is reported, never counted (see the header of codex-target.sh).

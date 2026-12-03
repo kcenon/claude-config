@@ -769,6 +769,13 @@ if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
         }
     }
 
+    # Shared instructions (#1079): core/instructions/global.md.tmpl rendered
+    # for the content-language policy to ~/.agents/instructions.md, which
+    # ~/.claude/CLAUDE.md imports. commit-settings.md now holds only the
+    # Claude Code part and is copied by the loop above.
+    . (Join-Path $BackupDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-SharedInstructions -RepoDir $BackupDir -ContentLanguage $script:contentLanguage
+
     # global/.claudeignore. docs/CLAUDE_DOCKER_CONTRACT.md guarantees this file
     # under ~/.claude/ after a full install from ANY of the four entry points,
     # and claude-docker's entrypoint mirrors the layout into the container.
@@ -994,6 +1001,12 @@ if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     # Copy files
     $null = Invoke-ManifestTrackedCopy -Src (Join-Path $BackupDir "project/CLAUDE.md") -Dest (Join-Path $projectDir "CLAUDE.md") -Key "CLAUDE.md"
 
+    # AGENTS.md: the rules every coding agent reads, which the template
+    # CLAUDE.md imports (#1079). A CLAUDE.md kept above without the import
+    # gets a warning with the line to add.
+    . (Join-Path $BackupDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-ProjectAgentsMd -RepoDir $BackupDir -ProjectDir $projectDir -ContentLanguage $script:contentLanguage
+
     # settings.json
     $projectSettings = Join-Path $BackupDir "project/.claude/settings.json"
     if (Test-Path $projectSettings) {
@@ -1079,6 +1092,7 @@ if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     # Project customization notice
     Write-Host ""
     Write-Info "Customize settings for your project:"
+    Write-Host "  - AGENTS.md: Project rules every coding agent reads"
     Write-Host "  - CLAUDE.md: Modify project overview"
     Write-Host "  - .claude/rules/: Adjust coding standards"
     Write-Host "  - CLAUDE.local.md: Personal settings (not committed)"
@@ -1095,7 +1109,7 @@ if ($installCodex -eq 'y') {
         . (Join-Path $ScriptDir 'install-manifest.ps1')
     }
     try {
-        Install-CodexTarget -RepoDir $BackupDir
+        Install-CodexTarget -RepoDir $BackupDir -ContentLanguage $script:contentLanguage
     } catch {
         Write-Err "Codex target install failed: $_"
         exit 1
@@ -1147,6 +1161,7 @@ if ($installType -eq '4' -or $installType -eq '5') {
 
 if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
     Write-Host "  Global settings:"
+    Write-Host "    - ~/.agents/instructions.md (shared instructions, imported by CLAUDE.md)"
     Write-Host "    - ~/.claude/CLAUDE.md"
     Write-Host "    - ~/.claude/commit-settings.md"
     $optionalGlobal = @('conversation-language.md', 'git-identity.md', 'token-management.md')
@@ -1169,6 +1184,7 @@ if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
 
 if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     Write-Host "  Project settings:"
+    Write-Host "    - $projectDir\AGENTS.md (shared rules, imported by CLAUDE.md)"
     Write-Host "    - $projectDir\CLAUDE.md"
     Write-Host "    - $projectDir\.claude\rules\ (Guidelines)"
     Write-Host "    - $projectDir\.claude\reference\ (On-demand reference docs)"

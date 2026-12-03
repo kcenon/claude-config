@@ -300,6 +300,7 @@ validate_claude_md() {
         if [[ "$line" =~ ^[[:space:]]*[-*+][[:space:]] ]] || \
            [[ "$line" =~ ^\| ]] || \
            [[ "$line" =~ ^[[:space:]]*@\./ ]] || \
+           [[ "$line" =~ ^@AGENTS\.md$ ]] || \
            [[ "$line" =~ ^\> ]]; then
             routing=$((routing + 1))
         else

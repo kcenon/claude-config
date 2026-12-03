@@ -179,6 +179,7 @@ function Test-ImportSyntax {
         # Lines starting with @ but not ./ ~/ / or known directives
         if ($line -match '^@[^./~@]') {
             # Skip known patterns
+            if ($line -match '^@AGENTS\.md$') { continue }  # the form the Claude Code docs use (#1079)
             if ($line -match '^@https')    { continue }
             if ($line -match '^@load:')    { continue }
             if ($line -match '^@skip:')    { continue }
@@ -228,6 +229,8 @@ Write-Host ""
 
 Test-FileExists (Join-Path $BackupDir 'global' 'CLAUDE.md')           'CLAUDE.md' | Out-Null
 Test-FileExists (Join-Path $BackupDir 'global' 'commit-settings.md')  'commit-settings.md' | Out-Null
+Test-FileExists (Join-Path $BackupDir 'core' 'instructions' 'global.md.tmpl')  'core/instructions/global.md.tmpl (shared instructions)' | Out-Null
+Test-FileExists (Join-Path $BackupDir 'core' 'instructions' 'project.md.tmpl')  'core/instructions/project.md.tmpl (project AGENTS.md)' | Out-Null
 Test-FileExists (Join-Path $BackupDir 'global' 'settings.json')       'settings.json (Hook 설정)' | Out-Null
 Test-FileExists (Join-Path $BackupDir 'global' 'ccstatusline' 'settings.json') 'ccstatusline/settings.json (설치 대상: ~/.config/ccstatusline/)' | Out-Null
 
@@ -659,9 +662,9 @@ function Test-SyncSettings {
 $GlobalDst = $ClaudeDir
 $installCmd = if ($IsWindows) { './scripts/install.ps1' } else { './scripts/install.sh' }
 
-# commit-settings.md is deployed from commit-settings.md.tmpl, rendered with the
-# content-language policy of the install, so it equals the english-canonical
-# commit-settings.md only under the english policy. Render the template the way
+# A file deployed from a .tmpl (the shared instructions since #1079) is rendered
+# with the content-language policy of the install, so it equals the
+# english-canonical .md only under the english policy. Render the template the way
 # the installer does (Invoke-PolicyTemplate), for the policy the installed
 # settings.json records, and compare with that (#974).
 Import-Module (Join-Path $ScriptDir 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking
@@ -688,6 +691,26 @@ foreach ($f in @('CLAUDE.md', 'commit-settings.md', '.claudeignore')) {
         Test-SyncFile -Source $src -Destination (Join-Path $GlobalDst $f) -Label $f
     }
 }
+
+# Test-SyncPolicyTemplate <tmpl> <dst> <label>: the template rendered for the
+# installed content-language policy, compared with the installed file.
+function Test-SyncPolicyTemplate {
+    param([string]$Template, [string]$Destination, [string]$Label)
+    $rendered = Join-Path ([System.IO.Path]::GetTempPath()) "verify-render_$([guid]::NewGuid()).md"
+    try {
+        Invoke-PolicyTemplate -Source $Template -Destination $rendered -ContentLanguage $installedContentLanguage
+        Test-SyncFile -Source $rendered -Destination $Destination -Label $Label
+    }
+    finally {
+        Remove-Item -LiteralPath $rendered -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# The shared instructions ~/.claude/CLAUDE.md imports (#1079), in .agents
+# beside the .claude directory under comparison.
+Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'global.md.tmpl') `
+    -Destination (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'instructions.md') `
+    -Label "~/.agents/instructions.md (rendered: $installedContentLanguage)"
 
 # Windows publishes settings.windows.json as ~/.claude/settings.json; comparing
 # against the POSIX profile reported a permanent DIFF here before #914.
@@ -762,6 +785,9 @@ else {
             Test-SyncFile -Source $src -Destination (Join-Path $ProjectDir $f) -Label "project/$f"
         }
     }
+    Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'project.md.tmpl') `
+        -Destination (Join-Path $ProjectDir 'AGENTS.md') `
+        -Label "project/AGENTS.md (rendered: $installedContentLanguage)"
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {
         Test-SyncTree -SourceDir (Join-Path $projectSrc '.claude' $d) -DestDir (Join-Path $ProjectDir '.claude' $d) `
             -LabelPrefix "project/.claude/$d" -Recurse

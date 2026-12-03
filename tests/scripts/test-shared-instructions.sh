@@ -1,0 +1,230 @@
+#!/bin/bash
+# test-shared-instructions.sh
+# The always-on instructions from one source (#1079): core/instructions/ is
+# rendered to ~/.agents/instructions.md (imported by ~/.claude/CLAUDE.md), to
+# a project's AGENTS.md (imported by the template CLAUDE.md) and to Codex's
+# ~/.codex/AGENTS.md. Installs run in a temporary HOME.
+#
+# Each case names the defect it catches. The Codex placement of AGENTS.md
+# (ownership, verify) is in test-install-codex.sh.
+#
+# Run: bash tests/scripts/test-shared-instructions.sh
+# Needs a writable default temp directory: the installers call bare mktemp in
+# places, which the macOS Bash sandbox denies.
+
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+CODEX_LIMIT=32768
+
+PASS=0
+FAIL=0
+pass() { PASS=$((PASS + 1)); echo "  PASS: $1"; }
+fail() { FAIL=$((FAIL + 1)); echo "  FAIL: $1"; }
+check() { if eval "$2"; then pass "$1"; else fail "$1"; fi; }
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/shared-instructions.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+OUT="$WORK/out"
+
+# shellcheck disable=SC1091
+. "$REPO_ROOT/scripts/lib/install-prompts.sh"
+
+# render <global|project> <policy> <dest>
+render() {
+    CONTENT_LANGUAGE="$2" render_policy_tmpl "$REPO_ROOT/core/instructions/$1.md.tmpl" "$3"
+}
+
+# under_codex_limit <file>...: the combined size is below what Codex reads.
+under_codex_limit() {
+    local total
+    total="$(cat "$@" | wc -c | tr -d ' ')"
+    [ "$total" -lt "$CODEX_LIMIT" ]
+}
+
+# has_import_line <file> <line>: the line stands alone and is outside a fenced
+# code block, where Claude Code would not treat it as an import.
+has_import_line() {
+    tr -d '\r' < "$1" | awk -v want="$2" '
+        /^```/ { fenced = !fenced; next }
+        !fenced && $0 == want { found = 1 }
+        END { exit found ? 0 : 1 }'
+}
+
+# expand <file> [depth]: the file with each import line replaced by the file
+# it names, the way Claude Code loads it (relative to the importing file, ~
+# for HOME, at most four hops). An import that does not resolve prints
+# MISSING-IMPORT so the caller can see it.
+expand() {
+    local file="$1" depth="${2:-0}" dir line target fenced=0
+    dir="$(dirname "$file")"
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        case "$line" in '```'*) fenced=$((1 - fenced)) ;; esac
+        if [ "$fenced" -eq 0 ] && [[ "$line" =~ ^@[^[:space:]]+$ ]] && [[ "$line" != @load:* ]]; then
+            target="${line#@}"
+            case "$target" in
+                "~/"*) target="$HOME/${target#\~/}" ;;
+                /*) ;;
+                *) target="$dir/$target" ;;
+            esac
+            if [ -f "$target" ] && [ "$depth" -lt 4 ]; then
+                expand "$target" $((depth + 1))
+            else
+                echo "MISSING-IMPORT $line"
+            fi
+        else
+            printf '%s\n' "$line"
+        fi
+    done < "$file"
+}
+
+# contains_all <haystack file> <needle file>: every non-empty line of the
+# needle occurs as a line of the haystack.
+contains_all() {
+    local line
+    while IFS= read -r line || [ -n "$line" ]; do
+        [ -z "$line" ] && continue
+        grep -qxF -- "$line" "$1" || { echo "    missing: $line"; return 1; }
+    done < "$2"
+}
+
+mkdir -p "$WORK/bin"
+printf '#!/bin/sh\necho "claude test"\n' > "$WORK/bin/claude"
+printf '#!/bin/sh\nexit 0\n' > "$WORK/bin/npm"
+chmod +x "$WORK/bin/claude" "$WORK/bin/npm"
+
+# run_install <home> <project dir> <policy> <args...>
+run_install() {
+    local h="$1" p="$2" policy="$3"
+    shift 3
+    env -u CODEX_HOME -u MANIFEST_PATH -u BOOTSTRAP_FORCE -u CLAUDE_MEMORY_REPO_URL \
+        HOME="$h" USERPROFILE="$h" PATH="$WORK/bin:$PATH" PROJECT_DIR="$p" \
+        AGENT_LANGUAGE=korean CONTENT_LANGUAGE="$policy" INSTALL_NPM=n CREATE_LOCAL=n \
+        LAUNCHD_TARGET_DIR="$h/launchd-staging" SYSTEMD_USER_DIR="$h/systemd-staging" \
+        bash "$REPO_ROOT/scripts/install.sh" "$@" < /dev/null > "$OUT" 2>&1
+}
+
+echo "=== Size Codex reads ==="
+# Defect: the shared text grows past project_doc_max_bytes and Codex drops
+# the rest without a message (X8). Every policy renders a different phrase,
+# so each is measured; the project AGENTS.md is read beside the global file.
+for policy in $(all_policy_values); do
+    render global "$policy" "$WORK/global-$policy.md"
+    render project "$policy" "$WORK/project-$policy.md"
+    check "global instructions under 32 KiB ($policy, $(wc -c < "$WORK/global-$policy.md" | tr -d ' ') bytes)" \
+        "under_codex_limit '$WORK/global-$policy.md'"
+    check "global + project AGENTS.md under 32 KiB ($policy)" \
+        "under_codex_limit '$WORK/global-$policy.md' '$WORK/project-$policy.md'"
+done
+# Defect: the size check passes whatever the size, so the two cases above
+# prove nothing.
+head -c "$CODEX_LIMIT" /dev/zero | tr '\0' 'x' > "$WORK/at-limit.md"
+check "the size check fails at the limit" "! under_codex_limit '$WORK/at-limit.md'"
+
+echo ""
+echo "=== Import lines ==="
+# Defect: the template CLAUDE.md loses the import, and Claude Code, which reads
+# AGENTS.md by itself only without a CLAUDE.md (C6), stops seeing the project
+# rules.
+check "project/CLAUDE.md imports AGENTS.md" "has_import_line '$REPO_ROOT/project/CLAUDE.md' '@AGENTS.md'"
+# Defect: the global CLAUDE.md stops importing the shared instructions.
+check "global/CLAUDE.md imports ~/.agents/instructions.md" \
+    "has_import_line '$REPO_ROOT/global/CLAUDE.md' '@~/.agents/instructions.md'"
+# Defect: the helpers the installers warn with accept an import that Claude
+# Code does not load (inside a fence) or miss one it does.
+printf 'x\n```\n@AGENTS.md\n```\n' > "$WORK/fenced.md"
+check "an import inside a fence does not count" "! has_import_line '$WORK/fenced.md' '@AGENTS.md'"
+(
+    # shellcheck disable=SC1091
+    . "$REPO_ROOT/scripts/install-manifest.sh"
+    # shellcheck disable=SC1091
+    . "$REPO_ROOT/scripts/lib/shared-instructions.sh"
+    printf 'title\r\n@AGENTS.md\r\n' > "$WORK/crlf.md"
+    shared_instructions_imports_agents "$WORK/crlf.md"
+) && pass "the installer helper finds the import in a CRLF file" \
+    || fail "the installer helper finds the import in a CRLF file"
+
+echo ""
+echo "=== Claude-only install (global and project) ==="
+H="$WORK/home-a"
+P="$WORK/proj-a"
+mkdir -p "$H" "$P"
+if run_install "$H" "$P" exclusive_bilingual --type 3 --yes; then pass "install exits 0"; else fail "install exits 0"; tail -20 "$OUT" | sed 's/^/    /'; fi
+render global exclusive_bilingual "$WORK/expect-global.md"
+render project exclusive_bilingual "$WORK/expect-project.md"
+# Defect: the shared file is not installed, or not rendered for the policy.
+check "~/.agents/instructions.md is the render for the policy" "cmp -s '$WORK/expect-global.md' '$H/.agents/instructions.md'"
+check "the project AGENTS.md is the render for the policy" "cmp -s '$WORK/expect-project.md' '$P/AGENTS.md'"
+# Defect: the import names a path the installer does not write, so Claude
+# Code loads CLAUDE.md without the shared rules.
+HOME="$H" expand "$H/.claude/CLAUDE.md" > "$WORK/loaded-global.md"
+HOME="$H" expand "$P/CLAUDE.md" > "$WORK/loaded-project.md"
+check "every global import resolves" "! grep -q MISSING-IMPORT '$WORK/loaded-global.md'"
+check "the loaded global text holds all of the shared instructions" "contains_all '$WORK/loaded-global.md' '$WORK/expect-global.md'"
+check "every project import resolves" "! grep -q MISSING-IMPORT '$WORK/loaded-project.md'"
+check "the loaded project text holds all of AGENTS.md" "contains_all '$WORK/loaded-project.md' '$WORK/expect-project.md'"
+# Defect: a rule that moved to the shared text is still installed as an
+# always-on Claude rule, and Claude Code reads it twice.
+check "the moved rule files are not installed" \
+    "[ ! -e '$P/.claude/rules/core/principles.md' ] && [ ! -e '$P/.claude/rules/workflow/branching-strategy.md' ] && [ ! -e '$P/.claude/rules/workflow/git-commit-format.md' ]"
+# Defect: the Codex target is on by default.
+check "a Claude-only install creates no ~/.codex" "[ ! -e '$H/.codex' ]"
+# Defect: verify does not know the new files, or reports them as different.
+(cd "$P" && HOME="$H" bash "$REPO_ROOT/scripts/verify.sh" < /dev/null > "$OUT" 2>&1) || true
+check "verify reports the shared files in sync" \
+    "grep -q 'SYNC: ~/.agents/instructions.md (rendered: exclusive_bilingual)' '$OUT' && grep -q 'SYNC: project/AGENTS.md (rendered: exclusive_bilingual)' '$OUT'"
+
+echo ""
+echo "=== Reinstall over an install of the previous layout ==="
+# The previous release installed the always-on rules as Claude rule files and
+# tracked them in the project manifest. Defect: a reinstall leaves them, and
+# Claude Code reads each rule twice (rule file and AGENTS.md).
+mkdir -p "$P/.claude/rules/core"
+printf -- '---\nalwaysApply: true\n---\n\n# Core Principles\n' > "$P/.claude/rules/core/principles.md"
+python3 - "$P/.claude/.install-manifest.json" "$(shasum -a 256 "$P/.claude/rules/core/principles.md" 2> /dev/null | cut -d' ' -f1 || sha256sum "$P/.claude/rules/core/principles.md" | cut -d' ' -f1)" << 'PY'
+import json, sys
+p, sha = sys.argv[1], sys.argv[2]
+m = json.load(open(p))
+m["files"][".claude/rules/core/principles.md"] = sha
+json.dump(m, open(p, "w"), indent=2, sort_keys=True)
+PY
+run_install "$H" "$P" exclusive_bilingual --type 3 --yes || fail "reinstall exits 0"
+check "an unedited rule file of the previous layout is pruned" "[ ! -e '$P/.claude/rules/core/principles.md' ]"
+check "a reinstall asks nothing" "! grep -q 'Local changes detected' '$OUT'"
+
+echo ""
+echo "=== A project with its own CLAUDE.md and AGENTS.md ==="
+P2="$WORK/proj-own"
+mkdir -p "$P2"
+printf '# My project\n\nOwn rules.\n' > "$P2/CLAUDE.md"
+printf '# My agents file\n' > "$P2/AGENTS.md"
+cp "$P2/CLAUDE.md" "$WORK/own-claude.md"
+cp "$P2/AGENTS.md" "$WORK/own-agents.md"
+run_install "$H" "$P2" english --type 2 --yes || fail "project install exits 0"
+# Defect: the installer overwrites files the user wrote.
+check "a CLAUDE.md the user wrote is kept" "cmp -s '$WORK/own-claude.md' '$P2/CLAUDE.md'"
+check "an AGENTS.md the user wrote is kept" "cmp -s '$WORK/own-agents.md' '$P2/AGENTS.md'"
+# Defect: Claude Code silently reads none of the shared project rules, because
+# the kept CLAUDE.md does not import AGENTS.md, and nobody is told.
+check "the install says to add the import line" "grep -q 'Add this line to $P2/CLAUDE.md: @AGENTS.md' '$OUT'"
+
+echo ""
+echo "=== init-project.sh ==="
+P3="$WORK/proj-init"
+P4="$WORK/proj-init-own"
+mkdir -p "$P3" "$P4"
+printf '# Mine\n' > "$P4/CLAUDE.md"
+# Defect: the minimal profile leaves out AGENTS.md, so its CLAUDE.md imports
+# a file that does not exist.
+bash "$REPO_ROOT/scripts/init-project.sh" "$P3" --profile minimal --no-hooks > "$OUT" 2>&1 || fail "init-project exits 0"
+check "init-project copies AGENTS.md with the minimal profile" "cmp -s '$REPO_ROOT/project/AGENTS.md' '$P3/AGENTS.md'"
+check "init-project gives no import warning for the template CLAUDE.md" "! grep -q 'does not import AGENTS.md' '$OUT'"
+bash "$REPO_ROOT/scripts/init-project.sh" "$P4" --profile minimal --no-hooks > "$OUT" 2>&1 || fail "init-project over an own CLAUDE.md exits 0"
+check "init-project keeps an own CLAUDE.md and says to add the import" \
+    "grep -qx '# Mine' '$P4/CLAUDE.md' && grep -q 'Add this line to .*/proj-init-own/CLAUDE.md: @AGENTS.md' '$OUT'"
+
+echo ""
+echo "=== Results: $PASS passed, $FAIL failed ==="
+[ "$FAIL" -eq 0 ]

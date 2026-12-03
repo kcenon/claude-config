@@ -59,6 +59,10 @@ try {
     foreach ($f in @('CLAUDE.md', 'commit-settings.md', '.claudeignore')) {
         Copy-Item -LiteralPath (Join-Path $repoRoot 'global' $f) -Destination (Join-Path $claude $f)
     }
+    # The shared instructions CLAUDE.md imports, rendered for english (#1079).
+    $agentsHome = Join-Path $tmp 'home' '.agents'
+    New-Item -ItemType Directory -Path $agentsHome -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'global.md') -Destination (Join-Path $agentsHome 'instructions.md')
     $profileName = if ($IsWindows) { 'settings.windows.json' } else { 'settings.json' }
     $settingsProfile = Join-Path $repoRoot 'global' $profileName
     # This .claude has no memory sync, so the installers publish the profile
@@ -85,6 +89,7 @@ try {
 
     # Project layer. The installers render rules/X.md.tmpl over X.md.
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' 'CLAUDE.md') -Destination $proj
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'project.md') -Destination (Join-Path $proj 'AGENTS.md')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claudeignore') -Destination $proj
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claude' 'settings.json') -Destination (Join-Path $proj '.claude')
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {
@@ -115,31 +120,37 @@ try {
     Assert-Contains $out 'SYNC: project/CLAUDE.md'
     Write-Host 'project detection: PASS'
 
-    # 3. commit-settings.md is deployed rendered from its .tmpl for the content
-    # policy, so verify compares it with the rendering for the policy the
-    # installed settings.json records, not with the english-canonical .md
-    # (#974).
+    # 3. The shared instructions (~/.agents/instructions.md, and the project's
+    # AGENTS.md) are deployed rendered from core/instructions/*.md.tmpl for the
+    # content policy, so verify compares them with the rendering for the policy
+    # the installed settings.json records, not with the english-canonical .md
+    # (#974, moved from commit-settings.md by #1079).
     Import-Module (Join-Path $repoRoot 'scripts' 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking
     $settingsPath = Join-Path $claude 'settings.json'
     $settingsOrig = [System.IO.File]::ReadAllText($settingsPath)
     $settings = $settingsOrig | ConvertFrom-Json
     $settings.env | Add-Member -NotePropertyName 'CLAUDE_CONTENT_LANGUAGE' -NotePropertyValue 'exclusive_bilingual' -Force
     [System.IO.File]::WriteAllText($settingsPath, ($settings | ConvertTo-Json -Depth 32), $utf8NoBom)
-    Invoke-PolicyTemplate -Source (Join-Path $repoRoot 'global' 'commit-settings.md.tmpl') `
-        -Destination (Join-Path $claude 'commit-settings.md') -ContentLanguage 'exclusive_bilingual'
+    Invoke-PolicyTemplate -Source (Join-Path $repoRoot 'core' 'instructions' 'global.md.tmpl') `
+        -Destination (Join-Path $agentsHome 'instructions.md') -ContentLanguage 'exclusive_bilingual'
+    Invoke-PolicyTemplate -Source (Join-Path $repoRoot 'core' 'instructions' 'project.md.tmpl') `
+        -Destination (Join-Path $proj 'AGENTS.md') -ContentLanguage 'exclusive_bilingual'
     $out = Invoke-Verify -Dir $proj -Arguments @()
     if ((Get-Findings $out).Count -ne 0) {
         throw "FAIL: an exclusive_bilingual install reported differences`n$((Get-Findings $out) -join "`n")"
     }
-    Assert-Contains $out 'SYNC: commit-settings.md (rendered: exclusive_bilingual)'
+    Assert-Contains $out 'SYNC: ~/.agents/instructions.md (rendered: exclusive_bilingual)'
+    Assert-Contains $out 'SYNC: project/AGENTS.md (rendered: exclusive_bilingual)'
     [System.IO.File]::WriteAllText($settingsPath, $settingsOrig, $utf8NoBom)
     $out = Invoke-Verify -Dir $proj -Arguments @()
-    Assert-Contains $out 'DIFF: commit-settings.md (rendered: english)'
-    if ((Get-Findings $out).Count -ne 1) {
-        throw "FAIL: expected exactly 1 finding for a policy mismatch`n$((Get-Findings $out) -join "`n")"
+    Assert-Contains $out 'DIFF: ~/.agents/instructions.md (rendered: english)'
+    Assert-Contains $out 'DIFF: project/AGENTS.md (rendered: english)'
+    if ((Get-Findings $out).Count -ne 2) {
+        throw "FAIL: expected exactly 2 findings for a policy mismatch`n$((Get-Findings $out) -join "`n")"
     }
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'global' 'commit-settings.md') -Destination (Join-Path $claude 'commit-settings.md') -Force
-    Write-Host 'rendered commit-settings.md: PASS'
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'global.md') -Destination (Join-Path $agentsHome 'instructions.md') -Force
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'project.md') -Destination (Join-Path $proj 'AGENTS.md') -Force
+    Write-Host 'rendered shared instructions: PASS'
 
     # 4. settings.json is compared with the profile as this machine receives
     # it (#1024). Without memory sync, a deployed file that still registers the

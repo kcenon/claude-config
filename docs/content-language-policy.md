@@ -80,7 +80,8 @@ No hook gates `gh` artifact text. Issue #964 removed the PreToolUse hook
 that validated the `--title`, `--body` and `--notes` arguments of
 `gh pr`, `gh issue` and `gh release` commands: a language rule is a
 policy, not a destructive operation. The policy reaches Claude as an
-instruction instead. `commit-settings.md` states it, and the skills that
+instruction instead. The shared global instructions state it (see
+[Which File Carries Which Rule](#which-file-carries-which-rule)), and the skills that
 write GitHub text (`issue-work`, `pr-work` and the others) resolve it from
 `CLAUDE_CONTENT_LANGUAGE` before they write.
 
@@ -187,12 +188,16 @@ Pick `korean_plus_english` instead if:
 
 ## Install-time Substitution
 
-Three rule documents ship with a `.tmpl` twin containing the
+Three rule documents ship as a `.tmpl` containing the
 `{{CONTENT_LANGUAGE_POLICY}}` placeholder:
 
-- `global/commit-settings.md.tmpl`
+- `core/instructions/global.md.tmpl`, rendered to `~/.agents/instructions.md`
+  and, with `--codex`, `~/.codex/AGENTS.md`
+- `core/instructions/project.md.tmpl`, rendered to a project's `AGENTS.md`
 - `project/.claude/rules/core/communication.md.tmpl`
-- `project/.claude/rules/workflow/git-commit-format.md.tmpl`
+
+Until #1079 the first two were `global/commit-settings.md.tmpl` and
+`project/.claude/rules/workflow/git-commit-format.md.tmpl`.
 
 `scripts/install.sh` (bash) and `scripts/install.ps1` (PowerShell) render
 the `.tmpl` files into their `.md` siblings at the install destination,
@@ -203,6 +208,29 @@ canonical `.md` as-is.
 The canonical `.md` files in the repo are always pre-rendered to `english`
 so a direct clone remains coherent. `tests/scripts/test-language-policy-drift.sh`
 guards against drift between each canonical `.md` and its `.tmpl`.
+
+## Which File Carries Which Rule
+
+The artifact language and the conversation language are separate rules,
+and since #1079 they live in separate files. The artifact-language rule is
+tool-neutral and sits in the shared instructions every coding agent reads;
+the conversation-language rule names Claude Code settings and stays with
+the Claude Code adapter.
+
+| Rule | Source | Installed to | Read by |
+|---|---|---|---|
+| Artifact language of issues, PRs, commits (`CLAUDE_CONTENT_LANGUAGE` table, no attribution) | `core/instructions/global.md.tmpl` | `~/.agents/instructions.md`, `~/.codex/AGENTS.md` | Claude Code (imported by `~/.claude/CLAUDE.md`), Codex CLI |
+| Language of code, comments, documents and commit descriptions in a project | `core/instructions/project.md.tmpl` | the project's `AGENTS.md` | Claude Code (imported by the project `CLAUDE.md`), Codex CLI |
+| Conversation language (what Claude speaks and reasons in) | `global/conversation-language.md.tmpl` | `~/.claude/conversation-language.md` | Claude Code |
+| Conversation language versus prose language in a project | `project/.claude/rules/core/communication.md.tmpl` | `.claude/rules/core/communication.md` | Claude Code |
+| How the two axes relate, and the `settings.json` enforcement of attribution | `global/commit-settings.md` | `~/.claude/commit-settings.md` | Claude Code |
+
+Both language settings stay templated: the installers render
+`{{CONTENT_LANGUAGE_POLICY}}` from the chosen content policy and
+`{{AGENT_LANGUAGE_POLICY}}` from the chosen conversation language. A
+Codex-only install (`--codex-only`) asks no language question; it renders
+the shared text for `CONTENT_LANGUAGE` from the environment, English when
+unset.
 
 ## Enterprise Conflict Detection
 

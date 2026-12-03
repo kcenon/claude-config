@@ -62,6 +62,10 @@ make_fixture() {
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
     cp "$REPO_ROOT/scripts/install-manifest.sh" "$fixture/scripts/install-manifest.sh"
     cp "$REPO_ROOT/scripts/lib/install-prompts.sh" "$fixture/scripts/lib/install-prompts.sh"
+    # The shared instructions install.sh renders (#1079).
+    cp "$REPO_ROOT/scripts/lib/shared-instructions.sh" "$fixture/scripts/lib/shared-instructions.sh"
+    mkdir -p "$fixture/core/instructions"
+    cp "$REPO_ROOT"/core/instructions/*.md.tmpl "$fixture/core/instructions/"
     cp "$REPO_ROOT/scripts/launchd/com.kcenon.claude-memory-sync.plist" "$fixture/scripts/launchd/"
     cp "$REPO_ROOT/scripts/systemd/memory-sync.service" "$REPO_ROOT/scripts/systemd/memory-sync.timer" \
         "$fixture/scripts/systemd/"
