@@ -9,8 +9,10 @@
 #   2. install.sh error() must be terminal (silent-data-loss fix): a failed
 #      `cp ... || error` on the enterprise policy path must abort, not fall
 #      through to a green success line.
-#   3. backup.sh REPLACE blocks must use copy-then-swap staging so a failed
-#      copy never leaves a wiped backup directory.
+#   3. The backup REPLACE step must never leave a wiped backup directory on
+#      a failed copy. Since #1091 it copies the backup over the stored files
+#      and deletes no repository directory, so there is nothing to wipe; the
+#      behavior is pinned by tests/scripts/test-backup-hooks.{sh,ps1}.
 # Run: bash tests/scripts/test-installer-robustness.sh
 
 PASS=0
@@ -89,9 +91,12 @@ else
 fi
 
 echo ""
-echo "[backup copy-then-swap staging (no wipe-before-copy)]"
-check "backup.sh uses .new.\$\$ staging" "$(has scripts/backup.sh '.new.$$')"
-check "backup.ps1 uses .new staging"     "$(has scripts/backup.ps1 '.new')"
+echo "[backup replace deletes no stored directory (no wipe-before-copy)]"
+# The copy-then-swap staging these checks pinned was replaced in #1091 by a
+# copy over the stored files: the swap deleted repository sources the backup
+# does not own. A delete or rename of a stored directory brings the wipe back.
+check "backup.sh removes no \$BACKUP_DIR directory" "$(hasnot scripts/backup.sh 'safe_rm_rf "$BACKUP_DIR/')"
+check "backup.ps1 renames no stored directory"      "$(hasnot scripts/backup.ps1 'Rename-Item')"
 
 echo ""
 echo "[enterprise layer is manifest-tracked on Windows (#903)]"
