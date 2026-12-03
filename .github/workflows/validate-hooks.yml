@@ -215,7 +215,7 @@ jobs:
         # Guards the per-platform settings-source parity (PowerShell
         # installers ship settings.windows.json, bash installers ship
         # settings.json), install.sh error() being terminal, and the
-        # backup.sh/.ps1 copy-then-swap staging (silent-data-loss fix).
+        # backup.sh/.ps1 replace step deleting no stored directory (#1091).
         run: bash tests/scripts/test-installer-robustness.sh
 
       - name: Run verify sync coverage test
