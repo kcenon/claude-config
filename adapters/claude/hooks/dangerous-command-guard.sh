@@ -93,11 +93,11 @@ ask_response() {
     # Resolve mode: an ask with a remedy is refused with the steps that remove
     # its concern; under auto mode an ask without one is left to the auto mode
     # classifier. Never an allow.
-    if [ "$DCG_RESOLVE" = 1 ]; then
+    if [ "${DCG_RESOLVE:-0}" = 1 ]; then
         if [ -n "$remedy" ]; then
             deny_response "${reason}"$'\n'"Resolve mode (CLAUDE_GUARD_ASK_MODE=resolve): the user is not asked to confirm this command. Do not ask them; remove the concern yourself, then run the command again. ${remedy}"
         fi
-        if [ "$DCG_DEFER" = 1 ]; then
+        if [ "${DCG_DEFER:-0}" = 1 ]; then
             log_decision "defer" "$reason" "${CMD:-}"
             exit 0
         fi
@@ -113,7 +113,7 @@ allow_response() {
     # Plain allow is silent on stdout (issue #715) and not logged (#964).
     # In resolve mode under auto mode, no decision: an allow would skip the
     # auto mode classifier (#1094).
-    [ "$DCG_DEFER" = 0 ] || exit 0
+    [ "${DCG_DEFER:-0}" != 1 ] || exit 0
     jq -nc \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}}'
     exit 0
@@ -124,7 +124,7 @@ allow_with_context() {
     # (e.g. degraded coarse-scan inspection), so it stays on stdout under
     # additionalContext; permissionDecisionReason is reserved for deny/ask.
     local reason="$1"
-    if [ "$DCG_DEFER" = 1 ]; then
+    if [ "${DCG_DEFER:-0}" = 1 ]; then
         jq -nc \
             --arg reason "$reason" \
             '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $reason}}'

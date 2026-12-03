@@ -52,7 +52,7 @@ deny_response() {
 }
 
 allow_response() {
-    [ "$MGG_DEFER" = 0 ] || exit 0
+    [ "${MGG_DEFER:-0}" != 1 ] || exit 0
     jq -nc \
         '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}}'
     exit 0
@@ -63,7 +63,7 @@ allow_response() {
 # path never reaches this.
 allow_with_context() {
     local context="$1"
-    if [ "$MGG_DEFER" = 1 ]; then
+    if [ "${MGG_DEFER:-0}" = 1 ]; then
         jq -nc \
             --arg context "$context" \
             '{hookSpecificOutput: {hookEventName: "PreToolUse", additionalContext: $context}}'
