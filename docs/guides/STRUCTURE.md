@@ -17,6 +17,7 @@ claude_config_backup/
 │
 ├── core/                        # Tool-neutral source (epic #1074)
 │   ├── agents/                 # One role file per agent: name, description, writes, instructions (#1081)
+│   ├── rules/                  # Rules read on demand, with paths:, and reference/ documents (#1082)
 │   └── guards/                 # Command guards: a command string in, allow/block/ask + reason out (#1077)
 │       ├── dangerous-command-guard.sh/.ps1
 │       ├── merge-gate-guard.sh/.ps1
@@ -29,6 +30,7 @@ claude_config_backup/
 ├── adapters/                    # One adapter per tool (epic #1074)
 │   ├── claude/
 │   │   ├── agents/             # Claude Code settings per role (model, tools, ...), read by tools/gen_agents.py
+│   │   ├── rules/              # Rules only Claude Code reads (communication, environment, session-resume)
 │   │   └── hooks/              # Claude Code hooks, installed to ~/.claude/hooks/ — authoritative catalog: HOOKS.md
 │   │       ├── *.sh/.ps1      # Entries: read the payload, run the core guard, answer in Claude Code JSON
 │   │       └── lib/
@@ -38,7 +40,8 @@ claude_config_backup/
 │       └── hooks/              # Codex entry for the core guards (#1078); see docs/guides/CODEX.md
 │
 ├── tools/                       # Build scripts (epic #1074)
-│   └── gen_agents.py           # Writes project/.claude/agents/ and adapters/codex/agents/ from core/agents/
+│   ├── gen_agents.py           # Writes project/.claude/agents/ and adapters/codex/agents/ from core/agents/
+│   └── gen_rules.py            # Writes project/.claude/rules/, project/.claude/reference/ and the routing table from core/rules/
 │
 ├── global/                      # Global settings backup (~/.claude/)
 │   ├── CLAUDE.md               # Main configuration file
@@ -85,7 +88,7 @@ claude_config_backup/
 │   └── .claude/
 │       ├── settings.json       # Permission overrides (no hooks)
 │       ├── settings.local.json.template  # Local settings template
-│       ├── rules/              # Consolidated guideline modules (auto-loaded)
+│       ├── rules/              # Generated from core/rules/ and adapters/claude/rules/ by tools/gen_rules.py; do not edit
 │       │   ├── coding/         # Coding standards
 │       │   │   ├── essentials.md
 │       │   │   └── cpp-specifics.md
@@ -114,7 +117,7 @@ claude_config_backup/
 │       │   │   └── ops.md
 │       │   └── tools/
 │       │       └── gh-cli-scripts.md
-│       ├── reference/          # On-demand reference docs (outside rules/, never auto-loaded)
+│       ├── reference/          # Generated from core/rules/reference/; on-demand docs, never auto-loaded
 │       │   ├── coding/         # anti-patterns.md, full coding rules, examples
 │       │   ├── operations/     # full ops.md
 │       │   ├── project-management/ # full testing.md and documentation.md, examples, templates
@@ -237,3 +240,15 @@ Since #1079 the rules every session loads have one source, `core/instructions/`,
 | `project/CLAUDE.md`, `project/.claude/rules/` | the project | read directly | not read |
 
 The installers render the `.tmpl` files for the content-language policy of the install. `core/instructions/global.md`, `core/instructions/project.md` and `project/AGENTS.md` are the English renders, kept in the repository and checked against their templates by `tests/scripts/test-language-policy-drift.sh`. Claude Code reads a project's `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so the template `CLAUDE.md` imports it, and `tests/scripts/test-shared-instructions.sh` checks that the import line is there.
+
+## Rules Read on Demand
+
+Since #1082 the rules that apply only to some files, and the reference documents, have one source, `core/rules/`: the rules by area (`api/`, `coding/`, `compliance/`, `operations/`, `project-management/`, `tools/`, `workflow/`) and the documents under `core/rules/reference/`. Each rule keeps its `paths:` and `alwaysApply: false` frontmatter in the shared file too; other tools read it as plain text, and the routing table is built from it. The three rules about Claude Code features (`core/communication.md`, `core/environment.md`, `workflow/session-resume.md`) are in `adapters/claude/rules/` and reach Claude Code only.
+
+| Source | Installed to | Claude Code reaches it through | Codex CLI reaches it through |
+|---|---|---|---|
+| `core/rules/<area>/` | `.agents/rules/` in the project, `~/.agents/rules/` | `.claude/rules/` in the project, loaded by itself when a file matching `paths:` is touched | the table Rules Read on Demand in `AGENTS.md`; the model reads the file when the work matches |
+| `core/rules/reference/` | `.agents/rules/reference/`, `~/.agents/rules/reference/` | `.claude/reference/`, never loaded by itself | the list Reference Documents in `AGENTS.md`, read when the task calls for it |
+| `adapters/claude/rules/` | `.claude/rules/` in the project | loaded at launch (`alwaysApply: true`) | not read |
+
+`python3 tools/gen_rules.py` writes `project/.claude/rules/` and `project/.claude/reference/` as byte-for-byte copies, so a Claude Code project install gets the same files as before the move, and writes the table into `core/instructions/project.md.tmpl`, `core/instructions/project.md` and `project/AGENTS.md`, one row per rule with the patterns of its `paths:`. CI runs it with `--check`, so the table and the Claude Code triggers cannot disagree and a rule without a row fails. The installers that write `~/.agents/instructions.md` and a project's `AGENTS.md` copy `core/rules/` beside them; `scripts/init-project.sh` copies it with every profile.

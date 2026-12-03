@@ -32,6 +32,8 @@ done
 # The shared instructions CLAUDE.md imports, rendered for english (#1079).
 mkdir -p "$HOME_DIR/.agents"
 cp "$REPO_ROOT/core/instructions/global.md" "$HOME_DIR/.agents/instructions.md"
+# The rule files the shared instructions name (#1082).
+cp -R "$REPO_ROOT/core/rules" "$HOME_DIR/.agents/rules"
 if [ "$win" -eq 1 ]; then
     settings_profile="$REPO_ROOT/global/settings.windows.json"
 else
@@ -75,6 +77,8 @@ fi
 # Project layer. The installers render rules/X.md.tmpl over X.md.
 cp "$REPO_ROOT/project/CLAUDE.md" "$REPO_ROOT/project/.claudeignore" "$PROJ/"
 cp "$REPO_ROOT/core/instructions/project.md" "$PROJ/AGENTS.md"
+mkdir -p "$PROJ/.agents"
+cp -R "$REPO_ROOT/core/rules" "$PROJ/.agents/rules"
 cp "$REPO_ROOT/project/.claude/settings.json" "$PROJ/.claude/"
 for d in rules reference skills commands agents; do
     if [ -d "$REPO_ROOT/project/.claude/$d" ]; then

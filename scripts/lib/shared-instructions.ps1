@@ -11,6 +11,7 @@ $script:SharedInstructionsCodexLimit = 32768
 if (-not (Get-Command Invoke-PolicyTemplate -ErrorAction SilentlyContinue)) {
     Import-Module (Join-Path $PSScriptRoot 'InstallPrompts.psm1') -Force -DisableNameChecking
 }
+. (Join-Path $PSScriptRoot 'shared-rules.ps1')
 
 function Get-SharedInstructionsHome {
     return (Join-Path $HOME '.agents')
@@ -31,8 +32,10 @@ function Invoke-SharedInstructionsRender {
     Invoke-PolicyTemplate -Source $tmpl -Destination $Destination -ContentLanguage $ContentLanguage
 }
 
-# Installs ~/.agents/instructions.md under its own manifest. A local edit is
-# kept, as for every other installed file. Throws when it cannot install.
+# Installs ~/.agents/instructions.md and ~/.agents/rules/ under their own
+# manifest. A local edit is kept, as for every other installed file; an
+# unedited file the source no longer has is removed. Throws when it cannot
+# install.
 function Install-SharedInstructions {
     param(
         [Parameter(Mandatory)][string]$RepoDir,
@@ -53,6 +56,10 @@ function Install-SharedInstructions {
         } else {
             Write-Host '  ~/.agents/instructions.md local changes preserved' -ForegroundColor Blue
         }
+        Install-SharedRules -RepoDir $RepoDir -Destination (Join-Path $agentsHome 'rules') -KeyPrefix 'rules' -Label '~/.agents/rules/'
+        # Every key of this manifest is managed above, so the prune removes
+        # only files an earlier install wrote and this one does not.
+        Invoke-ManifestPruneTracked -Root $agentsHome | Out-Null
         if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) { throw "~/.agents/instructions.md was not written" }
     } finally {
         $env:MANIFEST_PATH = $prevManifest
@@ -83,8 +90,8 @@ function Write-SharedInstructionsImportWarning {
 }
 
 # Installs the project's AGENTS.md through the project manifest the caller set
-# in $env:MANIFEST_PATH, then warns when the project's CLAUDE.md does not
-# import it.
+# in $env:MANIFEST_PATH, and the rule files its routing table names to
+# .agents/rules/; then warns when the project's CLAUDE.md does not import it.
 function Install-ProjectAgentsMd {
     param(
         [Parameter(Mandatory)][string]$RepoDir,
@@ -102,5 +109,6 @@ function Install-ProjectAgentsMd {
     } finally {
         Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
     }
+    Install-SharedRules -RepoDir $RepoDir -Destination (Join-Path $ProjectDir '.agents' 'rules') -KeyPrefix '.agents/rules' -Label '.agents/rules/'
     Write-SharedInstructionsImportWarning -ProjectDir $ProjectDir
 }

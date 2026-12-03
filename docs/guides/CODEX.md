@@ -140,11 +140,19 @@ Since #1079 the Codex target also writes `$CODEX_HOME/AGENTS.md`, the global ins
 
 A copy, because Codex reads no global file outside its home directory and no documentation or source read for the design says it expands an `@` import (U4); a copy is right either way. `~/.agents/` is not written by `--codex-only`.
 
-Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default (X8). The global text is about 2.5 KB and the project `AGENTS.md` about 5 KB; `tests/scripts/test-shared-instructions.sh` fails when either, or both together, reach 32 KiB under any content-language policy, and the installer warns when the rendered file does.
+Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default (X8). The global text is about 2.5 KB and the project `AGENTS.md` about 11.4 KB with the routing table of #1082; `tests/scripts/test-shared-instructions.sh` fails when either, or both together, reach 32 KiB under any content-language policy, and the installer warns when the rendered file does.
 
 `verify --codex` and `--codex-only` count `AGENTS.md` as in sync when it is the shared text rendered for one of the four policies; they do not read `~/.claude`, where the chosen policy is recorded. An `AGENTS.md` that differs is a difference, and the message names `AGENTS.md.claude-config` when the shared text is only there. To remove it, delete `AGENTS.md` if the installer wrote it (its hash is in `.install-manifest.json`) and `AGENTS.md.claude-config` if present.
 
 A project's `AGENTS.md` is written by the project install of the Claude Code installers and `scripts/init-project.*`, not by this target; see [INSTALLATION.md](INSTALLATION.md#files-a-project-gets). The project `.codex/` layer is not written.
+
+## Rules Read on Demand
+
+Codex has no counterpart of the Claude Code feature that loads a rule when a file matching its `paths:` is touched. Since #1082 the project `AGENTS.md` names the rules instead: the section Rules Read on Demand has one row per rule, with the file (`rules/<area>/<name>.md`) and the patterns of the files it applies to, and the section Reference Documents lists the longer examples and templates under `rules/reference/`. The paths are relative to `.agents/` in the project, or to `~/.agents/` when the project has none.
+
+The model reads such a file when it sees that the work matches; nothing makes it do so, which is the cost of a form every tool can follow. The rule text is the same file Claude Code loads from `.claude/rules/`, and the table is built from the same `paths:`, so the two cannot disagree.
+
+The files come from `core/rules/`. The project install of the Claude Code installers and `scripts/init-project.*` copy them to `.agents/rules/` beside the project `AGENTS.md`, and the global install copies them to `~/.agents/rules/` beside `~/.agents/instructions.md`. The Codex target (`--codex`, `--codex-only`) does not write them: like the project `AGENTS.md`, they come with a project install. Whether Codex follows the table was not run; see [Stage 8 Results](../design/tool-neutral-layout.md#stage-8-results).
 
 ## Coverage on Codex
 

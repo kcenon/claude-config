@@ -713,6 +713,9 @@ function Test-SyncPolicyTemplate {
 Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'global.md.tmpl') `
     -Destination (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'instructions.md') `
     -Label "~/.agents/instructions.md (rendered: $installedContentLanguage)"
+# The rule files the shared instructions name (#1082).
+Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') `
+    -DestDir (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'rules') -LabelPrefix '~/.agents/rules' -Recurse
 
 # Windows publishes settings.windows.json as ~/.claude/settings.json; comparing
 # against the POSIX profile reported a permanent DIFF here before #914.
@@ -804,6 +807,8 @@ else {
     Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'project.md.tmpl') `
         -Destination (Join-Path $ProjectDir 'AGENTS.md') `
         -Label "project/AGENTS.md (rendered: $installedContentLanguage)"
+    Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') -DestDir (Join-Path $ProjectDir '.agents' 'rules') `
+        -LabelPrefix 'project/.agents/rules' -Recurse
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {
         Test-SyncTree -SourceDir (Join-Path $projectSrc '.claude' $d) -DestDir (Join-Path $ProjectDir '.claude' $d) `
             -LabelPrefix "project/.claude/$d" -Recurse

@@ -17,6 +17,7 @@ claude_config_backup/
 │
 ├── core/                        # 도구 중립 원본 (에픽 #1074)
 │   ├── agents/                 # 에이전트마다 역할 파일 하나: 이름, 설명, 쓰기 여부, 지침 (#1081)
+│   ├── rules/                  # 필요할 때 읽는 규칙(paths: 포함)과 reference/ 문서 (#1082)
 │   └── guards/                 # 명령 가드: 명령 문자열을 받아 allow/block/ask와 이유를 돌려줌 (#1077)
 │       ├── dangerous-command-guard.sh/.ps1
 │       ├── merge-gate-guard.sh/.ps1
@@ -29,6 +30,7 @@ claude_config_backup/
 ├── adapters/                    # 도구별 어댑터 (에픽 #1074)
 │   ├── claude/
 │   │   ├── agents/             # 역할별 Claude Code 설정 (model, tools 등), tools/gen_agents.py가 읽음
+│   │   ├── rules/              # Claude Code만 읽는 규칙 (communication, environment, session-resume)
 │   │   └── hooks/              # Claude Code 훅, ~/.claude/hooks/로 설치 — 전체 정본 목록은 HOOKS.md 참조
 │   │       ├── *.sh/.ps1      # 진입점: 페이로드를 읽고 core 가드를 실행해 Claude Code JSON으로 응답
 │   │       └── lib/
@@ -38,7 +40,8 @@ claude_config_backup/
 │       └── hooks/              # core 가드의 Codex 진입점 (#1078), docs/guides/CODEX.md 참조
 │
 ├── tools/                       # 빌드 스크립트 (에픽 #1074)
-│   └── gen_agents.py           # core/agents/로 project/.claude/agents/와 adapters/codex/agents/를 생성
+│   ├── gen_agents.py           # core/agents/로 project/.claude/agents/와 adapters/codex/agents/를 생성
+│   └── gen_rules.py            # core/rules/로 project/.claude/rules/, project/.claude/reference/와 라우팅 표를 생성
 │
 ├── global/                      # 글로벌 설정 백업 (~/.claude/)
 │   ├── CLAUDE.md               # 메인 설정 파일
@@ -82,7 +85,7 @@ claude_config_backup/
 │   └── .claude/
 │       ├── settings.json       # 권한 설정 (Hook 없음)
 │       ├── settings.local.json.template  # 로컬 설정 템플릿
-│       ├── rules/              # 통합 가이드라인 모듈 (자동 로드)
+│       ├── rules/              # tools/gen_rules.py가 core/rules/와 adapters/claude/rules/에서 생성, 직접 고치지 않음
 │       │   ├── coding/         # 코딩 표준
 │       │   │   ├── essentials.md
 │       │   │   └── cpp-specifics.md
@@ -111,7 +114,7 @@ claude_config_backup/
 │       │   │   └── ops.md
 │       │   └── tools/
 │       │       └── gh-cli-scripts.md
-│       ├── reference/          # 온디맨드 레퍼런스 문서 (rules/ 밖, 자동 로드 안 됨)
+│       ├── reference/          # core/rules/reference/에서 생성, 온디맨드 문서, 자동 로드 안 됨
 │       │   ├── coding/         # anti-patterns.md, 전체 코딩 규칙, 예시
 │       │   ├── operations/     # 전체 ops.md
 │       │   ├── project-management/ # 전체 testing.md, documentation.md, 예시, 템플릿
@@ -227,3 +230,15 @@ claude_config_backup/
 | `project/CLAUDE.md`, `project/.claude/rules/` | 프로젝트 | 바로 읽음 | 읽지 않음 |
 
 설치기는 `.tmpl` 파일을 설치 시 고른 산출물 언어 정책에 맞춰 렌더링합니다. `core/instructions/global.md`, `core/instructions/project.md`, `project/AGENTS.md`는 영어 렌더링 결과로 저장소에 두며, `tests/scripts/test-language-policy-drift.sh`가 템플릿과 일치하는지 확인합니다. Claude Code는 프로젝트에 `CLAUDE.md`가 없을 때만 `AGENTS.md`를 스스로 읽으므로 템플릿 `CLAUDE.md`가 이를 import 하며, `tests/scripts/test-shared-instructions.sh`가 import 줄이 있는지 확인합니다.
+
+## 필요할 때 읽는 규칙
+
+#1082부터 일부 파일에만 적용되는 규칙과 레퍼런스 문서의 원본은 `core/rules/` 하나입니다. 규칙은 영역별(`api/`, `coding/`, `compliance/`, `operations/`, `project-management/`, `tools/`, `workflow/`)로, 문서는 `core/rules/reference/` 아래에 있습니다. 각 규칙은 공유 파일에서도 `paths:`와 `alwaysApply: false` 프런트매터를 유지합니다. 다른 도구는 이를 일반 텍스트로 읽고, 라우팅 표는 이 프런트매터로 만듭니다. Claude Code 기능에 관한 세 규칙(`core/communication.md`, `core/environment.md`, `workflow/session-resume.md`)은 `adapters/claude/rules/`에 있고 Claude Code에만 전달됩니다.
+
+| 원본 | 설치 위치 | Claude Code가 닿는 방법 | Codex CLI가 닿는 방법 |
+|---|---|---|---|
+| `core/rules/<영역>/` | 프로젝트의 `.agents/rules/`, `~/.agents/rules/` | 프로젝트의 `.claude/rules/`, `paths:`에 맞는 파일을 다룰 때 스스로 로드 | `AGENTS.md`의 Rules Read on Demand 표, 작업이 맞으면 모델이 파일을 읽음 |
+| `core/rules/reference/` | `.agents/rules/reference/`, `~/.agents/rules/reference/` | `.claude/reference/`, 스스로 로드하지 않음 | `AGENTS.md`의 Reference Documents 목록, 작업에 필요할 때 읽음 |
+| `adapters/claude/rules/` | 프로젝트의 `.claude/rules/` | 시작할 때 로드(`alwaysApply: true`) | 읽지 않음 |
+
+`python3 tools/gen_rules.py`는 `project/.claude/rules/`와 `project/.claude/reference/`를 바이트 단위로 같은 사본으로 쓰므로, Claude Code 프로젝트 설치는 옮기기 전과 같은 파일을 받습니다. 또 `core/instructions/project.md.tmpl`, `core/instructions/project.md`, `project/AGENTS.md`에 규칙마다 한 행씩 `paths:` 패턴을 담은 표를 씁니다. CI가 `--check`로 실행하므로 표와 Claude Code 트리거는 어긋날 수 없고, 행이 없는 규칙은 실패합니다. `~/.agents/instructions.md`와 프로젝트 `AGENTS.md`를 쓰는 설치기는 그 옆에 `core/rules/`를 복사하고, `scripts/init-project.sh`는 모든 프로필에서 복사합니다.

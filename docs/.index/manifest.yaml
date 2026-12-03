@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 165661
+    size: 168180
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 25}
-      - {h: "Changed", l: 26, e: 37}
-      - {h: "Removed", l: 38, e: 41}
-      - {h: "Fixed", l: 42, e: 65}
-      - {h: "1.17.0 - 2026-11-17", l: 66, e: 72}
-      - {h: "Added", l: 73, e: 79}
-      - {h: "Changed", l: 80, e: 92}
-      - {h: "Removed", l: 93, e: 96}
-      - {h: "Fixed", l: 97, e: 114}
-      - {h: "1.16.0 - 2026-10-30", l: 115, e: 135}
-      - {h: "Removed", l: 136, e: 169}
-      - {h: "Changed", l: 170, e: 208}
-      - {h: "Fixed", l: 209, e: 270}
-      - {h: "1.15.0 - 2026-10-23", l: 271, e: 272}
-      - {h: "Added", l: 273, e: 284}
-      - {h: "Changed", l: 285, e: 315}
-      - {h: "Fixed", l: 316, e: 322}
-      - {h: "1.14.0 - 2026-09-29", l: 323, e: 324}
-      - {h: "Added", l: 325, e: 333}
-      - {h: "Changed", l: 334, e: 356}
-      - {h: "Removed", l: 357, e: 388}
-      - {h: "Fixed", l: 389, e: 430}
-      - {h: "Security", l: 431, e: 467}
-      - {h: "1.13.0 - 2026-09-13", l: 468, e: 469}
-      - {h: "Added", l: 470, e: 655}
-      - {h: "Changed", l: 656, e: 708}
-      - {h: "Fixed", l: 709, e: 842}
-      - {h: "Security", l: 843, e: 861}
-      - {h: "Known limitation", l: 862, e: 869}
-      - {h: "1.12.0 - 2026-08-01", l: 870, e: 871}
-      - {h: "Added", l: 872, e: 1003}
-      - {h: "Fixed", l: 1004, e: 1246}
-      - {h: "1.11.0 - 2026-07-03", l: 1247, e: 1248}
-      - {h: "Fixed", l: 1249, e: 1262}
-      - {h: "Security", l: 1263, e: 1340}
-      - {h: "Added", l: 1341, e: 1369}
-      - {h: "Changed", l: 1370, e: 1416}
-      - {h: "1.10.0 - 2026-04-20", l: 1417, e: 1425}
-      - {h: "1.9.0 - 2026-04-13", l: 1426, e: 1435}
-      - {h: "1.8.0 - 2026-04-13", l: 1436, e: 1441}
-      - {h: "1.7.0 - 2026-04-06", l: 1442, e: 1456}
-      - {h: "1.6.0 - 2026-04-03", l: 1457, e: 1469}
-      - {h: "1.5.0 - 2026-03-21", l: 1470, e: 1488}
-      - {h: "1.4.0 - 2026-01-22", l: 1489, e: 1494}
-      - {h: "1.3.0 - 2026-01-15", l: 1495, e: 1503}
-      - {h: "1.2.0 - 2026-01-15", l: 1504, e: 1512}
-      - {h: "1.1.0 - 2025-01-15", l: 1513, e: 1523}
-      - {h: "1.0.0 - 2025-12-03", l: 1524, e: 1530}
+      - {h: "Changed", l: 26, e: 39}
+      - {h: "Removed", l: 40, e: 43}
+      - {h: "Fixed", l: 44, e: 67}
+      - {h: "1.17.0 - 2026-11-17", l: 68, e: 74}
+      - {h: "Added", l: 75, e: 81}
+      - {h: "Changed", l: 82, e: 94}
+      - {h: "Removed", l: 95, e: 98}
+      - {h: "Fixed", l: 99, e: 116}
+      - {h: "1.16.0 - 2026-10-30", l: 117, e: 137}
+      - {h: "Removed", l: 138, e: 171}
+      - {h: "Changed", l: 172, e: 210}
+      - {h: "Fixed", l: 211, e: 272}
+      - {h: "1.15.0 - 2026-10-23", l: 273, e: 274}
+      - {h: "Added", l: 275, e: 286}
+      - {h: "Changed", l: 287, e: 317}
+      - {h: "Fixed", l: 318, e: 324}
+      - {h: "1.14.0 - 2026-09-29", l: 325, e: 326}
+      - {h: "Added", l: 327, e: 335}
+      - {h: "Changed", l: 336, e: 358}
+      - {h: "Removed", l: 359, e: 390}
+      - {h: "Fixed", l: 391, e: 432}
+      - {h: "Security", l: 433, e: 469}
+      - {h: "1.13.0 - 2026-09-13", l: 470, e: 471}
+      - {h: "Added", l: 472, e: 657}
+      - {h: "Changed", l: 658, e: 710}
+      - {h: "Fixed", l: 711, e: 844}
+      - {h: "Security", l: 845, e: 863}
+      - {h: "Known limitation", l: 864, e: 871}
+      - {h: "1.12.0 - 2026-08-01", l: 872, e: 873}
+      - {h: "Added", l: 874, e: 1005}
+      - {h: "Fixed", l: 1006, e: 1248}
+      - {h: "1.11.0 - 2026-07-03", l: 1249, e: 1250}
+      - {h: "Fixed", l: 1251, e: 1264}
+      - {h: "Security", l: 1265, e: 1342}
+      - {h: "Added", l: 1343, e: 1371}
+      - {h: "Changed", l: 1372, e: 1418}
+      - {h: "1.10.0 - 2026-04-20", l: 1419, e: 1427}
+      - {h: "1.9.0 - 2026-04-13", l: 1428, e: 1437}
+      - {h: "1.8.0 - 2026-04-13", l: 1438, e: 1443}
+      - {h: "1.7.0 - 2026-04-06", l: 1444, e: 1458}
+      - {h: "1.6.0 - 2026-04-03", l: 1459, e: 1471}
+      - {h: "1.5.0 - 2026-03-21", l: 1472, e: 1490}
+      - {h: "1.4.0 - 2026-01-22", l: 1491, e: 1496}
+      - {h: "1.3.0 - 2026-01-15", l: 1497, e: 1505}
+      - {h: "1.2.0 - 2026-01-15", l: 1506, e: 1514}
+      - {h: "1.1.0 - 2025-01-15", l: 1515, e: 1525}
+      - {h: "1.0.0 - 2025-12-03", l: 1526, e: 1532}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -191,7 +191,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 7360
+    size: 7449
     tags: []
     sections:
       - {h: "Contents", l: 7, e: 23}
@@ -281,7 +281,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 30181
+    size: 32430
     tags: [docs,documentation]
     sections:
       - {h: "Custom Extensions vs Official Features", l: 1, e: 10}
@@ -300,23 +300,23 @@ documents:
       - {h: "5W1H Issue Framework", l: 172, e: 179}
       - {h: "Shared Skill References (SSOT)", l: 180, e: 203}
       - {h: "Doc-Index Drift Guard", l: 204, e: 226}
-      - {h: "Rule Frontmatter Contract (drift guard)", l: 227, e: 278}
-      - {h: "Agent Definitions (drift guard)", l: 279, e: 292}
-      - {h: "Version Declarations (VERSION_MAP SSOT)", l: 293, e: 311}
-      - {h: "or, via sync.sh fast path:", l: 312, e: 321}
-      - {h: "Spec Linter (Official-Spec SSOT)", l: 322, e: 338}
-      - {h: "Repo-wide lint (advisory; reports without blocking)", l: 339, e: 341}
-      - {h: "Repo-wide lint (strict; same flag CI uses)", l: 342, e: 344}
-      - {h: "Single file or mode-specific", l: 345, e: 347}
-      - {h: "Fast path via sync.sh", l: 348, e: 369}
-      - {h: "Skill Context Isolation (`context: fork`)", l: 370, e: 400}
-      - {h: "Using This Configuration Elsewhere", l: 401, e: 402}
-      - {h: "What Works Out of the Box", l: 403, e: 411}
-      - {h: "What Requires Adaptation", l: 412, e: 418}
-      - {h: "Migration Checklist", l: 419, e: 429}
-      - {h: "Official Documentation References", l: 430, e: 440}
-      - {h: "ADR / Design Doc Frontmatter (#624)", l: 441, e: 484}
-      - {h: "Reporting Issues", l: 485, e: 495}
+      - {h: "Rule Frontmatter Contract (drift guard)", l: 227, e: 297}
+      - {h: "Agent Definitions (drift guard)", l: 298, e: 311}
+      - {h: "Version Declarations (VERSION_MAP SSOT)", l: 312, e: 330}
+      - {h: "or, via sync.sh fast path:", l: 331, e: 340}
+      - {h: "Spec Linter (Official-Spec SSOT)", l: 341, e: 357}
+      - {h: "Repo-wide lint (advisory; reports without blocking)", l: 358, e: 360}
+      - {h: "Repo-wide lint (strict; same flag CI uses)", l: 361, e: 363}
+      - {h: "Single file or mode-specific", l: 364, e: 366}
+      - {h: "Fast path via sync.sh", l: 367, e: 388}
+      - {h: "Skill Context Isolation (`context: fork`)", l: 389, e: 419}
+      - {h: "Using This Configuration Elsewhere", l: 420, e: 421}
+      - {h: "What Works Out of the Box", l: 422, e: 430}
+      - {h: "What Requires Adaptation", l: 431, e: 437}
+      - {h: "Migration Checklist", l: 438, e: 448}
+      - {h: "Official Documentation References", l: 449, e: 459}
+      - {h: "ADR / Design Doc Frontmatter (#624)", l: 460, e: 503}
+      - {h: "Reporting Issues", l: 504, e: 514}
   - path: "docs/MEMORY_MIGRATION.md"
     title: "Memory Sync — Single-Machine Migration Runbook"
     description: ""
@@ -821,7 +821,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 30137
+    size: 31953
     tags: [docs]
     sections:
       - {h: "Official Token Optimization Methods", l: 7, e: 10}
@@ -848,59 +848,59 @@ documents:
       - {h: "3. Plugin Configuration (`plugin/.claudeignore`)", l: 236, e: 261}
       - {h: "After Optimization", l: 262, e: 263}
       - {h: "Token Usage Breakdown", l: 264, e: 275}
-      - {h: "Real-World Results", l: 276, e: 313}
-      - {h: "Using Reference Documents", l: 314, e: 317}
-      - {h: "Method 1: Explicit File Path", l: 318, e: 325}
-      - {h: "Method 2: @load Directive", l: 326, e: 335}
-      - {h: "Method 3: Ask to Load", l: 336, e: 343}
-      - {h: "File-by-File Token Estimation", l: 344, e: 345}
-      - {h: "Reference Documents", l: 346, e: 354}
-      - {h: "Cache Directories", l: 355, e: 362}
-      - {h: "Plugin Marketplace", l: 363, e: 370}
-      - {h: "Rollback Instructions", l: 371, e: 374}
-      - {h: "Option 1: Modify permissions.deny", l: 375, e: 388}
-      - {h: "Option 2: Delete .claudeignore Files (Deprecated)", l: 389, e: 398}
-      - {h: "Option 2: Temporary Override", l: 399, e: 412}
-      - {h: "Option 3: Selective Re-enabling", l: 413, e: 421}
-      - {h: "Troubleshooting", l: 422, e: 423}
-      - {h: "Issue: Missing Information", l: 424, e: 435}
-      - {h: "Issue: Slower Responses", l: 436, e: 441}
-      - {h: "Issue: No Token Savings", l: 442, e: 451}
-      - {h: "Tier Preset Impact", l: 452, e: 461}
-      - {h: "Overview", l: 462, e: 473}
-      - {h: "Baseline Measurements", l: 474, e: 495}
-      - {h: "Default Tier Rationale", l: 496, e: 502}
-      - {h: "Invocation", l: 503, e: 515}
-      - {h: "Tiered Skills", l: 516, e: 526}
-      - {h: "Follow-up", l: 527, e: 539}
-      - {h: "Harness Routing Audit", l: 540, e: 543}
-      - {h: "Audited files", l: 544, e: 549}
-      - {h: "Classification", l: 550, e: 562}
-      - {h: "Threshold", l: 563, e: 579}
-      - {h: "Intent", l: 580, e: 585}
-      - {h: "Related frontmatter drift checks", l: 586, e: 596}
-      - {h: "Best Practices", l: 597, e: 598}
-      - {h: "1. Start Lean", l: 599, e: 604}
-      - {h: "2. Use @load Sparingly", l: 605, e: 618}
-      - {h: "3. Regular Cleanup", l: 619, e: 630}
-      - {h: "4. Monitor Token Usage", l: 631, e: 637}
-      - {h: "Cost Savings Calculator", l: 638, e: 639}
-      - {h: "Individual Developer", l: 640, e: 647}
-      - {h: "Team (5 Developers)", l: 648, e: 654}
-      - {h: "Enterprise (50 Developers)", l: 655, e: 663}
-      - {h: "Implementation Checklist", l: 664, e: 674}
-      - {h: "FAQ", l: 675, e: 676}
-      - {h: "Q: Is .claudeignore an official Claude Code feature?", l: 677, e: 680}
-      - {h: "Q: What's the difference between permissions.deny and .claudeignore?", l: 681, e: 686}
-      - {h: "Q: Will this break my workflow?", l: 687, e: 690}
-      - {h: "Q: How do I access excluded content?", l: 691, e: 694}
-      - {h: "Q: Can I customize .claudeignore?", l: 695, e: 698}
-      - {h: "Q: What if I need everything loaded?", l: 699, e: 702}
-      - {h: "Q: Does this affect code generation quality?", l: 703, e: 706}
-      - {h: "Measuring Token Load from Transcripts", l: 707, e: 777}
-      - {h: "Unused Tool Definitions", l: 778, e: 839}
-      - {h: "Auto-Compact Window", l: 840, e: 875}
-      - {h: "Support", l: 876, e: 886}
+      - {h: "Real-World Results", l: 276, e: 326}
+      - {h: "Using Reference Documents", l: 327, e: 330}
+      - {h: "Method 1: Explicit File Path", l: 331, e: 338}
+      - {h: "Method 2: @load Directive", l: 339, e: 348}
+      - {h: "Method 3: Ask to Load", l: 349, e: 356}
+      - {h: "File-by-File Token Estimation", l: 357, e: 358}
+      - {h: "Reference Documents", l: 359, e: 367}
+      - {h: "Cache Directories", l: 368, e: 375}
+      - {h: "Plugin Marketplace", l: 376, e: 383}
+      - {h: "Rollback Instructions", l: 384, e: 387}
+      - {h: "Option 1: Modify permissions.deny", l: 388, e: 401}
+      - {h: "Option 2: Delete .claudeignore Files (Deprecated)", l: 402, e: 411}
+      - {h: "Option 2: Temporary Override", l: 412, e: 425}
+      - {h: "Option 3: Selective Re-enabling", l: 426, e: 434}
+      - {h: "Troubleshooting", l: 435, e: 436}
+      - {h: "Issue: Missing Information", l: 437, e: 448}
+      - {h: "Issue: Slower Responses", l: 449, e: 454}
+      - {h: "Issue: No Token Savings", l: 455, e: 464}
+      - {h: "Tier Preset Impact", l: 465, e: 474}
+      - {h: "Overview", l: 475, e: 486}
+      - {h: "Baseline Measurements", l: 487, e: 508}
+      - {h: "Default Tier Rationale", l: 509, e: 515}
+      - {h: "Invocation", l: 516, e: 528}
+      - {h: "Tiered Skills", l: 529, e: 539}
+      - {h: "Follow-up", l: 540, e: 552}
+      - {h: "Harness Routing Audit", l: 553, e: 556}
+      - {h: "Audited files", l: 557, e: 562}
+      - {h: "Classification", l: 563, e: 575}
+      - {h: "Threshold", l: 576, e: 592}
+      - {h: "Intent", l: 593, e: 598}
+      - {h: "Related frontmatter drift checks", l: 599, e: 609}
+      - {h: "Best Practices", l: 610, e: 611}
+      - {h: "1. Start Lean", l: 612, e: 617}
+      - {h: "2. Use @load Sparingly", l: 618, e: 631}
+      - {h: "3. Regular Cleanup", l: 632, e: 643}
+      - {h: "4. Monitor Token Usage", l: 644, e: 650}
+      - {h: "Cost Savings Calculator", l: 651, e: 652}
+      - {h: "Individual Developer", l: 653, e: 660}
+      - {h: "Team (5 Developers)", l: 661, e: 667}
+      - {h: "Enterprise (50 Developers)", l: 668, e: 676}
+      - {h: "Implementation Checklist", l: 677, e: 687}
+      - {h: "FAQ", l: 688, e: 689}
+      - {h: "Q: Is .claudeignore an official Claude Code feature?", l: 690, e: 693}
+      - {h: "Q: What's the difference between permissions.deny and .claudeignore?", l: 694, e: 699}
+      - {h: "Q: Will this break my workflow?", l: 700, e: 703}
+      - {h: "Q: How do I access excluded content?", l: 704, e: 707}
+      - {h: "Q: Can I customize .claudeignore?", l: 708, e: 711}
+      - {h: "Q: What if I need everything loaded?", l: 712, e: 715}
+      - {h: "Q: Does this affect code generation quality?", l: 716, e: 719}
+      - {h: "Measuring Token Load from Transcripts", l: 720, e: 790}
+      - {h: "Unused Tool Definitions", l: 791, e: 852}
+      - {h: "Auto-Compact Window", l: 853, e: 888}
+      - {h: "Support", l: 889, e: 899}
   - path: "docs/ad-sdlc-integration.md"
     title: "AD-SDLC Integration Guide"
     description: ""
@@ -1042,7 +1042,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14178
+    size: 14257
     tags: [docs]
     sections:
       - {h: "Installer UI (simplified)", l: 13, e: 34}
@@ -1056,11 +1056,11 @@ documents:
       - {h: "Allowed ASCII containers in Korean mode", l: 138, e: 153}
       - {h: "Accept / reject matrix", l: 154, e: 171}
       - {h: "When to choose this policy", l: 172, e: 188}
-      - {h: "Install-time Substitution", l: 189, e: 234}
-      - {h: "Enterprise Conflict Detection", l: 235, e: 243}
-      - {h: "Drift Test", l: 244, e: 257}
-      - {h: "Changing Policy After Install", l: 258, e: 273}
-      - {h: "Sources of Truth", l: 274, e: 285}
+      - {h: "Install-time Substitution", l: 189, e: 235}
+      - {h: "Enterprise Conflict Detection", l: 236, e: 244}
+      - {h: "Drift Test", l: 245, e: 258}
+      - {h: "Changing Policy After Install", l: 259, e: 274}
+      - {h: "Sources of Truth", l: 275, e: 286}
   - path: "docs/contributing/README_POLICY.md"
     title: "README Evidence Policy"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13413
+    size: 14798
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1516,9 +1516,9 @@ documents:
       - {h: "Trusting the Hook", l: 50, e: 70}
       - {h: "How a Verdict Reaches Codex", l: 71, e: 86}
       - {h: "Checked With Codex", l: 87, e: 122}
-      - {h: "Not Ported Yet", l: 123, e: 148}
-      - {h: "Coverage on Codex", l: 149, e: 152}
-      - {h: "Removing It", l: 153, e: 155}
+      - {h: "Not Ported Yet", l: 123, e: 156}
+      - {h: "Coverage on Codex", l: 157, e: 160}
+      - {h: "Removing It", l: 161, e: 163}
   - path: "docs/guides/FEATURES.ko.md"
     title: "기능과 설정"
     description: ""
@@ -1602,7 +1602,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 11444
+    size: 11655
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
@@ -1614,23 +1614,23 @@ documents:
       - {h: "Plugin 설치 (Beta)", l: 67, e: 87}
       - {h: "Windows (PowerShell)", l: 88, e: 101}
       - {h: "Docker 호환 dual-variant 설치", l: 102, e: 107}
-      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 108, e: 142}
-      - {h: "Enterprise 설정", l: 143, e: 146}
-      - {h: "메모리 계층", l: 147, e: 156}
-      - {h: "OS별 Enterprise 경로", l: 157, e: 164}
-      - {h: "Enterprise 설정 설치", l: 165, e: 176}
-      - {h: "Enterprise 템플릿 내용", l: 177, e: 188}
-      - {h: "개인 설정 (CLAUDE.local.md)", l: 189, e: 201}
-      - {h: "고급 사용법", l: 202, e: 203}
-      - {h: "GitHub Actions 자동 동기화", l: 204, e: 225}
-      - {h: "특정 파일만 백업", l: 226, e: 235}
-      - {h: "환경 변수로 커스터마이즈", l: 236, e: 256}
+      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 108, e: 143}
+      - {h: "Enterprise 설정", l: 144, e: 147}
+      - {h: "메모리 계층", l: 148, e: 157}
+      - {h: "OS별 Enterprise 경로", l: 158, e: 165}
+      - {h: "Enterprise 설정 설치", l: 166, e: 177}
+      - {h: "Enterprise 템플릿 내용", l: 178, e: 189}
+      - {h: "개인 설정 (CLAUDE.local.md)", l: 190, e: 202}
+      - {h: "고급 사용법", l: 203, e: 204}
+      - {h: "GitHub Actions 자동 동기화", l: 205, e: 226}
+      - {h: "특정 파일만 백업", l: 227, e: 236}
+      - {h: "환경 변수로 커스터마이즈", l: 237, e: 257}
   - path: "docs/guides/INSTALLATION.md"
     title: "Installation Guide"
     description: ""
     category: docs
     scope: docs
-    size: 11276
+    size: 11487
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}
@@ -1642,39 +1642,39 @@ documents:
       - {h: "Windows (PowerShell)", l: 69, e: 88}
       - {h: "Docker-compatible dual-variant install", l: 89, e: 107}
       - {h: "Plugin Installation (Beta)", l: 108, e: 128}
-      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 129, e: 163}
-      - {h: "Enterprise Settings", l: 164, e: 167}
-      - {h: "Memory Hierarchy", l: 168, e: 177}
-      - {h: "Enterprise Paths by OS", l: 178, e: 185}
-      - {h: "Installing Enterprise Settings", l: 186, e: 197}
-      - {h: "Enterprise Template Contents", l: 198, e: 209}
-      - {h: "Personal Settings (CLAUDE.local.md)", l: 210, e: 222}
-      - {h: "Advanced Usage", l: 223, e: 224}
-      - {h: "GitHub Actions Auto-Sync", l: 225, e: 246}
-      - {h: "Backup Specific Files Only", l: 247, e: 256}
-      - {h: "Customize with Environment Variables", l: 257, e: 277}
+      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 129, e: 164}
+      - {h: "Enterprise Settings", l: 165, e: 168}
+      - {h: "Memory Hierarchy", l: 169, e: 178}
+      - {h: "Enterprise Paths by OS", l: 179, e: 186}
+      - {h: "Installing Enterprise Settings", l: 187, e: 198}
+      - {h: "Enterprise Template Contents", l: 199, e: 210}
+      - {h: "Personal Settings (CLAUDE.local.md)", l: 211, e: 223}
+      - {h: "Advanced Usage", l: 224, e: 225}
+      - {h: "GitHub Actions Auto-Sync", l: 226, e: 247}
+      - {h: "Backup Specific Files Only", l: 248, e: 257}
+      - {h: "Customize with Environment Variables", l: 258, e: 278}
   - path: "docs/guides/STRUCTURE.ko.md"
     title: "저장소 구조"
     description: ""
     category: docs
     scope: docs
-    size: 15236
+    size: 17820
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
-      - {h: "구조", l: 5, e: 211}
-      - {h: "목표 구조", l: 212, e: 216}
+      - {h: "구조", l: 5, e: 214}
+      - {h: "목표 구조", l: 215, e: 244}
   - path: "docs/guides/STRUCTURE.md"
     title: "Repository Structure"
     description: ""
     category: docs
     scope: docs
-    size: 15357
+    size: 17785
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
-      - {h: "Structure", l: 5, e: 221}
-      - {h: "Target Layout", l: 222, e: 226}
+      - {h: "Structure", l: 5, e: 224}
+      - {h: "Target Layout", l: 225, e: 254}
   - path: "docs/guides/USE_CASES.ko.md"
     title: "사용 시나리오와 FAQ"
     description: ""
@@ -6802,12 +6802,12 @@ documents:
     description: ""
     category: config
     scope: project
-    size: 2221
+    size: 1461
     tags: [config,project]
     sections:
-      - {h: "Reference Docs", l: 9, e: 27}
-      - {h: "Skills", l: 28, e: 35}
-      - {h: "MCP", l: 36, e: 39}
+      - {h: "Reference Docs", l: 10, e: 13}
+      - {h: "Skills", l: 14, e: 21}
+      - {h: "MCP", l: 22, e: 25}
   - path: "project/VERSION_HISTORY.md"
     title: "Project Guidelines Version History"
     description: ""

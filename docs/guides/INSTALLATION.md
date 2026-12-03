@@ -153,7 +153,8 @@ See [plugin-lite/README.md](../../plugin-lite/README.md) for more details.
 
 | File | Read by | Holds |
 |---|---|---|
-| `AGENTS.md` | Codex CLI directly; Claude Code through the import in `CLAUDE.md` | The project rules every coding agent follows: principles, work environment, code and documentation language, commit format, branching strategy |
+| `AGENTS.md` | Codex CLI directly; Claude Code through the import in `CLAUDE.md` | The project rules every coding agent follows: principles, work environment, code and documentation language, commit format, branching strategy, and a table of the rules read on demand |
+| `.agents/rules/` | every coding agent, when the table in `AGENTS.md` names a file (#1082) | The rules read on demand and, under `reference/`, the reference documents |
 | `CLAUDE.md` | Claude Code | `@AGENTS.md` and what only Claude Code reads |
 | `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | Path-scoped rules, the rest of the always-on Claude rules, reference documents, permissions |
 

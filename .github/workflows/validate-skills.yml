@@ -41,6 +41,13 @@ on:
       - 'adapters/codex/agents/**'
       - 'tools/gen_agents.py'
       - 'tests/scripts/test_gen_agents.py'
+      - 'core/rules/**'
+      - 'adapters/claude/rules/**'
+      - 'project/.claude/reference/**'
+      - 'core/instructions/**'
+      - 'project/AGENTS.md'
+      - 'tools/gen_rules.py'
+      - 'tests/scripts/test_gen_rules.py'
       - 'scripts/spec_lint.sh'
       - 'scripts/spec_lint.ps1'
       - 'scripts/spec_lint.py'
@@ -162,6 +169,16 @@ jobs:
         env:
           GEN_AGENTS_REQUIRE_TOML: '1'
         run: python3 tests/scripts/test_gen_agents.py
+
+      - name: Check the Claude rule tree and the routing table match core/rules (#1082)
+        # project/.claude/rules/, project/.claude/reference/ and the section
+        # Rules Read on Demand of the project instructions are written by
+        # tools/gen_rules.py from core/rules/ and adapters/claude/rules/; a
+        # hand edit, a missed regeneration or a rule without a table row fails.
+        run: python3 tools/gen_rules.py --check
+
+      - name: Run rule generator test suite
+        run: python3 tests/scripts/test_gen_rules.py
 
       - name: Check VERSION_MAP consumers match declared values
         run: ./scripts/check_versions.sh
