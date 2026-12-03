@@ -69,7 +69,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 2 | #1076 | Verify those facts by running each tool | #1075 | done; see [Run Results](#run-results) |
 | 3 | #1077 | Separate guard verdicts from tool input and output | #1076 | done; see [Guard CLI Contract](#guard-cli-contract) |
 | 4 | #1078 | Add a Codex adapter that registers the shared guards | #1077 | adapter merged, port comparison open; see [Stage 4 Results](#stage-4-results) |
-| 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | open |
+| 5 | #1079 | Build each tool's entry file from one source of instructions | #1075 | done; see [Stage 5 Results](#stage-5-results) |
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | open |
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | open |
