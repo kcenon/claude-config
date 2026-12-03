@@ -224,47 +224,27 @@ read -p "기존 백업을 이 백업으로 대체하시겠습니까? (y/n) [기�
 REPLACE=${REPLACE:-y}
 
 if [ "$REPLACE" = "y" ]; then
-    # enterprise 디렉토리 업데이트 (copy-then-swap: 복사 실패 시 기존 백업 보존)
-    if [ -d "$TEMP_BACKUP/enterprise" ] && [ -n "$(ls -A "$TEMP_BACKUP/enterprise" 2>/dev/null)" ]; then
-        ENT_STAGING="$BACKUP_DIR/enterprise.new.$$"
-        safe_rm_rf "$ENT_STAGING"
-        mkdir -p "$ENT_STAGING/rules"
-        if ! cp -r "$TEMP_BACKUP/enterprise"/* "$ENT_STAGING/"; then
-            safe_rm_rf "$ENT_STAGING"
-            error "Enterprise 백업 업데이트 실패"
+    # 저장된 백업 갱신 (#1091): 이번 백업이 담은 파일만 같은 경로에 덮어쓰고,
+    # 백업에 없는 저장소 파일(global/skills, project/AGENTS.md 같은 소스)은
+    # 지우지 않는다. 저장소 디렉토리를 지우지 않으므로 복사가 실패해도
+    # 기존 파일은 남는다(덮어쓴 파일만 새 백업으로 바뀐다).
+    replace_stored() {
+        local name="$1" label="$2"
+        local src="$TEMP_BACKUP/$name" dest="$BACKUP_DIR/$name"
+        # 복사된 파일이 없으면(미리 만든 빈 rules/ 디렉토리뿐이면) 건너뜀
+        if [ -z "$(find "$src" -type f 2>/dev/null)" ]; then
+            return 0
         fi
-        safe_rm_rf "$BACKUP_DIR/enterprise"
-        mv "$ENT_STAGING" "$BACKUP_DIR/enterprise"
-        success "Enterprise 백업 업데이트됨"
-    fi
+        # "$src/." 는 .claude/ 같은 점 디렉토리도 복사한다
+        if ! { mkdir -p "$dest" && cp -Rp "$src/." "$dest/"; }; then
+            error "$label 백업 업데이트 실패 (임시 백업 유지: $TEMP_BACKUP)"
+        fi
+        success "$label 백업 업데이트됨"
+    }
 
-    # global 디렉토리 업데이트 (copy-then-swap: 복사 실패 시 기존 백업 보존)
-    if [ -d "$TEMP_BACKUP/global" ] && [ -n "$(ls -A "$TEMP_BACKUP/global" 2>/dev/null)" ]; then
-        GLOBAL_STAGING="$BACKUP_DIR/global.new.$$"
-        safe_rm_rf "$GLOBAL_STAGING"
-        mkdir -p "$GLOBAL_STAGING"
-        if ! cp -r "$TEMP_BACKUP/global"/* "$GLOBAL_STAGING/"; then
-            safe_rm_rf "$GLOBAL_STAGING"
-            error "글로벌 백업 업데이트 실패"
-        fi
-        safe_rm_rf "$BACKUP_DIR/global"
-        mv "$GLOBAL_STAGING" "$BACKUP_DIR/global"
-        success "글로벌 백업 업데이트됨"
-    fi
-
-    # project 디렉토리 업데이트 (copy-then-swap: 복사 실패 시 기존 백업 보존)
-    if [ -d "$TEMP_BACKUP/project" ] && [ -n "$(ls -A "$TEMP_BACKUP/project" 2>/dev/null)" ]; then
-        PROJ_STAGING="$BACKUP_DIR/project.new.$$"
-        safe_rm_rf "$PROJ_STAGING"
-        mkdir -p "$PROJ_STAGING"
-        if ! cp -r "$TEMP_BACKUP/project"/* "$PROJ_STAGING/"; then
-            safe_rm_rf "$PROJ_STAGING"
-            error "프로젝트 백업 업데이트 실패"
-        fi
-        safe_rm_rf "$BACKUP_DIR/project"
-        mv "$PROJ_STAGING" "$BACKUP_DIR/project"
-        success "프로젝트 백업 업데이트됨"
-    fi
+    replace_stored enterprise "Enterprise"
+    replace_stored global "글로벌"
+    replace_stored project "프로젝트"
 
     # 임시 백업 제거
     safe_rm_rf "$TEMP_BACKUP"
