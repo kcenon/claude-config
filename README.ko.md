@@ -33,6 +33,7 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 | 작업 | macOS/Linux | Windows (PowerShell) |
 |------|-------------|----------------------|
 | 설정 설치 | `./scripts/install.sh` | `.\scripts\install.ps1` |
+| 깨끗한 상태로 재설치 (먼저 백업) | `./scripts/clean-install.sh` | `.\scripts\clean-install.ps1` |
 | 설정 백업 | `./scripts/backup.sh` | `.\scripts\backup.ps1` |
 | 설정 동기화 | `./scripts/sync.sh` | `.\scripts\sync.ps1` |
 | 백업 검증 | `./scripts/verify.sh` | `.\scripts\verify.ps1` |

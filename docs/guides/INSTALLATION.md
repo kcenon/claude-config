@@ -57,6 +57,7 @@ Code in `~/.claude/`, Codex CLI in `~/.codex/` (#1083).
 ./scripts/install.sh --tools codex           # Codex CLI only; ~/.claude is not touched
 ./scripts/verify.sh --tools claude,codex     # one result line per tool
 ./scripts/install.sh --uninstall codex       # remove one tool; ~/.agents and the other tool stay
+./scripts/clean-install.sh --tools claude,codex --type 1   # back up, remove and install again from clean
 curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
 ```
 
@@ -64,6 +65,7 @@ curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap
 .\scripts\install.ps1 -Tools claude,codex
 .\scripts\verify.ps1 -Tools claude,codex
 .\scripts\install.ps1 -Uninstall codex
+.\scripts\clean-install.ps1 -Tools claude,codex
 $env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 

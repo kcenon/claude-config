@@ -21,6 +21,8 @@ on:
       - 'tests/plugin/**'
       - 'scripts/install.sh'
       - 'scripts/install.ps1'
+      - 'scripts/clean-install.sh'
+      - 'scripts/clean-install.ps1'
       - 'scripts/install-manifest.sh'
       - 'scripts/install-manifest.ps1'
       - 'scripts/check-installer-pins.sh'
@@ -322,6 +324,17 @@ jobs:
         # The Windows job below runs it natively.
         run: pwsh -NoProfile -File tests/scripts/test-install-tools.ps1
 
+      - name: Run clean install test
+        # #1112: clean-install.sh backs up and removes what the installer wrote
+        # for each tool and in ~/.agents, edited or not, installs again and
+        # leaves every other file alone, in scratch HOMEs.
+        run: bash tests/scripts/test-clean-install.sh
+
+      - name: Run clean install test (PowerShell)
+        # Same contract for clean-install.ps1. The Windows job below runs it
+        # natively.
+        run: pwsh -NoProfile -File tests/scripts/test-clean-install.ps1
+
       - name: Run guard ask mode installer test
         # #1094: install.sh --guard-ask-mode, bootstrap.sh and verify.sh in a
         # scratch HOME; nothing changes unless the mode is asked for.
@@ -412,6 +425,12 @@ jobs:
         # this is the job that proves a -Tools claude install is in sync.
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-tools.ps1
+
+      - name: Run clean install test on native Windows
+        # #1112: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job where the clean install must end with verify at 0.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-clean-install.ps1
 
       - name: Run guard ask mode installer test on native Windows
         # #1094: verify.ps1 compares the Windows settings profile only here, so

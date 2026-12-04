@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 186357
+    size: 188669
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
-      - {h: "Added", l: 10, e: 29}
-      - {h: "Changed", l: 30, e: 57}
-      - {h: "Removed", l: 58, e: 61}
-      - {h: "Fixed", l: 62, e: 85}
-      - {h: "1.17.0 - 2026-11-17", l: 86, e: 92}
-      - {h: "Added", l: 93, e: 99}
-      - {h: "Changed", l: 100, e: 112}
-      - {h: "Removed", l: 113, e: 116}
-      - {h: "Fixed", l: 117, e: 134}
-      - {h: "1.16.0 - 2026-10-30", l: 135, e: 155}
-      - {h: "Removed", l: 156, e: 189}
-      - {h: "Changed", l: 190, e: 228}
-      - {h: "Fixed", l: 229, e: 290}
-      - {h: "1.15.0 - 2026-10-23", l: 291, e: 292}
-      - {h: "Added", l: 293, e: 304}
-      - {h: "Changed", l: 305, e: 335}
-      - {h: "Fixed", l: 336, e: 342}
-      - {h: "1.14.0 - 2026-09-29", l: 343, e: 344}
-      - {h: "Added", l: 345, e: 353}
-      - {h: "Changed", l: 354, e: 376}
-      - {h: "Removed", l: 377, e: 408}
-      - {h: "Fixed", l: 409, e: 450}
-      - {h: "Security", l: 451, e: 487}
-      - {h: "1.13.0 - 2026-09-13", l: 488, e: 489}
-      - {h: "Added", l: 490, e: 675}
-      - {h: "Changed", l: 676, e: 728}
-      - {h: "Fixed", l: 729, e: 862}
-      - {h: "Security", l: 863, e: 881}
-      - {h: "Known limitation", l: 882, e: 889}
-      - {h: "1.12.0 - 2026-08-01", l: 890, e: 891}
-      - {h: "Added", l: 892, e: 1023}
-      - {h: "Fixed", l: 1024, e: 1266}
-      - {h: "1.11.0 - 2026-07-03", l: 1267, e: 1268}
-      - {h: "Fixed", l: 1269, e: 1282}
-      - {h: "Security", l: 1283, e: 1360}
-      - {h: "Added", l: 1361, e: 1389}
-      - {h: "Changed", l: 1390, e: 1436}
-      - {h: "1.10.0 - 2026-04-20", l: 1437, e: 1445}
-      - {h: "1.9.0 - 2026-04-13", l: 1446, e: 1455}
-      - {h: "1.8.0 - 2026-04-13", l: 1456, e: 1461}
-      - {h: "1.7.0 - 2026-04-06", l: 1462, e: 1476}
-      - {h: "1.6.0 - 2026-04-03", l: 1477, e: 1489}
-      - {h: "1.5.0 - 2026-03-21", l: 1490, e: 1508}
-      - {h: "1.4.0 - 2026-01-22", l: 1509, e: 1514}
-      - {h: "1.3.0 - 2026-01-15", l: 1515, e: 1523}
-      - {h: "1.2.0 - 2026-01-15", l: 1524, e: 1532}
-      - {h: "1.1.0 - 2025-01-15", l: 1533, e: 1543}
-      - {h: "1.0.0 - 2025-12-03", l: 1544, e: 1550}
+      - {h: "Added", l: 10, e: 31}
+      - {h: "Changed", l: 32, e: 59}
+      - {h: "Removed", l: 60, e: 63}
+      - {h: "Fixed", l: 64, e: 87}
+      - {h: "1.17.0 - 2026-11-17", l: 88, e: 94}
+      - {h: "Added", l: 95, e: 101}
+      - {h: "Changed", l: 102, e: 114}
+      - {h: "Removed", l: 115, e: 118}
+      - {h: "Fixed", l: 119, e: 136}
+      - {h: "1.16.0 - 2026-10-30", l: 137, e: 157}
+      - {h: "Removed", l: 158, e: 191}
+      - {h: "Changed", l: 192, e: 230}
+      - {h: "Fixed", l: 231, e: 292}
+      - {h: "1.15.0 - 2026-10-23", l: 293, e: 294}
+      - {h: "Added", l: 295, e: 306}
+      - {h: "Changed", l: 307, e: 337}
+      - {h: "Fixed", l: 338, e: 344}
+      - {h: "1.14.0 - 2026-09-29", l: 345, e: 346}
+      - {h: "Added", l: 347, e: 355}
+      - {h: "Changed", l: 356, e: 378}
+      - {h: "Removed", l: 379, e: 410}
+      - {h: "Fixed", l: 411, e: 452}
+      - {h: "Security", l: 453, e: 489}
+      - {h: "1.13.0 - 2026-09-13", l: 490, e: 491}
+      - {h: "Added", l: 492, e: 677}
+      - {h: "Changed", l: 678, e: 730}
+      - {h: "Fixed", l: 731, e: 864}
+      - {h: "Security", l: 865, e: 883}
+      - {h: "Known limitation", l: 884, e: 891}
+      - {h: "1.12.0 - 2026-08-01", l: 892, e: 893}
+      - {h: "Added", l: 894, e: 1025}
+      - {h: "Fixed", l: 1026, e: 1268}
+      - {h: "1.11.0 - 2026-07-03", l: 1269, e: 1270}
+      - {h: "Fixed", l: 1271, e: 1284}
+      - {h: "Security", l: 1285, e: 1362}
+      - {h: "Added", l: 1363, e: 1391}
+      - {h: "Changed", l: 1392, e: 1438}
+      - {h: "1.10.0 - 2026-04-20", l: 1439, e: 1447}
+      - {h: "1.9.0 - 2026-04-13", l: 1448, e: 1457}
+      - {h: "1.8.0 - 2026-04-13", l: 1458, e: 1463}
+      - {h: "1.7.0 - 2026-04-06", l: 1464, e: 1478}
+      - {h: "1.6.0 - 2026-04-03", l: 1479, e: 1491}
+      - {h: "1.5.0 - 2026-03-21", l: 1492, e: 1510}
+      - {h: "1.4.0 - 2026-01-22", l: 1511, e: 1516}
+      - {h: "1.3.0 - 2026-01-15", l: 1517, e: 1525}
+      - {h: "1.2.0 - 2026-01-15", l: 1526, e: 1534}
+      - {h: "1.1.0 - 2025-01-15", l: 1535, e: 1545}
+      - {h: "1.0.0 - 2025-12-03", l: 1546, e: 1552}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -217,37 +217,37 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 10429
+    size: 10542
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
-      - {h: "빠른 시작", l: 19, e: 45}
-      - {h: "설치하면 무엇이 달라지나요", l: 46, e: 69}
-      - {h: "설치", l: 70, e: 95}
-      - {h: "문서", l: 96, e: 116}
-      - {h: "버전 관리", l: 117, e: 132}
-      - {h: "기여", l: 133, e: 142}
-      - {h: "Related Projects", l: 143, e: 144}
-      - {h: "AD-SDLC (Agent-Driven Software Development Lifecycle)", l: 145, e: 153}
-      - {h: "License", l: 154, e: 158}
+      - {h: "빠른 시작", l: 19, e: 46}
+      - {h: "설치하면 무엇이 달라지나요", l: 47, e: 70}
+      - {h: "설치", l: 71, e: 96}
+      - {h: "문서", l: 97, e: 117}
+      - {h: "버전 관리", l: 118, e: 133}
+      - {h: "기여", l: 134, e: 143}
+      - {h: "Related Projects", l: 144, e: 145}
+      - {h: "AD-SDLC (Agent-Driven Software Development Lifecycle)", l: 146, e: 154}
+      - {h: "License", l: 155, e: 159}
   - path: "README.md"
     title: "Claude Configuration Backup & Deployment System"
     description: ""
     category: root
     scope: root
-    size: 9563
+    size: 9668
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
-      - {h: "Quick Start", l: 19, e: 45}
-      - {h: "What You Get", l: 46, e: 69}
-      - {h: "Installation", l: 70, e: 95}
-      - {h: "Documentation", l: 96, e: 116}
-      - {h: "Versioning", l: 117, e: 132}
-      - {h: "Contributing", l: 133, e: 142}
-      - {h: "Related Projects", l: 143, e: 144}
-      - {h: "AD-SDLC (Agent-Driven Software Development Lifecycle)", l: 145, e: 153}
-      - {h: "License", l: 154, e: 158}
+      - {h: "Quick Start", l: 19, e: 46}
+      - {h: "What You Get", l: 47, e: 70}
+      - {h: "Installation", l: 71, e: 96}
+      - {h: "Documentation", l: 97, e: 117}
+      - {h: "Versioning", l: 118, e: 133}
+      - {h: "Contributing", l: 134, e: 143}
+      - {h: "Related Projects", l: 144, e: 145}
+      - {h: "AD-SDLC (Agent-Driven Software Development Lifecycle)", l: 146, e: 154}
+      - {h: "License", l: 155, e: 159}
   - path: "THIRD_PARTY_NOTICES.md"
     title: "Third-Party Notices"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 32055
+    size: 32739
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1603,57 +1603,57 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13882
+    size: 14052
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
       - {h: "원라인 설치", l: 5, e: 6}
       - {h: "Public Repository", l: 7, e: 18}
-      - {h: "비대화형 설치", l: 19, e: 74}
-      - {h: "Private Repository", l: 75, e: 82}
-      - {h: "Git Clone 방식", l: 83, e: 96}
-      - {h: "Plugin 설치 (Beta)", l: 97, e: 121}
-      - {h: "Windows (PowerShell)", l: 122, e: 135}
-      - {h: "Docker 호환 dual-variant 설치", l: 136, e: 141}
-      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 142, e: 177}
-      - {h: "Enterprise 설정", l: 178, e: 181}
-      - {h: "메모리 계층", l: 182, e: 191}
-      - {h: "OS별 Enterprise 경로", l: 192, e: 199}
-      - {h: "Enterprise 설정 설치", l: 200, e: 211}
-      - {h: "Enterprise 템플릿 내용", l: 212, e: 223}
-      - {h: "개인 설정 (CLAUDE.local.md)", l: 224, e: 236}
-      - {h: "고급 사용법", l: 237, e: 238}
-      - {h: "GitHub Actions 자동 동기화", l: 239, e: 260}
-      - {h: "특정 파일만 백업", l: 261, e: 270}
-      - {h: "환경 변수로 커스터마이즈", l: 271, e: 289}
+      - {h: "비대화형 설치", l: 19, e: 76}
+      - {h: "Private Repository", l: 77, e: 84}
+      - {h: "Git Clone 방식", l: 85, e: 98}
+      - {h: "Plugin 설치 (Beta)", l: 99, e: 123}
+      - {h: "Windows (PowerShell)", l: 124, e: 137}
+      - {h: "Docker 호환 dual-variant 설치", l: 138, e: 143}
+      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 144, e: 179}
+      - {h: "Enterprise 설정", l: 180, e: 183}
+      - {h: "메모리 계층", l: 184, e: 193}
+      - {h: "OS별 Enterprise 경로", l: 194, e: 201}
+      - {h: "Enterprise 설정 설치", l: 202, e: 213}
+      - {h: "Enterprise 템플릿 내용", l: 214, e: 225}
+      - {h: "개인 설정 (CLAUDE.local.md)", l: 226, e: 238}
+      - {h: "고급 사용법", l: 239, e: 240}
+      - {h: "GitHub Actions 자동 동기화", l: 241, e: 262}
+      - {h: "특정 파일만 백업", l: 263, e: 272}
+      - {h: "환경 변수로 커스터마이즈", l: 273, e: 291}
   - path: "docs/guides/INSTALLATION.md"
     title: "Installation Guide"
     description: ""
     category: docs
     scope: docs
-    size: 13535
+    size: 13689
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}
       - {h: "One-Line Installation", l: 5, e: 6}
       - {h: "Public Repository", l: 7, e: 18}
-      - {h: "Non-interactive install", l: 19, e: 78}
-      - {h: "Private Repository", l: 79, e: 86}
-      - {h: "Git Clone Method", l: 87, e: 100}
-      - {h: "Windows (PowerShell)", l: 101, e: 120}
-      - {h: "Docker-compatible dual-variant install", l: 121, e: 139}
-      - {h: "Plugin Installation (Beta)", l: 140, e: 165}
-      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 166, e: 201}
-      - {h: "Enterprise Settings", l: 202, e: 205}
-      - {h: "Memory Hierarchy", l: 206, e: 215}
-      - {h: "Enterprise Paths by OS", l: 216, e: 223}
-      - {h: "Installing Enterprise Settings", l: 224, e: 235}
-      - {h: "Enterprise Template Contents", l: 236, e: 247}
-      - {h: "Personal Settings (CLAUDE.local.md)", l: 248, e: 260}
-      - {h: "Advanced Usage", l: 261, e: 262}
-      - {h: "GitHub Actions Auto-Sync", l: 263, e: 284}
-      - {h: "Backup Specific Files Only", l: 285, e: 294}
-      - {h: "Customize with Environment Variables", l: 295, e: 313}
+      - {h: "Non-interactive install", l: 19, e: 80}
+      - {h: "Private Repository", l: 81, e: 88}
+      - {h: "Git Clone Method", l: 89, e: 102}
+      - {h: "Windows (PowerShell)", l: 103, e: 122}
+      - {h: "Docker-compatible dual-variant install", l: 123, e: 141}
+      - {h: "Plugin Installation (Beta)", l: 142, e: 167}
+      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 168, e: 203}
+      - {h: "Enterprise Settings", l: 204, e: 207}
+      - {h: "Memory Hierarchy", l: 208, e: 217}
+      - {h: "Enterprise Paths by OS", l: 218, e: 225}
+      - {h: "Installing Enterprise Settings", l: 226, e: 237}
+      - {h: "Enterprise Template Contents", l: 238, e: 249}
+      - {h: "Personal Settings (CLAUDE.local.md)", l: 250, e: 262}
+      - {h: "Advanced Usage", l: 263, e: 264}
+      - {h: "GitHub Actions Auto-Sync", l: 265, e: 286}
+      - {h: "Backup Specific Files Only", l: 287, e: 296}
+      - {h: "Customize with Environment Variables", l: 297, e: 315}
   - path: "docs/guides/STRUCTURE.ko.md"
     title: "저장소 구조"
     description: ""
@@ -1733,23 +1733,24 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 29974
+    size: 34912
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
       - {h: "Tool Selection", l: 7, e: 66}
-      - {h: "Uninstall One Tool", l: 67, e: 92}
-      - {h: "Manifest", l: 93, e: 154}
-      - {h: "Copy Decision", l: 155, e: 188}
-      - {h: "Prune Decision", l: 189, e: 212}
-      - {h: "Non-Interactive Override", l: 213, e: 262}
-      - {h: "Toolchain Fallback", l: 263, e: 273}
-      - {h: "Template Files", l: 274, e: 348}
-      - {h: "Tracked Files", l: 349, e: 382}
-      - {h: "Machine-local settings keys", l: 383, e: 431}
-      - {h: "Backup and Hook Scripts", l: 432, e: 446}
-      - {h: "Repository Rename", l: 447, e: 547}
-      - {h: "Regression Test", l: 548, e: 574}
+      - {h: "Uninstall One Tool", l: 67, e: 93}
+      - {h: "Clean Install", l: 94, e: 178}
+      - {h: "Manifest", l: 179, e: 240}
+      - {h: "Copy Decision", l: 241, e: 274}
+      - {h: "Prune Decision", l: 275, e: 298}
+      - {h: "Non-Interactive Override", l: 299, e: 348}
+      - {h: "Toolchain Fallback", l: 349, e: 359}
+      - {h: "Template Files", l: 360, e: 434}
+      - {h: "Tracked Files", l: 435, e: 468}
+      - {h: "Machine-local settings keys", l: 469, e: 517}
+      - {h: "Backup and Hook Scripts", l: 518, e: 532}
+      - {h: "Repository Rename", l: 533, e: 633}
+      - {h: "Regression Test", l: 634, e: 661}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""
