@@ -88,7 +88,96 @@ install manifest and leaves `~/.agents/` and the other tool's files in place:
 
 To remove the shared tree as well, delete the files listed in
 `~/.agents/.install-manifest.json` and the manifest; no installer option does
-it, because every tool reads it.
+it, because every tool reads it. To start over from a clean install, use
+[Clean Install](#clean-install) instead.
+
+## Clean Install
+
+A reinstall keeps every file edited since the install and every file of
+yours at a path the installer writes, and `--uninstall` keeps them too.
+`scripts/clean-install.sh` (#1112) backs them up, removes them, and installs
+again:
+
+```bash
+scripts/clean-install.sh --dry-run --tools claude,codex --type 1   # the list only
+scripts/clean-install.sh --tools claude,codex --type 1             # asks, then runs
+scripts/clean-install.sh --yes --tools claude --type 1 --reset-settings
+```
+
+```powershell
+.\scripts\clean-install.ps1 -DryRun -Tools claude,codex
+.\scripts\clean-install.ps1 -Tools claude,codex
+```
+
+| `clean-install.sh` | `clean-install.ps1` | Meaning |
+|--------------------|---------------------|---------|
+| `--tools LIST` | `-Tools LIST` | The tools to install, passed to the installer; without it, the tools found on the machine |
+| `--yes` | `-Yes` | Do not ask. `--yes` also goes to `install.sh`, which then takes its defaults (install type 3, which installs into the current directory too, unless `--type` says otherwise); `install.ps1` still reads its answers from the input |
+| `--dry-run` | `-DryRun` | Print what would be backed up and removed; change nothing |
+| `--backup-dir DIR` | `-BackupDir DIR` | The backup of this run, which must not exist or be empty |
+| `--reset-settings` | `-ResetSettings` | Remove `~/.claude/settings.json` too, so your own keys are not carried over |
+| `--type`, `--guard-ask-mode`, `--codex`, `--codex-only` | (none) | Passed to `install.sh`; the environment variables of either installer reach it too |
+
+The run:
+
+1. Finds what is installed. A target counts as installed when its install
+   manifest exists or a file sits at a path the installer writes. The targets
+   cleaned are every one found installed and every one the install selects;
+   the shared tree always. A tool found installed but left out of `--tools`
+   is removed and not installed again; the list says so.
+2. Prints the list and asks. `--dry-run` stops after the list. Without
+   `--yes` and without a terminal it stops before any change and says why.
+3. Copies each file it will remove, and `settings.json`, to the backup
+   directory: by default `~/.agents/backups/clean-install-<timestamp>/`, with
+   `claude/`, `codex/` and `agents/` below it, each file under its path
+   relative to `~/.claude`, the Codex home or `~/.agents`. If one copy fails,
+   nothing is removed.
+4. Removes, for each target cleaned: every file its manifest tracks, edited
+   or not, and the manifest; every file at a path the installer writes,
+   tracked or not; `<path>.claude-config` beside any of them,
+   `.full-suite-active` and `settings.json.uninstalled[.<timestamp>]`; the
+   directories this leaves empty, never the target's root.
+5. Runs the installer with the remaining options, then `verify`, and exits
+   with the status of `verify`.
+
+The paths the installer writes come from the installer itself: the script
+runs it once with install type 1 into a scratch `HOME` and `CODEX_HOME` under
+the temp directory and takes the keys of the manifests it writes there, so the
+list cannot drift from the installer. That run gets a stub `claude` command,
+no npm packages and no memory sync, so it downloads nothing and writes nothing
+outside the scratch directory. It takes as long as an install.
+
+Kept: every file the manifests and that path set do not name, such as
+`~/.claude.json`, `~/.claude/projects/`, `~/.claude/skills/synced/`, plugins,
+history, logs, skills, hooks and other files of yours at other paths,
+`~/.codex/auth.json` and Codex sessions, history and logs. A path with a
+symbolic link in it is left in place and named in the list. Not touched
+either: project and enterprise installs, the memory sync scheduler,
+`~/.config/ccstatusline` and npm packages.
+
+`settings.json` of Claude Code is backed up and left for the installer, which
+rebuilds it from the template and carries your own keys over (`model`,
+`theme`, ...; [Machine-local settings keys](#machine-local-settings-keys)), as
+a reinstall does. With `--reset-settings` it is removed too, and the new one
+holds only the template. When Claude Code is cleaned but not installed again
+(installed, but left out of `--tools`), `settings.json` is backed up and
+removed whatever the options, because it registers the hooks just removed;
+`--uninstall claude` moves it aside for the same reason.
+
+Codex CLI: `config.toml` and `hooks.json` are written new, so the hook trust
+records Codex kept in `config.toml` are gone. Start `codex`, open `/hooks` and
+trust the `PreToolUse` hook again, or the guards do not run. Copy any other
+key of yours back from `codex/config.toml` in the backup.
+
+There is no restore command. The backup is a plain copy; to put a file back,
+copy it to the same path:
+
+```bash
+cp -p ~/.agents/backups/clean-install-<timestamp>/claude/CLAUDE.md ~/.claude/CLAUDE.md
+```
+
+A file put back that differs from the installed one is a local edit from then
+on: the next install keeps it and `verify` reports it.
 
 ## Manifest
 
@@ -554,7 +643,8 @@ helper. `tests/scripts/test-install-manifest-helpers.sh` and
 tree copies, tracked prune, and settings mutation helpers.
 `tests/scripts/test-install-tools.sh` and `tests/scripts/test-install-tools.ps1`
 cover the tool selection, the shared tree, verify per tool and the uninstall of
-one tool.
+one tool. `tests/scripts/test-clean-install.sh` and
+`tests/scripts/test-clean-install.ps1` cover the clean install.
 
 Run the focused Bash tests from the repository root:
 

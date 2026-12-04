@@ -55,6 +55,7 @@ $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/common_harne
 ./scripts/install.sh --tools codex           # Codex CLI만; ~/.claude는 건드리지 않음
 ./scripts/verify.sh --tools claude,codex     # 도구마다 결과 한 줄
 ./scripts/install.sh --uninstall codex       # 도구 하나 제거; ~/.agents와 다른 도구는 그대로
+./scripts/clean-install.sh --tools claude,codex --type 1   # 백업 후 제거하고 깨끗한 상태에서 다시 설치
 curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
 ```
 
@@ -62,6 +63,7 @@ curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap
 .\scripts\install.ps1 -Tools claude,codex
 .\scripts\verify.ps1 -Tools claude,codex
 .\scripts\install.ps1 -Uninstall codex
+.\scripts\clean-install.ps1 -Tools claude,codex
 $env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 

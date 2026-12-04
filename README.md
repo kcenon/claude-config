@@ -33,6 +33,7 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 | Task | macOS/Linux | Windows (PowerShell) |
 |------|-------------|----------------------|
 | Install settings | `./scripts/install.sh` | `.\scripts\install.ps1` |
+| Reinstall from clean (backs up first) | `./scripts/clean-install.sh` | `.\scripts\clean-install.ps1` |
 | Backup settings | `./scripts/backup.sh` | `.\scripts\backup.ps1` |
 | Sync settings | `./scripts/sync.sh` | `.\scripts\sync.ps1` |
 | Verify backup | `./scripts/verify.sh` | `.\scripts\verify.ps1` |
