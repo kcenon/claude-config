@@ -225,7 +225,11 @@ check "verify --codex counts the Codex checks into the sync summary" "grep -q 'S
 check "with --codex, ~/.agents/skills/ holds the global shared skills" \
     "[ -f '$HB/.agents/skills/ci-fix/SKILL.md' ] && diff -r '$REPO_ROOT/core/skills/ci-fix' '$HB/.agents/skills/ci-fix' > /dev/null"
 check "with --codex, ~/.agents/skills/ holds no Claude-only or project skill" \
-    "[ ! -e '$HB/.agents/skills/pr-work' ] && [ ! -e '$HB/.agents/skills/git-status' ]"
+    "[ ! -e '$HB/.agents/skills/harness' ] && [ ! -e '$HB/.agents/skills/git-status' ]"
+# Defect (#1102): the Claude Code part of a split skill (team mode, restart,
+# sandbox note) reaches the Codex copy, or the shared files of it do not.
+check "with --codex, a split skill reaches ~/.agents/skills/ without its Claude Code part" \
+    "diff -r '$REPO_ROOT/core/skills/pr-work' '$HB/.agents/skills/pr-work' > /dev/null"
 check "with --codex, a hidden shared skill has allow_implicit_invocation: false" \
     "grep -qx '  allow_implicit_invocation: false' '$HB/.agents/skills/ci-fix/agents/openai.yaml'"
 # Defect: the Codex copy and the file Claude Code imports are rendered for

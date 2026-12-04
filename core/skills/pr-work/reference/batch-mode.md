@@ -84,9 +84,11 @@ For each PR, decide solo vs team **without prompting the user**.
 
 **Override**: If `--solo` or `--team` flag was passed globally, apply that mode to ALL items.
 
+**Without team mode**: where the skill has no `reference/team-mode.md`, every item is `solo` and the scoring above is skipped (see `SKILL.md`, Phase 0).
+
 ## B-3. Batch Plan Summary and Approval
 
-Present the batch plan as a table. Use `AskUserQuestion` for a single approval:
+Present the batch plan as a table. Ask the user to choose, once, for approval:
 
 ```markdown
 ## Batch Plan: pr-work
@@ -130,7 +132,7 @@ Use this exact template (substitute `${PROCESSED+1}` and `${TOTAL}`):
 
 ## B-4. Sequential Execution Loop
 
-Process each item one at a time. The default dispatch strategy is **subagent delegation**: each failing PR is handed off to a fresh `general-purpose` Agent so the parent's attention pool is not polluted by CI log fetches, diff reads, and build output. Pass `--inline` at the command line to use the legacy single-context loop instead.
+Process each item one at a time. The default dispatch strategy is **subagent delegation**: each failing PR is handed off to a fresh general-purpose subagent so the parent's attention pool is not polluted by CI log fetches, diff reads, and build output. Pass `--inline` at the command line to use the legacy single-context loop instead.
 
 ### B-4.a. Default -- Subagent Delegation
 
@@ -143,11 +145,11 @@ for each item in approved batch plan:
 
     2. Delegate the full single-item workflow to a fresh subagent:
 
-       Agent(
-           subagent_type: "general-purpose",
+       delegate to a fresh subagent (
+           type: general-purpose,
            description: "Fix $REPO PR #$PR_NUMBER",
            prompt: """
-               Execute /pr-work $REPO $PR_NUMBER --$MODE with full CLAUDE.md compliance.
+               Execute /pr-work $REPO $PR_NUMBER --$MODE with full compliance with the tool's instruction file.
 
                Required rules (do not skip):
                - PR title/body, commit messages, issue comments: per CLAUDE_CONTENT_LANGUAGE (default english; see commit-settings.md)
@@ -156,7 +158,7 @@ for each item in approved batch plan:
                - Never rationalize a CI failure as "unrelated" or "pre-existing"
 
                Run Solo Mode Steps 1-11 (or Team Mode T-1 through T-6 for team mode). If team
-               mode, you MUST call TeamDelete() after completing the item.
+               mode, you MUST run the team cleanup (T-5 of reference/team-mode.md) after completing the item.
 
                Report under 100 words as a single JSON line:
                {"item": "$REPO#$PR_NUMBER", "status": "fixed|failed|skipped",
@@ -168,7 +170,7 @@ for each item in approved batch plan:
     3. Parse the subagent's final JSON line and append it to RESULTS.
        Do NOT retain the full subagent transcript -- the 100-word summary IS the parent-side record.
 
-    4. Write batch progress to .claude/resume.md (for session recovery)
+    4. Write batch progress to the resume file, $RESUME_FILE (B-4.1; for session recovery)
 
     5. Log completion: "[N/TOTAL] Completed: $REPO PR #$PR_NUMBER -- $status"
 
@@ -179,11 +181,11 @@ for each item in approved batch plan:
        items and only when more items remain.
 ```
 
-**Why delegation is the default**: Subagents start with a fresh system prompt + CLAUDE.md attention pool. PR #30 in a delegated batch has the same CI-gate discipline as PR #1 in a brand-new session. This is particularly valuable in `pr-work` where each item involves dense CI log analysis and the temptation to rationalize "unrelated" failures grows with accumulated context.
+**Why delegation is the default**: Subagents start with a fresh system prompt + instruction-file attention pool. PR #30 in a delegated batch has the same CI-gate discipline as PR #1 in a brand-new session. This is particularly valuable in `pr-work` where each item involves dense CI log analysis and the temptation to rationalize "unrelated" failures grows with accumulated context. A tool that cannot delegate to a subagent uses `--inline` (B-4.b).
 
 **Parent-side state budget**: ~100 words per item. A 30-PR delegated batch costs the parent ~3K tokens of queue state, versus ~150K tokens of CI logs and diffs in an inline batch of the same size. The `RESULTS` queue is the single source of truth for the B-5 summary.
 
-**Inside the subagent**: The subagent runs the single-item Solo or Team workflow verbatim, including its own `TeamDelete()` cleanup for team-mode items. It does not know it is part of a batch, so it cannot drag context from a previous item's failing tests into the current one's diagnosis.
+**Inside the subagent**: The subagent runs the single-item Solo or Team workflow verbatim, including its own team cleanup (T-5 of `reference/team-mode.md`) for team-mode items. It does not know it is part of a batch, so it cannot drag context from a previous item's failing tests into the current one's diagnosis.
 
 ### B-4.b. Legacy -- Inline Execution (`--inline` flag)
 
@@ -205,14 +207,14 @@ for each item in approved batch plan:
     3. Execute the single-item workflow directly in the parent context:
        - If solo: run Solo Mode Steps 1-11
        - If team: run Team Mode Steps T-1 through T-6
-       Ensure TeamDelete() is called after each team-mode item.
+       Ensure the team cleanup (T-5 of reference/team-mode.md) runs after each team-mode item.
 
     4. Record result:
        - SUCCESS: all CI checks passing after fix
        - FAILED: CI still failing after 3 retry attempts
        - SKIPPED: PR was closed/merged during batch
 
-    5. Write batch progress to .claude/resume.md (for session recovery)
+    5. Write batch progress to the resume file, $RESUME_FILE (B-4.1; for session recovery)
 
     6. Log completion: "[N/TOTAL] Completed: $REPO PR #$PR_NUMBER -- $RESULT"
 
@@ -233,7 +235,7 @@ Use `--inline` for tiny batches (<=3 items) or when several PRs share a root cau
 | CI-gate discipline at item 30 | Matches item 1 | Drift visible around items 15-25 |
 | Token overhead vs inline | +10-15% (subagent startup cost) | Baseline |
 | Inter-item context | None (each PR fresh) | Preserved (root-cause sharing possible) |
-| Team-mode cleanup | Subagent owns `TeamDelete()` | Parent owns `TeamDelete()` |
+| Team-mode cleanup | Subagent owns the team cleanup (T-5) | Parent owns the team cleanup (T-5) |
 | Failure blast radius | Isolated to subagent | Can corrupt parent state |
 | Best for | Batches >3 items, long runs | Tiny batches, PRs sharing a root cause |
 
@@ -246,29 +248,29 @@ After every `CONFIRM_INTERVAL` items (default 5), and only while items remain in
 | Flags | Gate behavior at every `CONFIRM_INTERVAL` items |
 |-------|-------------------------------------------------|
 | `--no-confirm` | Gate skipped entirely. Loop runs straight through. |
-| `--auto-restart` (and NOT `--no-restart`) | Forced session restart: write `.claude/resume.md`, print a resume hint, and `exit 0`. |
-| Default (neither flag) | Interactive `AskUserQuestion` prompt with Continue / Pause / Cancel options. |
+| `--auto-restart` (and NOT `--no-restart`) | Forced session restart per `reference/auto-restart.md`: write `$RESUME_FILE`, print a resume hint, and `exit 0`. Where the skill has no `reference/auto-restart.md`, the interactive gate below. |
+| Default (neither flag) | Ask the user to choose: Continue / Pause / Cancel options. |
 | `--auto-restart --no-restart` | `--no-restart` wins: falls back to the interactive gate. |
 
 ```
 if (( PROCESSED % CONFIRM_INTERVAL == 0 )) && (( PROCESSED < TOTAL )); then
     if [[ "$NO_CONFIRM" == "true" ]]; then
         : # gate disabled; fall through to next PR
-    elif [[ "$AUTO_RESTART" == "true" && "$NO_RESTART" != "true" ]]; then
+    elif [[ "$AUTO_RESTART" == "true" && "$NO_RESTART" != "true" ]] && has reference/auto-restart.md; then
         # Forced session restart for full process-level attention reset.
         # Dense CI log accumulation in pr-work makes this the strongest
         # available mitigation short of spawning a separate OS process.
         write_resume_md_for_batch
         echo "[${PROCESSED}/${TOTAL}] Session restart triggered for context refresh."
-        echo "Resume with: claude  (.claude/resume.md will be detected automatically)"
+        echo "$RESUME_HINT"   # the resume hint of reference/auto-restart.md
         exit 0
     else
-        decision=$(AskUserQuestion
+        decision=$(ask the user to choose
             question="Processed ${PROCESSED}/${TOTAL} PRs. Continue, pause, or cancel?"
             header="Batch gate"
             options=(
                 "Continue (Recommended)" "Resume the next chunk of ${CONFIRM_INTERVAL} PRs."
-                "Pause and save resume state" "Write .claude/resume.md and exit; the next session can pick up from item $((PROCESSED + 1))."
+                "Pause and save resume state" "Write the resume state and exit; the next session can pick up from item $((PROCESSED + 1))."
                 "Cancel batch" "Stop now without writing resume state. Already-fixed PRs stay fixed."
             )
         )
@@ -281,18 +283,18 @@ if (( PROCESSED % CONFIRM_INTERVAL == 0 )) && (( PROCESSED < TOTAL )); then
 fi
 ```
 
-**Why the interactive gate matters beyond user control**: Each `AskUserQuestion` prompt produces a fresh user message in the conversation. That message acts as an attention anchor -- when the model responds, recently-buried `CLAUDE.md` rules and skill instructions regain salience. The gate doubles as both an interactive checkpoint and a context-refresh mechanism for long-running batches, which is particularly valuable in `pr-work` where each item involves dense CI log analysis.
+**Why the interactive gate matters beyond user control**: Each question to the user produces a fresh user message in the conversation. That message acts as an attention anchor -- when the model responds, recently-buried instruction-file rules and skill instructions regain salience. The gate doubles as both an interactive checkpoint and a context-refresh mechanism for long-running batches, which is particularly valuable in `pr-work` where each item involves dense CI log analysis.
 
-**Why `--auto-restart` goes further**: An interactive gate still runs inside the same Claude process, so accumulated CI log fetches, diff reads, and gh outputs remain in the context window even after the user clicks "Continue". `--auto-restart` ends the process entirely: a fresh `claude` session starts with an empty tool-result history, the full CLAUDE.md and skill files reloaded at position zero, and resumes work from `resume.md`. For `pr-work` batches specifically, where each failed PR brings its own CI log payload, this is the strongest context cleanup available short of spawning a separate OS process per PR.
+**Resume state on pause or auto-restart**: Both `Pause` (interactive) and `--auto-restart` call `write_resume_md_for_batch`, which writes `$RESUME_FILE` using the **Batch Workflow Resume Format** described in `workflow/reference/session-resume-templates.md`. The file must include the per-PR progress table so a future session can distinguish `DONE`, `IN PROGRESS`, and `PENDING` PRs and pick up at `$((PROCESSED + 1))`.
 
-**Resume state on pause or auto-restart**: Both `Pause` (interactive) and `--auto-restart` call `write_resume_md_for_batch`, which writes `.claude/resume.md` using the **Batch Workflow Resume Format** described in `workflow/reference/session-resume-templates.md`. The file must include the per-PR progress table so a future session can distinguish `DONE`, `IN PROGRESS`, and `PENDING` PRs and pick up at `$((PROCESSED + 1))`.
+`$RESUME_FILE` is the session-resume file of the tool, named in `reference/auto-restart.md`. Where the skill has no `reference/auto-restart.md`, there is no known session-resume file: `write_resume_md_for_batch` prints the resume state instead of writing it, so the user can give it to the next session, and the per-item progress write (B-4.a step 4, B-4.b step 5) is skipped.
 
 Minimal shape of `write_resume_md_for_batch`:
 
 ```
 write_resume_md_for_batch() {
-    mkdir -p .claude
-    cat > .claude/resume.md <<EOF
+    mkdir -p "$(dirname "$RESUME_FILE")"
+    cat > "$RESUME_FILE" <<EOF
 # Session Resume State
 
 **Saved**: $(date '+%Y-%m-%d %H:%M KST')
@@ -323,17 +325,12 @@ EOF
 - Recovery scripts that retry transient CI failures programmatically
 - `--dry-run` follow-up runs already pre-approved by the operator
 
-**`--auto-restart` use cases**:
-- Very long unattended batches (near or above `--limit 10`) where interactive confirmation is impractical but rule drift is a concern
-- Overnight or CI-dispatched batches paired with a wrapper that re-invokes `claude` on exit (see the external orchestrator pattern)
-- Recovery runs after a crash where starting each chunk with a clean slate is safer than resuming a long in-memory session
-
-In interactive sessions without a wrapper to restart the process, leave `--auto-restart` off -- the attention-refresh side effect of the interactive gate is the strongest drift mitigation available without actually exiting.
+The reasons for `--auto-restart` and its use cases are in `reference/auto-restart.md`.
 
 **Failure handling per item:**
 - CI failure after 3 retries -> mark FAILED, add escalation comment to PR, continue to next
 - Team mode failure -> fallback to solo for THIS item, then continue
-- `TeamCreate` refused (for example, a team is already active in this session) -> force solo for this item
+- Team creation refused (for example, a team is already active in this session) -> force solo for this item
 - PR merged/closed by someone else -> mark SKIPPED, continue
 
 ## B-5. Batch Summary Report
@@ -356,4 +353,4 @@ After all items are processed, present a summary:
 - org/repo-b #15: Lint failure persists -- `clang-format` version mismatch. Manual fix needed.
 ```
 
-Delete `.claude/resume.md` after successful batch completion.
+Delete `$RESUME_FILE` after successful batch completion.

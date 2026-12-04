@@ -107,7 +107,7 @@ class CommittedTreeTests(unittest.TestCase):
         # ~/.claude path, CLAUDE.md, /loop) in a skill every agent reads.
         # Counted with the pattern of #1080, not the generator's list.
         skills = sorted((REPO / gen.SHARED_DIR).glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 25)
+        self.assertEqual(len(skills), 26)
         for path in skills:
             self.assertEqual(ISSUE_COUNT.findall(body_of(path)), [],
                              path.relative_to(REPO).as_posix())
@@ -118,14 +118,21 @@ class CommittedTreeTests(unittest.TestCase):
         self.assertEqual(skill_names(REPO / gen.GLOBAL_OUT), GLOBAL_BEFORE)
         self.assertEqual(skill_names(REPO / gen.PROJECT_OUT), PROJECT_BEFORE)
 
-    def test_claude_code_part_of_issue_work_is_in_its_claude_code_copy_only(self):
-        # Defect: the Claude-only team mode and restart text of a split
-        # skill reaches the shared tree, or drops out of the Claude Code copy.
-        part = ("reference/team-mode.md", "reference/auto-restart.md")
-        for sub in part:
-            self.assertTrue((REPO / gen.CLAUDE_DIR / "issue-work" / sub).is_file(), sub)
-            self.assertTrue((REPO / gen.GLOBAL_OUT / "issue-work" / sub).is_file(), sub)
-            self.assertFalse((REPO / gen.SHARED_DIR / "issue-work" / sub).exists(), sub)
+    def test_claude_code_part_of_a_split_skill_is_in_its_claude_code_copy_only(self):
+        # Defect: the Claude-only team mode, restart or sandbox text of a
+        # split skill reaches the shared tree, or drops out of the Claude
+        # Code copy.
+        parts = {
+            "issue-work": ("reference/team-mode.md", "reference/auto-restart.md"),
+            "pr-work": ("reference/team-mode.md", "reference/auto-restart.md",
+                        "reference/gh-sandbox.md"),
+        }
+        for name, part in parts.items():
+            for sub in part:
+                with self.subTest(skill=name, file=sub):
+                    self.assertTrue((REPO / gen.CLAUDE_DIR / name / sub).is_file())
+                    self.assertTrue((REPO / gen.GLOBAL_OUT / name / sub).is_file())
+                    self.assertFalse((REPO / gen.SHARED_DIR / name / sub).exists())
 
     def test_every_hidden_shared_skill_is_hidden_on_codex_too(self):
         # Defect: Codex starts by itself a skill that Claude Code runs only
@@ -160,7 +167,7 @@ class SourceRuleTests(Sandbox):
         # Code adapter, whose skills are about Claude Code features.
         self.edit("core/skills/git-status/SKILL.md", "\nname: git-status\n",
                   "\nname: git-status\nagent: see CLAUDE.md\n")
-        self.edit("adapters/claude/skills/pr-work/SKILL.md", "\n# ",
+        self.edit("adapters/claude/skills/harness/SKILL.md", "\n# ",
                   "\nRead ~/.claude/CLAUDE.md first.\n\n# ")
         self.assertEqual(run(self.root)[0], 0)
         self.assertEqual(run(self.root, "--check")[0], 0)
