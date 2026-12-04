@@ -154,6 +154,23 @@ The model reads such a file when it sees that the work matches; nothing makes it
 
 The files come from `core/rules/`. The project install of the Claude Code installers and `scripts/init-project.*` copy them to `.agents/rules/` beside the project `AGENTS.md`, and the global install copies them to `~/.agents/rules/` beside `~/.agents/instructions.md`. The Codex target (`--codex`, `--codex-only`) does not write them: like the project `AGENTS.md`, they come with a project install. Whether Codex follows the table was not run; see [Stage 8 Results](../design/tool-neutral-layout.md#stage-8-results).
 
+## Skills
+
+Codex reads skills from `~/.agents/skills/` and from `.agents/skills/` in the project (fact X1). Since #1080 the skills whose text depends on no Claude Code feature are written once, in `core/skills/`, and installed there:
+
+| Scope | Skills | Installed to |
+|---|---|---|
+| Global | `branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability` | `~/.agents/skills/`, by the global install beside `~/.agents/instructions.md` (with `--codex` too) |
+| Project | `api-design`, `ci-debugging`, `code-quality`, `coding-guidelines`, `doc-update`, `documentation`, `git-status`, `performance-review`, `pr-review`, `project-workflow`, `security-audit` | `.agents/skills/`, by the project install and by `scripts/init-project.*` with the full profile |
+
+Codex does not get `fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release` or `soup-inventory`: they direct Claude Code features (subagents and their messages, task and team tools, hooks, memory) and stay in `adapters/claude/skills/` until #1084 decides on them. A shared skill that names one of them, such as `ci-fix` naming `pr-work`, still works on Codex; only the hand-off to that skill does not exist there.
+
+Claude Code runs every global skill only when the user names it (`disable-model-invocation: true`). For those skills, and for `doc-update` and `git-status`, `tools/gen_skills.py` writes `agents/openai.yaml` beside the `SKILL.md` with `policy.allow_implicit_invocation: false`: Codex then does not start the skill by itself, and `$<skill name>` still runs it. The key is read from the Codex skills documentation (fact X12); no Codex session was run against the installed files.
+
+`research` names the shared invariants by `_shared/invariants.md` in the skills directory. That file is installed for Claude Code only, so on Codex the round-to-round reminder it describes has nothing to read.
+
+Like the rules, the skills are not written by `--codex-only`, which installs nothing outside `$CODEX_HOME`; use `--codex` with a global install.
+
 ## Coverage on Codex
 
 See [THREAT_MODEL.md](../THREAT_MODEL.md) for what the guards cover on Codex. In short: the guards see only Bash calls; on POSIX there is no counterpart of the Claude Code sandbox read-deny, so a read of a secret file through Bash is not stopped; and nothing is guarded before the trust step.

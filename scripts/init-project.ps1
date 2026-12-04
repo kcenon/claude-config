@@ -21,6 +21,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoDir = Split-Path -Parent $ScriptDir
 $ProjectTemplate = Join-Path $RepoDir "project"
+. (Join-Path $ScriptDir 'lib' 'shared-skills.ps1')
 $HooksDir = Join-Path $RepoDir "hooks"
 
 function Show-Usage {
@@ -127,6 +128,10 @@ function Copy-Full {
     Copy-Item-Safe "$ProjectTemplate\.claude\rules\operations" "$Target\.claude\rules\operations"
     Copy-Item-Safe "$ProjectTemplate\.claude\agents" "$Target\.claude\agents"
     Copy-Item-Safe "$ProjectTemplate\.claude\skills" "$Target\.claude\skills"
+    # The same skills for every agent, which Codex reads there (#1080).
+    foreach ($skill in (Get-SharedSkillNames -RepoDir $RepoDir -Scope project)) {
+        Copy-Item-Safe (Join-Path $RepoDir 'core' 'skills' $skill) "$Target\.agents\skills\$skill"
+    }
     Copy-Item-Safe "$ProjectTemplate\.mcp.json.example" "$Target\.mcp.json.example"
     Copy-Item-Safe "$ProjectTemplate\.lsp.json.example" "$Target\.lsp.json.example"
     Copy-Item-Safe "$ProjectTemplate\CLAUDE.local.md.template" "$Target\CLAUDE.local.md.template"

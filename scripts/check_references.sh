@@ -92,12 +92,12 @@ tracked_project_reference_symlinks() {
     if ! git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         return 0
     fi
-    git -C "$ROOT_DIR" ls-files -s -- project/.claude/skills 2>/dev/null | \
+    git -C "$ROOT_DIR" ls-files -s -- core/skills project/.claude/skills 2>/dev/null | \
     awk '
         $1 == "120000" {
             path = $0
             sub(/^[^\t]*\t/, "", path)
-            if (path ~ /^project\/\.claude\/skills\/.*\/reference\//) {
+            if (path ~ /^(core|project\/\.claude)\/skills\/.*\/reference\//) {
                 print path
             }
         }

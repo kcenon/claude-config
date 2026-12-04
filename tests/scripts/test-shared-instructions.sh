@@ -4,7 +4,9 @@
 # rendered to ~/.agents/instructions.md (imported by ~/.claude/CLAUDE.md), to
 # a project's AGENTS.md (imported by the template CLAUDE.md) and to Codex's
 # ~/.codex/AGENTS.md. Since #1082 core/rules/ goes beside the first two, to
-# ~/.agents/rules/ and .agents/rules/. Installs run in a temporary HOME.
+# ~/.agents/rules/ and .agents/rules/, and since #1080 the shared skills of
+# core/skills/ to ~/.agents/skills/ and .agents/skills/. Installs run in a
+# temporary HOME.
 #
 # Each case names the defect it catches. The Codex placement of AGENTS.md
 # (ownership, verify) is in test-install-codex.sh.
@@ -104,6 +106,26 @@ claude_rule_names() {
         (cd "$REPO_ROOT/core/rules" && find . -type f ! -path './reference/*')
         (cd "$REPO_ROOT/adapters/claude/rules" && find . -type f ! -name '*.md.tmpl')
     } | sed 's|^\./||' | LC_ALL=C sort
+}
+
+# skill_names <dir>: the skill directories one level below <dir>.
+skill_names() {
+    (cd "$1" && find . -mindepth 2 -maxdepth 2 -name SKILL.md) | sed 's|^\./||; s|/SKILL.md$||' | LC_ALL=C sort
+}
+
+# shared_scope <claude copy dir>: the shared skills whose Claude Code copy is
+# in <dir>, worked out apart from scripts/lib/shared-skills.sh.
+shared_scope() {
+    LC_ALL=C comm -12 <(skill_names "$REPO_ROOT/core/skills") <(skill_names "$1")
+}
+
+# same_skills <dest dir> <names file>: each named skill under <dest dir> is
+# its core/skills/ directory, file for file.
+same_skills() {
+    local dest="$1" name
+    while IFS= read -r name; do
+        diff -r "$REPO_ROOT/core/skills/$name" "$dest/$name" > /dev/null || { echo "    differs: $name"; return 1; }
+    done < "$2"
 }
 
 # tree_names <dir>: the files under the directory, relative to it.
@@ -225,6 +247,41 @@ check "verify reports the shared files in sync" \
     "grep -q 'SYNC: ~/.agents/instructions.md (rendered: exclusive_bilingual)' '$OUT' && grep -q 'SYNC: project/AGENTS.md (rendered: exclusive_bilingual)' '$OUT'"
 
 echo ""
+echo "=== Shared skills (#1080) ==="
+shared_scope "$REPO_ROOT/global/skills/_internal" > "$WORK/expect-global-skills.txt"
+shared_scope "$REPO_ROOT/project/.claude/skills" > "$WORK/expect-project-skills.txt"
+check "the repository has global and project shared skills" \
+    "[ -s '$WORK/expect-global-skills.txt' ] && [ -s '$WORK/expect-project-skills.txt' ]"
+# Defect: Codex gets a skill of the other scope, a skill that directs Claude
+# Code features, or misses one of the shared skills.
+skill_names "$H/.agents/skills" > "$WORK/got-global-skills.txt"
+skill_names "$P/.agents/skills" > "$WORK/got-project-skills.txt"
+check "~/.agents/skills/ holds the global shared skills and no other" \
+    "cmp -s '$WORK/expect-global-skills.txt' '$WORK/got-global-skills.txt'"
+check "the project .agents/skills/ holds the project shared skills and no other" \
+    "cmp -s '$WORK/expect-project-skills.txt' '$WORK/got-project-skills.txt'"
+# Defect: a shared skill is installed altered or without its Codex policy file.
+check "each skill in ~/.agents/skills/ is its core/skills/ directory" \
+    "same_skills '$H/.agents/skills' '$WORK/expect-global-skills.txt'"
+check "each skill in the project .agents/skills/ is its core/skills/ directory" \
+    "same_skills '$P/.agents/skills' '$WORK/expect-project-skills.txt'"
+check "a hidden shared skill carries its Codex policy" \
+    "grep -qx '  allow_implicit_invocation: false' '$H/.agents/skills/ci-fix/agents/openai.yaml'"
+# Defect: the Claude Code skills change with the move: a Codex file lands in
+# them, or they stop being the generated copies.
+check "~/.claude/skills/ is global/skills/" "diff -r '$REPO_ROOT/global/skills' '$H/.claude/skills' > /dev/null"
+check "the project .claude/skills/ is project/.claude/skills/" \
+    "diff -r '$REPO_ROOT/project/.claude/skills' '$P/.claude/skills' > /dev/null"
+# Defect: verify does not compare the shared skills, so a stale copy passes.
+check "verify reports the shared skills in sync" \
+    "grep -q 'SYNC: ~/.agents/skills/ci-fix/SKILL.md' '$OUT' && grep -q 'SYNC: project/.agents/skills/git-status/agents/openai.yaml' '$OUT'"
+printf 'edited\n' >> "$H/.agents/skills/ci-fix/SKILL.md"
+(cd "$P" && HOME="$H" bash "$REPO_ROOT/scripts/verify.sh" < /dev/null > "$OUT" 2>&1) || true
+check "verify names a changed shared skill" "grep -q 'DIFF: ~/.agents/skills/ci-fix/SKILL.md' '$OUT'"
+# Undo the edit: the reinstalls below expect an unedited install.
+cp "$REPO_ROOT/core/skills/ci-fix/SKILL.md" "$H/.agents/skills/ci-fix/SKILL.md"
+
+echo ""
 echo "=== Reinstall over an install of the previous layout ==="
 # The previous release installed the always-on rules as Claude rule files and
 # tracked them in the project manifest. Defect: a reinstall leaves them, and
@@ -299,6 +356,14 @@ check "init-project copies every rule the table names to .agents/rules/" "all_ex
 bash "$REPO_ROOT/scripts/init-project.sh" "$P4" --profile minimal --no-hooks > "$OUT" 2>&1 || fail "init-project over an own CLAUDE.md exits 0"
 check "init-project keeps an own CLAUDE.md and says to add the import" \
     "grep -qx '# Mine' '$P4/CLAUDE.md' && grep -q 'Add this line to .*/proj-init-own/CLAUDE.md: @AGENTS.md' '$OUT'"
+# Defect: the full profile gives Claude Code the project skills and every
+# other agent none of them (#1080).
+P5="$WORK/proj-init-full"
+mkdir -p "$P5"
+bash "$REPO_ROOT/scripts/init-project.sh" "$P5" --profile full --no-hooks > "$OUT" 2>&1 || fail "init-project --profile full exits 0"
+skill_names "$P5/.agents/skills" > "$WORK/got-init-skills.txt"
+check "init-project --profile full copies the project shared skills to .agents/skills/" \
+    "cmp -s '$WORK/expect-project-skills.txt' '$WORK/got-init-skills.txt' && same_skills '$P5/.agents/skills' '$WORK/expect-project-skills.txt'"
 
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="

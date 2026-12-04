@@ -672,6 +672,12 @@ check_sync_policy_tmpl "$BACKUP_DIR/core/instructions/global.md.tmpl" "$HOME/.ag
     "~/.agents/instructions.md (rendered: $INSTALLED_CONTENT_LANGUAGE)"
 # The rule files the shared instructions name (#1082).
 check_sync_tree "$BACKUP_DIR/core/rules" "$HOME/.agents/rules" "~/.agents/rules" all "*"
+# The global shared skills, which Codex reads there (#1080).
+# shellcheck disable=SC1091
+. "$BACKUP_DIR/scripts/lib/shared-skills.sh"
+for skill in $(shared_skill_names "$BACKUP_DIR" global); do
+    check_sync_tree "$BACKUP_DIR/core/skills/$skill" "$HOME/.agents/skills/$skill" "~/.agents/skills/$skill" all "*"
+done
 
 # A Windows tree publishes settings.windows.json as ~/.claude/settings.json,
 # and this script also runs under Git Bash / MSYS on such a tree.
@@ -765,6 +771,9 @@ else
     check_sync_policy_tmpl "$BACKUP_DIR/core/instructions/project.md.tmpl" "$PROJECT_DIR/AGENTS.md" \
         "project/AGENTS.md (rendered: $INSTALLED_CONTENT_LANGUAGE)"
     check_sync_tree "$BACKUP_DIR/core/rules" "$PROJECT_DIR/.agents/rules" "project/.agents/rules" all "*"
+    for skill in $(shared_skill_names "$BACKUP_DIR" project); do
+        check_sync_tree "$BACKUP_DIR/core/skills/$skill" "$PROJECT_DIR/.agents/skills/$skill" "project/.agents/skills/$skill" all "*"
+    done
     for d in rules reference skills commands agents; do
         check_sync_tree "$BACKUP_DIR/project/.claude/$d" "$PROJECT_DIR/.claude/$d" "project/.claude/$d" all "*"
     done

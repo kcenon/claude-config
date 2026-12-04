@@ -139,6 +139,17 @@ baseline, not a substitute for `scripts/install.sh`.
   probe write; the plugin's guards stay active. The user has the same
   coverage as a standalone plugin install.
 
+## Where the Plugin Skills Come From
+
+The skills of `plugin/skills/` are copies of skills of the shared tree
+`core/skills/` (#1080), which is also the source of the full suite's project
+skills: `tools/gen_skills.py` writes `project/.claude/skills/` from it byte
+for byte. `skill-drift-contract.yml` pairs each plugin copy with its
+`core/skills/` source, and `reference-map.yml` names `core/skills/` as the
+canonical side of the reference files the two share. Edit the source and the
+plugin copy together; the drift check fails when they differ outside a
+recorded exception. `plugin-lite/skills/` has no source in `core/skills/`.
+
 ## Spec Compliance
 
 Verified 2026-04-30 against the official plugin structure documented at

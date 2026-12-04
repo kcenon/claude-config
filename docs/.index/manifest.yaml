@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 168180
+    size: 169758
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 25}
-      - {h: "Changed", l: 26, e: 39}
-      - {h: "Removed", l: 40, e: 43}
-      - {h: "Fixed", l: 44, e: 67}
-      - {h: "1.17.0 - 2026-11-17", l: 68, e: 74}
-      - {h: "Added", l: 75, e: 81}
-      - {h: "Changed", l: 82, e: 94}
-      - {h: "Removed", l: 95, e: 98}
-      - {h: "Fixed", l: 99, e: 116}
-      - {h: "1.16.0 - 2026-10-30", l: 117, e: 137}
-      - {h: "Removed", l: 138, e: 171}
-      - {h: "Changed", l: 172, e: 210}
-      - {h: "Fixed", l: 211, e: 272}
-      - {h: "1.15.0 - 2026-10-23", l: 273, e: 274}
-      - {h: "Added", l: 275, e: 286}
-      - {h: "Changed", l: 287, e: 317}
-      - {h: "Fixed", l: 318, e: 324}
-      - {h: "1.14.0 - 2026-09-29", l: 325, e: 326}
-      - {h: "Added", l: 327, e: 335}
-      - {h: "Changed", l: 336, e: 358}
-      - {h: "Removed", l: 359, e: 390}
-      - {h: "Fixed", l: 391, e: 432}
-      - {h: "Security", l: 433, e: 469}
-      - {h: "1.13.0 - 2026-09-13", l: 470, e: 471}
-      - {h: "Added", l: 472, e: 657}
-      - {h: "Changed", l: 658, e: 710}
-      - {h: "Fixed", l: 711, e: 844}
-      - {h: "Security", l: 845, e: 863}
-      - {h: "Known limitation", l: 864, e: 871}
-      - {h: "1.12.0 - 2026-08-01", l: 872, e: 873}
-      - {h: "Added", l: 874, e: 1005}
-      - {h: "Fixed", l: 1006, e: 1248}
-      - {h: "1.11.0 - 2026-07-03", l: 1249, e: 1250}
-      - {h: "Fixed", l: 1251, e: 1264}
-      - {h: "Security", l: 1265, e: 1342}
-      - {h: "Added", l: 1343, e: 1371}
-      - {h: "Changed", l: 1372, e: 1418}
-      - {h: "1.10.0 - 2026-04-20", l: 1419, e: 1427}
-      - {h: "1.9.0 - 2026-04-13", l: 1428, e: 1437}
-      - {h: "1.8.0 - 2026-04-13", l: 1438, e: 1443}
-      - {h: "1.7.0 - 2026-04-06", l: 1444, e: 1458}
-      - {h: "1.6.0 - 2026-04-03", l: 1459, e: 1471}
-      - {h: "1.5.0 - 2026-03-21", l: 1472, e: 1490}
-      - {h: "1.4.0 - 2026-01-22", l: 1491, e: 1496}
-      - {h: "1.3.0 - 2026-01-15", l: 1497, e: 1505}
-      - {h: "1.2.0 - 2026-01-15", l: 1506, e: 1514}
-      - {h: "1.1.0 - 2025-01-15", l: 1515, e: 1525}
-      - {h: "1.0.0 - 2025-12-03", l: 1526, e: 1532}
+      - {h: "Changed", l: 26, e: 41}
+      - {h: "Removed", l: 42, e: 45}
+      - {h: "Fixed", l: 46, e: 69}
+      - {h: "1.17.0 - 2026-11-17", l: 70, e: 76}
+      - {h: "Added", l: 77, e: 83}
+      - {h: "Changed", l: 84, e: 96}
+      - {h: "Removed", l: 97, e: 100}
+      - {h: "Fixed", l: 101, e: 118}
+      - {h: "1.16.0 - 2026-10-30", l: 119, e: 139}
+      - {h: "Removed", l: 140, e: 173}
+      - {h: "Changed", l: 174, e: 212}
+      - {h: "Fixed", l: 213, e: 274}
+      - {h: "1.15.0 - 2026-10-23", l: 275, e: 276}
+      - {h: "Added", l: 277, e: 288}
+      - {h: "Changed", l: 289, e: 319}
+      - {h: "Fixed", l: 320, e: 326}
+      - {h: "1.14.0 - 2026-09-29", l: 327, e: 328}
+      - {h: "Added", l: 329, e: 337}
+      - {h: "Changed", l: 338, e: 360}
+      - {h: "Removed", l: 361, e: 392}
+      - {h: "Fixed", l: 393, e: 434}
+      - {h: "Security", l: 435, e: 471}
+      - {h: "1.13.0 - 2026-09-13", l: 472, e: 473}
+      - {h: "Added", l: 474, e: 659}
+      - {h: "Changed", l: 660, e: 712}
+      - {h: "Fixed", l: 713, e: 846}
+      - {h: "Security", l: 847, e: 865}
+      - {h: "Known limitation", l: 866, e: 873}
+      - {h: "1.12.0 - 2026-08-01", l: 874, e: 875}
+      - {h: "Added", l: 876, e: 1007}
+      - {h: "Fixed", l: 1008, e: 1250}
+      - {h: "1.11.0 - 2026-07-03", l: 1251, e: 1252}
+      - {h: "Fixed", l: 1253, e: 1266}
+      - {h: "Security", l: 1267, e: 1344}
+      - {h: "Added", l: 1345, e: 1373}
+      - {h: "Changed", l: 1374, e: 1420}
+      - {h: "1.10.0 - 2026-04-20", l: 1421, e: 1429}
+      - {h: "1.9.0 - 2026-04-13", l: 1430, e: 1439}
+      - {h: "1.8.0 - 2026-04-13", l: 1440, e: 1445}
+      - {h: "1.7.0 - 2026-04-06", l: 1446, e: 1460}
+      - {h: "1.6.0 - 2026-04-03", l: 1461, e: 1473}
+      - {h: "1.5.0 - 2026-03-21", l: 1474, e: 1492}
+      - {h: "1.4.0 - 2026-01-22", l: 1493, e: 1498}
+      - {h: "1.3.0 - 2026-01-15", l: 1499, e: 1507}
+      - {h: "1.2.0 - 2026-01-15", l: 1508, e: 1516}
+      - {h: "1.1.0 - 2025-01-15", l: 1517, e: 1527}
+      - {h: "1.0.0 - 2025-12-03", l: 1528, e: 1534}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -642,15 +642,15 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 4309
+    size: 4586
     tags: [build,docs,plugin]
     sections:
       - {h: "Self-Contained Principle (#568)", l: 6, e: 14}
       - {h: "Bundled Runtime Assets", l: 15, e: 31}
       - {h: "CI Enforcement (smoke test)", l: 32, e: 40}
       - {h: "Why Copy Instead of Symlink", l: 41, e: 48}
-      - {h: "Cross-Layer SKILL.md Drift Contract (#822)", l: 49, e: 80}
-      - {h: "Future Work", l: 81, e: 86}
+      - {h: "Cross-Layer SKILL.md Drift Contract (#822)", l: 49, e: 84}
+      - {h: "Future Work", l: 85, e: 90}
   - path: "docs/SANDBOX_TLS.md"
     title: "Sandbox TLS: SSL_CERT_FILE Fix"
     description: ""
@@ -672,43 +672,43 @@ documents:
     description: "`SKILL.md` files are copied across multiple distribution layers. A shared skill name must not gain different permissions, routing, severity behavior, or mutation authority by accident."
     category: docs
     scope: docs
-    size: 3093
+    size: 3466
     tags: [docs,skill]
     sections:
-      - {h: "Compared Layers", l: 7, e: 17}
-      - {h: "High-Risk Fields", l: 18, e: 32}
-      - {h: "Intentional Difference Workflow", l: 33, e: 45}
-      - {h: "Allowed Difference Classes", l: 46, e: 57}
-      - {h: "CI Contract", l: 58, e: 72}
+      - {h: "Compared Layers", l: 7, e: 23}
+      - {h: "High-Risk Fields", l: 24, e: 38}
+      - {h: "Intentional Difference Workflow", l: 39, e: 51}
+      - {h: "Allowed Difference Classes", l: 52, e: 63}
+      - {h: "CI Contract", l: 64, e: 78}
   - path: "docs/SKILL_TOKEN_REPORT.md"
     title: "Skill Token Consumption Report"
     description: ""
     category: docs
     scope: docs
-    size: 8169
+    size: 8492
     tags: [docs,skill]
     sections:
-      - {h: "Executive Summary", l: 7, e: 23}
-      - {h: "Runtime Overhead (Fixed Cost Per Session)", l: 24, e: 37}
-      - {h: "Per-Skill Token Budget", l: 38, e: 39}
-      - {h: "Global Skills (User-Invocable)", l: 40, e: 53}
-      - {h: "Plugin Skills (Context-Triggered)", l: 54, e: 69}
-      - {h: "Shared Policy", l: 70, e: 77}
-      - {h: "Section Breakdown: Top 3 Sections Per Skill", l: 78, e: 79}
-      - {h: "`/issue-work` (7,270 tokens)", l: 80, e: 87}
-      - {h: "`/pr-work` (7,706 tokens)", l: 88, e: 95}
-      - {h: "`/doc-review` (4,763 tokens)", l: 96, e: 103}
-      - {h: "`/release` (4,183 tokens)", l: 104, e: 111}
-      - {h: "`/implement-all-levels` (3,741 tokens)", l: 112, e: 119}
-      - {h: "`/issue-create` (1,785 tokens)", l: 120, e: 127}
-      - {h: "`/branch-cleanup` (1,616 tokens)", l: 128, e: 137}
-      - {h: "Dual Mode Overhead Analysis", l: 138, e: 154}
-      - {h: "Conditional Rules Impact", l: 155, e: 172}
-      - {h: "Optimization Opportunities", l: 173, e: 174}
-      - {h: "High Impact", l: 175, e: 181}
-      - {h: "Low Impact (Not Recommended)", l: 182, e: 189}
-      - {h: "Already Optimized", l: 190, e: 199}
-      - {h: "Key Findings", l: 200, e: 212}
+      - {h: "Executive Summary", l: 12, e: 28}
+      - {h: "Runtime Overhead (Fixed Cost Per Session)", l: 29, e: 42}
+      - {h: "Per-Skill Token Budget", l: 43, e: 44}
+      - {h: "Global Skills (User-Invocable)", l: 45, e: 58}
+      - {h: "Plugin Skills (Context-Triggered)", l: 59, e: 74}
+      - {h: "Shared Policy", l: 75, e: 82}
+      - {h: "Section Breakdown: Top 3 Sections Per Skill", l: 83, e: 84}
+      - {h: "`/issue-work` (7,270 tokens)", l: 85, e: 92}
+      - {h: "`/pr-work` (7,706 tokens)", l: 93, e: 100}
+      - {h: "`/doc-review` (4,763 tokens)", l: 101, e: 108}
+      - {h: "`/release` (4,183 tokens)", l: 109, e: 116}
+      - {h: "`/implement-all-levels` (3,741 tokens)", l: 117, e: 124}
+      - {h: "`/issue-create` (1,785 tokens)", l: 125, e: 132}
+      - {h: "`/branch-cleanup` (1,616 tokens)", l: 133, e: 142}
+      - {h: "Dual Mode Overhead Analysis", l: 143, e: 159}
+      - {h: "Conditional Rules Impact", l: 160, e: 177}
+      - {h: "Optimization Opportunities", l: 178, e: 179}
+      - {h: "High Impact", l: 180, e: 186}
+      - {h: "Low Impact (Not Recommended)", l: 187, e: 194}
+      - {h: "Already Optimized", l: 195, e: 204}
+      - {h: "Key Findings", l: 205, e: 217}
   - path: "docs/SSH_COMMIT_SIGNING.md"
     title: "SSH Commit Signing for claude-memory"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14798
+    size: 16951
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1516,15 +1516,15 @@ documents:
       - {h: "Trusting the Hook", l: 50, e: 70}
       - {h: "How a Verdict Reaches Codex", l: 71, e: 86}
       - {h: "Checked With Codex", l: 87, e: 122}
-      - {h: "Not Ported Yet", l: 123, e: 156}
-      - {h: "Coverage on Codex", l: 157, e: 160}
-      - {h: "Removing It", l: 161, e: 163}
+      - {h: "Not Ported Yet", l: 123, e: 173}
+      - {h: "Coverage on Codex", l: 174, e: 177}
+      - {h: "Removing It", l: 178, e: 180}
   - path: "docs/guides/FEATURES.ko.md"
     title: "기능과 설정"
     description: ""
     category: docs
     scope: docs
-    size: 14680
+    size: 15435
     tags: [docs]
     sections:
       - {h: "기능과 설정", l: 1, e: 4}
@@ -1541,29 +1541,29 @@ documents:
       - {h: "Rules", l: 82, e: 85}
       - {h: "사용 가능한 Rules", l: 86, e: 95}
       - {h: "Rules 작동 방식", l: 96, e: 112}
-      - {h: "스킬 — 무엇을 할 수 있나요", l: 113, e: 121}
-      - {h: "워크플로우 자동화", l: 122, e: 133}
-      - {h: "코드 분석", l: 134, e: 142}
-      - {h: "설계 및 문서화", l: 143, e: 154}
-      - {h: "Agents", l: 155, e: 158}
-      - {h: "사용 가능한 Agents", l: 159, e: 172}
-      - {h: "Agent 설정", l: 173, e: 195}
-      - {h: "Agent Teams", l: 196, e: 201}
-      - {h: "빠른 시작", l: 202, e: 218}
-      - {h: "MCP 설정", l: 219, e: 222}
-      - {h: "사용 가능한 서버", l: 223, e: 232}
-      - {h: "설정 방법", l: 233, e: 238}
-      - {h: "스크립트 설명", l: 239, e: 252}
-      - {h: "Git Hooks", l: 253, e: 262}
-      - {h: "Pre-commit Hook", l: 263, e: 267}
-      - {h: "Commit-msg Hook", l: 268, e: 272}
-      - {h: "Pre-push Hook", l: 273, e: 276}
+      - {h: "스킬 — 무엇을 할 수 있나요", l: 113, e: 123}
+      - {h: "워크플로우 자동화", l: 124, e: 135}
+      - {h: "코드 분석", l: 136, e: 144}
+      - {h: "설계 및 문서화", l: 145, e: 156}
+      - {h: "Agents", l: 157, e: 160}
+      - {h: "사용 가능한 Agents", l: 161, e: 174}
+      - {h: "Agent 설정", l: 175, e: 197}
+      - {h: "Agent Teams", l: 198, e: 203}
+      - {h: "빠른 시작", l: 204, e: 220}
+      - {h: "MCP 설정", l: 221, e: 224}
+      - {h: "사용 가능한 서버", l: 225, e: 234}
+      - {h: "설정 방법", l: 235, e: 240}
+      - {h: "스크립트 설명", l: 241, e: 254}
+      - {h: "Git Hooks", l: 255, e: 264}
+      - {h: "Pre-commit Hook", l: 265, e: 269}
+      - {h: "Commit-msg Hook", l: 270, e: 274}
+      - {h: "Pre-push Hook", l: 275, e: 278}
   - path: "docs/guides/FEATURES.md"
     title: "Features and Configuration"
     description: ""
     category: docs
     scope: docs
-    size: 13733
+    size: 14428
     tags: [docs]
     sections:
       - {h: "Features and Configuration", l: 1, e: 4}
@@ -1580,23 +1580,23 @@ documents:
       - {h: "Rules", l: 82, e: 85}
       - {h: "Available Rules", l: 86, e: 95}
       - {h: "How Rules Work", l: 96, e: 111}
-      - {h: "Skills — What You Can Do", l: 112, e: 120}
-      - {h: "Workflow Automation", l: 121, e: 132}
-      - {h: "Code Analysis", l: 133, e: 141}
-      - {h: "Design and Documentation", l: 142, e: 153}
-      - {h: "Agents", l: 154, e: 157}
-      - {h: "Available Agents", l: 158, e: 171}
-      - {h: "Agent Configuration", l: 172, e: 194}
-      - {h: "Agent Teams", l: 195, e: 200}
-      - {h: "Quick Start", l: 201, e: 217}
-      - {h: "MCP Configuration", l: 218, e: 221}
-      - {h: "Available Servers", l: 222, e: 231}
-      - {h: "Setup", l: 232, e: 237}
-      - {h: "Scripts", l: 238, e: 252}
-      - {h: "Git Hooks", l: 253, e: 263}
-      - {h: "Pre-commit Hook", l: 264, e: 269}
-      - {h: "Commit-msg Hook", l: 270, e: 275}
-      - {h: "Pre-push Hook", l: 276, e: 280}
+      - {h: "Skills — What You Can Do", l: 112, e: 122}
+      - {h: "Workflow Automation", l: 123, e: 134}
+      - {h: "Code Analysis", l: 135, e: 143}
+      - {h: "Design and Documentation", l: 144, e: 155}
+      - {h: "Agents", l: 156, e: 159}
+      - {h: "Available Agents", l: 160, e: 173}
+      - {h: "Agent Configuration", l: 174, e: 196}
+      - {h: "Agent Teams", l: 197, e: 202}
+      - {h: "Quick Start", l: 203, e: 219}
+      - {h: "MCP Configuration", l: 220, e: 223}
+      - {h: "Available Servers", l: 224, e: 233}
+      - {h: "Setup", l: 234, e: 239}
+      - {h: "Scripts", l: 240, e: 254}
+      - {h: "Git Hooks", l: 255, e: 265}
+      - {h: "Pre-commit Hook", l: 266, e: 271}
+      - {h: "Commit-msg Hook", l: 272, e: 277}
+      - {h: "Pre-push Hook", l: 278, e: 282}
   - path: "docs/guides/INSTALLATION.ko.md"
     title: "설치 안내"
     description: ""
@@ -1658,7 +1658,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 17820
+    size: 20209
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
@@ -1669,7 +1669,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 17785
+    size: 19935
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
@@ -1815,16 +1815,16 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 9797
+    size: 10427
     tags: [docs,global,plugin]
     sections:
       - {h: "Decision Matrix", l: 17, e: 30}
       - {h: "Probe File Contract", l: 31, e: 73}
       - {h: "Behavior Matrix", l: 74, e: 94}
       - {h: "Retained Divergences", l: 95, e: 116}
-      - {h: "Failure Modes", l: 117, e: 141}
-      - {h: "Spec Compliance", l: 142, e: 165}
-      - {h: "Related", l: 166, e: 172}
+      - {h: "Failure Modes", l: 117, e: 152}
+      - {h: "Spec Compliance", l: 153, e: 176}
+      - {h: "Related", l: 177, e: 183}
   - path: "docs/tier2-benchmark-results.md"
     title: "Tier 2 Benchmark Results"
     description: ""
@@ -1939,7 +1939,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 7503
+    size: 7518
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 17, e: 31}
@@ -1975,7 +1975,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 5247
+    size: 5221
     tags: [ci,global,skill]
     sections:
       - {h: "Usage", l: 22, e: 30}
@@ -2063,7 +2063,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 11740
+    size: 11702
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 22, e: 35}
@@ -2123,7 +2123,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 15100
+    size: 15121
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 52, e: 63}
@@ -2694,7 +2694,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 8771
+    size: 8766
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 15, e: 29}
@@ -2750,7 +2750,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 12701
+    size: 12716
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 17, e: 32}
@@ -3178,7 +3178,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 4752
+    size: 4656
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 21, e: 34}
@@ -3300,7 +3300,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 14200
+    size: 14229
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 31, e: 41}
@@ -3421,7 +3421,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 18081
+    size: 18106
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 50, e: 66}
@@ -3681,7 +3681,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 12546
+    size: 12559
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 46, e: 56}
@@ -3747,25 +3747,25 @@ documents:
     description: ""
     category: root
     scope: global
-    size: 12948
+    size: 15527
     tags: [ci,global,skill]
     sections:
-      - {h: "Atomic Multi-Phase Execution", l: 3, e: 14}
-      - {h: "Common Rules", l: 15, e: 26}
-      - {h: "Iteration Control Schema", l: 27, e: 47}
-      - {h: "Loop-Safety Flag", l: 48, e: 60}
-      - {h: "Workspace Layout", l: 61, e: 87}
-      - {h: "Severity", l: 88, e: 106}
-      - {h: "Tier Preset Schema", l: 107, e: 132}
-      - {h: "When to Apply", l: 133, e: 136}
-      - {h: "Invocation", l: 137, e: 146}
-      - {h: "Cross-reference", l: 147, e: 150}
-      - {h: "Safety-Class Metadata", l: 151, e: 164}
-      - {h: "`iso_class` (required)", l: 165, e: 175}
-      - {h: "`safety_class` (optional, multi-domain)", l: 176, e: 188}
-      - {h: "`applies_at_or_above` (optional)", l: 189, e: 192}
-      - {h: "When to Apply", l: 193, e: 196}
-      - {h: "Cross-reference", l: 197, e: 202}
+      - {h: "Atomic Multi-Phase Execution", l: 18, e: 29}
+      - {h: "Common Rules", l: 30, e: 41}
+      - {h: "Iteration Control Schema", l: 42, e: 62}
+      - {h: "Loop-Safety Flag", l: 63, e: 75}
+      - {h: "Workspace Layout", l: 76, e: 102}
+      - {h: "Severity", l: 103, e: 121}
+      - {h: "Tier Preset Schema", l: 122, e: 147}
+      - {h: "When to Apply", l: 148, e: 151}
+      - {h: "Invocation", l: 152, e: 161}
+      - {h: "Cross-reference", l: 162, e: 165}
+      - {h: "Safety-Class Metadata", l: 166, e: 179}
+      - {h: "`iso_class` (required)", l: 180, e: 190}
+      - {h: "`safety_class` (optional, multi-domain)", l: 191, e: 203}
+      - {h: "`applies_at_or_above` (optional)", l: 204, e: 207}
+      - {h: "When to Apply", l: 208, e: 211}
+      - {h: "Cross-reference", l: 212, e: 217}
   - path: "global/token-management.md"
     title: "Token Management"
     description: ""

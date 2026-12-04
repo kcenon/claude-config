@@ -10,6 +10,12 @@ on:
       - 'plugin/skills/**'
       - 'plugin-lite/skills/**'
       - 'global/skills/**'
+      - 'core/skills/**'
+      - 'adapters/claude/skills/**'
+      - 'tools/gen_skills.py'
+      - 'tests/scripts/test_gen_skills.py'
+      - 'scripts/validate_skills.ps1'
+      - 'tests/scripts/test-validate-skills-shared-tree.sh'
       - 'global/CLAUDE.md'
       - 'project/CLAUDE.md'
       - 'enterprise/CLAUDE.md'
@@ -115,6 +121,22 @@ jobs:
 
       - name: Validate SKILL.md files
         run: ./scripts/validate_skills.sh
+
+      - name: Check the one-level rule of the shared skill tree (#1080)
+        # validate_skills.sh and validate_skills.ps1 must reject a skill under
+        # core/skills/ that is deeper than core/skills/<name>/SKILL.md.
+        run: bash tests/scripts/test-validate-skills-shared-tree.sh
+
+      - name: Check the Claude skill copies and Codex policies match the skill sources (#1080)
+        # global/skills/_internal/, project/.claude/skills/ and
+        # core/skills/*/agents/openai.yaml are written by tools/gen_skills.py
+        # from core/skills/ and adapters/claude/skills/; a hand edit, a missed
+        # regeneration, or a shared SKILL.md body naming a Claude-only tool,
+        # path or command fails.
+        run: python3 tools/gen_skills.py --check
+
+      - name: Run skill generator test suite
+        run: python3 tests/scripts/test_gen_skills.py
 
       - name: Lint against canonical Claude Code 2026 schemas
         run: ./scripts/spec_lint.sh --strict

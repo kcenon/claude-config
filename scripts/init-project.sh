@@ -15,6 +15,8 @@ NC='\033[0m'
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 PROJECT_TEMPLATE="$REPO_DIR/project"
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/lib/shared-skills.sh"
 HOOKS_DIR="$REPO_DIR/hooks"
 
 info()    { echo -e "${BLUE}ℹ️  $1${NC}"; }
@@ -160,6 +162,11 @@ copy_full() {
     copy_item "$PROJECT_TEMPLATE/.claude/rules/operations" "$TARGET/.claude/rules/operations"
     copy_item "$PROJECT_TEMPLATE/.claude/agents" "$TARGET/.claude/agents"
     copy_item "$PROJECT_TEMPLATE/.claude/skills" "$TARGET/.claude/skills"
+    # The same skills for every agent, which Codex reads there (#1080).
+    local skill
+    for skill in $(shared_skill_names "$REPO_DIR" project); do
+        copy_item "$REPO_DIR/core/skills/$skill" "$TARGET/.agents/skills/$skill"
+    done
     copy_item "$PROJECT_TEMPLATE/.mcp.json.example" "$TARGET/.mcp.json.example"
     copy_item "$PROJECT_TEMPLATE/.lsp.json.example" "$TARGET/.lsp.json.example"
     copy_item "$PROJECT_TEMPLATE/CLAUDE.local.md.template" "$TARGET/CLAUDE.local.md.template"

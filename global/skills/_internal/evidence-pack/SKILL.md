@@ -236,7 +236,7 @@ eQMS is explicitly out of scope (see issue #595 "Out of Scope").
 
 This skill is `loop_safe: false`. Each invocation produces an immutable per-release artifact
 directory, and re-running for the same `<version>` either refuses (default) or destructively
-overwrites (`--force`). Wrapping in `/loop` would either no-op after the first iteration or
+overwrites (`--force`). Wrapping it in a loop that re-runs it would either no-op after the first iteration or
 churn the same directory; both outcomes are wrong.
 
 The idempotency contract is "one pack per version" rather than "no-side-effect retry":
@@ -267,7 +267,7 @@ existing packs are evidence in their own right and must not be silently replaced
 
 - Manifest schema: `reference/manifest-schema.md`
 - Per-kind source mapping: `reference/source-mapping.md`
-- Sibling matrix producer: `~/.claude/skills/_internal/traceability/SKILL.md`
+- Sibling matrix producer: the `traceability` skill (`../traceability/SKILL.md`)
 - Compliance clause source files: `compliance/iec-62304.md`, `compliance/iso-13485.md`
 - Parent epic: `kcenon/claude-config#588`
 - Originating issue: `kcenon/claude-config#595`

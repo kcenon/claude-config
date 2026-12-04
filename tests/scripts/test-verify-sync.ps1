@@ -65,6 +65,18 @@ try {
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'global.md') -Destination (Join-Path $agentsHome 'instructions.md')
     # The rule files the shared instructions name (#1082).
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'rules') -Destination (Join-Path $agentsHome 'rules') -Recurse
+    # The shared skills of each scope (#1080): those with a Claude Code copy
+    # under global/skills/_internal/ go to ~/.agents/skills/, those under
+    # project/.claude/skills/ to the project .agents/skills/.
+    function Copy-SharedSkills([string]$ClaudeCopy, [string]$Dest) {
+        New-Item -ItemType Directory -Path $Dest -Force | Out-Null
+        foreach ($dir in (Get-ChildItem -LiteralPath (Join-Path $repoRoot 'core' 'skills') -Directory)) {
+            if (Test-Path -LiteralPath (Join-Path $ClaudeCopy $dir.Name 'SKILL.md') -PathType Leaf) {
+                Copy-Item -LiteralPath $dir.FullName -Destination (Join-Path $Dest $dir.Name) -Recurse
+            }
+        }
+    }
+    Copy-SharedSkills (Join-Path $repoRoot 'global' 'skills' '_internal') (Join-Path $agentsHome 'skills')
     $profileName = if ($IsWindows) { 'settings.windows.json' } else { 'settings.json' }
     $settingsProfile = Join-Path $repoRoot 'global' $profileName
     # This .claude has no memory sync, so the installers publish the profile
@@ -94,6 +106,7 @@ try {
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'instructions' 'project.md') -Destination (Join-Path $proj 'AGENTS.md')
     New-Item -ItemType Directory -Path (Join-Path $proj '.agents') -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $repoRoot 'core' 'rules') -Destination (Join-Path $proj '.agents' 'rules') -Recurse
+    Copy-SharedSkills (Join-Path $repoRoot 'project' '.claude' 'skills') (Join-Path $proj '.agents' 'skills')
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claudeignore') -Destination $proj
     Copy-Item -LiteralPath (Join-Path $repoRoot 'project' '.claude' 'settings.json') -Destination (Join-Path $proj '.claude')
     foreach ($d in @('rules', 'reference', 'skills', 'commands', 'agents')) {

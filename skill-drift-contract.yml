@@ -22,9 +22,9 @@ default_watched_fields:
   - loop_safe
 
 pairs:
-  - id: plugin-project-api-design
+  - id: plugin-core-api-design
     source: plugin/skills/api-design/SKILL.md
-    target: project/.claude/skills/api-design/SKILL.md
+    target: core/skills/api-design/SKILL.md
     body:
       mode: exact
     exceptions:
@@ -33,15 +33,15 @@ pairs:
         target: [Read, Edit, Write, Glob, Grep, Bash]
         reason: Project skills may edit local API files; the plugin copy stays declarative for standalone packaging.
 
-  - id: plugin-project-ci-debugging
+  - id: plugin-core-ci-debugging
     source: plugin/skills/ci-debugging/SKILL.md
-    target: project/.claude/skills/ci-debugging/SKILL.md
+    target: core/skills/ci-debugging/SKILL.md
     body:
       mode: exact
 
-  - id: plugin-project-coding-guidelines
+  - id: plugin-core-coding-guidelines
     source: plugin/skills/coding-guidelines/SKILL.md
-    target: project/.claude/skills/coding-guidelines/SKILL.md
+    target: core/skills/coding-guidelines/SKILL.md
     body:
       mode: exact
     exceptions:
@@ -50,9 +50,9 @@ pairs:
         target: [Read, Edit, Write, Glob, Grep]
         reason: Project skills may edit local code while the plugin copy inherits its runtime tool surface.
 
-  - id: plugin-project-documentation
+  - id: plugin-core-documentation
     source: plugin/skills/documentation/SKILL.md
-    target: project/.claude/skills/documentation/SKILL.md
+    target: core/skills/documentation/SKILL.md
     body:
       mode: exact
     exceptions:
@@ -61,15 +61,15 @@ pairs:
         target: [Read, Write, Edit, Glob]
         reason: Project documentation updates need local write tools; the plugin copy remains package-level guidance.
 
-  - id: plugin-project-performance-review
+  - id: plugin-core-performance-review
     source: plugin/skills/performance-review/SKILL.md
-    target: project/.claude/skills/performance-review/SKILL.md
+    target: core/skills/performance-review/SKILL.md
     body:
       mode: exact
 
-  - id: plugin-project-project-workflow
+  - id: plugin-core-project-workflow
     source: plugin/skills/project-workflow/SKILL.md
-    target: project/.claude/skills/project-workflow/SKILL.md
+    target: core/skills/project-workflow/SKILL.md
     body:
       mode: ignore
       reason: Project workflow loads project-local reference modules; plugin workflow keeps plugin-packaged references.
@@ -83,8 +83,8 @@ pairs:
         target: sonnet
         reason: Project workflow pins Sonnet for local orchestration; plugin workflow inherits the caller default.
 
-  - id: plugin-project-security-audit
+  - id: plugin-core-security-audit
     source: plugin/skills/security-audit/SKILL.md
-    target: project/.claude/skills/security-audit/SKILL.md
+    target: core/skills/security-audit/SKILL.md
     body:
       mode: exact

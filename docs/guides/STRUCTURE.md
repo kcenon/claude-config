@@ -56,7 +56,7 @@ claude_config_backup/
 │   │   ├── statusline-command.sh/.ps1
 │   │   └── weekly-usage.sh/.ps1
 │   └── skills/                 # Global skills (user-invocable)
-│       └── _internal/          # claude-config-owned skills (strict-validated)
+│       └── _internal/          # Claude Code copies, generated from core/skills/ and adapters/claude/skills/ (see Skills)
 │           ├── _shared/        # Cross-skill helpers (invariants.md)
 │           ├── branch-cleanup/ # Clean merged/stale branches
 │           ├── ci-fix/         # CI failure remediation workflow
@@ -252,3 +252,15 @@ Since #1082 the rules that apply only to some files, and the reference documents
 | `adapters/claude/rules/` | `.claude/rules/` in the project | loaded at launch (`alwaysApply: true`) | not read |
 
 `python3 tools/gen_rules.py` writes `project/.claude/rules/` and `project/.claude/reference/` as byte-for-byte copies, so a Claude Code project install gets the same files as before the move, and writes the table into `core/instructions/project.md.tmpl`, `core/instructions/project.md` and `project/AGENTS.md`, one row per rule with the patterns of its `paths:`. CI runs it with `--check`, so the table and the Claude Code triggers cannot disagree and a rule without a row fails. The installers that write `~/.agents/instructions.md` and a project's `AGENTS.md` copy `core/rules/` beside them; `scripts/init-project.sh` copies it with every profile.
+
+## Skills
+
+Since #1080 the skills have two sources. `core/skills/<name>/` holds the 23 skills whose text names actions, not the tools of one agent: the 11 project skills and 12 global ones (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`). `adapters/claude/skills/<name>/` holds the seven that direct Claude Code features (`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`, `soup-inventory`). The shared tree is one level deep, because Gemini CLI looks no deeper. The rules of the two trees are in `global/skills/_policy.md`.
+
+| Source | Installed to | Claude Code reads it through | Codex CLI reads it through |
+|---|---|---|---|
+| `core/skills/<name>/`, global | `~/.agents/skills/<name>/` | a copy at `~/.claude/skills/_internal/<name>/`, as before | `~/.agents/skills/`, read directly |
+| `core/skills/<name>/`, project | `.agents/skills/<name>/` in the project | a copy at `.claude/skills/<name>/`, as before | `.agents/skills/`, read directly |
+| `adapters/claude/skills/<name>/` | `~/.claude/skills/_internal/<name>/` | read directly | not read |
+
+`python3 tools/gen_skills.py` writes the Claude Code copies, `global/skills/_internal/<name>/` and `project/.claude/skills/<name>/`, byte for byte, so a Claude Code install gets the same skill names and paths as before the move and the keyword aliases of `global/CLAUDE.md` keep their path. For a shared skill with `disable-model-invocation: true` it also writes `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, which keeps Codex from starting the skill by itself; that file stays out of the Claude Code copies. The generator rejects a shared skill whose `SKILL.md` body names a Claude Code tool, path, `CLAUDE.md` or `/loop`, and CI runs it with `--check`. The installers that write `~/.agents/instructions.md` and a project's `AGENTS.md` copy the shared skills of that scope beside them; `scripts/init-project.sh` copies the project ones with the full profile.

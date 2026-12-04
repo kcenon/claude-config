@@ -415,6 +415,37 @@ foreach ($skillFile in $skillFiles) {
     $totalSkillErrors += $errors
 }
 
+# ── Shared skill tree depth (#1080) ──────────────────────────
+# Every skill is core/skills/<name>/SKILL.md, one level deep. Gemini CLI looks
+# for SKILL.md and */SKILL.md only, so a skill in a group directory (the old
+# _internal/<name>/ form) or inside another skill is never found there.
+
+Write-Host ""
+Write-Host "======================================================"
+Write-InfoMessage "공유 스킬 트리 깊이 검증 (core/skills/<name>/SKILL.md)"
+Write-Host "======================================================"
+
+$sharedSkillDir = Join-Path $BackupDir 'core' 'skills'
+if (Test-Path -LiteralPath $sharedSkillDir -PathType Container) {
+    $sharedRoot = (Resolve-Path -LiteralPath $sharedSkillDir).Path
+    foreach ($f in (Get-ChildItem -LiteralPath $sharedRoot -Recurse -File -Filter 'SKILL.md')) {
+        $rel = $f.FullName.Substring($sharedRoot.Length + 1) -replace '\\', '/'
+        if ($rel -eq 'SKILL.md' -or $rel -like '*/*/*') {
+            Write-ErrorMessage "core/skills/${rel}: 공유 스킬은 core/skills/<name>/SKILL.md 한 단계 깊이여야 함"
+            Record-Fail
+        } else {
+            Record-Pass
+        }
+    }
+    foreach ($entry in (Get-ChildItem -LiteralPath $sharedRoot)) {
+        if (-not (Test-Path -LiteralPath (Join-Path $entry.FullName 'SKILL.md') -PathType Leaf)) {
+            Write-ErrorMessage "core/skills/$($entry.Name): SKILL.md 없음 (core/skills/에는 스킬 디렉토리만 둠)"
+            Record-Fail
+        }
+    }
+    Write-SuccessMessage "core/skills 깊이 검증 완료"
+}
+
 # ── CLAUDE.md routing audit ──────────────────────────────────
 
 Write-Host ""
