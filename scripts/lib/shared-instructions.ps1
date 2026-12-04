@@ -60,8 +60,16 @@ function Install-SharedInstructions {
         Install-SharedRules -RepoDir $RepoDir -Destination (Join-Path $agentsHome 'rules') -KeyPrefix 'rules' -Label '~/.agents/rules/'
         Install-SharedSkills -RepoDir $RepoDir -Scope global -Destination (Join-Path $agentsHome 'skills') -KeyPrefix 'skills' -Label '~/.agents/skills/'
         # Every key of this manifest is managed above, so the prune removes
-        # only files an earlier install wrote and this one does not.
+        # only files an earlier install wrote and this one does not. That
+        # holds for every tool selection (#1083): each one installs the whole
+        # shared tree through this function, and no adapter writes here.
         Invoke-ManifestPruneTracked -Root $agentsHome | Out-Null
+        # A file edited since the last install was kept above; say which.
+        $edited = Get-ManifestEditedKeys -Root $agentsHome
+        if ($edited.Count -gt 0) {
+            Write-Host "  ~/.agents: kept $($edited.Count) locally edited file(s); verify reports them as DIFF:" -ForegroundColor Yellow
+            foreach ($key in $edited) { Write-Host "    ~/.agents/$key" }
+        }
         if (-not (Test-Path -LiteralPath $dest -PathType Leaf)) { throw "~/.agents/instructions.md was not written" }
     } finally {
         $env:MANIFEST_PATH = $prevManifest

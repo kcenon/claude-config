@@ -156,6 +156,7 @@ run_install() {
         HOME="$h" USERPROFILE="$h" PATH="$WORK/bin:$PATH" PROJECT_DIR="$p" \
         AGENT_LANGUAGE=korean CONTENT_LANGUAGE="$policy" INSTALL_NPM=n CREATE_LOCAL=n \
         LAUNCHD_TARGET_DIR="$h/launchd-staging" SYSTEMD_USER_DIR="$h/systemd-staging" \
+        INSTALL_TOOLS=claude \
         bash "$REPO_ROOT/scripts/install.sh" "$@" < /dev/null > "$OUT" 2>&1
 }
 

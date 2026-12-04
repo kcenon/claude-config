@@ -34,11 +34,29 @@ new_home() {
     printf '%s\n' "$h"
 }
 
+# mirror_path <dir>: links every command on PATH except claude and codex into
+# <dir>. Since #1083 an install without a tool selection installs the tools
+# found on the machine, so the runs below must not find a real codex.
+mirror_path() {
+    local dir="$1" p f n
+    mkdir -p "$dir"
+    local IFS=:
+    for p in $PATH; do
+        [ -d "$p" ] || continue
+        for f in "$p"/*; do
+            n="${f##*/}"
+            case "$n" in claude | codex) continue ;; esac
+            [ -x "$f" ] && [ ! -e "$dir/$n" ] && ln -s "$f" "$dir/$n"
+        done
+    done
+}
+mirror_path "$WORK/sys"
+
 # run_install <home> <args...>
 run_install() {
     local h="$1"
     shift
-    env -u CODEX_HOME HOME="$h" USERPROFILE="$h" PATH="$WORK/bin:$PATH" \
+    env -u CODEX_HOME -u INSTALL_TOOLS HOME="$h" USERPROFILE="$h" PATH="$WORK/bin:$WORK/sys" \
         AGENT_LANGUAGE=english CONTENT_LANGUAGE=english INSTALL_NPM=n CREATE_LOCAL=n \
         bash "$REPO_ROOT/scripts/install.sh" "$@" < /dev/null > "$OUT" 2>&1
 }
@@ -117,7 +135,12 @@ CONTENT_LANGUAGE=english render_policy_tmpl "$REPO_ROOT/core/instructions/global
 # outside its home (X7), so the text has to be copied there.
 check "codex-only install writes ~/.codex/AGENTS.md, the shared text for the policy" \
     "cmp -s '$WORK/agents-english.md' '$H/.codex/AGENTS.md'"
-check "codex-only install writes no ~/.agents" "[ ! -e '$H/.agents' ]"
+# Since #1083 a Codex-only install builds on the shared tree, as every tool
+# selection does ("install the shared tree once and each chosen tool's adapter
+# on top of it"); before, it wrote nothing under ~/.agents.
+# Defect: Codex gets no shared skills or rules on a machine without Claude Code.
+check "codex-only install writes the shared tree to ~/.agents" \
+    "cmp -s '$WORK/agents-english.md' '$H/.agents/instructions.md' && [ -f '$H/.agents/skills/ci-fix/SKILL.md' ] && [ -d '$H/.agents/rules' ]"
 # Defect: verify passes while AGENTS.md is not the shared text.
 printf 'local note\n' >> "$H/.codex/AGENTS.md"
 run_verify "$H" --codex-only
@@ -181,8 +204,8 @@ check "verify fails while the registration is only beside hooks.json" \
 echo ""
 echo "=== Claude-only install ==="
 
-# Defect: the Codex target is on by default, or its presence changes what a
-# Claude-only install writes under ~/.claude.
+# Defect: the Codex target is on when Codex is not found on the machine, or
+# its presence changes what a Claude-only install writes under ~/.claude.
 HA="$(new_home claude-a)"
 HB="$(new_home claude-b)"
 run_install "$HA" --type 1 --yes || { fail "Claude-only install exits 0"; sed 's/^/    /' "$OUT"; }
@@ -208,7 +231,7 @@ check "with --codex, a hidden shared skill has allow_implicit_invocation: false"
 # Defect: the Codex copy and the file Claude Code imports are rendered for
 # different policies in one install.
 HC="$(new_home claude-c)"
-env -u CODEX_HOME HOME="$HC" USERPROFILE="$HC" PATH="$WORK/bin:$PATH" \
+env -u CODEX_HOME -u INSTALL_TOOLS HOME="$HC" USERPROFILE="$HC" PATH="$WORK/bin:$WORK/sys" \
     AGENT_LANGUAGE=korean CONTENT_LANGUAGE=exclusive_bilingual INSTALL_NPM=n CREATE_LOCAL=n \
     bash "$REPO_ROOT/scripts/install.sh" --type 1 --yes --codex < /dev/null > "$OUT" 2>&1 || fail "Claude + Codex install (exclusive_bilingual) exits 0"
 check "with --codex, ~/.codex/AGENTS.md equals ~/.agents/instructions.md for a non-default policy" \

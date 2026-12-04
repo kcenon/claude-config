@@ -37,10 +37,39 @@ $env:INSTALL_TYPE = '3'; irm https://raw.githubusercontent.com/kcenon/claude-con
 $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
 ```
 
-인식되는 오버라이드: `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
+인식되는 오버라이드: `INSTALL_TOOLS`, `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
 `AGENT_LANGUAGE`, `CONTENT_LANGUAGE`. PowerShell은 Bash의 `--yes`와 같은
 기본값 강제 무인 경로로 `FORCE_MODE=1`도 인식합니다. `curl | bash`로
 대화형 실행 시, bootstrap은 스크립트 본문 대신 `/dev/tty`에서 응답을 읽습니다.
+
+### 도구 선택
+
+설치기는 공유 트리 하나를 `~/.agents/`(지침, 필요할 때 읽는 규칙, 스킬)에 두고, 고른
+도구마다 그 위에 어댑터를 설치합니다: Claude Code는 `~/.claude/`, Codex CLI는
+`~/.codex/`(#1083).
+
+```bash
+./scripts/install.sh --tools claude          # Claude Code만
+./scripts/install.sh --tools claude,codex    # 둘 다
+./scripts/install.sh --tools codex           # Codex CLI만; ~/.claude는 건드리지 않음
+./scripts/verify.sh --tools claude,codex     # 도구마다 결과 한 줄
+./scripts/install.sh --uninstall codex       # 도구 하나 제거; ~/.agents와 다른 도구는 그대로
+curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
+```
+
+```powershell
+.\scripts\install.ps1 -Tools claude,codex
+.\scripts\verify.ps1 -Tools claude,codex
+.\scripts\install.ps1 -Uninstall codex
+$env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+```
+
+선택하지 않으면 머신에서 발견된 도구(`PATH`의 `claude`·`codex` 명령, 또는 이 저장소가 전에
+설치한 도구)를 설치하고, 아무것도 없으면 Claude Code를 설치합니다. **따라서 `PATH`에 Codex
+CLI가 있는 머신에서는, 전에는 묻지 않았던 Codex 어댑터가 무인 설치에도 들어갑니다**. 예전
+결과를 원하면 `--tools claude`를 주세요. #1078의 이름도 그대로 동작합니다: `--codex`는
+`--tools claude,codex`, `--codex-only`는 `--tools codex`이고, `INSTALL_CODEX=y`·`only`도
+같습니다. 제거할 때 무엇이 남는지 등 자세한 내용은 [docs/install.md](../install.md#tool-selection)에 있습니다.
 
 ### Private Repository
 
@@ -137,7 +166,7 @@ claude --plugin-dir ./plugin-lite
 | `CLAUDE.md` | Claude Code | `@AGENTS.md`와 Claude Code만 읽는 내용 |
 | `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | 경로별 규칙, 나머지 Claude 상시 규칙, 참고 문서, 권한 |
 
-`AGENTS.md`는 `core/instructions/project.md.tmpl`을 설치 시 고른 산출물 언어 정책에 맞춰 렌더링한 것입니다. 글로벌 설치는 짝이 되는 `~/.agents/instructions.md`를 쓰고 `~/.claude/CLAUDE.md`가 이를 import 하며, `--codex`를 주면 같은 글이 `~/.codex/AGENTS.md`에도 들어갑니다.
+`AGENTS.md`는 `core/instructions/project.md.tmpl`을 설치 시 고른 산출물 언어 정책에 맞춰 렌더링한 것입니다. 글로벌 설치는 짝이 되는 `~/.agents/instructions.md`를 쓰고 `~/.claude/CLAUDE.md`가 이를 import 하며, Codex 어댑터를 고르면(`--tools`에 `codex`) 같은 글이 `~/.codex/AGENTS.md`에도 들어갑니다.
 
 이미 자기 `CLAUDE.md`나 `AGENTS.md`가 있는 프로젝트는 그 파일을 그대로 둡니다. 설치기는 다른 파일과 마찬가지로, 자신이 썼고 그 뒤 아무도 고치지 않은 파일만 바꿉니다. Claude Code는 프로젝트에 `CLAUDE.md`가 없을 때만 `AGENTS.md`를 스스로 읽으므로, 남겨 둔 `CLAUDE.md`에 `@AGENTS.md` 줄이 없으면 설치기가 이를 알리고 추가할 줄을 출력합니다.
 

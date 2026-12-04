@@ -11,20 +11,26 @@
 #   scripts/install.sh --type 3               # pre-select install type (1-5)
 #   scripts/install.sh --type 1 --yes         # combined
 #   scripts/install.sh --uninstall-memory-sync
-#   scripts/install.sh --codex                # also install the Codex CLI guards
-#   scripts/install.sh --codex-only           # only the Codex CLI guards (~/.codex)
+#   scripts/install.sh --tools claude,codex   # tools to install (claude, codex)
+#   scripts/install.sh --uninstall codex      # remove one tool's adapter
+#   scripts/install.sh --codex                # alias of --tools claude,codex
+#   scripts/install.sh --codex-only           # alias of --tools codex
 #   scripts/install.sh --guard-ask-mode resolve  # ask, resolve or auto (HOOKS.md)
 #
 # Non-interactive environment overrides (combined with or without --yes):
-#   INSTALL_TYPE        1-5   install type selection
+#   INSTALL_TOOLS       claude,codex  tools to install; unset: the tools found
+#                       on this machine, Claude Code when none is found
+#   UNINSTALL_TOOL      claude | codex  same as --uninstall
+#   INSTALL_TYPE        1-5   install type selection (Claude Code)
 #   AGENT_LANGUAGE      english | korean
 #   CONTENT_LANGUAGE    english | exclusive_bilingual | korean_plus_english | any
 #   PROJECT_DIR         absolute path to project directory
 #   INSTALL_NPM         y | n  (install ccstatusline / claude-limitline)
-#   INSTALL_CODEX       y | only | n  (Codex CLI guards; see docs/guides/CODEX.md)
+#   INSTALL_CODEX       y | only | n  (legacy; INSTALL_TOOLS wins over it)
 #   INSTALL_GUARD_ASK_MODE  ask | resolve | auto  (unset: keep the installed one)
 #
-# When --yes is given, prompts not covered by env vars fall back to the same
+# Every tool gets the shared tree in ~/.agents first (docs/install.md). When
+# --yes is given, prompts not covered by env vars fall back to the same
 # defaults that the interactive prompts show (INSTALL_TYPE=3, AGENT_LANGUAGE
 # default=korean, CONTENT_LANGUAGE default=english, PROJECT_DIR=pwd,
 # INSTALL_NPM=y, CREATE_LOCAL=y).
@@ -34,10 +40,21 @@ set -euo pipefail  # 에러, 미정의 변수, 파이프 실패 시 스크립트
 # ── Argument parsing (mirrors hooks/install-hooks.sh FORCE_MODE pattern) ──────
 FORCE_MODE=0
 _PENDING_TYPE=""
+_ARG_TOOLS=""
 _arg_prev=""
 for _arg in "$@"; do
     if [ "$_arg_prev" = "--type" ]; then
         _PENDING_TYPE="$_arg"
+        _arg_prev=""
+        continue
+    fi
+    if [ "$_arg_prev" = "--tools" ]; then
+        _ARG_TOOLS="$_arg"
+        _arg_prev=""
+        continue
+    fi
+    if [ "$_arg_prev" = "--uninstall" ]; then
+        UNINSTALL_TOOL="$_arg"
         _arg_prev=""
         continue
     fi
@@ -51,21 +68,27 @@ for _arg in "$@"; do
         --yes|-y)
             FORCE_MODE=1
             ;;
-        --type|--guard-ask-mode)
+        --type|--guard-ask-mode|--tools|--uninstall)
             # value is the next argument; handled via _arg_prev
+            ;;
+        --tools=*)
+            _ARG_TOOLS="${_arg#*=}"
+            ;;
+        --uninstall=*)
+            UNINSTALL_TOOL="${_arg#*=}"
             ;;
         --uninstall-memory-sync)
             # handled later in the script; pass through
             ;;
         --codex)
-            # The Codex target is off unless asked for (#1078).
+            # Legacy names of a tool selection (#1078, #1083).
             INSTALL_CODEX=y
             ;;
         --codex-only)
             INSTALL_CODEX=only
             ;;
         -h|--help)
-            sed -n '3,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,37p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -808,15 +831,75 @@ if _check_uninstall "$@"; then
 fi
 unset -f _check_uninstall
 
-# Codex CLI target (#1078), off unless asked for. --codex-only installs it
-# alone and ends here: nothing under ~/.claude is read or written, and the
-# Claude Code CLI check and the language prompts do not run.
-INSTALL_CODEX="${INSTALL_CODEX:-n}"
-case "$INSTALL_CODEX" in
-    y|only|n) ;;
-    *) error "INSTALL_CODEX must be y, only or n, not '$INSTALL_CODEX'" ;;
-esac
-if [ "$INSTALL_CODEX" != "n" ]; then
+# Tool selection (#1083): --tools or INSTALL_TOOLS, else the legacy --codex,
+# --codex-only or INSTALL_CODEX, else the tools found on this machine (Claude
+# Code when none is found). The functions are in scripts/lib/install-prompts.sh.
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/lib/install-prompts.sh"
+
+# uninstall_claude_global: removes the global Claude Code install by its
+# manifest, ~/.claude/.install-manifest.json. A file edited since the install
+# is kept. settings.json is not in the manifest (the installer merges it with
+# machine-local keys), and it registers the hooks removed here, so it is moved
+# aside to settings.json.uninstalled rather than left pointing at them.
+uninstall_claude_global() {
+    local root="$HOME/.claude" aside
+    if [ ! -f "$root/.install-manifest.json" ]; then
+        info "Claude Code: no install manifest in $root, so nothing of this installer is there to remove."
+        return 0
+    fi
+    info "Removing the Claude Code adapter from $root"
+    MANIFEST_PATH="$root/.install-manifest.json"
+    manifest_remove_tracked "$root" || return 1
+    if [ -f "$root/settings.json" ]; then
+        aside="$root/settings.json.uninstalled"
+        [ ! -e "$aside" ] || aside="$aside.$(date +%Y%m%d%H%M%S)"
+        mv "$root/settings.json" "$aside" || return 1
+        warning "settings.json registered the removed hooks; it was moved to $aside. Copy back any key of your own."
+    fi
+    rm -f "$root/.full-suite-active"
+    info "Left in place: ~/.agents/, the other tools' files, your own files and session data in $root, project and enterprise installs, ~/.config/ccstatusline, npm packages (and the memory sync scheduler: --uninstall-memory-sync)."
+}
+
+# --uninstall <tool>: removes one tool's adapter and ends here. The shared
+# tree and the other tools' files stay (#1083).
+if [ -n "${UNINSTALL_TOOL:-}" ]; then
+    _uninstall_list="$(normalize_install_tools "$UNINSTALL_TOOL")" || error "--uninstall: $(normalize_install_tools "$UNINSTALL_TOOL" 2>&1 >/dev/null)"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/install-manifest.sh"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/codex-target.sh"
+    if install_tools_has "$_uninstall_list" claude; then
+        uninstall_claude_global || error "Claude Code uninstall failed. See the message above."
+    fi
+    if install_tools_has "$_uninstall_list" codex; then
+        uninstall_codex_target || error "Codex CLI uninstall failed. See the message above."
+    fi
+    echo ""
+    success "Uninstalled: $_uninstall_list. ~/.agents/ was left in place."
+    exit 0
+fi
+
+resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" \
+    || error "$(resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" 2>&1 >/dev/null)"
+unset _ARG_TOOLS
+if install_tools_has "$INSTALL_TOOLS" codex && ! command -v jq > /dev/null 2>&1; then
+    # The Codex entry blocks every Bash call without jq. A detected Codex is
+    # skipped, so an unattended install that worked before still does.
+    if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+        warning "Codex CLI was found, but jq is missing, which its hook entry needs: the Codex adapter is skipped. Install jq and run again with --tools claude,codex."
+        INSTALL_TOOLS="$(normalize_install_tools "${INSTALL_TOOLS%codex}")" || INSTALL_TOOLS=claude
+    else
+        error "Codex target: jq is required by the hook entry and was not found; install jq and run again. Nothing was written."
+    fi
+fi
+if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+    info "Tools: $INSTALL_TOOLS (found on this machine; choose with --tools claude,codex)"
+else
+    info "Tools: $INSTALL_TOOLS"
+fi
+SHARED_TREE_INSTALLED=0
+if install_tools_has "$INSTALL_TOOLS" codex; then
     # shellcheck disable=SC1091
     source "$BACKUP_DIR/scripts/lib/codex-target.sh"
 fi
@@ -827,14 +910,24 @@ case "${INSTALL_GUARD_ASK_MODE:-}" in
     ''|ask|resolve|auto) ;;
     *) error "INSTALL_GUARD_ASK_MODE must be ask, resolve or auto, not '${INSTALL_GUARD_ASK_MODE}'" ;;
 esac
-if [ "$INSTALL_CODEX" = "only" ]; then
+if ! install_tools_has "$INSTALL_TOOLS" claude; then
+    # Codex alone: the shared tree and the Codex adapter. Nothing under
+    # ~/.claude is written, and the Claude Code CLI check and the language
+    # prompts do not run. The content-language policy is CONTENT_LANGUAGE,
+    # else the one an earlier Claude Code install recorded, else english, so
+    # that this run does not re-render the file ~/.claude/CLAUDE.md imports.
     # shellcheck disable=SC1091
     source "$BACKUP_DIR/scripts/install-manifest.sh"
+    [ -n "${CONTENT_LANGUAGE:-}" ] || CONTENT_LANGUAGE="$(read_settings_content_language "$HOME/.claude/settings.json")"
+    CONTENT_LANGUAGE="${CONTENT_LANGUAGE:-english}"
     echo ""
-    info "Installing the Codex CLI guards only ($(codex_target_home))"
+    info "Installing the shared tree ($HOME/.agents) and the Codex CLI adapter ($(codex_target_home))"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$BACKUP_DIR" || error "~/.agents could not be installed."
     install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
     echo ""
-    success "Codex target installed. Check it with: ./scripts/verify.sh --codex-only"
+    success "Codex target installed. Check it with: ./scripts/verify.sh --tools codex"
     exit 0
 fi
 
@@ -1054,6 +1147,7 @@ if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     # shellcheck disable=SC1091
     source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
     install_shared_instructions "$BACKUP_DIR" || error "~/.agents/instructions.md could not be installed."
+    SHARED_TREE_INSTALLED=1
 
     # .claudeignore 설치
     if [ -f "$BACKUP_DIR/global/.claudeignore" ]; then
@@ -1309,15 +1403,23 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     echo "  - CLAUDE.local.md: 개인 환경 설정 (커밋 제외)"
 fi
 
-# Codex CLI target (#1078), when --codex or INSTALL_CODEX=y asked for it.
-if [ "$INSTALL_CODEX" = "y" ]; then
+# Codex CLI adapter (#1078), when the tool selection names it (#1083). An
+# install type without the global part (2, 4) has not installed the shared
+# tree yet, which the Codex adapter builds on.
+if install_tools_has "$INSTALL_TOOLS" codex; then
     echo ""
     echo "======================================================"
-    info "Codex CLI guards ($(codex_target_home))"
+    info "Codex CLI adapter ($(codex_target_home))"
     echo "======================================================"
     if ! type manifest_copy_file >/dev/null 2>&1; then
         # shellcheck disable=SC1091
         source "$BACKUP_DIR/scripts/install-manifest.sh"
+    fi
+    if [ "$SHARED_TREE_INSTALLED" != "1" ]; then
+        # shellcheck disable=SC1091
+        source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+        install_shared_instructions "$BACKUP_DIR" || error "~/.agents could not be installed."
+        SHARED_TREE_INSTALLED=1
     fi
     install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
 fi
@@ -1338,7 +1440,7 @@ fi
 
 if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" = "5" ]; then
     echo "  📂 글로벌 설정:"
-    echo "    - ~/.agents/instructions.md (shared instructions, imported by CLAUDE.md)"
+    echo "    - ~/.agents/ (shared tree: instructions.md imported by CLAUDE.md, rules/, skills/)"
     echo "    - ~/.claude/CLAUDE.md"
     echo "    - ~/.claude/commit-settings.md"
     for gf in conversation-language.md git-identity.md token-management.md; do
@@ -1370,6 +1472,12 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     if [ -d "$BACKUP_DIR/project/.claude/agents" ]; then
         echo "    - $PROJECT_DIR/.claude/agents/ (Agents)"
     fi
+fi
+
+if install_tools_has "$INSTALL_TOOLS" codex; then
+    echo "  📂 Codex CLI:"
+    echo "    - ~/.agents/ (shared tree)"
+    echo "    - $(codex_target_home)/ (hooks/, agents/, hooks.json, AGENTS.md)"
 fi
 
 echo ""

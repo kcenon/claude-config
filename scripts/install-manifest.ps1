@@ -275,6 +275,76 @@ function Invoke-ManifestPruneTracked {
     return Invoke-ManifestPrune -Root $Root -ManagedKeys $script:ManifestManagedKeys
 }
 
+function Get-ManifestEditedKeys {
+    <#
+    .SYNOPSIS
+    The keys of the manifest whose file exists and differs from the stored
+    hash: a file the user edited after the install, which a reinstall keeps
+    (#1083). Mirrors manifest_edited_keys.
+    #>
+    [OutputType([string[]])]
+    param([Parameter(Mandatory)][string]$Root)
+    $files = Get-ManifestFiles
+    $edited = @()
+    foreach ($key in @($files.Keys | Sort-Object)) {
+        $path = Join-ManagedManifestPath -Root $Root -Key $key
+        if (-not $path -or -not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+        if ((Get-FileSha256 -Path $path) -ne [string]$files[$key]) { $edited += $key }
+    }
+    return , $edited
+}
+
+function Invoke-ManifestRemoveTracked {
+    <#
+    .SYNOPSIS
+    Uninstall (#1083): deletes every file the manifest tracks under Root that
+    still matches its stored hash, with the directories this leaves empty
+    (never Root itself). A file edited since the install is kept and stays in
+    the manifest; the manifest is deleted when it tracks nothing more.
+    Mirrors manifest_remove_tracked.
+    .OUTPUTS
+    PSCustomObject with Removed and Kept.
+    #>
+    [OutputType([pscustomobject])]
+    param([Parameter(Mandatory)][string]$Root)
+    $manifestPath = Get-ManifestPath
+    $removed = 0
+    $kept = 0
+    if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
+        return [pscustomobject]@{ Removed = 0; Kept = 0 }
+    }
+    $files = Get-ManifestFiles
+    foreach ($key in @($files.Keys | Sort-Object)) {
+        $path = Join-ManagedManifestPath -Root $Root -Key $key
+        if (-not $path) {
+            Write-Host "  Kept (path outside the install root): $key"
+            $kept++
+            continue
+        }
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            $files.Remove($key)
+            continue
+        }
+        if ((Get-FileSha256 -Path $path) -ne [string]$files[$key]) {
+            Write-Host "  Kept (edited since the install): $key"
+            $kept++
+            continue
+        }
+        Remove-Item -LiteralPath $path -Force
+        $files.Remove($key)
+        $removed++
+        Write-Host "  Removed: $key"
+        Remove-EmptyManagedParents -Root $Root -Path $path | Out-Null
+    }
+    if ($files.Count -gt 0) {
+        Write-ManifestFiles -Files $files
+    } else {
+        Remove-Item -LiteralPath $manifestPath -Force
+    }
+    Write-Host "  $removed file(s) removed, $kept kept"
+    return [pscustomobject]@{ Removed = $removed; Kept = $kept }
+}
+
 function Invoke-ManifestTrackedCopy {
     [OutputType([bool])]
     param(

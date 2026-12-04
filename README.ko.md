@@ -89,7 +89,7 @@ claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일�
 
 비대화형 설치, 비공개 포크, Git clone, Windows 참고 사항, Enterprise 설정, `CLAUDE.local.md`, 환경 변수는 [설치 안내](docs/guides/INSTALLATION.ko.md)에 있습니다.
 
-클론에서 `./scripts/install.sh --codex-only`를 실행하면 같은 명령 가드를 Codex CLI용으로 `~/.codex/`에 등록합니다(`--codex`는 Claude Code 설치에 함께 추가). 가드는 Codex의 `/hooks`에서 신뢰한 뒤부터 동작합니다. [docs/guides/CODEX.md](docs/guides/CODEX.md)를 참조하세요.
+클론에서 `./scripts/install.sh --tools codex`를 실행하면 공유 트리를 `~/.agents/`에 설치하고 같은 명령 가드를 Codex CLI용으로 `~/.codex/`에 등록합니다(`--tools claude,codex`는 두 도구 모두 설치). `--tools`를 주지 않으면 머신에서 발견된 도구를 설치하므로, `PATH`에 Codex CLI가 있으면 이제 그 어댑터도 들어갑니다. 가드는 Codex의 `/hooks`에서 신뢰한 뒤부터 동작합니다. [docs/guides/CODEX.md](docs/guides/CODEX.md)를 참조하세요.
 
 ---
 

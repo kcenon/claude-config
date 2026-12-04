@@ -287,6 +287,17 @@ jobs:
         # (-CodexOnly). The Windows job below runs it natively.
         run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
 
+      - name: Run tool selection installer test
+        # #1083: --tools, the default from the tools found, the shared tree
+        # once under its own manifest, verify per tool and --uninstall of one
+        # tool in scratch HOMEs.
+        run: bash tests/scripts/test-install-tools.sh
+
+      - name: Run tool selection installer test (PowerShell)
+        # Same contract for install.ps1 (-Tools, -Uninstall) and verify.ps1.
+        # The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-tools.ps1
+
       - name: Run guard ask mode installer test
         # #1094: install.sh --guard-ask-mode, bootstrap.sh and verify.sh in a
         # scratch HOME; nothing changes unless the mode is asked for.
@@ -366,6 +377,12 @@ jobs:
         # starts it on Windows.
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-codex.ps1
+
+      - name: Run tool selection installer test on native Windows
+        # #1083: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job that proves a -Tools claude install is in sync.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-tools.ps1
 
       - name: Run guard ask mode installer test on native Windows
         # #1094: verify.ps1 compares the Windows settings profile only here, so

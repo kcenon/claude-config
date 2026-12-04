@@ -1,6 +1,6 @@
 # Codex CLI Guards
 
-The installers can register the command guards of `core/guards/` for [Codex CLI](https://learn.chatgpt.com/docs/hooks) as well as for Claude Code. This is the first part of [#1078](https://github.com/kcenon/claude-config/issues/1078), stage 4 of the [tool-neutral layout](../design/tool-neutral-layout.md). The target is off unless asked for, and a Claude Code install does not change when it is off.
+The installers can register the command guards of `core/guards/` for [Codex CLI](https://learn.chatgpt.com/docs/hooks) as well as for Claude Code. This is the first part of [#1078](https://github.com/kcenon/claude-config/issues/1078), stage 4 of the [tool-neutral layout](../design/tool-neutral-layout.md). Since [#1083](https://github.com/kcenon/claude-config/issues/1083) the target is one of the tools an install chooses (`--tools`); without a choice it is on when Codex CLI is found on the machine, and a Claude Code install does not change when it is off.
 
 ## What Is Installed
 
@@ -13,30 +13,30 @@ Everything goes under `$CODEX_HOME`, which is `~/.codex` unless set. Nothing und
 | `hooks/guards/` | `core/guards/` | The core guards: the `.sh` ones on POSIX, the `.ps1` ones on Windows |
 | `hooks/lib/` (POSIX) | `core/guards/lib/` | `tokenize-shell.sh` and `timeout-wrapper.sh`, which the bash guards source |
 | `hooks.json` | generated | The registration: one `PreToolUse` group with the matcher `Bash` that runs the entry, timeout 30 s |
+| `agents/*.toml` | `adapters/codex/agents/` | The nine agent roles (since #1083) |
 | `.install-manifest.json` | generated | SHA-256 of each installed file, so a reinstall can tell a local edit from its own copy |
 
-`config.toml` is never written. `~/.agents/` is not created; the shared tree is the work of #1083.
+`config.toml` is never written. Every tool selection, this one included, also installs the shared tree in `~/.agents/` (instructions, rules, skills) under its own manifest; see [docs/install.md](../install.md#tool-selection).
 
 ## Turning It On
 
 ```bash
-# POSIX: the Codex guards only; ~/.claude is not touched
-./scripts/install.sh --codex-only
-./scripts/verify.sh --codex-only
+# POSIX: the shared tree and Codex only; ~/.claude is not touched
+./scripts/install.sh --tools codex
+./scripts/verify.sh --tools codex
 
-# POSIX: a Claude Code install and the Codex guards in one run
-./scripts/install.sh --type 1 --codex
-./scripts/verify.sh --codex
+# POSIX: a Claude Code install and Codex in one run
+./scripts/install.sh --type 1 --tools claude,codex
+./scripts/verify.sh --tools claude,codex
 ```
 
 ```powershell
 # Windows
-$env:INSTALL_CODEX = 'only'   # or 'y' to add it to the chosen install type
-./scripts/install.ps1
-./scripts/verify.ps1 -CodexOnly   # or -Codex beside the Claude Code checks
+./scripts/install.ps1 -Tools codex          # or claude,codex
+./scripts/verify.ps1 -Tools codex
 ```
 
-`INSTALL_CODEX=y|only|n` works for `install.sh` too. The POSIX entry reads the hook input with `jq`; `install.sh` stops before writing anything when `jq` is missing, because the entry blocks every Bash call without it.
+Without `--tools` the installers take the tools found on the machine, so a machine with `codex` on `PATH` gets this target from a plain install. The #1078 names still work: `--codex-only` and `INSTALL_CODEX=only` are `--tools codex`, `--codex` and `INSTALL_CODEX=y` are `--tools claude,codex`, and `verify.ps1 -CodexOnly` and `-Codex` likewise. The POSIX entry reads the hook input with `jq`; when Codex is asked for and `jq` is missing, `install.sh` stops before writing anything, because the entry blocks every Bash call without it. A Codex that was only found is skipped with a warning instead.
 
 ## Registration
 
@@ -98,7 +98,7 @@ The installed `hooks.json`, the trust step and Windows were not run against Code
 
 ## Agent Roles
 
-The nine agent roles are generated for Codex from the same role files as for Claude Code (#1081): `python3 tools/gen_agents.py` writes `adapters/codex/agents/<name>.toml` from `core/agents/<name>.md`. The installers do not copy them to `~/.codex/agents/` yet; that is #1083.
+The nine agent roles are generated for Codex from the same role files as for Claude Code (#1081): `python3 tools/gen_agents.py` writes `adapters/codex/agents/<name>.toml` from `core/agents/<name>.md`. Since #1083 the Codex target copies them to `~/.codex/agents/`, tracked by the Codex manifest; a file edited there is kept on reinstall and reported by `verify`.
 
 | Role | `writes` | Enforced on Codex |
 |---|---|---|
@@ -135,14 +135,14 @@ Not part of #1078 at all: the global instructions in `~/.codex/AGENTS.md` (#1079
 Since #1079 the Codex target also writes `$CODEX_HOME/AGENTS.md`, the global instructions Codex reads in every session (fact X7). It is built, not linked or imported:
 
 1. The source is `core/instructions/global.md.tmpl`, the same text `~/.claude/CLAUDE.md` imports from `~/.agents/instructions.md`.
-2. The installer renders it for the content-language policy: the one chosen in the same run with `--codex`, or `CONTENT_LANGUAGE` from the environment (English when unset) with `--codex-only`, which asks no language question. The developer comment of the template is dropped.
+2. The installer renders it for the content-language policy: the one chosen in the same run with `--tools claude,codex`; with `--tools codex`, which asks no language question, `CONTENT_LANGUAGE` from the environment, else the policy an earlier Claude Code install recorded in `~/.claude/settings.json`, else English. The same policy renders `~/.agents/instructions.md`, so a Codex run does not re-render the file Claude Code imports. The developer comment of the template is dropped.
 3. The result is placed like `hooks.json`: written when there is no `AGENTS.md`, replaced when it is byte for byte the file the last install wrote, and otherwise kept, with the new text written to `AGENTS.md.claude-config` beside it. Copy what you want from that file into `AGENTS.md`; Codex reads only `AGENTS.md` (or `AGENTS.override.md`).
 
-A copy, because Codex reads no global file outside its home directory and no documentation or source read for the design says it expands an `@` import (U4); a copy is right either way. `~/.agents/` is not written by `--codex-only`.
+A copy, because Codex reads no global file outside its home directory and no documentation or source read for the design says it expands an `@` import (U4); a copy is right either way.
 
 Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default (X8). The global text is about 2.5 KB and the project `AGENTS.md` about 11.4 KB with the routing table of #1082; `tests/scripts/test-shared-instructions.sh` fails when either, or both together, reach 32 KiB under any content-language policy, and the installer warns when the rendered file does.
 
-`verify --codex` and `--codex-only` count `AGENTS.md` as in sync when it is the shared text rendered for one of the four policies; they do not read `~/.claude`, where the chosen policy is recorded. An `AGENTS.md` that differs is a difference, and the message names `AGENTS.md.claude-config` when the shared text is only there. To remove it, delete `AGENTS.md` if the installer wrote it (its hash is in `.install-manifest.json`) and `AGENTS.md.claude-config` if present.
+`verify --tools codex` counts `AGENTS.md` as in sync when it is the shared text rendered for one of the four policies; they do not read `~/.claude`, where the chosen policy is recorded. An `AGENTS.md` that differs is a difference, and the message names `AGENTS.md.claude-config` when the shared text is only there. To remove it, delete `AGENTS.md` if the installer wrote it (its hash is in `.install-manifest.json`) and `AGENTS.md.claude-config` if present.
 
 A project's `AGENTS.md` is written by the project install of the Claude Code installers and `scripts/init-project.*`, not by this target; see [INSTALLATION.md](INSTALLATION.md#files-a-project-gets). The project `.codex/` layer is not written.
 
@@ -152,7 +152,7 @@ Codex has no counterpart of the Claude Code feature that loads a rule when a fil
 
 The model reads such a file when it sees that the work matches; nothing makes it do so, which is the cost of a form every tool can follow. The rule text is the same file Claude Code loads from `.claude/rules/`, and the table is built from the same `paths:`, so the two cannot disagree.
 
-The files come from `core/rules/`. The project install of the Claude Code installers and `scripts/init-project.*` copy them to `.agents/rules/` beside the project `AGENTS.md`, and the global install copies them to `~/.agents/rules/` beside `~/.agents/instructions.md`. The Codex target (`--codex`, `--codex-only`) does not write them: like the project `AGENTS.md`, they come with a project install. Whether Codex follows the table was not run; see [Stage 8 Results](../design/tool-neutral-layout.md#stage-8-results).
+The files come from `core/rules/`. The project install of the Claude Code installers and `scripts/init-project.*` copy them to `.agents/rules/` beside the project `AGENTS.md`, and the global install copies them to `~/.agents/rules/` beside `~/.agents/instructions.md`. Since #1083 every tool selection installs `~/.agents/rules/`, `--tools codex` too; the project copies still come with a project install. Whether Codex follows the table was not run; see [Stage 8 Results](../design/tool-neutral-layout.md#stage-8-results).
 
 ## Skills
 
@@ -160,16 +160,16 @@ Codex reads skills from `~/.agents/skills/` and from `.agents/skills/` in the pr
 
 | Scope | Skills | Installed to |
 |---|---|---|
-| Global | `branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `issue-work`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability` | `~/.agents/skills/`, by the global install beside `~/.agents/instructions.md` (with `--codex` too) |
+| Global | `branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `issue-work`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability` | `~/.agents/skills/`, beside `~/.agents/instructions.md`, by every tool selection |
 | Project | `api-design`, `ci-debugging`, `code-quality`, `coding-guidelines`, `doc-update`, `documentation`, `git-status`, `performance-review`, `pr-review`, `project-workflow`, `security-audit` | `.agents/skills/`, by the project install and by `scripts/init-project.*` with the full profile |
 
 Codex does not get `fleet-orchestrator`, `harness`, `memory-review`, `pr-work` or `release` yet: they name Claude Code features and stay in `adapters/claude/skills/`. Of `issue-work` Codex gets the shared workflow; its Claude Code part (team mode and `--auto-restart`, see below) is in `adapters/claude/skills/issue-work/` and only the Claude Code copy has it. #1084 decided which of them become available on Codex; see [Workflows Not Available on Codex](#workflows-not-available-on-codex). A shared skill that names one of them, such as `ci-fix` naming `pr-work`, still works on Codex; only the hand-off to that skill does not exist there.
 
 Claude Code runs every global skill only when the user names it (`disable-model-invocation: true`). For those skills, and for `doc-update` and `git-status`, `tools/gen_skills.py` writes `agents/openai.yaml` beside the `SKILL.md` with `policy.allow_implicit_invocation: false`: Codex then does not start the skill by itself, and `$<skill name>` still runs it. The key is read from the Codex skills documentation (fact X12); no Codex session was run against the installed files.
 
-`research` names the shared invariants by `_shared/invariants.md` in the skills directory. That file is installed for Claude Code only, so on Codex the round-to-round reminder it describes has nothing to read.
+`research` names the shared invariants by `_shared/invariants.md` in the skills directory. That file is installed for Claude Code only, so on Codex the round-to-round reminder it describes has nothing to read. #1083 did not install it to `~/.agents/`: it names `~/.claude` paths, which the shared tree must not.
 
-Like the rules, the skills are not written by `--codex-only`, which installs nothing outside `$CODEX_HOME`; use `--codex` with a global install.
+Since #1083 the skills are written by `--tools codex` too.
 
 ### Workflows Not Available on Codex
 
@@ -193,4 +193,4 @@ See [THREAT_MODEL.md](../THREAT_MODEL.md) for what the guards cover on Codex. In
 
 ## Removing It
 
-Delete the files listed in `~/.codex/.install-manifest.json`, the manifest itself, and the `PreToolUse` group from `hooks.json` (or the whole file if the installer wrote it).
+`./scripts/install.sh --uninstall codex` (Windows: `./scripts/install.ps1 -Uninstall codex`) deletes each file listed in `~/.codex/.install-manifest.json` whose bytes are still the installed ones, then the manifest. A file edited since the install is kept and named. `config.toml`, a `hooks.json` or `AGENTS.md` the installer did not write, `~/.agents/` and `~/.claude/` stay; when a kept `hooks.json` still registers the entry, the run says so, and the `PreToolUse` group has to be removed from it by hand.

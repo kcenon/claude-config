@@ -56,7 +56,7 @@ shared_instructions_render() {
 #   every other installed file; an unedited file the source no longer has is
 #   removed. Returns 1 with a reason on stderr when it cannot.
 install_shared_instructions() {
-    local repo="$1" home tmp prev_manifest="${MANIFEST_PATH:-}" prev_keys=() rc=0
+    local repo="$1" home tmp prev_manifest="${MANIFEST_PATH:-}" prev_keys=() rc=0 edited
     home="$(shared_instructions_home)"
     mkdir -p "$home" || return 1
     tmp="$(manifest_mktemp shared-instructions)" || return 1
@@ -76,8 +76,16 @@ install_shared_instructions() {
     install_shared_rules "$repo" "$home/rules" "rules" "~/.agents/rules/"
     install_shared_skills "$repo" global "$home/skills" "skills" "~/.agents/skills/"
     # Every key of this manifest is managed above, so the prune removes only
-    # files an earlier install wrote and this one does not.
+    # files an earlier install wrote and this one does not. That holds for
+    # every tool selection (#1083): each one installs the whole shared tree
+    # through this function, and no adapter writes under ~/.agents.
     manifest_prune_tracked "$home"
+    # A file edited since the last install was kept above; say which (#1083).
+    edited="$(manifest_edited_keys "$home")"
+    if [ -n "$edited" ]; then
+        warning "~/.agents: kept $(printf '%s\n' "$edited" | wc -l | tr -d ' ') locally edited file(s); verify reports them as DIFF:"
+        printf '%s\n' "$edited" | sed 's/^/    ~\/.agents\//'
+    fi
     [ -f "$home/instructions.md" ] || rc=1
     rm -f "$tmp"
     MANIFEST_PATH="$prev_manifest"

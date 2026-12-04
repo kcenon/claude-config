@@ -317,3 +317,88 @@ seed_git_identity() {
     mv "$target.bak" "$target" 2>/dev/null || true
     return 1
 }
+
+# --- Tool selection (#1083) ---
+# The installers set up the shared tree (~/.agents) once and an adapter per
+# chosen tool on top of it. The tool names, their install order and the
+# detection below are mirrored by InstallPrompts.psm1 (Resolve-InstallTools,
+# Find-InstallTools). There is no prompt: the list comes from --tools or
+# INSTALL_TOOLS, else from the legacy INSTALL_CODEX, else from detection.
+
+# normalize_install_tools <list>
+#   Prints the comma list in install order (claude before codex), each tool
+#   once. A list that names no tool, or a tool this repository has no adapter
+#   for, prints the reason on stderr and returns 1.
+normalize_install_tools() {
+    local raw item claude=0 codex=0 out=""
+    raw="$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z' | tr -d ' \t')"
+    for item in $(printf '%s' "$raw" | tr ',' ' '); do
+        case "$item" in
+            claude) claude=1 ;;
+            codex) codex=1 ;;
+            *)
+                echo "unknown tool '$item' (known: claude, codex)" >&2
+                return 1
+                ;;
+        esac
+    done
+    [ "$claude" = 1 ] && out="claude"
+    [ "$codex" = 1 ] && out="${out:+$out,}codex"
+    if [ -z "$out" ]; then
+        echo "the tool list is empty (known: claude, codex)" >&2
+        return 1
+    fi
+    printf '%s\n' "$out"
+}
+
+# install_tools_has <list> <tool>: true when the comma list names the tool.
+install_tools_has() {
+    case ",$1," in
+        *",$2,"*) return 0 ;;
+    esac
+    return 1
+}
+
+# detect_install_tools
+#   Prints the tools found on this machine: a tool counts when its command is
+#   on PATH or when this repository installed it before (its install manifest
+#   exists). Prints claude when none is found.
+detect_install_tools() {
+    local out=""
+    if command -v claude > /dev/null 2>&1 || [ -f "$HOME/.claude/.install-manifest.json" ]; then
+        out="claude"
+    fi
+    if command -v codex > /dev/null 2>&1 || [ -f "${CODEX_HOME:-$HOME/.codex}/.install-manifest.json" ]; then
+        out="${out:+$out,}codex"
+    fi
+    printf '%s\n' "${out:-claude}"
+}
+
+# resolve_install_tools <explicit list> <legacy INSTALL_CODEX> <install type>
+#   Sets INSTALL_TOOLS to the normalized list and INSTALL_TOOLS_SOURCE to
+#   explicit or detected. The explicit list wins; then the legacy value (y:
+#   claude,codex; only: codex; n: claude); then detection, to which an install
+#   type adds claude, because the install type is a Claude Code choice.
+#   Returns 1 with the reason on stderr for a bad value.
+resolve_install_tools() {
+    local explicit="${1:-}" legacy="${2:-}" type="${3:-}" list
+    INSTALL_TOOLS_SOURCE=explicit
+    if [ -n "$explicit" ]; then
+        list="$explicit"
+    elif [ -n "$legacy" ]; then
+        case "$legacy" in
+            y) list="claude,codex" ;;
+            only) list="codex" ;;
+            n) list="claude" ;;
+            *)
+                echo "INSTALL_CODEX must be y, only or n, not '$legacy'" >&2
+                return 1
+                ;;
+        esac
+    else
+        INSTALL_TOOLS_SOURCE=detected
+        list="$(detect_install_tools)"
+        [ -z "$type" ] || list="claude,$list"
+    fi
+    INSTALL_TOOLS="$(normalize_install_tools "$list")" || return 1
+}

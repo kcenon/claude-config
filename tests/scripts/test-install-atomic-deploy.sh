@@ -97,6 +97,7 @@ run_install() {
         AGENT_LANGUAGE=english \
         CONTENT_LANGUAGE=english \
         INSTALL_NPM=n \
+        INSTALL_TOOLS=claude \
         bash "$fixture/scripts/install.sh" --type 1 --yes >"$OUTPUT" 2>&1
 }
 

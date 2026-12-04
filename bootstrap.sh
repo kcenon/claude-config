@@ -10,6 +10,9 @@
 # 또는 (Private repo의 경우):
 #   curl -sSL -H "Authorization: token YOUR_GITHUB_TOKEN" \
 #     https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+#
+# Tools (#1083): --tools claude,codex or INSTALL_TOOLS; unset, the tools found
+# on this machine, Claude Code when none is found. --yes accepts every default.
 
 set -euo pipefail
 
@@ -51,16 +54,21 @@ INSTALL_DIR="${INSTALL_DIR:-$HOME/claude_config_backup}"
 # stdin is the piped script body rather than a keyboard.
 FORCE_MODE="${FORCE_MODE:-0}"
 _PENDING_TYPE=""
+_ARG_TOOLS=""
 _arg_prev=""
 for _arg in "$@"; do
     if [ "$_arg_prev" = "--type" ]; then
         _PENDING_TYPE="$_arg"; _arg_prev=""; continue
     fi
+    if [ "$_arg_prev" = "--tools" ]; then
+        _ARG_TOOLS="$_arg"; _arg_prev=""; continue
+    fi
     case "$_arg" in
         --yes|-y) FORCE_MODE=1 ;;
-        --type)   ;;  # value consumed on the next iteration via _arg_prev
+        --type|--tools) ;;  # value consumed on the next iteration via _arg_prev
+        --tools=*) _ARG_TOOLS="${_arg#*=}" ;;
         -h|--help)
-            sed -n '3,12p' "${BASH_SOURCE[0]}" 2>/dev/null | sed 's/^# \{0,1\}//'
+            sed -n '3,15p' "${BASH_SOURCE[0]}" 2>/dev/null | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *)
             echo "bootstrap.sh: unknown argument '$_arg'" >&2
@@ -563,6 +571,7 @@ install_global() {
     # shellcheck disable=SC1091
     source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
     install_shared_instructions "$INSTALL_DIR" || error "~/.agents/instructions.md could not be installed."
+    BOOTSTRAP_SHARED_INSTALLED=1
 
     # conversation-language.md 템플릿 처리
     if [ -f "$INSTALL_DIR/global/conversation-language.md.tmpl" ]; then
@@ -785,6 +794,50 @@ install_project() {
     success "프로젝트 설정 설치 완료"
 }
 
+# resolve_bootstrap_tools: the tool selection of scripts/install.sh (#1083),
+# from the cloned scripts/lib/install-prompts.sh. A Codex found on this
+# machine without jq, which its hook entry needs, is skipped.
+resolve_bootstrap_tools() {
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/install-prompts.sh"
+    resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" \
+        || error "$(resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" 2>&1 >/dev/null)"
+    if install_tools_has "$INSTALL_TOOLS" codex && ! command -v jq > /dev/null 2>&1; then
+        if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+            warning "Codex CLI was found, but jq is missing, which its hook entry needs: the Codex adapter is skipped."
+            INSTALL_TOOLS="$(normalize_install_tools "${INSTALL_TOOLS%codex}")" || INSTALL_TOOLS=claude
+        else
+            error "Codex target: jq is required by the hook entry and was not found; install jq and run again."
+        fi
+    fi
+    if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+        info "Tools: $INSTALL_TOOLS (found on this machine; choose with --tools claude,codex)"
+    else
+        info "Tools: $INSTALL_TOOLS"
+    fi
+}
+
+# install_bootstrap_codex: the shared tree, unless the global install wrote it
+# in this run, and the Codex CLI adapter (scripts/lib/codex-target.sh).
+install_bootstrap_codex() {
+    info "Codex CLI adapter 설치 중..."
+    if ! type manifest_copy_file >/dev/null 2>&1; then
+        # shellcheck disable=SC1091
+        source "$INSTALL_DIR/scripts/install-manifest.sh"
+    fi
+    if [ "${BOOTSTRAP_SHARED_INSTALLED:-0}" != "1" ]; then
+        [ -n "${CONTENT_LANGUAGE:-}" ] || CONTENT_LANGUAGE="$(read_settings_content_language "$HOME/.claude/settings.json")"
+        CONTENT_LANGUAGE="${CONTENT_LANGUAGE:-english}"
+        # shellcheck disable=SC1091
+        source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+        install_shared_instructions "$INSTALL_DIR" || error "~/.agents could not be installed."
+        BOOTSTRAP_SHARED_INSTALLED=1
+    fi
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/codex-target.sh"
+    install_codex_target "$INSTALL_DIR" || error "Codex target install failed. See the message above."
+}
+
 # 메인 실행
 main() {
     check_dependencies
@@ -792,6 +845,15 @@ main() {
     # hooks/lib/installer-fetch.sh from the just-cloned tag (#620). Trust
     # root: GITHUB_REF tag → cloned hooks/lib/* → pinned sha256 verification.
     clone_repository
+    resolve_bootstrap_tools
+    if ! install_tools_has "$INSTALL_TOOLS" claude; then
+        # Codex alone: no Claude Code CLI check, no install type, no ~/.claude.
+        install_bootstrap_codex
+        echo ""
+        success "설치 완료! (shared tree: ~/.agents, Codex CLI: ${CODEX_HOME:-$HOME/.codex})"
+        info "확인: cd $INSTALL_DIR && ./scripts/verify.sh --tools codex"
+        return 0
+    fi
     ensure_claude_cli
     select_install_type
 
@@ -816,6 +878,9 @@ main() {
             error "잘못된 선택입니다."
             ;;
     esac
+    if install_tools_has "$INSTALL_TOOLS" codex && [ "$INSTALL_TYPE" != "4" ]; then
+        install_bootstrap_codex
+    fi
 
     echo ""
     echo "======================================================"
@@ -827,6 +892,9 @@ main() {
     echo "  📂 백업 저장소: $INSTALL_DIR"
     [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] && echo "  📂 글로벌 설정: $CLAUDE_DIR"
     [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] && echo "  📂 프로젝트 설정: $PROJECT_DIR"
+    if install_tools_has "$INSTALL_TOOLS" codex && [ "$INSTALL_TYPE" != "4" ]; then
+        echo "  📂 Codex CLI: ${CODEX_HOME:-$HOME/.codex} (shared tree: ~/.agents)"
+    fi
 
     echo ""
     info "다음 단계:"
