@@ -107,7 +107,7 @@ class CommittedTreeTests(unittest.TestCase):
         # ~/.claude path, CLAUDE.md, /loop) in a skill every agent reads.
         # Counted with the pattern of #1080, not the generator's list.
         skills = sorted((REPO / gen.SHARED_DIR).glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 26)
+        self.assertEqual(len(skills), 27)
         for path in skills:
             self.assertEqual(ISSUE_COUNT.findall(body_of(path)), [],
                              path.relative_to(REPO).as_posix())
@@ -126,6 +126,7 @@ class CommittedTreeTests(unittest.TestCase):
             "issue-work": ("reference/team-mode.md", "reference/auto-restart.md"),
             "pr-work": ("reference/team-mode.md", "reference/auto-restart.md",
                         "reference/gh-sandbox.md"),
+            "release": ("reference/team-mode.md",),
         }
         for name, part in parts.items():
             for sub in part:

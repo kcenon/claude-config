@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 177960
+    size: 179407
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 27}
-      - {h: "Changed", l: 28, e: 51}
-      - {h: "Removed", l: 52, e: 55}
-      - {h: "Fixed", l: 56, e: 79}
-      - {h: "1.17.0 - 2026-11-17", l: 80, e: 86}
-      - {h: "Added", l: 87, e: 93}
-      - {h: "Changed", l: 94, e: 106}
-      - {h: "Removed", l: 107, e: 110}
-      - {h: "Fixed", l: 111, e: 128}
-      - {h: "1.16.0 - 2026-10-30", l: 129, e: 149}
-      - {h: "Removed", l: 150, e: 183}
-      - {h: "Changed", l: 184, e: 222}
-      - {h: "Fixed", l: 223, e: 284}
-      - {h: "1.15.0 - 2026-10-23", l: 285, e: 286}
-      - {h: "Added", l: 287, e: 298}
-      - {h: "Changed", l: 299, e: 329}
-      - {h: "Fixed", l: 330, e: 336}
-      - {h: "1.14.0 - 2026-09-29", l: 337, e: 338}
-      - {h: "Added", l: 339, e: 347}
-      - {h: "Changed", l: 348, e: 370}
-      - {h: "Removed", l: 371, e: 402}
-      - {h: "Fixed", l: 403, e: 444}
-      - {h: "Security", l: 445, e: 481}
-      - {h: "1.13.0 - 2026-09-13", l: 482, e: 483}
-      - {h: "Added", l: 484, e: 669}
-      - {h: "Changed", l: 670, e: 722}
-      - {h: "Fixed", l: 723, e: 856}
-      - {h: "Security", l: 857, e: 875}
-      - {h: "Known limitation", l: 876, e: 883}
-      - {h: "1.12.0 - 2026-08-01", l: 884, e: 885}
-      - {h: "Added", l: 886, e: 1017}
-      - {h: "Fixed", l: 1018, e: 1260}
-      - {h: "1.11.0 - 2026-07-03", l: 1261, e: 1262}
-      - {h: "Fixed", l: 1263, e: 1276}
-      - {h: "Security", l: 1277, e: 1354}
-      - {h: "Added", l: 1355, e: 1383}
-      - {h: "Changed", l: 1384, e: 1430}
-      - {h: "1.10.0 - 2026-04-20", l: 1431, e: 1439}
-      - {h: "1.9.0 - 2026-04-13", l: 1440, e: 1449}
-      - {h: "1.8.0 - 2026-04-13", l: 1450, e: 1455}
-      - {h: "1.7.0 - 2026-04-06", l: 1456, e: 1470}
-      - {h: "1.6.0 - 2026-04-03", l: 1471, e: 1483}
-      - {h: "1.5.0 - 2026-03-21", l: 1484, e: 1502}
-      - {h: "1.4.0 - 2026-01-22", l: 1503, e: 1508}
-      - {h: "1.3.0 - 2026-01-15", l: 1509, e: 1517}
-      - {h: "1.2.0 - 2026-01-15", l: 1518, e: 1526}
-      - {h: "1.1.0 - 2025-01-15", l: 1527, e: 1537}
-      - {h: "1.0.0 - 2025-12-03", l: 1538, e: 1544}
+      - {h: "Changed", l: 28, e: 53}
+      - {h: "Removed", l: 54, e: 57}
+      - {h: "Fixed", l: 58, e: 81}
+      - {h: "1.17.0 - 2026-11-17", l: 82, e: 88}
+      - {h: "Added", l: 89, e: 95}
+      - {h: "Changed", l: 96, e: 108}
+      - {h: "Removed", l: 109, e: 112}
+      - {h: "Fixed", l: 113, e: 130}
+      - {h: "1.16.0 - 2026-10-30", l: 131, e: 151}
+      - {h: "Removed", l: 152, e: 185}
+      - {h: "Changed", l: 186, e: 224}
+      - {h: "Fixed", l: 225, e: 286}
+      - {h: "1.15.0 - 2026-10-23", l: 287, e: 288}
+      - {h: "Added", l: 289, e: 300}
+      - {h: "Changed", l: 301, e: 331}
+      - {h: "Fixed", l: 332, e: 338}
+      - {h: "1.14.0 - 2026-09-29", l: 339, e: 340}
+      - {h: "Added", l: 341, e: 349}
+      - {h: "Changed", l: 350, e: 372}
+      - {h: "Removed", l: 373, e: 404}
+      - {h: "Fixed", l: 405, e: 446}
+      - {h: "Security", l: 447, e: 483}
+      - {h: "1.13.0 - 2026-09-13", l: 484, e: 485}
+      - {h: "Added", l: 486, e: 671}
+      - {h: "Changed", l: 672, e: 724}
+      - {h: "Fixed", l: 725, e: 858}
+      - {h: "Security", l: 859, e: 877}
+      - {h: "Known limitation", l: 878, e: 885}
+      - {h: "1.12.0 - 2026-08-01", l: 886, e: 887}
+      - {h: "Added", l: 888, e: 1019}
+      - {h: "Fixed", l: 1020, e: 1262}
+      - {h: "1.11.0 - 2026-07-03", l: 1263, e: 1264}
+      - {h: "Fixed", l: 1265, e: 1278}
+      - {h: "Security", l: 1279, e: 1356}
+      - {h: "Added", l: 1357, e: 1385}
+      - {h: "Changed", l: 1386, e: 1432}
+      - {h: "1.10.0 - 2026-04-20", l: 1433, e: 1441}
+      - {h: "1.9.0 - 2026-04-13", l: 1442, e: 1451}
+      - {h: "1.8.0 - 2026-04-13", l: 1452, e: 1457}
+      - {h: "1.7.0 - 2026-04-06", l: 1458, e: 1472}
+      - {h: "1.6.0 - 2026-04-03", l: 1473, e: 1485}
+      - {h: "1.5.0 - 2026-03-21", l: 1486, e: 1504}
+      - {h: "1.4.0 - 2026-01-22", l: 1505, e: 1510}
+      - {h: "1.3.0 - 2026-01-15", l: 1511, e: 1519}
+      - {h: "1.2.0 - 2026-01-15", l: 1520, e: 1528}
+      - {h: "1.1.0 - 2025-01-15", l: 1529, e: 1539}
+      - {h: "1.0.0 - 2025-12-03", l: 1540, e: 1546}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 21130
+    size: 21513
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1524,7 +1524,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 15615
+    size: 15658
     tags: [docs]
     sections:
       - {h: "기능과 설정", l: 1, e: 4}
@@ -1563,7 +1563,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14571
+    size: 14611
     tags: [docs]
     sections:
       - {h: "Features and Configuration", l: 1, e: 4}
@@ -1658,7 +1658,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 20995
+    size: 21055
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
@@ -1669,7 +1669,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 20616
+    size: 20667
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
@@ -3196,7 +3196,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 19536
+    size: 20096
     tags: [global,release,skill]
     sections:
       - {h: "ref_docs keys:", l: 29, e: 29}
@@ -3204,80 +3204,80 @@ documents:
       - {h: "advanced -> reference/team-mode.md", l: 31, e: 33}
       - {h: "Release Command", l: 34, e: 37}
       - {h: "Usage", l: 38, e: 54}
-      - {h: "Arguments", l: 55, e: 67}
-      - {h: "Version Source", l: 68, e: 92}
-      - {h: "Organization Detection", l: 93, e: 97}
-      - {h: "Check if --org flag is provided", l: 98, e: 102}
-      - {h: "Check if first argument contains / (full path format)", l: 103, e: 108}
-      - {h: "Auto-detect from git remote", l: 109, e: 120}
-      - {h: "Options", l: 121, e: 129}
-      - {h: "Instructions", l: 130, e: 131}
-      - {h: "Phase 0: Execution Mode Selection", l: 132, e: 133}
-      - {h: "0-1. If `--solo` or `--team` flag was provided", l: 134, e: 137}
-      - {h: "0-2. If no flag was provided (interactive selection)", l: 138, e: 170}
-      - {h: "0-3. Mode Routing", l: 171, e: 177}
-      - {h: "Solo Mode", l: 178, e: 179}
-      - {h: "0. Branch Integrity Check", l: 180, e: 187}
-      - {h: "Verify all commits on main are ancestors of develop", l: 188, e: 202}
-      - {h: "1. Validate Version Format", l: 203, e: 207}
-      - {h: "Validate semver format", l: 208, e: 213}
-      - {h: "Check if tag already exists", l: 214, e: 220}
-      - {h: "1.5. Update VERSION_MAP and Sync Consumers (when VERSION_MAP.yml exists)", l: 221, e: 269}
-      - {h: "2. Get Previous Release Tag", l: 270, e: 272}
-      - {h: "Get the most recent tag", l: 273, e: 284}
-      - {h: "3. Generate Changelog", l: 285, e: 289}
-      - {h: "Get commits since last release", l: 290, e: 292}
-      - {h: "Initialize category arrays", l: 293, e: 299}
-      - {h: "Categorize commits by type prefix", l: 300, e: 324}
-      - {h: "4. Format Changelog", l: 325, e: 329}
-      - {h: "[VERSION] - YYYY-MM-DD", l: 330, e: 331}
-      - {h: "Added", l: 332, e: 335}
-      - {h: "Fixed", l: 336, e: 338}
-      - {h: "Changed", l: 339, e: 342}
-      - {h: "Documentation", l: 343, e: 345}
-      - {h: "Other", l: 346, e: 349}
-      - {h: "5. Create Release PR (develop -> main)", l: 350, e: 354}
-      - {h: "Ensure we are on the develop branch with latest changes", l: 355, e: 358}
-      - {h: "Create release PR targeting main", l: 359, e: 368}
-      - {h: "6. Monitor CI and Merge", l: 369, e: 374}
-      - {h: "Wait for every check (in the background, or in the foreground with a 10-minute timeout)", l: 375, e: 377}
-      - {h: "Read the result: ALL checks must pass before proceeding", l: 378, e: 386}
-      - {h: "Sonar Gate on Release PR", l: 387, e: 398}
-      - {h: "7. Create Git Tag on main", l: 399, e: 401}
-      - {h: "Switch to main and pull the merged commit", l: 402, e: 405}
-      - {h: "Determine tag name based on --target (default: suite -> v$VERSION)", l: 406, e: 411}
-      - {h: "Create annotated tag on main", l: 412, e: 414}
-      - {h: "Push tag to remote", l: 415, e: 418}
-      - {h: "7.5. Recreate develop from main", l: 419, e: 424}
-      - {h: "Delete old develop (remote + local)", l: 425, e: 428}
-      - {h: "Recreate from main", l: 429, e: 432}
-      - {h: "Restore default branch setting", l: 433, e: 435}
-      - {h: "Restore branch protection on develop", l: 436, e: 449}
-      - {h: "8. Create GitHub Release", l: 450, e: 452}
-      - {h: "Build release command. Re-derive TAG_NAME here (Step 7 may run in a", l: 453, e: 453}
-      - {h: "separate shell) so non-suite tracks publish against the tag that was", l: 454, e: 454}
-      - {h: "actually pushed (<target>-v$VERSION), not a mismatched v$VERSION.", l: 455, e: 461}
-      - {h: "Add draft flag if specified", l: 462, e: 466}
-      - {h: "Add prerelease flag if specified", l: 467, e: 471}
-      - {h: "Add changelog as release notes", l: 472, e: 474}
-      - {h: "Execute release creation", l: 475, e: 478}
-      - {h: "Changelog Categories", l: 479, e: 497}
-      - {h: "Team Mode Instructions", l: 498, e: 501}
-      - {h: "Policies", l: 502, e: 505}
-      - {h: "Command-Specific Rules", l: 506, e: 513}
-      - {h: "Output", l: 514, e: 518}
-      - {h: "Release Created", l: 519, e: 529}
-      - {h: "Changelog Summary", l: 530, e: 538}
-      - {h: "Commits Included", l: 539, e: 542}
-      - {h: "Reanchoring Loop Invariants", l: 543, e: 548}
-      - {h: "Error Handling", l: 549, e: 552}
-      - {h: "Side Effects and Loop-Safety", l: 553, e: 555}
+      - {h: "Arguments", l: 55, e: 68}
+      - {h: "Version Source", l: 69, e: 93}
+      - {h: "Organization Detection", l: 94, e: 98}
+      - {h: "Check if --org flag is provided", l: 99, e: 103}
+      - {h: "Check if first argument contains / (full path format)", l: 104, e: 109}
+      - {h: "Auto-detect from git remote", l: 110, e: 121}
+      - {h: "Options", l: 122, e: 130}
+      - {h: "Instructions", l: 131, e: 132}
+      - {h: "Phase 0: Execution Mode Selection", l: 133, e: 136}
+      - {h: "0-1. If `--solo` or `--team` flag was provided", l: 137, e: 140}
+      - {h: "0-2. If no flag was provided (interactive selection)", l: 141, e: 173}
+      - {h: "0-3. Mode Routing", l: 174, e: 180}
+      - {h: "Solo Mode", l: 181, e: 182}
+      - {h: "0. Branch Integrity Check", l: 183, e: 190}
+      - {h: "Verify all commits on main are ancestors of develop", l: 191, e: 205}
+      - {h: "1. Validate Version Format", l: 206, e: 210}
+      - {h: "Validate semver format", l: 211, e: 216}
+      - {h: "Check if tag already exists", l: 217, e: 223}
+      - {h: "1.5. Update VERSION_MAP and Sync Consumers (when VERSION_MAP.yml exists)", l: 224, e: 272}
+      - {h: "2. Get Previous Release Tag", l: 273, e: 275}
+      - {h: "Get the most recent tag", l: 276, e: 287}
+      - {h: "3. Generate Changelog", l: 288, e: 292}
+      - {h: "Get commits since last release", l: 293, e: 295}
+      - {h: "Initialize category arrays", l: 296, e: 302}
+      - {h: "Categorize commits by type prefix", l: 303, e: 327}
+      - {h: "4. Format Changelog", l: 328, e: 332}
+      - {h: "[VERSION] - YYYY-MM-DD", l: 333, e: 334}
+      - {h: "Added", l: 335, e: 338}
+      - {h: "Fixed", l: 339, e: 341}
+      - {h: "Changed", l: 342, e: 345}
+      - {h: "Documentation", l: 346, e: 348}
+      - {h: "Other", l: 349, e: 352}
+      - {h: "5. Create Release PR (develop -> main)", l: 353, e: 357}
+      - {h: "Ensure we are on the develop branch with latest changes", l: 358, e: 361}
+      - {h: "Create release PR targeting main", l: 362, e: 371}
+      - {h: "6. Monitor CI and Merge", l: 372, e: 377}
+      - {h: "Wait for every check (in the background, or in the foreground with a 10-minute timeout)", l: 378, e: 380}
+      - {h: "Read the result: ALL checks must pass before proceeding", l: 381, e: 389}
+      - {h: "Sonar Gate on Release PR", l: 390, e: 401}
+      - {h: "7. Create Git Tag on main", l: 402, e: 404}
+      - {h: "Switch to main and pull the merged commit", l: 405, e: 408}
+      - {h: "Determine tag name based on --target (default: suite -> v$VERSION)", l: 409, e: 414}
+      - {h: "Create annotated tag on main", l: 415, e: 417}
+      - {h: "Push tag to remote", l: 418, e: 421}
+      - {h: "7.5. Recreate develop from main", l: 422, e: 427}
+      - {h: "Delete old develop (remote + local)", l: 428, e: 431}
+      - {h: "Recreate from main", l: 432, e: 435}
+      - {h: "Restore default branch setting", l: 436, e: 438}
+      - {h: "Restore branch protection on develop", l: 439, e: 452}
+      - {h: "8. Create GitHub Release", l: 453, e: 455}
+      - {h: "Build release command. Re-derive TAG_NAME here (Step 7 may run in a", l: 456, e: 456}
+      - {h: "separate shell) so non-suite tracks publish against the tag that was", l: 457, e: 457}
+      - {h: "actually pushed (<target>-v$VERSION), not a mismatched v$VERSION.", l: 458, e: 464}
+      - {h: "Add draft flag if specified", l: 465, e: 469}
+      - {h: "Add prerelease flag if specified", l: 470, e: 474}
+      - {h: "Add changelog as release notes", l: 475, e: 477}
+      - {h: "Execute release creation", l: 478, e: 481}
+      - {h: "Changelog Categories", l: 482, e: 500}
+      - {h: "Team Mode Instructions", l: 501, e: 504}
+      - {h: "Policies", l: 505, e: 508}
+      - {h: "Command-Specific Rules", l: 509, e: 516}
+      - {h: "Output", l: 517, e: 521}
+      - {h: "Release Created", l: 522, e: 532}
+      - {h: "Changelog Summary", l: 533, e: 541}
+      - {h: "Commits Included", l: 542, e: 545}
+      - {h: "Reanchoring Loop Invariants", l: 546, e: 551}
+      - {h: "Error Handling", l: 552, e: 555}
+      - {h: "Side Effects and Loop-Safety", l: 556, e: 558}
   - path: "global/skills/_internal/release/reference/error-handling.md"
     title: "Error Handling"
     description: ""
     category: reference
     scope: global
-    size: 1648
+    size: 1713
     tags: [global,reference,release,skill]
     sections:
       - {h: "Prerequisites Check", l: 7, e: 16}
@@ -3749,7 +3749,7 @@ documents:
     description: ""
     category: root
     scope: global
-    size: 17543
+    size: 17554
     tags: [ci,global,skill]
     sections:
       - {h: "Atomic Multi-Phase Execution", l: 25, e: 36}
