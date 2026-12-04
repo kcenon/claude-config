@@ -19,7 +19,7 @@ missing toolchains, and first-run build failures.
 
 The global profile sets `SSL_CERT_FILE` and `SSL_CERT_DIR` in `env`, so `git`, `curl`, `npm`, `pip`, and similar tools succeed inside the sandbox without `dangerouslyDisableSandbox`. The `gh` binary on macOS is a separate case (links `Security.framework`, ignores `SSL_CERT_FILE`): it runs outside the sandbox through `sandbox.excludedCommands`, which matches only a call that is `gh` alone — follow the `gh` invariant in `~/.claude/CLAUDE.md` rather than bypassing the sandbox.
 
-Full coverage matrix and platform fallback ladder: `docs/SANDBOX_TLS.md` in the claude-config repository (not installed). The same repository's `scripts/verify-tls.sh` checks the local CA-bundle setup.
+Full coverage matrix and platform fallback ladder: `docs/SANDBOX_TLS.md` in the common_harness repository (not installed). The same repository's `scripts/verify-tls.sh` checks the local CA-bundle setup.
 
 **Diagnostic note**: TLS errors (`x509: certificate signed by unknown authority`, `tls: failed to verify certificate`) are not authentication errors. Never flag one as the other without running the canonical verifier.
 

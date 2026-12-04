@@ -57,11 +57,11 @@ This issue produces the **two canonical user-facing docs** for the system. Their
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**:
-  - `kcenon/claude-config/docs/MEMORY_SYNC.md`
-  - `kcenon/claude-config/docs/THREAT_MODEL.md`
-  - `kcenon/claude-config/README.md` (link update)
+  - `kcenon/common_harness/docs/MEMORY_SYNC.md`
+  - `kcenon/common_harness/docs/THREAT_MODEL.md`
+  - `kcenon/common_harness/README.md` (link update)
 
 ## How
 

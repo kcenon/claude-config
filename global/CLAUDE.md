@@ -18,7 +18,7 @@ The invariants every coding agent follows are in the shared instructions importe
 
 - **Build verification**: `~/.claude/skills/_internal/pr-work/reference/build-verification.md`
 - **Skill authoring**: `~/.claude/skills/_policy.md`, `~/.claude/skills/_internal/_shared/invariants.md`
-- **Repository documents** (in the claude-config repository, not installed):
+- **Repository documents** (in the common_harness repository, not installed):
   - Sandbox, TLS, `gh` caveat: `docs/SANDBOX_TLS.md`
   - Branching strategy: `docs/branching-strategy.md`
   - SSH commit signing (claude-memory): `docs/SSH_COMMIT_SIGNING.md`

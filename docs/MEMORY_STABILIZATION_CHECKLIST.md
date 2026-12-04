@@ -3,8 +3,8 @@
 **Version**: 1.0.0
 **Last updated**: 2026-05-01
 **Status**: Active
-**Issue**: [#526](https://github.com/kcenon/claude-config/issues/526)
-**Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
+**Issue**: [#526](https://github.com/kcenon/common_harness/issues/526)
+**Epic**: [#505](https://github.com/kcenon/common_harness/issues/505)
 
 ---
 
@@ -24,10 +24,10 @@
 ## 1. Purpose
 
 This checklist runs immediately after a single-machine operator completes the
-[migration runbook](./MEMORY_MIGRATION.md) ([#525](https://github.com/kcenon/claude-config/issues/525))
-and before the scheduler in [#527](https://github.com/kcenon/claude-config/issues/527)
+[migration runbook](./MEMORY_MIGRATION.md) ([#525](https://github.com/kcenon/common_harness/issues/525))
+and before the scheduler in [#527](https://github.com/kcenon/common_harness/issues/527)
 is left fully unattended. It is the single-machine half of the epic acceptance
-criterion in [#505](https://github.com/kcenon/claude-config/issues/505):
+criterion in [#505](https://github.com/kcenon/common_harness/issues/505):
 
 > Two machines running stable sync for 14 consecutive days with no critical
 > alerts.
@@ -49,11 +49,11 @@ their seven-day window, the epic gate is satisfied.
 
 - Implementation work — observation only.
 - Multi-machine validation
-  ([#532](https://github.com/kcenon/claude-config/issues/532)).
+  ([#532](https://github.com/kcenon/common_harness/issues/532)).
 - Long-term audit, which is delivered separately
-  ([#528](https://github.com/kcenon/claude-config/issues/528)).
+  ([#528](https://github.com/kcenon/common_harness/issues/528)).
 - Operational troubleshooting beyond the anomaly trigger
-  ([#534](https://github.com/kcenon/claude-config/issues/534)).
+  ([#534](https://github.com/kcenon/common_harness/issues/534)).
 
 ---
 
@@ -70,7 +70,7 @@ Before starting Day 1, confirm:
 - [ ] `~/.claude/logs/memory-sync.log` and `~/.claude/logs/memory-alerts.log`
       exist and are readable.
 - [ ] You record Day 1's date below.
-- [ ] If `[#527](https://github.com/kcenon/claude-config/issues/527)` is
+- [ ] If `[#527](https://github.com/kcenon/common_harness/issues/527)` is
       installed, that is fine; this checklist works with manual or scheduled
       sync. If only manual, schedule yourself a reminder to run
       `~/.claude/scripts/memory-sync.sh` at least once per day.
@@ -204,7 +204,7 @@ fail unless you also pushed in Step 4.
 
 ## 4. Daily Log Template
 
-Copy this table into the body of [#526](https://github.com/kcenon/claude-config/issues/526)
+Copy this table into the body of [#526](https://github.com/kcenon/common_harness/issues/526)
 and fill it in each day. Mark each cell `pass`, `fail`, or `skip` (with a
 note explaining skip).
 
@@ -252,7 +252,7 @@ All of the following:
   test case.
 - Symlink to the memory tree breaks (`readlink memory` no longer points at
   `~/.claude/memory-shared/memories`).
-- Any critical-severity alert ([#524](https://github.com/kcenon/claude-config/issues/524))
+- Any critical-severity alert ([#524](https://github.com/kcenon/common_harness/issues/524))
   remains unresolved at end of day.
 - Reject test (Step 5) fails on any day — secret leak past the guard.
 
@@ -282,7 +282,7 @@ If any failure condition is hit:
        cp ~/.claude/logs/memory-sync.log /tmp/memory-sync-anomaly.log
        cp ~/.claude/logs/memory-alerts.log /tmp/memory-alerts-anomaly.log
 
-3. **Document in [#526](https://github.com/kcenon/claude-config/issues/526)**:
+3. **Document in [#526](https://github.com/kcenon/common_harness/issues/526)**:
 
    - Day number and timestamp.
    - The failing column(s).
@@ -301,10 +301,10 @@ If any failure condition is hit:
 
 5. **On rollback**: this issue stays **open**. Reset Day counter to 0; restart
    observation only after the underlying defect is fixed (file follow-up
-   issues against [#520](https://github.com/kcenon/claude-config/issues/520) /
-   [#521](https://github.com/kcenon/claude-config/issues/521) /
-   [#524](https://github.com/kcenon/claude-config/issues/524) /
-   [#534](https://github.com/kcenon/claude-config/issues/534) as needed).
+   issues against [#520](https://github.com/kcenon/common_harness/issues/520) /
+   [#521](https://github.com/kcenon/common_harness/issues/521) /
+   [#524](https://github.com/kcenon/common_harness/issues/524) /
+   [#534](https://github.com/kcenon/common_harness/issues/534) as needed).
 
 The rollback procedure itself is canonical in the migration runbook; do not
 duplicate it here.
@@ -315,7 +315,7 @@ duplicate it here.
 
 ### On 7 consecutive clean days (go)
 
-1. Add a closing comment to [#526](https://github.com/kcenon/claude-config/issues/526)
+1. Add a closing comment to [#526](https://github.com/kcenon/common_harness/issues/526)
    in the form:
 
        ## Stabilization complete
@@ -332,14 +332,14 @@ duplicate it here.
        Total `WARN` alerts: N (< 5).
        Total `ERROR`/`CRITICAL` alerts: 0.
 
-2. Close [#526](https://github.com/kcenon/claude-config/issues/526) as
+2. Close [#526](https://github.com/kcenon/common_harness/issues/526) as
    `completed`.
 
 3. Run the cleanup steps in
    [`docs/MEMORY_MIGRATION.md`](./MEMORY_MIGRATION.md) Section 14
    (delete `memory.deprecated`, archive `$BACKUP`, sweep `*.bak.*` files).
 
-4. Mark [#532](https://github.com/kcenon/claude-config/issues/532) as
+4. Mark [#532](https://github.com/kcenon/common_harness/issues/532) as
    unblocked.
 
 ### On rollback (no-go)
@@ -354,7 +354,7 @@ duplicate it here.
 
 If observation reveals doc gaps in the migration runbook (missing pre-flight
 item, ambiguous phase, broken command), file a follow-up issue or PR against
-[#525](https://github.com/kcenon/claude-config/issues/525). Do not modify
+[#525](https://github.com/kcenon/common_harness/issues/525). Do not modify
 the runbook in this checklist's PR — keep the scope surgical.
 
 ---
@@ -379,4 +379,4 @@ The companion documents are versioned separately:
 - [`docs/MEMORY_TRUST_BASELINE.md`](./MEMORY_TRUST_BASELINE.md) — per-file
   baseline decisions.
 - [`docs/MEMORY_SYNC.md`](./MEMORY_SYNC.md) — scheduler architecture
-  ([#527](https://github.com/kcenon/claude-config/issues/527)).
+  ([#527](https://github.com/kcenon/common_harness/issues/527)).

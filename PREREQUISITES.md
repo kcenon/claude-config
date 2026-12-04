@@ -1,6 +1,6 @@
 # Prerequisites
 
-This document lists the tools required to install and run claude-config and its hooks. Verify each tool before running `bootstrap.sh` or `scripts/install.sh`; the bootstrap script will refuse to continue if a required tool is missing.
+This document lists the tools required to install and run common_harness and its hooks. Verify each tool before running `bootstrap.sh` or `scripts/install.sh`; the bootstrap script will refuse to continue if a required tool is missing.
 
 ## Quick Check
 
@@ -16,7 +16,7 @@ done
 
 ## Required Tools
 
-| Tool | Min version | Why claude-config needs it |
+| Tool | Min version | Why common_harness needs it |
 |------|------------:|----------------------------|
 | `git` | 2.30+ | Repository operations, hook installation, worktrees |
 | `jq` | 1.6+ | JSON parsing in `dangerous-command-guard`, `merge-gate-guard`, `memory-write-guard`, and `prune-permission-rules`; on POSIX the installer also needs it to register the Codex CLI hook entry, so a Codex found without `jq` is skipped with a warning and `--tools codex` stops before writing anything |
@@ -37,7 +37,7 @@ done
 
 `bootstrap.sh` and `bootstrap.ps1` detect a missing Claude Code CLI and offer to run the official Anthropic native installer (`https://claude.ai/install.sh` or `claude.ai/install.ps1`) on user consent. This places `claude` under `~/.local/bin/` (POSIX) or the equivalent user path (Windows) and supports background auto-update. If you decline at the prompt, install manually before running hook-dependent skills.
 
-| Tool | How it is installed | Why claude-config needs it |
+| Tool | How it is installed | Why common_harness needs it |
 |------|---------------------|----------------------------|
 | `claude` (Claude Code CLI) | Native installer via `bootstrap.{sh,ps1}` (consent prompt) or manual `curl -fsSL https://claude.ai/install.sh \| bash` | Batch scripts (`/issue-work`, `/pr-work`, `/release`) and the `claude --version` probe rely on the binary being on `PATH` |
 

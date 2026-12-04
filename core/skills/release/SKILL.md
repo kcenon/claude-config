@@ -68,7 +68,7 @@ Create a release with automated changelog generation from commits since last rel
 
 ## Version Source
 
-When this skill runs in the claude-config repository (or any repo that declares a
+When this skill runs in the common_harness repository (or any repo that declares a
 `VERSION_MAP.yml` at the root), versions are tracked as **independent SemVer fields**:
 
 | Field             | Consumers                                                  |

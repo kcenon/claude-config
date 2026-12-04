@@ -9,7 +9,7 @@ superseded_by: null
 # Tier 2 Benchmark Results
 
 Quantitative comparison of Tier 2 isolation strategies against the
-rule-drift problem described in epic [#287](https://github.com/kcenon/claude-config/issues/287).
+rule-drift problem described in epic [#287](https://github.com/kcenon/common_harness/issues/287).
 
 ## Run Metadata
 

@@ -1,6 +1,6 @@
 # Claude Code Hook Configuration Guide
 
-This document describes the Hook settings included in claude-config.
+This document describes the Hook settings included in common_harness.
 
 > **Authoritative inventory**: the [Auto-Generated Hook Catalog](#auto-generated-hook-catalog) at the bottom of this document is the single source of truth for the list of hooks shipped under `adapters/claude/hooks/`. It is regenerated from the leading comment block of each hook script by `scripts/gen-hooks-md.sh` and verified in CI by `.github/workflows/validate-hooks-doc.yml`. The narrative sections that follow provide additional context for the most-used hooks but defer to that catalog for the canonical list.
 
@@ -10,7 +10,7 @@ Hooks are user-defined commands that automatically execute during specific Claud
 
 ## Hook Policy
 
-Since #964 claude-config registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and the shared `core/instructions/global.md.tmpl` it imports, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
+Since #964 common_harness registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and the shared `core/instructions/global.md.tmpl` it imports, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
 
 The rules for a review loop between an orchestrator, a worker and a reviewer are of that kind. The [verification contract](global/skills/_internal/harness/reference/verification-contract.md) is guidance, enforced by the templates of the `harness` skill: no hook reads its evidence ledger, counts its rounds or blocks a tool call because of it (#1057).
 

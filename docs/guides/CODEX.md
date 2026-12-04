@@ -1,6 +1,6 @@
 # Codex CLI Guards
 
-The installers can register the command guards of `core/guards/` for [Codex CLI](https://learn.chatgpt.com/docs/hooks) as well as for Claude Code, with a `config.toml` template and command rules beside them ([#1078](https://github.com/kcenon/claude-config/issues/1078), stage 4 of the [tool-neutral layout](../design/tool-neutral-layout.md)). Since [#1083](https://github.com/kcenon/claude-config/issues/1083) the target is one of the tools an install chooses (`--tools`); without a choice it is on when Codex CLI is found on the machine, and a Claude Code install does not change when it is off.
+The installers can register the command guards of `core/guards/` for [Codex CLI](https://learn.chatgpt.com/docs/hooks) as well as for Claude Code, with a `config.toml` template and command rules beside them ([#1078](https://github.com/kcenon/common_harness/issues/1078), stage 4 of the [tool-neutral layout](../design/tool-neutral-layout.md)). Since [#1083](https://github.com/kcenon/common_harness/issues/1083) the target is one of the tools an install chooses (`--tools`); without a choice it is on when Codex CLI is found on the machine, and a Claude Code install does not change when it is off.
 
 ## What Is Installed
 

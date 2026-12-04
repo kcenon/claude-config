@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "claude-config",
+  "name": "common-harness",
   "version": "2.4.0",
   "description": "Comprehensive Claude Code configuration with coding guidelines, security, and performance skills for software development best practices",
   "author": {
     "name": "kcenon",
     "url": "https://github.com/kcenon"
   },
-  "homepage": "https://github.com/kcenon/claude-config",
-  "repository": "https://github.com/kcenon/claude-config",
+  "homepage": "https://github.com/kcenon/common_harness",
+  "repository": "https://github.com/kcenon/common_harness",
   "license": "BSD-3-Clause",
   "keywords": [
     "coding-standards",

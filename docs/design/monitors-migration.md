@@ -9,14 +9,14 @@ superseded_by: null
 # Design Proposal: monitors.json Migration
 
 > **Status**: Proposal (no implementation)
-> **Audience**: claude-config maintainers
+> **Audience**: common_harness maintainers
 > **Spec source**: <https://code.claude.com/docs/en/plugins>
 
 ## Background
 
 Claude Code's plugin spec defines `monitors/monitors.json` as a first-class plugin component. A monitor is a long-running command whose stdout streams into the session as notifications under the harness lifecycle (start, stop, restart on resume). Distinct from `Bash --run-in-background`, which is per-call and not declarative.
 
-claude-config does **not** use `monitors.json`. The plugin surface (`plugin/`) declares none. Long-running observation today flows through (1) inline `gh pr checks` polling inside skills, (2) `Bash --run-in-background` + `Monitor` at runtime, (3) GitHub Actions for `tests/batch_drift_*`.
+common_harness does **not** use `monitors.json`. The plugin surface (`plugin/`) declares none. Long-running observation today flows through (1) inline `gh pr checks` polling inside skills, (2) `Bash --run-in-background` + `Monitor` at runtime, (3) GitHub Actions for `tests/batch_drift_*`.
 
 ## Current State (grep evidence)
 

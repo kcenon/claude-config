@@ -252,8 +252,9 @@ capture_local_diff() {
 # ----- stage 4: pre-push validation -----
 
 # Resolve the path to a memory validator. Validators live in this repo
-# (claude-config) under scripts/memory/, but the runtime layout is the local
-# clone of claude-config that the user has installed. We honour an env
+# (common_harness, named claude-config before #1085) under scripts/memory/, but
+# the runtime layout is the local clone that the user has installed; a clone
+# made before the rename keeps its old directory name, so both are probed. We honour an env
 # override (CLAUDE_CONFIG_DIR) and otherwise probe a couple of likely paths.
 resolve_validator() {
   local name="$1"
@@ -261,6 +262,7 @@ resolve_validator() {
     "${CLAUDE_CONFIG_DIR:-}/scripts/memory/$name"
     "$LOCAL_CLONE/scripts/$name"
     "$HOME/.claude/scripts/memory/$name"
+    "$HOME/Development/common_harness/scripts/memory/$name"
     "$HOME/Development/claude-config/scripts/memory/$name"
     "$(cd "$(dirname "$0")" && pwd)/memory/$name"
   )

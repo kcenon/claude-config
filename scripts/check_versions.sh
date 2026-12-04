@@ -74,7 +74,7 @@ check_readme_release() {
         return
     fi
     local links
-    links=$(grep -oE '\[v[0-9]+\.[0-9]+\.[0-9]+\]\(https://github\.com/kcenon/claude-config/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+\)' "$path" || true)
+    links=$(grep -oE '\[v[0-9]+\.[0-9]+\.[0-9]+\]\(https://github\.com/kcenon/common_harness/releases/tag/v[0-9]+\.[0-9]+\.[0-9]+\)' "$path" || true)
     if [ -z "$links" ]; then
         echo "FAIL: $file has no release link" >&2
         drift=1

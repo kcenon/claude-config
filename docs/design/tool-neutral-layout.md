@@ -8,15 +8,15 @@ superseded_by: null
 
 # Design: Tool-Neutral Layout
 
-> **Status**: accepted with epic #1074; no file has moved yet
-> **Audience**: claude-config maintainers
-> **Tracks**: [#1074](https://github.com/kcenon/claude-config/issues/1074)
+> **Status**: accepted with epic #1074; the epic is complete with #1085 (the Stage 4 port comparison was not run)
+> **Audience**: common_harness maintainers
+> **Tracks**: [#1074](https://github.com/kcenon/common_harness/issues/1074)
 
 This repository targets Claude Code only. The Codex and Gemini CLI setups are separate hand-made ports kept outside it, and they have drifted from it. The epic restructures the repository in place so that one tool-neutral source feeds every coding agent through a thin adapter per tool.
 
 This document records the target layout, the order of the work, and the tool facts each choice rests on. A later pull request that makes one of these choices links here for the reason. When a tool changes, this is the page to correct.
 
-Every fact was first read from documentation or source on the date shown. [#1076](https://github.com/kcenon/claude-config/issues/1076) then ran Claude Code and Codex CLI at eight points; the facts those runs cover are marked "run", and [Run Results](#run-results) has the outcome of each check.
+Every fact was first read from documentation or source on the date shown. [#1076](https://github.com/kcenon/common_harness/issues/1076) then ran Claude Code and Codex CLI at eight points; the facts those runs cover are marked "run", and [Run Results](#run-results) has the outcome of each check.
 
 ## Target Tree
 
@@ -75,7 +75,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | done; see [Stage 8 Results](#stage-8-results) |
 | 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | done; see [Stage 9 Results](#stage-9-results) |
 | decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | decided; see [Claude-Bound Skills](#claude-bound-skills) |
-| last | #1085 | Rename the repository to a tool-neutral name | #1083 | open |
+| last | #1085 | Rename the repository to a tool-neutral name | #1083 | done in the repository; the rename on GitHub follows the merge; see [Rename Results](#rename-results) |
 
 Stages 3 and 4 come first after the groundwork because the guards are where the ports differ most. Stages 5, 6 and 7 do not depend on each other.
 
@@ -307,6 +307,12 @@ Not run: Codex was not started. Whether a Codex session reads a rule named in th
 - U10 was not settled: the installers copy and do not link, so they do not depend on the answer.
 
 Checked with `tests/scripts/test-install-tools.sh` and `tests/scripts/test-install-tools.ps1` (macOS, scratch HOMEs, 2026-12-04): `--tools claude` on an empty HOME passes `verify`; `--tools claude,codex` writes the same files outside `~/.agents` and `~/.codex` as `--tools claude`; an edited file under `~/.agents` survives a reinstall and is named; uninstalling either tool leaves `~/.agents` and the other tool byte for byte. Not run: no Claude Code or Codex session was started against the installed tree, and the PowerShell suite ran on macOS only, where `verify.ps1` compares `settings.json` with the Windows profile and reports a difference in `permissions` that the code before #1083 reports too.
+
+### Rename Results
+
+#1085 renamed the repository to `common_harness` (`kcenon/common_harness`), the name the owner chose, and the plugins to `common-harness` and `common-harness-lite`. The plugin names use a hyphen: `scripts/schemas/plugin-json.schema.json` allows only lowercase letters, digits and hyphens, and `claude plugin validate` (Claude Code 2.1.336) warns that an underscore name fails the Claude.ai marketplace sync. The marketplace name `kcenon-plugins` stays. Every URL and `owner/repo` reference outside dated changelog entries and the migration note names the new repository; prose that describes the past keeps the old name. Identifiers that an existing install holds on disk or in its environment keep the old name: the `.claude-config` suffix of the files the Codex target writes beside, the merge marker of the git hooks, the `~/claude_config_backup` clone directory, and `CLAUDE_CONFIG_BOOTSTRAP_TEST_MODE`. [docs/install.md](../install.md#repository-rename) lists them with the reason for each, the migration steps for a plugin installed under the old name, and the changes the repositories that use this one need. The rename on GitHub itself is done after the pull request is merged; GitHub then redirects the old URL.
+
+With this stage the epic is complete. What stays open is the comparison of a hand-made Codex port with the core guards (Stage 4), which needs a port on the machine.
 
 ## Claude-Bound Skills
 

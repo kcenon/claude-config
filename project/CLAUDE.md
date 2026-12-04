@@ -22,4 +22,4 @@ Conventions for this repository. Works with `~/.claude/CLAUDE.md` (global). The 
 ## MCP
 
 Use `.mcp.json` at project root for team-shared MCP server definitions (committed to Git).
-Transport examples: `project/.mcp.json.example` in the claude-config repository (not installed; `scripts/init-project.sh --profile full` copies it to the project root). Never hardcode secrets -- use `${VAR}` in `.env`.
+Transport examples: `project/.mcp.json.example` in the common_harness repository (not installed; `scripts/init-project.sh --profile full` copies it to the project root). Never hardcode secrets -- use `${VAR}` in `.env`.

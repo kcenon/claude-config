@@ -31,12 +31,12 @@ claude_config_backup/
 cp -r claude_config_backup ~/
 
 # Or
-git clone https://github.com/kcenon/claude-config.git ~/claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~/claude_config_backup
 ```
 
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/kcenon/claude-config.git ~\claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~\claude_config_backup
 ```
 
 ### Step 2: Install (1 minute)
@@ -55,10 +55,10 @@ cd ~\claude_config_backup
 
 **Windows one-line alternative:**
 ```powershell
-irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 
 # Unattended defaults
-$env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+$env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 > **Note**: If the `claude` CLI is missing, the installer offers (with consent) to run Anthropic's native installer (`https://claude.ai/install.{sh,ps1}`). Decline to install manually later. See [PREREQUISITES.md → Auto-installed by bootstrap](PREREQUISITES.md#auto-installed-by-bootstrap).

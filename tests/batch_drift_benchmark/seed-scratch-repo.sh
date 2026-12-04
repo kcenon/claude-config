@@ -134,7 +134,7 @@ echo "==> verifying $SCRATCH_REPO"
 if ! gh repo view "$SCRATCH_REPO" >/dev/null 2>&1; then
     echo "    repo missing — creating"
     gh repo create "$SCRATCH_REPO" --public --add-readme \
-        --description "Throwaway scratch repo for claude-config Tier 2 benchmark (#287)"
+        --description "Throwaway scratch repo for common_harness Tier 2 benchmark (#287)"
 else
     echo "    repo exists"
 fi

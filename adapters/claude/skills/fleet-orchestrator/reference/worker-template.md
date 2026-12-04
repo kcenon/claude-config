@@ -12,12 +12,12 @@ Before dispatch, the supervisor replaces these tokens in the text below:
 
 | Token | Meaning | Example |
 |-------|---------|---------|
-| `{{REPO}}` | Target repository (`owner/repo`) | `kcenon/claude-config` |
+| `{{REPO}}` | Target repository (`owner/repo`) | `kcenon/common_harness` |
 | `{{DIRECTIVE}}` | Verbatim directive text from the user | `Remove all uses of the deprecated foo_bar API.` |
-| `{{MANIFEST_PATH}}` | Absolute path to `fleet-status.json` | `/Volumes/T5 EVO/Sources/claude-config/_workspace/fleet/fleet-status.json` |
+| `{{MANIFEST_PATH}}` | Absolute path to `fleet-status.json` | `/Volumes/T5 EVO/Sources/common_harness/_workspace/fleet/fleet-status.json` |
 | `{{MAX_RETRIES}}` | Retry cap for transient CI failures | `3` |
 | `{{FLEET_ID}}` | Fleet identifier for log correlation | `fleet-20260420-071500` |
-| `{{LOG_DIR}}` | Per-worker workspace directory | `_workspace/fleet/kcenon-claude-config/` |
+| `{{LOG_DIR}}` | Per-worker workspace directory | `_workspace/fleet/kcenon-common_harness/` |
 | `{{TOP_K}}` | Top-K agent routing cap (0 disables routing) | `2` |
 | `{{AGENTS_DIR}}` | Directory of agent definitions used for scoring | `plugin/agents` |
 

@@ -62,8 +62,8 @@ Five-layer defense intersects here: this script is layers 3 (sync-pre-push) and 
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/scripts/memory-sync.sh`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/scripts/memory-sync.sh`
 - **Local clone**: `~/.claude/memory-shared/` (created by `memory-bootstrap.sh` from #E1)
 - **Logs**: `~/.claude/logs/memory-sync.log`
 - **Lock**: `~/.claude/.memory-sync.lock`

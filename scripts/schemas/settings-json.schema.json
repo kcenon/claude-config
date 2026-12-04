@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/kcenon/claude-config/scripts/schemas/settings-json.schema.json",
+  "$id": "https://github.com/kcenon/common_harness/scripts/schemas/settings-json.schema.json",
   "title": "Claude Code settings.json",
   "description": "Canonical schema for Claude Code global/project settings.json. additionalProperties is true to allow harness-specific extensions.",
   "type": "object",

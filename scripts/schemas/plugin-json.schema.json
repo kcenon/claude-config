@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/kcenon/claude-config/scripts/schemas/plugin-json.schema.json",
+  "$id": "https://github.com/kcenon/common_harness/scripts/schemas/plugin-json.schema.json",
   "title": "Claude Code plugin.json",
   "description": "Canonical schema for Claude Code plugin manifest at .claude-plugin/plugin.json.",
   "type": "object",

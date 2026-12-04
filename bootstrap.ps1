@@ -5,7 +5,7 @@
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
 # 사용법:
-#   irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+#   irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 #
 # 또는 (직접 실행):
 #   pwsh -File bootstrap.ps1
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 
 # GitHub repository settings
 $GitHubUser   = if ($env:GITHUB_USER)   { $env:GITHUB_USER }   else { 'kcenon' }
-$GitHubRepo   = if ($env:GITHUB_REPO)   { $env:GITHUB_REPO }   else { 'claude-config' }
+$GitHubRepo   = if ($env:GITHUB_REPO)   { $env:GITHUB_REPO }   else { 'common_harness' }
 
 # Pin install source to a release tag for SLSA-aligned supply-chain hardening
 # (#620). Floating refs (e.g. 'main') ship whatever HEAD is at install time,

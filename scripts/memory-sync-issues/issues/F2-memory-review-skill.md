@@ -57,8 +57,8 @@ The skill is `disable-model-invocation: true` because actions are mutating (prom
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/global/skills/_internal/memory-review/SKILL.md`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/global/skills/_internal/memory-review/SKILL.md`
 - **Skill dir**: directory with SKILL.md + helper scripts if needed
 
 ## How

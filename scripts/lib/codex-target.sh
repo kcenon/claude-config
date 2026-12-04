@@ -49,6 +49,12 @@
 
 CODEX_TARGET_ENTRY='pre-tool-use.sh'
 CODEX_TARGET_TIMEOUT=30
+# The .claude-config suffix keeps the repository's name before #1085: files
+# that earlier installs wrote beside carry it, and verify looks for them by
+# that name, so it does not follow the rename.
+# The description written to hooks.json keeps the old name too: it is part
+# of the installed file, and a changed hooks.json may need the hook trusted
+# again in Codex.
 CODEX_TARGET_ASIDE='hooks.json.claude-config'
 CODEX_TARGET_AGENTS_ASIDE='AGENTS.md.claude-config'
 CODEX_TARGET_CONFIG_TEMPLATE='adapters/codex/config/config.posix.toml'

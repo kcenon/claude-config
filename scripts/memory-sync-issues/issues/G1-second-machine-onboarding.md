@@ -55,8 +55,8 @@ The biggest risk is **a second machine diverging from primary before its first s
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/docs/MEMORY_SYNC.md` ("Adding a new machine" section)
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/docs/MEMORY_SYNC.md` ("Adding a new machine" section)
 
 ## How
 

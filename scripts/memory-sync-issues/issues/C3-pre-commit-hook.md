@@ -55,7 +55,7 @@ Bypassing via `--no-verify` is allowed but logged in the hook's stderr — serve
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: `kcenon/claude-memory`
 - **Files**:
   - `hooks/pre-commit` (the hook source, tracked in repo)

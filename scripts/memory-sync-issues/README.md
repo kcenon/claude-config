@@ -51,7 +51,7 @@ these to real GitHub numbers in PASS 2.
 ### One-time setup (per repo)
 
 ```bash
-# Create labels and milestones in kcenon/claude-config
+# Create labels and milestones in kcenon/common_harness
 ./tooling/setup-labels-milestones.sh --dry-run     # preview
 ./tooling/setup-labels-milestones.sh               # apply
 ```
@@ -83,7 +83,7 @@ uses this map to retry PASS 2 without re-creating issues.
 ### Verify registration
 
 ```bash
-gh issue list --repo kcenon/claude-config --label area/memory --limit 50
+gh issue list --repo kcenon/common_harness --label area/memory --limit 50
 # Expected: 30 open issues with the area/memory label
 ```
 

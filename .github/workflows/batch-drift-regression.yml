@@ -9,7 +9,7 @@ name: Batch Drift Regression
 # Missing credentials are not a failure. The run needs the SCRATCH_REPO_TOKEN
 # and ANTHROPIC_API_KEY repository secrets; when either is absent the job
 # writes "skipped" to the job summary and succeeds, so a red run always means
-# a regression (kcenon/claude-config#929).
+# a regression (kcenon/common_harness#929).
 
 on:
   schedule:

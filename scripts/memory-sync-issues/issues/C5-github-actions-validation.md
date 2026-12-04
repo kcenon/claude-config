@@ -55,7 +55,7 @@ Running on both Ubuntu and macOS catches platform-specific bash regressions imme
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: `kcenon/claude-memory/.github/workflows/memory-validation.yml`
 - **README badge update**: `kcenon/claude-memory/README.md`
 - **Branch protection**: `kcenon/claude-memory` settings

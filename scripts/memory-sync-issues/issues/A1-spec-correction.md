@@ -61,8 +61,8 @@ These four errors were observed during the 2026-05-01 baseline session and are d
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness`
 - **File**: `docs/MEMORY_VALIDATION_SPEC.md` (new)
 
 ## How
@@ -181,7 +181,7 @@ Against the 17 files at `~/.claude/projects/-Users-raphaelshin-Sources/memory/`:
 
 ### Deliverable
 
-`docs/MEMORY_VALIDATION_SPEC.md` committed to `kcenon/claude-config` via PR linked to this issue.
+`docs/MEMORY_VALIDATION_SPEC.md` committed to `kcenon/common_harness` via PR linked to this issue.
 
 ### Breaking Changes
 

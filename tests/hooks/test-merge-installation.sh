@@ -1,7 +1,7 @@
 #!/bin/bash
 # Test suite for install-hooks.sh merge mode prepend behavior (#619).
 #
-# Verifies that when a user chooses option 2 "병합", claude-config
+# Verifies that when a user chooses option 2 "병합", common_harness
 # validators are PREPENDED before the existing hook content so an
 # existing `exit 0` cannot silently bypass them.
 #
@@ -76,7 +76,7 @@ fi
 # ---------------------------------------------------------------------------
 echo ""
 echo "[Test 2: installer prints merge order summary]"
-if grep -q "merge order: 1) claude-config validators  2) existing hook content" "$TMP/install.log"; then
+if grep -q "merge order: 1) common_harness validators  2) existing hook content" "$TMP/install.log"; then
     note_pass "merge order summary present in installer stdout"
 else
     note_fail "merge order summary missing — install log:"
@@ -84,10 +84,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# Test 3: claude-config validators have authority — invalid message rejected
+# Test 3: common_harness validators have authority — invalid message rejected
 # ---------------------------------------------------------------------------
 # The "prepend" model means the new validators decide first and exit. An
-# existing 'exit 0' downstream cannot override unless claude-config falls
+# existing 'exit 0' downstream cannot override unless common_harness falls
 # through. Send an invalid commit message and verify the merged hook
 # rejects it (exit non-zero) — proves new validators ran and were not
 # bypassed.
@@ -108,7 +108,7 @@ rc=$?
 set -e
 
 if (( rc != 0 )); then
-    note_pass "claude-config validators rejected invalid commit-type message (exit $rc); existing exit 0 did not bypass"
+    note_pass "common_harness validators rejected invalid commit-type message (exit $rc); existing exit 0 did not bypass"
 else
     note_fail "merged hook returned 0 on invalid message — new validators were bypassed (regression)"
     sed 's/^/    /' "$TMP/invalid.out" | head -10 >&2

@@ -310,5 +310,5 @@ verbatim rather than inventing new mappings.
 - ISO 14971 clause source: `compliance/iso-14971.md` (project root, when present)
 - Sibling matrix consumer: the `traceability` skill (`../traceability/SKILL.md`)
 - Sibling release-time consumer: the `evidence-pack` skill (`../evidence-pack/SKILL.md`)
-- Parent epic: `kcenon/claude-config#588`
-- Originating issue: `kcenon/claude-config#596`
+- Parent epic: `kcenon/common_harness#588`
+- Originating issue: `kcenon/common_harness#596`

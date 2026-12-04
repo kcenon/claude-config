@@ -3,8 +3,8 @@
 **Version**: 1.0.0
 **Last updated**: 2026-05-01
 **Status**: Active
-**Issue**: [#534](https://github.com/kcenon/claude-config/issues/534)
-**Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
+**Issue**: [#534](https://github.com/kcenon/common_harness/issues/534)
+**Epic**: [#505](https://github.com/kcenon/common_harness/issues/505)
 
 ---
 
@@ -98,18 +98,18 @@ pile-up when a previous run is still active.
 
 | Component | Path | Phase |
 |-----------|------|-------|
-| Sync engine | [`scripts/memory-sync.sh`](../scripts/memory-sync.sh) | D ([#520](https://github.com/kcenon/claude-config/issues/520)) |
-| Diagnostic CLI | [`scripts/memory-status.sh`](../scripts/memory-status.sh) | D ([#523](https://github.com/kcenon/claude-config/issues/523)) |
-| Notifier | [`scripts/memory-notify.sh`](../scripts/memory-notify.sh) | D ([#524](https://github.com/kcenon/claude-config/issues/524)) |
-| Write-guard hook | [`adapters/claude/hooks/memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) | D ([#521](https://github.com/kcenon/claude-config/issues/521)) |
-| Integrity check hook | [`adapters/claude/hooks/memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) | D ([#522](https://github.com/kcenon/claude-config/issues/522)) |
-| Access logger hook | [`adapters/claude/hooks/memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) | F ([#531](https://github.com/kcenon/claude-config/issues/531)) |
-| Quarantine restore | [`scripts/memory/quarantine-restore.sh`](../scripts/memory/quarantine-restore.sh) | B ([#514](https://github.com/kcenon/claude-config/issues/514)) |
-| Backfill helper | [`scripts/memory/backfill-frontmatter.sh`](../scripts/memory/backfill-frontmatter.sh) | B ([#512](https://github.com/kcenon/claude-config/issues/512)) |
-| SSH signing setup | [`scripts/memory/setup-ssh-signing.sh`](../scripts/memory/setup-ssh-signing.sh) | C ([#518](https://github.com/kcenon/claude-config/issues/518)) |
-| Validators | [`scripts/memory/`](../scripts/memory/)`{validate,secret-check,injection-check}.sh`, deployed to `~/.claude/scripts/memory/`; the `claude-memory` repo carries copies under `scripts/` | A ([#507–#509](https://github.com/kcenon/claude-config/issues/507)) |
-| Audit | (in `claude-memory` repo) `scripts/audit.sh` | F ([#528](https://github.com/kcenon/claude-config/issues/528)) |
-| Semantic review | [`scripts/semantic-review.sh`](../scripts/semantic-review.sh) | F ([#530](https://github.com/kcenon/claude-config/issues/530)) |
+| Sync engine | [`scripts/memory-sync.sh`](../scripts/memory-sync.sh) | D ([#520](https://github.com/kcenon/common_harness/issues/520)) |
+| Diagnostic CLI | [`scripts/memory-status.sh`](../scripts/memory-status.sh) | D ([#523](https://github.com/kcenon/common_harness/issues/523)) |
+| Notifier | [`scripts/memory-notify.sh`](../scripts/memory-notify.sh) | D ([#524](https://github.com/kcenon/common_harness/issues/524)) |
+| Write-guard hook | [`adapters/claude/hooks/memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) | D ([#521](https://github.com/kcenon/common_harness/issues/521)) |
+| Integrity check hook | [`adapters/claude/hooks/memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) | D ([#522](https://github.com/kcenon/common_harness/issues/522)) |
+| Access logger hook | [`adapters/claude/hooks/memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) | F ([#531](https://github.com/kcenon/common_harness/issues/531)) |
+| Quarantine restore | [`scripts/memory/quarantine-restore.sh`](../scripts/memory/quarantine-restore.sh) | B ([#514](https://github.com/kcenon/common_harness/issues/514)) |
+| Backfill helper | [`scripts/memory/backfill-frontmatter.sh`](../scripts/memory/backfill-frontmatter.sh) | B ([#512](https://github.com/kcenon/common_harness/issues/512)) |
+| SSH signing setup | [`scripts/memory/setup-ssh-signing.sh`](../scripts/memory/setup-ssh-signing.sh) | C ([#518](https://github.com/kcenon/common_harness/issues/518)) |
+| Validators | [`scripts/memory/`](../scripts/memory/)`{validate,secret-check,injection-check}.sh`, deployed to `~/.claude/scripts/memory/`; the `claude-memory` repo carries copies under `scripts/` | A ([#507–#509](https://github.com/kcenon/common_harness/issues/507)) |
+| Audit | (in `claude-memory` repo) `scripts/audit.sh` | F ([#528](https://github.com/kcenon/common_harness/issues/528)) |
+| Semantic review | [`scripts/semantic-review.sh`](../scripts/semantic-review.sh) | F ([#530](https://github.com/kcenon/common_harness/issues/530)) |
 
 ---
 
@@ -138,13 +138,13 @@ The scripts themselves are deployed by every global install
 The three memory hooks, `memory-write-guard.sh`, `memory-integrity-check.sh`
 and `memory-access-logger.sh`, are registered in `settings.json` only when
 `~/.claude/memory-shared` exists or `CLAUDE_MEMORY_REPO_URL` is set for the
-install run ([#1024](https://github.com/kcenon/claude-config/issues/1024)).
+install run ([#1024](https://github.com/kcenon/common_harness/issues/1024)).
 Elsewhere they would start on every Edit, Write, session start and memory
 read only to exit, so the installer leaves them out and says so. The files are tracked in
 `~/.claude/.install-manifest.json`, so a reinstall upgrades unedited copies
 and asks before replacing a locally edited one (the default keeps it), and
 `scripts/verify.sh` compares them with their sources.
-Memory sync is Unix-only ([#795](https://github.com/kcenon/claude-config/issues/795)),
+Memory sync is Unix-only ([#795](https://github.com/kcenon/common_harness/issues/795)),
 so `install.ps1` does not deploy them.
 
 ### Manual install (after global config is already in place)
@@ -204,7 +204,7 @@ tail -n 20 /tmp/claude-memory-sync.out
   exceeds 30s, the second exits with a non-zero "lock not acquired" code
   and the next interval retries.
 - **Output files**: launchd (`StandardOutPath`) and systemd (`append:`)
-  append to `/tmp/claude-memory-sync.{out,err}`. Nothing in claude-config
+  append to `/tmp/claude-memory-sync.{out,err}`. Nothing in common_harness
   rotates them; truncate them by hand if they grow. (`cleanup.sh`, which
   this line used to credit, never touched them and was removed in #1023.)
 - **No network at scheduled time**: `memory-sync.sh` exits 6; the next
@@ -219,7 +219,7 @@ per-machine local memory to the shared store is a multi-phase procedure.
 Rather than duplicate it here, follow the canonical runbook:
 
 > **See: [`MEMORY_MIGRATION.md`](./MEMORY_MIGRATION.md) — Single-Machine
-> Migration Runbook ([#525](https://github.com/kcenon/claude-config/issues/525))**
+> Migration Runbook ([#525](https://github.com/kcenon/common_harness/issues/525))**
 
 The migration runbook covers nine phases: backup, frontmatter backfill,
 trust-level baseline review, clone + hook install, project-memory symlink,
@@ -229,7 +229,7 @@ verification command that proves success.
 
 After migration, the seven-day stabilization observation lives in
 [`MEMORY_STABILIZATION_CHECKLIST.md`](./MEMORY_STABILIZATION_CHECKLIST.md)
-([#526](https://github.com/kcenon/claude-config/issues/526)).
+([#526](https://github.com/kcenon/common_harness/issues/526)).
 
 ---
 
@@ -237,14 +237,14 @@ After migration, the seven-day stabilization observation lives in
 
 This procedure onboards an additional machine to the synced memory system
 after the primary has been stable for 7+ days
-([#526](https://github.com/kcenon/claude-config/issues/526) checklist
+([#526](https://github.com/kcenon/common_harness/issues/526) checklist
 passed). The canonical store already exists on
 [`kcenon/claude-memory`](https://github.com/kcenon/claude-memory); the new
 machine's job is to **receive** the existing history, not to seed it.
 
 This section is the multi-machine sibling of the single-machine runbook in
 [`MEMORY_MIGRATION.md`](./MEMORY_MIGRATION.md)
-([#525](https://github.com/kcenon/claude-config/issues/525)). Where the two
+([#525](https://github.com/kcenon/common_harness/issues/525)). Where the two
 overlap — installation, validators, daily operations, troubleshooting —
 follow this guide for the new machine and the linked sections for
 operational depth. Do not run `MEMORY_MIGRATION.md` on a non-primary
@@ -259,8 +259,8 @@ Confirm every box before starting on the new machine:
       complete and the
       [`MEMORY_STABILIZATION_CHECKLIST.md`](./MEMORY_STABILIZATION_CHECKLIST.md)
       seven-day window has finished without unresolved alerts).
-- [ ] `claude-config` repo cloned on the new machine, e.g.
-      `~/Sources/claude-config/` (the canonical example path used below).
+- [ ] `common_harness` repo cloned on the new machine, e.g.
+      `~/Sources/common_harness/` (the canonical example path used below).
 - [ ] `gh` CLI authenticated: `gh auth status` shows a logged-in account
       with read access to `kcenon/claude-memory`.
 - [ ] `git --version` reports 2.34 or newer (required for SSH signing).
@@ -277,11 +277,11 @@ Confirm every box before starting on the new machine:
 Each machine has its own signing key; never reuse the primary's key.
 Detailed background lives in
 [`SSH_COMMIT_SIGNING.md`](./SSH_COMMIT_SIGNING.md)
-([#518](https://github.com/kcenon/claude-config/issues/518)) and
+([#518](https://github.com/kcenon/common_harness/issues/518)) and
 [Section 13](#13-ssh-commit-signing) of this guide. The summary procedure:
 
 ```bash
-~/Sources/claude-config/scripts/memory/setup-ssh-signing.sh
+~/Sources/common_harness/scripts/memory/setup-ssh-signing.sh
 ```
 
 Then visit <https://github.com/settings/ssh/new> and add the printed
@@ -290,9 +290,9 @@ public key as a **Signing key** (not Authentication key).
 Verify locally before continuing:
 
 ```bash
-git -C ~/Sources/claude-config commit -S --allow-empty -m "ssh-signing-test"
-git -C ~/Sources/claude-config log --show-signature -1
-git -C ~/Sources/claude-config reset --hard HEAD~1     # discard the test commit
+git -C ~/Sources/common_harness commit -S --allow-empty -m "ssh-signing-test"
+git -C ~/Sources/common_harness log --show-signature -1
+git -C ~/Sources/common_harness reset --hard HEAD~1     # discard the test commit
 ```
 
 The `--show-signature` output must include `Good "git" signature` (or
@@ -308,7 +308,7 @@ plus a fresh clone of the shared store. Use the same procedure
 also installed.
 
 ```bash
-cd ~/Sources/claude-config
+cd ~/Sources/common_harness
 CLAUDE_MEMORY_REPO_URL=git@github.com:kcenon/claude-memory.git \
   ./scripts/install.sh
 # When prompted, choose option 1 (글로벌 설정만 설치 / global-only).
@@ -516,7 +516,7 @@ After the scheduler is verified, begin the **per-machine seven-day
 stabilization observation** using the same checklist as the primary:
 
 > **See: [`MEMORY_STABILIZATION_CHECKLIST.md`](./MEMORY_STABILIZATION_CHECKLIST.md)
-> ([#526](https://github.com/kcenon/claude-config/issues/526))**
+> ([#526](https://github.com/kcenon/common_harness/issues/526))**
 
 Apply the checklist starting on the new machine's first full day of
 operation. The new machine is **not** considered fully onboarded until
@@ -645,7 +645,7 @@ Common flags:
 ~/.claude/scripts/memory-sync.sh --dry-run           # show what would happen
 ```
 
-Exit codes (per [#520](https://github.com/kcenon/claude-config/issues/520)
+Exit codes (per [#520](https://github.com/kcenon/common_harness/issues/520)
 acceptance criteria):
 
 | Code | Meaning |
@@ -687,7 +687,7 @@ never writes the alerts log or read-mark.
 
 The SessionStart hook
 ([`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh),
-[#522](https://github.com/kcenon/claude-config/issues/522)) is silent when
+[#522](https://github.com/kcenon/common_harness/issues/522)) is silent when
 the system is healthy. Output appears under the `[memory]` prefix when:
 
 - Last sync exceeded 24 hours (drift warning, see
@@ -790,7 +790,7 @@ Operator actions are documented in
 
 ## 9. Audit
 
-### Weekly audit ([#528](https://github.com/kcenon/claude-config/issues/528))
+### Weekly audit ([#528](https://github.com/kcenon/common_harness/issues/528))
 
 `scripts/audit.sh` (in `claude-memory`) is a weekly job that re-runs the
 three heuristic validators across the full memory tree, surfaces stale
@@ -827,28 +827,28 @@ produce duplicates. Pass `--dry-run` or `--output` to bypass the skip rule.
 
 - `gh` unavailable or unauthenticated → broken-references section is marked
   `(skipped)`; other checks proceed.
-- Access log ([#531](https://github.com/kcenon/claude-config/issues/531))
+- Access log ([#531](https://github.com/kcenon/common_harness/issues/531))
   absent → unused section is marked `(skipped)`.
 - `memory-sync.sh` not on PATH → falls back to plain `git push`.
 
 #### Schedule
 
 The intended cadence is Mondays at 09:00 local. Unit files for launchd and
-systemd are tracked under `claude-config/scripts/launchd/` and
-`claude-config/scripts/systemd/` parallel to the hourly sync ([#527](https://github.com/kcenon/claude-config/issues/527));
+systemd are tracked under `common_harness/scripts/launchd/` and
+`common_harness/scripts/systemd/` parallel to the hourly sync ([#527](https://github.com/kcenon/common_harness/issues/527));
 they are added in a follow-up issue once the script stabilises in manual
 use.
 
-### Monthly semantic review ([#530](https://github.com/kcenon/claude-config/issues/530))
+### Monthly semantic review ([#530](https://github.com/kcenon/common_harness/issues/530))
 
 [`scripts/semantic-review.sh`](../scripts/semantic-review.sh) is an
 **optional**, monthly job that asks the `claude` CLI to scan all active
 memories for the subtle category that heuristic checks miss:
 self-reinforcing instructions, compositional injection, contradictions,
 and ambiguous wording. It complements the heuristic `injection-check.sh`
-([#509](https://github.com/kcenon/claude-config/issues/509)) and feeds
+([#509](https://github.com/kcenon/common_harness/issues/509)) and feeds
 findings to `/memory-review`
-([#529](https://github.com/kcenon/claude-config/issues/529)) for human
+([#529](https://github.com/kcenon/common_harness/issues/529)) for human
 review.
 
 The spawned `claude` invocation runs with `--allowed-tools Read` and
@@ -857,7 +857,7 @@ the analyzed memories try to inject the reviewer.
 
 Output lands at `~/.claude/memory-shared/audit/semantic-YYYY-MM.md` and is
 committed via `memory-sync.sh` as part of the same delivery loop the
-weekly audit uses ([#528](https://github.com/kcenon/claude-config/issues/528)).
+weekly audit uses ([#528](https://github.com/kcenon/common_harness/issues/528)).
 
 #### Schedule
 
@@ -904,10 +904,10 @@ double-bills.
 ### `/memory-review` interactive review
 
 The `/memory-review` skill
-([#529](https://github.com/kcenon/claude-config/issues/529)) is the
+([#529](https://github.com/kcenon/common_harness/issues/529)) is the
 operator-facing entry point that paginates audit findings, semantic-review
 findings, and quarantined items. The hourly sync engine and the weekly
-audit ([#528](https://github.com/kcenon/claude-config/issues/528)) surface
+audit ([#528](https://github.com/kcenon/common_harness/issues/528)) surface
 drift, but neither mutates memory state on its own. Action happens through
 this skill (`global/skills/_internal/memory-review/SKILL.md`).
 
@@ -943,7 +943,7 @@ The [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh
 PostToolUse Read hook records each memory file that Claude Code reads
 during a session. The log lives at `~/.claude/logs/memory-access.log` and
 feeds the unused-memory check in the weekly `audit.sh`
-([#528](https://github.com/kcenon/claude-config/issues/528)).
+([#528](https://github.com/kcenon/common_harness/issues/528)).
 
 Each entry records **path only**, never the file contents:
 
@@ -1099,7 +1099,7 @@ in [`SSH_COMMIT_SIGNING.md`](./SSH_COMMIT_SIGNING.md). At a glance:
 ### Initial setup
 
 ```bash
-cd /path/to/kcenon/claude-config
+cd /path/to/kcenon/common_harness
 ./scripts/memory/setup-ssh-signing.sh
 ```
 
@@ -1345,7 +1345,7 @@ whole.
 
 | Version | Date | Change |
 |---------|------|--------|
-| 1.0.0 | 2026-05-01 | Initial publication. Consolidates fragments from [#525](https://github.com/kcenon/claude-config/issues/525), [#527](https://github.com/kcenon/claude-config/issues/527), [#528](https://github.com/kcenon/claude-config/issues/528), [#530](https://github.com/kcenon/claude-config/issues/530), [#531](https://github.com/kcenon/claude-config/issues/531). Adds conflict resolution, rollback, troubleshooting, glossary. Pairs with [`THREAT_MODEL.md`](./THREAT_MODEL.md) v1.0.0. |
+| 1.0.0 | 2026-05-01 | Initial publication. Consolidates fragments from [#525](https://github.com/kcenon/common_harness/issues/525), [#527](https://github.com/kcenon/common_harness/issues/527), [#528](https://github.com/kcenon/common_harness/issues/528), [#530](https://github.com/kcenon/common_harness/issues/530), [#531](https://github.com/kcenon/common_harness/issues/531). Adds conflict resolution, rollback, troubleshooting, glossary. Pairs with [`THREAT_MODEL.md`](./THREAT_MODEL.md) v1.0.0. |
 
 Subsequent versions:
 
@@ -1366,14 +1366,14 @@ Subsequent versions:
 - [`MEMORY_STABILIZATION_CHECKLIST.md`](./MEMORY_STABILIZATION_CHECKLIST.md) — single-machine stabilization
 - [`MEMORY_TRUST_BASELINE.md`](./MEMORY_TRUST_BASELINE.md) — initial trust-level decisions
 - [`SSH_COMMIT_SIGNING.md`](./SSH_COMMIT_SIGNING.md) — per-machine signing
-- Epic [#505](https://github.com/kcenon/claude-config/issues/505) — cross-machine memory sync
+- Epic [#505](https://github.com/kcenon/common_harness/issues/505) — cross-machine memory sync
 
 ### Issues by phase
 
-- Phase A (validation): [#506](https://github.com/kcenon/claude-config/issues/506)–[#510](https://github.com/kcenon/claude-config/issues/510)
-- Phase B (trust): [#511](https://github.com/kcenon/claude-config/issues/511)–[#514](https://github.com/kcenon/claude-config/issues/514)
-- Phase C (bootstrap): [#515](https://github.com/kcenon/claude-config/issues/515)–[#519](https://github.com/kcenon/claude-config/issues/519)
-- Phase D (engine): [#520](https://github.com/kcenon/claude-config/issues/520)–[#524](https://github.com/kcenon/claude-config/issues/524)
-- Phase E (single-machine): [#525](https://github.com/kcenon/claude-config/issues/525)–[#527](https://github.com/kcenon/claude-config/issues/527)
-- Phase F (audit): [#528](https://github.com/kcenon/claude-config/issues/528)–[#531](https://github.com/kcenon/claude-config/issues/531)
-- Phase G (multi-machine): [#532](https://github.com/kcenon/claude-config/issues/532)–[#534](https://github.com/kcenon/claude-config/issues/534)
+- Phase A (validation): [#506](https://github.com/kcenon/common_harness/issues/506)–[#510](https://github.com/kcenon/common_harness/issues/510)
+- Phase B (trust): [#511](https://github.com/kcenon/common_harness/issues/511)–[#514](https://github.com/kcenon/common_harness/issues/514)
+- Phase C (bootstrap): [#515](https://github.com/kcenon/common_harness/issues/515)–[#519](https://github.com/kcenon/common_harness/issues/519)
+- Phase D (engine): [#520](https://github.com/kcenon/common_harness/issues/520)–[#524](https://github.com/kcenon/common_harness/issues/524)
+- Phase E (single-machine): [#525](https://github.com/kcenon/common_harness/issues/525)–[#527](https://github.com/kcenon/common_harness/issues/527)
+- Phase F (audit): [#528](https://github.com/kcenon/common_harness/issues/528)–[#531](https://github.com/kcenon/common_harness/issues/531)
+- Phase G (multi-machine): [#532](https://github.com/kcenon/common_harness/issues/532)–[#534](https://github.com/kcenon/common_harness/issues/534)
