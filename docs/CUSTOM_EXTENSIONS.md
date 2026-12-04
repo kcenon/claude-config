@@ -38,7 +38,6 @@ These features are part of the official Claude Code product and are portable:
 | **Hook events** | SessionStart, SessionEnd, UserPromptSubmit, Stop, etc. | Official feature |
 | **Hook types** | `command`, `prompt`, `agent` types for different validation strategies | Official feature |
 | **Async hooks** | `async: true` for non-blocking hook execution | Official feature |
-| **`.claudeignore`** | Exclude files from context loading | Official feature |
 | **Skills** | SKILL.md with name and description frontmatter | Official feature |
 | **Agents** | Agent configuration files | Official feature |
 | **Commands** | Custom slash commands in `.claude/commands/` | Official feature |
@@ -59,6 +58,7 @@ These features are **custom implementations** specific to this configuration and
 | **Custom settings.json fields** | `description`, `version` fields | No | Informational |
 | **5W1H issue framework** | Structured issue templates | Guidelines only | Recommended |
 | **Global commands** | `/issue-work`, `/release`, etc. | Config-specific | Functional |
+| **`.claudeignore`** | Exclude files from context loading | No | Not an official Claude Code feature; see [claudeignore-migration.md](claudeignore-migration.md) |
 
 ### ⚠️ Design Concepts (Not Implemented)
 
@@ -303,7 +303,7 @@ The nine agent definitions exist in two layers — `project/.claude/agents/`, ge
 
 **CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/check_agents.sh` (PowerShell twin: `scripts/check_agents.ps1`). It strips frontmatter and normalizes that single sentence, then fails (exit 2) if the agent **bodies** otherwise diverge, or if the behavioral frontmatter fields `tools` or `permissionMode` differ between layers (intended per-layer fields like `color` are exempt) — so a behavioral instruction or capability edited in one layer but not the other cannot ship silently.
 
-**Advisory frontmatter (`applies_to`, `keywords`)**: every agent except `analyst` declares `applies_to` (a glob list) and `keywords`. `analyst` declares neither, so it scores zero and Top-K routing never selects it. These are **not** official Claude Code runtime path-triggers — the runtime delegates to a sub-agent only by its `description`. They are advisory inputs consumed by the `fleet-orchestrator` skill's Top-K routing score (`score = 2 * matched_applies_to_globs + 1 * matched_keywords`, see `global/skills/_internal/fleet-orchestrator/SKILL.md`). Opening a file that matches an `applies_to` glob does **not** auto-invoke the agent; keep delegation intent in `description`.
+**Advisory frontmatter (`applies_to`, `keywords`)**: every agent except `analyst` declares `applies_to` (a glob list) and `keywords`. `analyst` declares neither, so it scores zero and Top-K routing never selects it. These are **not** official Claude Code runtime path-triggers — the runtime delegates to a sub-agent only by its `description`. They are advisory inputs consumed by the `fleet-orchestrator` skill's Top-K routing score (`score = 2 * matched_applies_to_globs + 1 * matched_keywords`, see `adapters/claude/skills/fleet-orchestrator/SKILL.md`). Opening a file that matches an `applies_to` glob does **not** auto-invoke the agent; keep delegation intent in `description`.
 
 **`structure-explorer` memory scope**: `structure-explorer` is intentionally the only agent with `memory: local` and no `initialPrompt` — it performs stateless, 1-shot, breadth-first exploration with no cross-call state to persist, so the project-memory bootstrap pattern used by seven other agents does not apply. `analyst` declares neither `memory` nor `initialPrompt`, because `memory` puts up to the first 200 lines or 25KB of `MEMORY.md` into the subagent's system prompt.
 
@@ -342,15 +342,15 @@ The `/release` skill wraps this flow — pass `--target <field>` to bump one tra
 
 **Type**: Repository-internal convention
 
-The spec linter validates `SKILL.md` frontmatter, `plugin.json`, and `settings.json` against canonical Claude Code 2026 schemas. Three JSON Schema (Draft 2020-12) files under `scripts/schemas/` declare the official field set; the linter enforces them across every checked-in consumer in the repo.
+The spec linter validates `SKILL.md` frontmatter, `plugin.json`, and `settings.json` against canonical Claude Code 2026 schemas. JSON Schema (Draft 2020-12) files under `scripts/schemas/` declare the official field set; the linter enforces them across every checked-in consumer in the repo.
 
 | File | Validates | Schema |
 |------|-----------|--------|
-| `**/SKILL.md` (frontmatter) | 14 official fields, `additionalProperties: false` | `scripts/schemas/skill-md.schema.json` |
+| `**/SKILL.md` (frontmatter) | Official fields plus this repository's extension fields. Lenient (`additionalProperties: true`) by default; the strict variant (`additionalProperties: false`) applies to `global/skills/_internal/` only when `STRICT_SCHEMA` or `harness_policies.p4_strict_schema` turns it on | `scripts/schemas/skill-md.schema.lenient.json`, `scripts/schemas/skill-md.schema.strict.json` (`skill-md.schema.json` is a deprecated alias of the lenient one) |
 | `*/.claude-plugin/plugin.json` | `name`, `version` (semver), `description`, `author`, `repository`, `compatibility`, ... | `scripts/schemas/plugin-json.schema.json` |
 | `global/settings.json`, `global/settings.windows.json`, `project/.claude/settings.json` | `attribution`, `permissions`, `hooks`, `sandbox`, enums (`teammateMode`, `effortLevel`, ...) | `scripts/schemas/settings-json.schema.json` |
 
-`SKILL.md` uses `additionalProperties: false` to reject unknown fields (typos, deprecated names) — the linter prints a "did you mean" suggestion using closest-match search. `plugin.json` and `settings.json` use `additionalProperties: true` so harness-specific or forward-compat fields are tolerated, but declared fields with enums or patterns (e.g., semver, `defaultMode`) are still strictly enforced.
+The strict `SKILL.md` schema uses `additionalProperties: false` to reject unknown fields (typos, deprecated names) — the linter prints a "did you mean" suggestion using closest-match search. `plugin.json` and `settings.json` use `additionalProperties: true` so harness-specific or forward-compat fields are tolerated, but declared fields with enums or patterns (e.g., semver, `defaultMode`) are still strictly enforced.
 
 **Running locally**:
 
@@ -376,11 +376,11 @@ PowerShell twin: `pwsh scripts/spec_lint.ps1 [-WarnOnly|-Strict|-Quiet] [-Mode s
 
 1. Bump the `$id` URL version (or update `description` to record the spec source date).
 2. Add or remove fields in the `properties` block; update `required`, enums, and patterns to match the new spec.
-3. For `SKILL.md`, keep `additionalProperties: false` so new fields fail loudly until the schema catches up.
+3. For `SKILL.md`, keep `additionalProperties: false` in the strict variant so new fields fail loudly there until the schema catches up.
 4. Run `bash tests/scripts/test-spec-lint.sh` (or `pwsh tests/scripts/test-spec-lint.ps1`) to verify the regression suite still passes — case 12 lints every checked-in file in the repo.
 5. Run `scripts/spec_lint.sh --warn-only` against the working tree and address any newly surfaced violations before flipping back to strict.
 
-**CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/spec_lint.sh --strict` on every PR targeting `main`, plus the test suite in `tests/scripts/test-spec-lint.sh`. The job fails (exit 2) on any violation. Path filters trigger the workflow on changes to `scripts/spec_lint.*`, `scripts/schemas/**`, and any `SKILL.md`, `plugin.json`, or `settings.json` consumer.
+**CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/spec_lint.sh --strict` on every PR targeting `main` or `develop`, plus the test suite in `tests/scripts/test-spec-lint.sh`. The job fails (exit 2) on any violation. Path filters trigger the workflow on changes to `scripts/spec_lint.*`, `scripts/schemas/**`, and any `SKILL.md`, `plugin.json`, or `settings.json` consumer.
 
 **Why a separate linter alongside `validate_skills.sh`**: `validate_skills.sh` enforces project-specific conventions (mirror sync, description quality, naming); the spec linter enforces the *official Claude Code spec*. Splitting them lets us upgrade the spec independently of in-repo conventions, and lets the spec linter run in advisory mode (`--warn-only` from `sync.sh` and `validate_skills.sh`) during a soft rollout while `validate_skills.sh` continues to gate the existing rules.
 

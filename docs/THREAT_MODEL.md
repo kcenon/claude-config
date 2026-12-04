@@ -50,7 +50,8 @@ risk that no automated control fully closes.
   adapter in `adapters/claude/hooks/`; the command guards whose rules are
   tool-neutral sit in `core/guards/` (#1077) and are out of scope here.
 - The validators `validate.sh`, `secret-check.sh`, `injection-check.sh` (in
-  the `claude-memory` repository).
+  [`scripts/memory/`](../scripts/memory/), deployed to
+  `~/.claude/scripts/memory/`; the `claude-memory` repository carries copies).
 - The weekly `audit.sh` and optional monthly `semantic-review.sh`.
 - Branch protection and CI gating on `kcenon/claude-memory`.
 

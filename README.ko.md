@@ -49,7 +49,7 @@ common_harness를 설치하면 Claude Code에 다음 기능이 즉시 적용됩�
 
 **보안** — `.env`, `.pem`, 인증 정보 파일이 자동으로 읽기/쓰기 차단됩니다. `rm -rf /` 같은 되돌릴 수 없는 명령은 거부되고, `git reset --hard`나 `git push --force` 같은 파괴적인 명령은 먼저 확인을 요청합니다.
 
-**자동 포맷팅** — 코드 저장 시 자동 포맷: Python (black), TypeScript (prettier), Go (gofmt), Rust (rustfmt), C++ (clang-format), Kotlin (ktlint).
+**자동 포맷팅** — `common-harness` 플러그인을 설치하면 편집할 때마다 자동 포맷: Python (black), TypeScript (prettier), Go (gofmt), Rust (rustfmt), C++ (clang-format), Kotlin (ktlint).
 
 **워크플로우 자동화** — `/issue-work`로 GitHub 이슈를 선택해서 PR 생성까지 한 번에 처리합니다. `/release`는 변경 로그를 자동 생성하고, `/pr-work`는 CI 실패를 진단·수정합니다.
 
@@ -59,7 +59,7 @@ common_harness를 설치하면 Claude Code에 다음 기능이 즉시 적용됩�
 
 **주문형 코드 분석** — `/security-audit`, `/performance-review`, `/code-quality`, `/pr-review`로 필요할 때 전문 분석을 실행합니다.
 
-**에이전트 팀 설계** — `/harness`로 프로젝트에 맞는 멀티 에이전트 아키텍처를 설계하고, 6가지 아키텍처 패턴과 오케스트레이터 템플릿을 활용합니다.
+**에이전트 팀 설계** — `/harness`로 프로젝트에 맞는 멀티 에이전트 아키텍처를 설계하고, 8가지 아키텍처 패턴과 오케스트레이터 템플릿을 활용합니다.
 
 **크로스 플랫폼** — macOS, Linux, Windows (PowerShell) 모두 지원합니다. Memory sync scheduler는 예외적으로 Unix 전용입니다. 자세한 내용은 [`COMPATIBILITY.md`](COMPATIBILITY.md#cross-platform-notes)를 확인하세요.
 
@@ -69,7 +69,7 @@ common_harness를 설치하면 Claude Code에 다음 기능이 즉시 적용됩�
 
 ## 설치
 
-bootstrap은 고정해 둔 릴리스 태그를 클론하고, Claude Code CLI를 확인한 뒤, 글로벌 설정을 `~/.claude/`에 배포합니다. 선택하면 프로젝트 설정도 배포합니다.
+bootstrap은 고정해 둔 릴리스 태그를 클론하고, Claude Code CLI를 확인한 뒤, 글로벌 설정을 `~/.claude/`에 배포합니다. 선택하면 프로젝트 설정도 배포합니다. Codex CLI를 찾으면(또는 `--tools codex`를 주면) Codex 어댑터도 `~/.codex/`에 설치합니다.
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash

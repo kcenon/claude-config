@@ -12,7 +12,7 @@ superseded_by: null
 > **Audience**: common_harness maintainers
 > **Tracks**: [#1074](https://github.com/kcenon/common_harness/issues/1074)
 
-This repository targets Claude Code only. The Codex and Gemini CLI setups are separate hand-made ports kept outside it, and they have drifted from it. The epic restructures the repository in place so that one tool-neutral source feeds every coding agent through a thin adapter per tool.
+When the epic started, this repository targeted Claude Code only, and the Codex and Gemini CLI setups were separate hand-made ports kept outside it that had drifted from it. The epic restructured the repository in place so that one tool-neutral source feeds every coding agent through a thin adapter per tool.
 
 This document records the target layout, the order of the work, and the tool facts each choice rests on. A later pull request that makes one of these choices links here for the reason. When a tool changes, this is the page to correct.
 
@@ -41,7 +41,7 @@ tools/                    build, install and verify scripts
 | `core/agents/` | One role file per agent: name, description, whether it may write, instructions | Tool settings such as `tools`, `model` or `sandbox_mode` |
 | `core/guards/` | Guard verdict logic: a command string in, one of allow, block or ask and a reason out | Reading a hook payload or writing a tool's answer format |
 | `adapters/<tool>/` | What only that tool reads: settings or config templates, hook registration, generated agent files, tool-only skills and hooks | Rule text or guard logic |
-| `tools/` | Scripts that build the installed form, install it and verify it | |
+| `tools/` | Scripts that build the installed form, install it and verify it | As built, `tools/` holds the generators and `compare-codex-port.sh`; the install and verify scripts stayed under `scripts/` |
 
 The existing paths (`global/`, `project/`, `plugin/`) keep working until the stage that moves them. No stage renames everything at once.
 

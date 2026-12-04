@@ -52,7 +52,7 @@ claude --plugin-dir ./plugin-lite
 | Skills | 7 | 1 |
 | Hooks | Yes | No |
 | .claudeignore | Yes | No |
-| Total size | ~360KB | ~5KB |
+| Total size | ~190KB | ~5KB |
 
 Want the full suite? See the [main plugin](../plugin/).
 

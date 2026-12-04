@@ -49,7 +49,7 @@ Install common_harness and Claude Code immediately gains these capabilities:
 
 **Security** — `.env`, `.pem`, and credentials are automatically blocked from being read or written. Irreversible commands like `rm -rf /` are denied, and destructive ones like `git reset --hard` or `git push --force` ask for confirmation first.
 
-**Auto-formatting** — Code is formatted on every save: Python (black), TypeScript (prettier), Go (gofmt), Rust (rustfmt), C++ (clang-format), Kotlin (ktlint).
+**Auto-formatting** — With the `common-harness` plugin installed, code is formatted after every edit: Python (black), TypeScript (prettier), Go (gofmt), Rust (rustfmt), C++ (clang-format), Kotlin (ktlint).
 
 **Workflow automation** — `/issue-work` takes a GitHub issue from open to merged PR in one command. `/release` generates changelogs and creates releases. `/pr-work` diagnoses and fixes CI failures.
 
@@ -59,7 +59,7 @@ Install common_harness and Claude Code immediately gains these capabilities:
 
 **Code quality on demand** — `/security-audit`, `/performance-review`, `/code-quality`, and `/pr-review` provide specialized analysis when you need it.
 
-**Agent team design** — `/harness` designs multi-agent architectures tailored to your project, with 6 architecture patterns and orchestrator templates.
+**Agent team design** — `/harness` designs multi-agent architectures tailored to your project, with 8 architecture patterns and orchestrator templates.
 
 **Cross-platform** — Everything works on macOS, Linux, and Windows (PowerShell). The memory sync scheduler is the Unix-only exception; see [`COMPATIBILITY.md`](COMPATIBILITY.md#cross-platform-notes).
 
@@ -69,7 +69,7 @@ Install common_harness and Claude Code immediately gains these capabilities:
 
 ## Installation
 
-bootstrap clones the release tag it pins, checks for the Claude Code CLI, and deploys the global layer to `~/.claude/` and, if you choose, a project layer.
+bootstrap clones the release tag it pins, checks for the Claude Code CLI, and deploys the global layer to `~/.claude/` and, if you choose, a project layer. When it finds Codex CLI (or is given `--tools codex`), it also installs the Codex adapter in `~/.codex/`.
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash

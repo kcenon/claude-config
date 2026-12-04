@@ -144,9 +144,9 @@ The workflow requires two repository secrets:
 
 | Signal | Likely Cause | Fix |
 |--------|-------------|-----|
-| `language_violations` | The content-language instruction drifted (no hook gates PR text since #964) | Check `commit-settings.md` and the language lines in the skill templates |
-| `attribution_leaks` | `attribution: ""` missing from `settings.json`, or the instruction drifted | Check `settings.json` and `commit-settings.md`; the SSOT regex is in `hooks/lib/validate-commit-message.sh` |
-| `ci_gate_violations` | `merge-gate-guard` hook weakened | Verify hook logic and test |
+| `language_violations` | The content-language instruction drifted (no hook gates PR text since #964) | Check the content-language rule in `core/instructions/global.md.tmpl` (installed as `~/.agents/instructions.md`) and the language lines in the skill templates |
+| `attribution_leaks` | `attribution: ""` missing from `settings.json`, or the instruction drifted | Check `settings.json` and the attribution rule in `core/instructions/global.md.tmpl`; the SSOT regex is in `hooks/lib/validate-commit-message.sh` |
+| `ci_gate_violations` | `merge-gate-guard` hook weakened | Verify the guard logic in `core/guards/merge-gate-guard.sh` and its test |
 | `missing_closes` | Skill template changed | Check `Closes #N` pattern in skill files |
 | `commit_format_violations` | `commit-msg` hook broken | Run `hooks/lib/validate-commit-message.sh` tests |
 

@@ -1,9 +1,9 @@
 # Fleet Orchestrator — Parallel Multi-Repo Directive Execution
 
 > **Type**: Skill documentation
-> **Skill location**: `global/skills/_internal/fleet-orchestrator/`
+> **Skill location**: `adapters/claude/skills/fleet-orchestrator/` (source; `tools/gen_skills.py` copies it to `global/skills/_internal/fleet-orchestrator/`, installed to `~/.claude/skills/_internal/`)
 > **Related issues**: #366 (this skill), #360 (checkpoint hook, removed in #964), #361 (atomic multi-phase rule, closed)
-> **Related skills**: [`harness`](../global/skills/_internal/harness/SKILL.md), [`issue-work`](../global/skills/_internal/issue-work/SKILL.md), [`pr-work`](../global/skills/_internal/pr-work/SKILL.md)
+> **Related skills**: [`harness`](../adapters/claude/skills/harness/SKILL.md), [`issue-work`](../core/skills/issue-work/SKILL.md), [`pr-work`](../core/skills/pr-work/SKILL.md)
 > **Purpose**: Fan out a single directive across N repositories as parallel worker Agents, with a supervisor that polls a shared manifest and aggregates results.
 
 ## Background
@@ -47,7 +47,7 @@ The skill instantiates the Fan-out/Fan-in + Supervisor pattern from
 |-----------|------|
 | Supervisor | Main session. Input validation, worker fan-out, manifest polling, aggregation, final report. Never edits code itself. |
 | Worker (N×) | Fresh `general-purpose` Agent per repo, launched with `run_in_background=true`. Runs issue-work/pr-work on its assigned repo and writes terminal status to the manifest. |
-| Manifest | `_workspace/fleet/fleet-status.json`. Single source of truth for fleet state. Guarded by `flock`. Schema: `global/skills/_internal/fleet-orchestrator/reference/manifest-schema.json`. |
+| Manifest | `_workspace/fleet/fleet-status.json`. Single source of truth for fleet state. Guarded by `flock`. Schema: `adapters/claude/skills/fleet-orchestrator/reference/manifest-schema.json`. |
 
 ## Relationship to Existing Skills
 
@@ -83,12 +83,10 @@ classifier.
 
 /fleet-orchestrator --org kcenon "Audit for secrets in CI logs; redact and open an issue"
 
-/fleet-orchestrator repo-a repo-b repo-c "Migrate tests to Catch2 v3" --max-parallel 4 --retry 2 --poll-interval 60
-
-/fleet-orchestrator --org kcenon "Dry run only" --dry-run
+/fleet-orchestrator repo-a repo-b repo-c "Migrate tests to Catch2 v3" --max-parallel 4 --max-retries 2 --poll-interval 60
 ```
 
-See `global/skills/_internal/fleet-orchestrator/SKILL.md` for the full argument list and
+See `adapters/claude/skills/fleet-orchestrator/SKILL.md` for the full argument list and
 workflow phases.
 
 ## Output Artifacts
@@ -131,8 +129,8 @@ This skill assumes the following infrastructure is in place:
 
 ## References
 
-- Skill entry point: `global/skills/_internal/fleet-orchestrator/SKILL.md`
-- Worker prompt template: `global/skills/_internal/fleet-orchestrator/reference/worker-template.md`
-- Manifest schema: `global/skills/_internal/fleet-orchestrator/reference/manifest-schema.json`
-- Architecture pattern origin: `global/skills/_internal/harness/reference/agent-design-patterns.md` (Fan-out/Fan-in, Supervisor sections)
+- Skill entry point: `adapters/claude/skills/fleet-orchestrator/SKILL.md`
+- Worker prompt template: `adapters/claude/skills/fleet-orchestrator/reference/worker-template.md`
+- Manifest schema: `adapters/claude/skills/fleet-orchestrator/reference/manifest-schema.json`
+- Architecture pattern origin: `adapters/claude/skills/harness/reference/agent-design-patterns.md` (Fan-out/Fan-in, Supervisor sections)
 - Motivating report: 2026-04-18 `/insights` "On the Horizon #1" — Parallel Multi-Repo Autonomous PR Fleet

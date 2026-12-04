@@ -96,9 +96,6 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 
 ---
 
-<details>
-<summary><strong>고급 사용법</strong> (GitHub Actions, 환경 변수)</summary>
-
 ## FAQ
 
 ### Q1: Git identity를 왜 개인화해야 하나요?
@@ -160,7 +157,7 @@ bash scripts/install.sh
 
 1. [Private Repository](INSTALLATION.ko.md#private-repository)처럼 Personal Access Token으로 포크의 `bootstrap.sh`를 받습니다.
    URL에는 포크 소유자를 넣습니다. Token은 GitHub Settings > Developer settings > Personal access tokens에서 만듭니다.
-2. 고급 사용법의 *환경 변수로 커스터마이즈*처럼 `GITHUB_USER`를 포크 소유자로 지정합니다(이름을 바꿨다면 `GITHUB_REPO`도).
+2. [환경 변수로 커스터마이즈](INSTALLATION.ko.md#환경-변수로-커스터마이즈)처럼 `GITHUB_USER`를 포크 소유자로 지정합니다(이름을 바꿨다면 `GITHUB_REPO`도).
    지정하지 않으면 bootstrap은 `kcenon/common_harness`를 클론합니다. 포크에 기본 릴리스 태그가 없으면 `GITHUB_REF`도 지정합니다.
 
 bootstrap은 포크를 일반 `git clone`으로 클론합니다. 1단계의 token은 넘어가지 않으므로,

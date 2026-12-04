@@ -39,7 +39,8 @@ $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/common_harne
 ```
 
 Recognized overrides: `INSTALL_TOOLS`, `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
-`AGENT_LANGUAGE`, `CONTENT_LANGUAGE`. PowerShell also accepts `FORCE_MODE=1`
+`AGENT_LANGUAGE`, `CONTENT_LANGUAGE`, `INSTALL_GUARD_ASK_MODE` (`ask`, `resolve` or
+`auto`; see [HOOKS.md](../../HOOKS.md#guard-ask-mode)). PowerShell also accepts `FORCE_MODE=1`
 for the same default-accepting unattended path that Bash exposes as `--yes`.
 When a prompt is reached interactively over `curl | bash`, bootstrap reads your
 answer from `/dev/tty` instead of consuming the piped script body.
@@ -103,7 +104,7 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 # 1. Clone repository
 git clone https://github.com/kcenon/common_harness.git ~\claude_config_backup
 
-# 2. Run install script (PowerShell 7+ recommended)
+# 2. Run install script (PowerShell 7+ required)
 cd ~\claude_config_backup
 .\scripts\install.ps1
 
@@ -310,5 +311,3 @@ bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/mai
 | `INSTALL_DIR` | `~/claude_config_backup` | Where to clone the repo |
 
 > **Deprecated**: `GITHUB_BRANCH` is preserved as a one-release alias for `GITHUB_REF` and emits a stderr deprecation warning when set. Migrate to `GITHUB_REF` before the next major release.
-
-</details>

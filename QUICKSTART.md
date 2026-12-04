@@ -8,6 +8,8 @@ A 3-minute guide to easily deploy CLAUDE.md settings to another system.
 
 ```
 claude_config_backup/
+├── core/            # Tool-neutral sources (instructions, rules, skills, agents, guards)
+├── adapters/        # Per-tool parts (claude/, codex/)
 ├── enterprise/      # Enterprise settings (system-wide)
 ├── global/          # Global CLAUDE settings (~/.claude/)
 ├── project/         # Project CLAUDE settings

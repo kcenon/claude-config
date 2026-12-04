@@ -25,7 +25,7 @@
 설치 직후 별도의 설정 없이 자동으로 활성화되는 동작입니다.
 
 ### 코드를 편집할 때
-- 사용 중인 언어에 맞게 파일이 자동 포맷됩니다 (Python, TypeScript, Go, Rust, C++, Kotlin)
+- 플러그인(`plugin/hooks/hooks.json`)을 설치했으면 사용 중인 언어에 맞게 파일이 자동 포맷됩니다 (Python, TypeScript, Go, Rust, C++, Kotlin). 글로벌·프로젝트 설정에는 포매터가 등록되어 있지 않습니다
 - 지원 포매터: `black`, `prettier`, `gofmt`, `rustfmt`, `clang-format`, `ktlint`
 
 ### 커밋할 때
@@ -39,7 +39,6 @@
 - 그 밖의 파괴적인 명령어는 확인을 요청합니다: 변경이 있는 트리에서 `git reset --hard`, `git clean -f`, `git push --force`, `rm -r .`, `find -delete`, `gh release delete`
 
 ### 세션이 실행될 때
-- 세션 종료 시 오래된 임시 파일이 정리됩니다
 - 세션 종료 시 다시는 일치할 수 없는 `permissions.allow` 항목이 프로젝트의 `settings.local.json`에서 정리됩니다
 - 메모리 동기화가 설정되어 있으면 세션 시작 시 짧은 메모리 상태 요약이 표시됩니다
 
@@ -49,7 +48,7 @@
 - 릴리즈 PR (`develop` → `main`)은 `/release` 스킬을 통해 허용됩니다
 
 ### Agent Teams 사용 시
-- Worktree 생성 및 정리가 자동으로 관리됩니다
+- Worktree는 Claude Code가 직접 만들고 지우며, 관여하는 hook은 없습니다 (`settings.json`의 `worktree.baseRef`는 `head`)
 
 > 전체 Hook 설정 세부사항 및 커스터마이징은 [HOOKS.md](../../HOOKS.md)를 참조하세요.
 
@@ -87,10 +86,9 @@ Rules는 `.claude/rules/`에 있는 모듈형 설정 파일로, 파일 경로에
 
 | Rule | 자동 로드 대상 | 설명 |
 |------|---------------|------|
-| `coding.md` | `**/*.ts`, `**/*.py`, `**/*.go` 등 | 일반 코딩 표준 |
-| `testing.md` | `**/*.test.ts`, `**/test_*.py` 등 | 테스트 관례 |
-| `security.md` | 모든 코드 파일 | 보안 모범 사례 |
-| `documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | 문서화 표준 |
+| `coding/essentials.md` | `**/*.ts`, `**/*.py`, `**/*.go`, `**/auth/**`, `**/security/**` 등 | 코딩 표준 (보안 규칙 요약 포함) |
+| `project-management/testing.md` | `**/*.test.ts`, `**/test_*.py` 등 | 테스트 관례 |
+| `project-management/documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | 문서화 표준 |
 | `api/rest-api.md` | `**/api/**`, `**/routes/**` | REST API 설계 패턴 |
 
 ### Rules 작동 방식
@@ -250,6 +248,7 @@ Create a team to implement the notification system:
 
 설치 후 `~/.claude/git-identity.md`는 `git config --global user.name` 및 `git config --global user.email` 값이 모두 있으면 자동으로 채워집니다. 값이 누락되었거나 틀린 경우에만 수정하세요.
 재설치 시에는 기존 `~/.claude/settings.json`의 언어 정책 기본값을 유지하며, `AGENT_LANGUAGE` 또는 `CONTENT_LANGUAGE`를 명시한 경우에만 그 값이 우선합니다.
+재설치 시 제거된 관리 파일은 로컬 해시가 설치 매니페스트와 여전히 같으면 정리되고, 로컬에서 고친 파일은 보존되며 보고됩니다. 매니페스트와 정리 규칙은 [docs/install.md](../../docs/install.md)를 참조하세요.
 기존 파일은 `.backup_YYYYMMDD_HHMMSS` 형식으로 자동 백업됩니다.
 
 ## Git Hooks

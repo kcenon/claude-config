@@ -38,7 +38,8 @@ $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/common_harne
 ```
 
 인식되는 오버라이드: `INSTALL_TOOLS`, `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
-`AGENT_LANGUAGE`, `CONTENT_LANGUAGE`. PowerShell은 Bash의 `--yes`와 같은
+`AGENT_LANGUAGE`, `CONTENT_LANGUAGE`, `INSTALL_GUARD_ASK_MODE`(`ask`, `resolve`, `auto`;
+[HOOKS.md](../../HOOKS.md#guard-ask-mode) 참고). PowerShell은 Bash의 `--yes`와 같은
 기본값 강제 무인 경로로 `FORCE_MODE=1`도 인식합니다. `curl | bash`로
 대화형 실행 시, bootstrap은 스크립트 본문 대신 `/dev/tty`에서 응답을 읽습니다.
 
@@ -124,7 +125,7 @@ claude --plugin-dir ./plugin
 # 1. 저장소 클론
 git clone https://github.com/kcenon/common_harness.git ~\claude_config_backup
 
-# 2. 설치 스크립트 실행 (PowerShell 7+ 권장)
+# 2. 설치 스크립트 실행 (PowerShell 7+ 필요)
 cd ~\claude_config_backup
 .\scripts\install.ps1
 ```
@@ -286,5 +287,3 @@ bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/mai
 | `INSTALL_DIR` | `~/claude_config_backup` | 저장소를 clone할 위치 |
 
 > **Deprecated**: `GITHUB_BRANCH`는 `GITHUB_REF`의 한 release alias로 보존되며, 설정 시 stderr deprecation warning을 출력합니다. 다음 major release 전 `GITHUB_REF`로 이전하세요.
-
-</details>

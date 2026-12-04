@@ -107,9 +107,6 @@ be skipped because they are no longer in the open list.
 
 ---
 
-<details>
-<summary><strong>Advanced Usage</strong> (GitHub Actions, Environment Variables)</summary>
-
 ## FAQ
 
 ### Q1: Why do I need to personalize Git identity?
@@ -173,7 +170,7 @@ bash scripts/install.sh
    [Private Repository](INSTALLATION.md#private-repository), with the fork's owner in the URL.
    Create the token under GitHub Settings > Developer settings > Personal access tokens.
 2. Set `GITHUB_USER` to the fork's owner (and `GITHUB_REPO` if you renamed it), as in
-   *Customize with Environment Variables* under Advanced Usage. Without them bootstrap
+   [Customize with Environment Variables](INSTALLATION.md#customize-with-environment-variables). Without them bootstrap
    clones `kcenon/common_harness`. Set `GITHUB_REF` too if the fork lacks the default release tag.
 
 bootstrap clones the fork with a plain `git clone`; the token from step 1 is not passed on,

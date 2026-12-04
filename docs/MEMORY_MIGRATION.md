@@ -105,7 +105,7 @@ maps to the upstream Phase A–D deliverables.
   — `~/.claude/scripts/memory-sync.sh --help` prints the usage block.
 - [ ] **`memory-write-guard.sh` registered** ([#521](https://github.com/kcenon/common_harness/issues/521))
   — `grep memory-write-guard ~/.claude/settings.json` returns at least one match
-  inside the `PreToolUse` block (matcher `Edit|Write|Read`).
+  inside the `PreToolUse` block (matcher `Edit|Write`).
 - [ ] **SessionStart integrity hook registered** ([#522](https://github.com/kcenon/common_harness/issues/522))
   — `grep memory-integrity-check ~/.claude/settings.json` returns one match inside
   the `SessionStart` block.
@@ -206,7 +206,7 @@ and that any changes you want to make are applied before [Phase 7](#9-phase-7--f
 
 ### Read the decision record
 
-    less ~/.claude/docs/MEMORY_TRUST_BASELINE.md
+    less docs/MEMORY_TRUST_BASELINE.md    # from your common_harness clone; the installer does not deploy docs/
 
 Pay particular attention to Section 3 (Per-File Decision Table) and
 Section 4 (any quarantine candidates).
@@ -281,9 +281,11 @@ SSH-signed commits per
 
     grep memory-write-guard ~/.claude/settings.json
 
-If the grep returns nothing, copy the registration from
-`~/.claude/global/settings.json` (the canonical source) into your
-local `settings.json` before continuing.
+If the grep returns nothing, re-run `scripts/install.sh` from your
+common_harness clone now that `~/.claude/memory-shared` exists: the
+installer registers the memory hooks from `global/settings.json` (the
+canonical source) only when memory sync is set up
+([#1024](https://github.com/kcenon/common_harness/issues/1024)).
 
 ### If this fails
 
@@ -426,10 +428,11 @@ file never lands.)
       grep -A2 memory-write-guard ~/.claude/settings.json
 
   The hook command must be `~/.claude/hooks/memory-write-guard.sh` with
-  matcher `Edit|Write|Read`.
+  matcher `Edit|Write`.
 - The hook fires but "denies" only with a warning → confirm the hook
-  exits non-zero on detection (`bash -x ~/.claude/hooks/memory-write-guard.sh`
-  with a sample stdin payload).
+  prints `permissionDecision: "deny"` on detection
+  (`bash -x ~/.claude/hooks/memory-write-guard.sh` with a sample stdin
+  payload); it exits 0 and reports the decision in its JSON output.
 
 ---
 
@@ -585,7 +588,10 @@ A healthy migration produces no `WARN` or `ERROR` lines.
 Manual `memory-sync.sh` runs cover the migration window itself. Background
 syncing on a fixed cadence is delivered separately by
 [#527](https://github.com/kcenon/common_harness/issues/527) (launchd plist
-on macOS, systemd timer on Linux). Until #527 lands, run the script
+on macOS, systemd timer on Linux), which `scripts/install.sh` stages when
+`CLAUDE_MEMORY_REPO_URL` is set (see
+[`MEMORY_SYNC.md` Section 3](./MEMORY_SYNC.md#3-installation)). Until the
+scheduler is installed, run the script
 manually before and after long sessions, and watch for the SessionStart
 stale-sync warning described in
 [Phase 9](#11-phase-9--post-flight-session-health).
@@ -682,12 +688,12 @@ created `<file>.bak.<UTCstamp>` per modified file. After
 | Symptom | Likely cause | Resolution |
 |---|---|---|
 | `Phase 5` `mv` fails: "Operation not permitted" | macOS Spotlight is indexing | `mdutil -i off ~/.claude`, retry, then re-enable |
-| `Phase 6` write-guard does not fire | `memory-write-guard.sh` not in `PreToolUse` `Edit\|Write\|Read` matcher | Compare `~/.claude/settings.json` against `~/.claude/global/settings.json` and copy the registration |
+| `Phase 6` write-guard does not fire | `memory-write-guard.sh` not in `PreToolUse` `Edit\|Write` matcher | Re-run `scripts/install.sh` once `~/.claude/memory-shared` exists; it registers the memory hooks from the repository's `global/settings.json` only when memory sync is set up |
 | `Phase 7` exits `5` (lock contention) | Another sync is running, or stale lock from a crash | `lsof ~/.claude/.memory-sync.lock`; if no process, remove the lock file and retry |
 | `Phase 7` exits `1` (pre-push validate) | Local files violate schema or contain a secret | Run `validate.sh --all` and `secret-check.sh --all` to find the file; fix or quarantine |
 | `Phase 8` `validate.sh` reports `WARN-SEMANTIC` only | `inferred`-tier files lack `last-verified`, which is correct | No action; this is by design per [`docs/MEMORY_TRUST_MODEL.md`](./MEMORY_TRUST_MODEL.md) Section 9 |
 | First sync hangs indefinitely | SSH key not registered with `gh` | `gh auth status`; `ssh -T git@github.com`; re-run `gh auth login` and choose SSH if needed |
-| `Phase 9` SessionStart prints `stale: last sync > 24h` | [#527](https://github.com/kcenon/common_harness/issues/527) scheduling not yet installed | Expected during migration; manual `memory-sync.sh` runs clear it. Once #527 lands, the warning self-clears |
+| `Phase 9` SessionStart prints `stale: last sync > 24h` | [#527](https://github.com/kcenon/common_harness/issues/527) scheduling not yet installed | Expected during migration; manual `memory-sync.sh` runs clear it. Once the scheduler is installed, the warning self-clears |
 | `memory-status.sh` returns `clone_missing` JSON | Symlink or clone in wrong location | Re-verify `readlink memory` points at `~/.claude/memory-shared/memories` and that `~/.claude/memory-shared/.git` exists |
 
 ---

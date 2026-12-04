@@ -35,14 +35,10 @@ After a full install (`scripts/install.{sh,ps1}` with the global or all profile,
 │   ├── memory-notify.sh      (Unix installers only, unpaired)
 │   └── memory/
 │       └── *.sh              (memory validators; Unix installers only, unpaired)
-├── skills/
-│   ├── _internal/
-│   ├── _shared/              (optional)
-│   └── _policy.md
-├── commands/
-│   └── _policy.md
-└── ccstatusline/
-    └── settings.json
+└── skills/
+    ├── _internal/
+    │   └── _shared/
+    └── _policy.md
 ```
 
 `hooks/guards/` (common_harness issue #1077) holds the core guards: `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. No hook command names them; the hook of the same name in `hooks/` sources or dot-sources its core guard from `guards/` beside itself, and the bash core guards source `tokenize-shell.sh` and `timeout-wrapper.sh` from `hooks/lib/`, where they were before. A copy of `hooks/` without its `guards/` subdirectory leaves `dangerous-command-guard.sh` denying every Bash call and `merge-gate-guard.sh` allowing merges with a note that the gate did not run. The two `.ps1`-only core guards are not hook scripts and fall outside the pairing of invariant #3.

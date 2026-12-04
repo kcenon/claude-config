@@ -24,14 +24,16 @@ AD-SDLC is a platform that automates the software development lifecycle using 35
 
 ### Guidelines → AD-SDLC Agents
 
+Paths are relative to `project/.claude/`, the copy that `tools/gen_rules.py` writes from the sources in `core/rules/`.
+
 | common_harness Guideline | Recommended AD-SDLC Agent | Purpose |
 |-------------------------|---------------------------|---------|
-| `coding-standards/general.md` | worker | General coding rules |
-| `coding-standards/error-handling.md` | worker, ci-fixer | Error handling patterns |
-| `coding-standards/concurrency.md` | worker | Concurrent code writing |
-| `project-management/testing.md` | worker, regression-tester | Test writing rules |
-| `security.md` | pr-reviewer | Security review checklist |
-| `api-architecture/api-design.md` | sds-writer | REST/GraphQL design |
+| `reference/coding/standards.md` | worker | General coding rules |
+| `reference/coding/error-handling.md` | worker, ci-fixer | Error handling patterns |
+| `reference/coding/safety.md` | worker | Concurrent code writing |
+| `rules/project-management/testing.md` | worker, regression-tester | Test writing rules |
+| `reference/security.md` | pr-reviewer | Security review checklist |
+| `rules/api/api-design.md` | sds-writer | REST/GraphQL design |
 
 ## Reference Methods
 
@@ -55,7 +57,7 @@ Add references to AD-SDLC agent definition files (`.claude/agents/*.md`):
 ## Reference Guidelines
 
 Follow these guidelines when generating code:
-- [Coding Standards](https://github.com/kcenon/common_harness/blob/main/project/.claude/rules/coding/general.md)
+- [Coding Standards](https://github.com/kcenon/common_harness/blob/main/project/.claude/reference/coding/standards.md)
 - [Error Handling](https://github.com/kcenon/common_harness/blob/main/project/.claude/reference/coding/error-handling.md)
 ```
 
@@ -76,7 +78,7 @@ git clone https://github.com/kcenon/common_harness.git ../common_harness
 curl -s https://raw.githubusercontent.com/kcenon/common_harness/main/plugin/skills/coding-guidelines/SKILL.md
 
 # View specific guideline
-curl -s https://raw.githubusercontent.com/kcenon/common_harness/main/project/.claude/rules/coding/general.md
+curl -s https://raw.githubusercontent.com/kcenon/common_harness/main/project/.claude/reference/coding/standards.md
 ```
 
 ## Recommended References by Agent
@@ -90,17 +92,17 @@ Responsible for code implementation. Recommended references:
 
 Follow these guidelines when generating code:
 
-1. **Naming Conventions**: common_harness/coding-standards/general.md
+1. **Naming Conventions**: common_harness/project/.claude/reference/coding/standards.md
    - Variables: camelCase
    - Classes: PascalCase
    - Constants: UPPER_SNAKE_CASE
 
-2. **Error Handling**: common_harness/coding-standards/error-handling.md
+2. **Error Handling**: common_harness/project/.claude/reference/coding/error-handling.md
    - Use explicit error types
    - Provide appropriate error messages
    - Distinguish recoverable vs non-recoverable errors
 
-3. **Testing**: common_harness/project-management/testing.md
+3. **Testing**: common_harness/project/.claude/rules/project-management/testing.md
    - AAA Pattern (Arrange-Act-Assert)
    - 80%+ coverage
    - Include edge cases
@@ -115,17 +117,17 @@ Responsible for code review. Recommended references:
 
 Review code against these criteria:
 
-1. **Security**: common_harness/security.md
+1. **Security**: common_harness/project/.claude/reference/security.md
    - Input validation
    - SQL injection prevention
    - XSS prevention
 
-2. **Code Quality**: common_harness/coding-standards/quality.md
+2. **Code Quality**: common_harness/project/.claude/reference/coding/standards.md
    - Complexity (Cyclomatic Complexity < 10)
    - Remove duplicate code
    - SOLID principles compliance
 
-3. **Performance**: common_harness/coding-standards/performance.md
+3. **Performance**: common_harness/project/.claude/reference/coding/performance.md
    - Remove unnecessary operations
    - Appropriate data structure selection
    - Memory efficiency
@@ -140,12 +142,12 @@ Responsible for design documentation. Recommended references:
 
 Follow these patterns for API design:
 
-1. **REST API**: common_harness/api-architecture/api-design.md
+1. **REST API**: common_harness/project/.claude/rules/api/api-design.md
    - Resource-oriented URL design
    - Appropriate HTTP method usage
    - Consistent response format
 
-2. **Architecture**: common_harness/api-architecture/architecture.md
+2. **Architecture**: common_harness/project/.claude/rules/api/architecture.md
    - SOLID principles
    - Layer separation
    - Dependency injection

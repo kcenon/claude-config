@@ -233,7 +233,10 @@ $env:FORCE_MODE = '1'; pwsh -File bootstrap.ps1
 ```
 
 Recognized prompt overrides: `INSTALL_TYPE`, `PROJECT_DIR`,
-`INSTALL_NPM`, `OVERWRITE`, `AGENT_LANGUAGE`, and `CONTENT_LANGUAGE`.
+`INSTALL_NPM`, `OVERWRITE`, `AGENT_LANGUAGE`, and `CONTENT_LANGUAGE`. The
+tool selection (`INSTALL_TOOLS`, see Tool Selection) and the guard ask mode
+(`INSTALL_GUARD_ASK_MODE`: `ask`, `resolve` or `auto`; see
+[HOOKS.md](../HOOKS.md#guard-ask-mode)) are read without a prompt.
 PowerShell also accepts `FORCE_MODE=1`, which is the `bootstrap.ps1`
 equivalent of Bash `--yes`.
 
@@ -276,6 +279,15 @@ logic runs. Currently:
 | Template | Output | Placeholders |
 |----------|--------|--------------|
 | `conversation-language.md.tmpl` | `conversation-language.md` | `{{AGENT_LANGUAGE_POLICY}}` → `English` / `Korean` |
+
+The content-language templates (`core/instructions/global.md.tmpl`,
+`core/instructions/project.md.tmpl` and the project rule
+`project/.claude/rules/core/communication.md.tmpl`, generated from
+`adapters/claude/rules/core/`) are rendered for `{{CONTENT_LANGUAGE_POLICY}}`
+by `render_policy_tmpl` and `render_policy_tmpls_in_dir` in
+`scripts/lib/install-prompts.sh` (`Invoke-PolicyTemplate` and
+`Invoke-PolicyTemplatesInDir` in `scripts/lib/InstallPrompts.psm1`) before
+their copy.
 
 Render pipeline (`guarded_template_copy` in
 `scripts/install-manifest.sh` and `Invoke-GuardedTemplateCopy` in

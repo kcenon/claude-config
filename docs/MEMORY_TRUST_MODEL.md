@@ -498,7 +498,7 @@ To recover a quarantined memory's content for diagnostic inspection without
 restoring it:
 
 ```bash
-cat ~/.claude/claude-memory/quarantine/<filename>.md
+cat ~/.claude/memory-shared/quarantine/<filename>.md
 ```
 
 The `quarantine/` directory is plain markdown; no opaque encoding. This makes
@@ -514,8 +514,8 @@ than re-implementing the move.
 
 | Script | Action | Tier transition |
 |---|---|---|
-| `scripts/quarantine-move.sh` | Demote | `verified \| inferred` -> `quarantined` |
-| `scripts/quarantine-restore.sh` | Restore | `quarantined` -> `verified` |
+| `scripts/memory/quarantine-move.sh` | Demote | `verified \| inferred` -> `quarantined` |
+| `scripts/memory/quarantine-restore.sh` | Restore | `quarantined` -> `verified` |
 
 `quarantine-move.sh` is idempotent: invoking it on a file that already lives in
 `quarantine/` is a no-op (exit 0). `quarantine-restore.sh` re-runs the three
