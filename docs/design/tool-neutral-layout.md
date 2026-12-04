@@ -335,7 +335,7 @@ Counted with `CLAUDE_ONLY_REFERENCES` of `tools/gen_skills.py` on 5ce9265; it ma
 
 | Skill | Choice | Reason in short | Follow-up |
 |---|---|---|---|
-| `soup-inventory` | 1. rewrite and move to `core/skills/` | Only F7, F9 and F17; six lines, every sibling it names is shared | #1100 |
+| `soup-inventory` | 1. rewrite and move to `core/skills/` | Only F7, F9 and F17; six lines, every sibling it names is shared | #1100, done: the skill is in `core/skills/soup-inventory/` |
 | `issue-work` | 2. split | The solo and batch workflows need F1 at most, with `--inline` as the fallback; team mode (F3, F4) and `--auto-restart` (F11) stay Claude-only | #1101 |
 | `pr-work` | 2. split | As `issue-work`; also F12 in one paragraph | #1102 |
 | `release` | 2. split | The solo flow is `git` and `gh`; team mode (F3, F4) stays Claude-only | #1103 |
