@@ -248,6 +248,23 @@ check "config.toml is the template again, the old one in the backup" \
 check "the run says the hook must be trusted again" "grep -q 'trust the hook again' '$OUT'"
 
 echo ""
+echo "=== Both installed, --tools codex ==="
+TPATH="$WORK/claude-bin:$WORK/codex-bin:$WORK/sys"
+HD="$(new_home drop-claude)"
+run_install "$HD" --tools claude,codex --type 1 --yes
+cp "$HD/.claude/settings.json" "$WORK/settings-drop"
+run_clean "$HD" --yes --tools codex --backup-dir "$WORK/backup-drop"
+check "the clean install exits 0 (verify passes)" "[ '$RC' = 0 ]" || show_out
+# Defect: Claude Code is removed and not installed again, but settings.json
+# stays and registers the hooks just removed.
+check "~/.claude/settings.json is removed, the list says why" \
+    "[ ! -e '$HD/.claude/settings.json' ] && grep -q 'Claude Code is not installed again, and it registers the hooks' '$OUT'"
+check "... and is in the backup as it was" "cmp -s '$WORK/backup-drop/claude/settings.json' '$WORK/settings-drop'"
+check "the Claude Code install files are gone" \
+    "[ ! -e '$HD/.claude/CLAUDE.md' ] && [ ! -e '$HD/.claude/hooks' ] && [ ! -e '$HD/.claude/.install-manifest.json' ]"
+check "Codex is installed again" "[ -f '$HD/.codex/.install-manifest.json' ] && [ -f '$HD/.codex/hooks.json' ]"
+
+echo ""
 echo "=== A home with no install ==="
 TPATH="$WORK/claude-bin:$WORK/sys"
 HE="$(new_home empty)"

@@ -206,6 +206,7 @@ try {
     $backupList = [System.Collections.Generic.List[object]]::new()
     $keepList = [System.Collections.Generic.List[object]]::new()
     $settingsFile = $null
+    $settingsDropped = $false
     foreach ($t in $roots.Keys) {
         $list = Get-TargetList $t $roots[$t] (Join-Path $probeHome ".$t")
         $selected = if ($t -eq 'agents') { $true } else { Test-InstallTool $installTools $t }
@@ -216,7 +217,11 @@ try {
         foreach ($k in $list.Keep) { $keepList.Add(@($t, $k)) }
         if ($list.Settings) {
             $settingsFile = Join-Path $roots[$t] 'settings.json'
-            if ($ResetSettings) { $removeList.Add(@($t, 'settings.json')) } else { $backupList.Add(@($t, 'settings.json')) }
+            # Claude Code cleaned but not installed again: settings.json would
+            # register the hooks just removed, so it goes too (as
+            # Uninstall-ClaudeGlobal moves it aside).
+            if (-not $selected) { $settingsDropped = $true }
+            if ($ResetSettings -or -not $selected) { $removeList.Add(@($t, 'settings.json')) } else { $backupList.Add(@($t, 'settings.json')) }
         }
     }
     foreach ($e in $removeList) { $backupList.Add($e) }
@@ -251,7 +256,10 @@ try {
     Write-Host "Files to back up and remove ($($removeList.Count)):"
     foreach ($e in $removeList) { Write-Host "  $(Join-Path $roots[$e[0]] $e[1])" }
     if ($removeList.Count -eq 0) { Write-Host '  (none)' }
-    if ($settingsFile -and -not $ResetSettings) {
+    if ($settingsDropped) {
+        Write-Host ''
+        Write-Host "$settingsFile is removed too: Claude Code is not installed again, and it registers the hooks removed above."
+    } elseif ($settingsFile -and -not $ResetSettings) {
         Write-Host ''
         Write-Host 'Backed up and left for the installer, which carries your own keys over:'
         Write-Host "  $settingsFile (-ResetSettings removes it as well)"

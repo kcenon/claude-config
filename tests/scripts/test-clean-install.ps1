@@ -251,6 +251,22 @@ try {
     $null = Check ($r.Out -match 'trust the hook again') 'the run says the hook must be trusted again'
 
     Write-Host ''
+    Write-Host '=== Both installed, -Tools codex ==='
+    $env:PATH = "$claudeBin$sep$codexBin$sep$sysPath"
+    $hd = New-Home 'drop-claude'
+    $r = Invoke-Child $hd $Installer @('-Tools', 'claude,codex') -Stdin $answers
+    $settingsDrop = [System.IO.File]::ReadAllText((Join-Path $hd '.claude' 'settings.json'))
+    $bkd = Join-Path $scratch 'backup-drop'
+    $r = Invoke-Child $hd $Cleaner @('-Yes', '-Tools', 'codex', '-BackupDir', $bkd)
+    if (-not (Check ($r.Code -eq 0 -and $r.Out -match 'Running scripts/verify\.ps1') 'the clean install exits 0 (verify passes)')) { $r.Out | Write-Host }
+    # Defect: Claude Code is removed and not installed again, but settings.json
+    # stays and registers the hooks just removed.
+    $null = Check (-not (Test-Path -LiteralPath (Join-Path $hd '.claude' 'settings.json')) -and $r.Out -match 'Claude Code is not installed again, and it registers the hooks') '~/.claude/settings.json is removed, the list says why'
+    $null = Check ((& $read (Join-Path $bkd 'claude' 'settings.json')) -ceq $settingsDrop) '... and is in the backup as it was'
+    $null = Check (-not (Test-Path -LiteralPath (Join-Path $hd '.claude' 'CLAUDE.md')) -and -not (Test-Path -LiteralPath (Join-Path $hd '.claude' 'hooks')) -and -not (Test-Path -LiteralPath (Join-Path $hd '.claude' '.install-manifest.json'))) 'the Claude Code install files are gone'
+    $null = Check ((Test-Path -LiteralPath (Join-Path $hd '.codex' '.install-manifest.json')) -and (Test-Path -LiteralPath (Join-Path $hd '.codex' 'hooks.json'))) 'Codex is installed again'
+
+    Write-Host ''
     Write-Host '=== A home with no install ==='
     $env:PATH = "$claudeBin$sep$sysPath"
     $he = New-Home 'empty'

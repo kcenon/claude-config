@@ -10,7 +10,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 188669
+    size: 188789
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
@@ -1733,24 +1733,24 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 34912
+    size: 35169
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
       - {h: "Tool Selection", l: 7, e: 66}
       - {h: "Uninstall One Tool", l: 67, e: 93}
-      - {h: "Clean Install", l: 94, e: 178}
-      - {h: "Manifest", l: 179, e: 240}
-      - {h: "Copy Decision", l: 241, e: 274}
-      - {h: "Prune Decision", l: 275, e: 298}
-      - {h: "Non-Interactive Override", l: 299, e: 348}
-      - {h: "Toolchain Fallback", l: 349, e: 359}
-      - {h: "Template Files", l: 360, e: 434}
-      - {h: "Tracked Files", l: 435, e: 468}
-      - {h: "Machine-local settings keys", l: 469, e: 517}
-      - {h: "Backup and Hook Scripts", l: 518, e: 532}
-      - {h: "Repository Rename", l: 533, e: 633}
-      - {h: "Regression Test", l: 634, e: 661}
+      - {h: "Clean Install", l: 94, e: 181}
+      - {h: "Manifest", l: 182, e: 243}
+      - {h: "Copy Decision", l: 244, e: 277}
+      - {h: "Prune Decision", l: 278, e: 301}
+      - {h: "Non-Interactive Override", l: 302, e: 351}
+      - {h: "Toolchain Fallback", l: 352, e: 362}
+      - {h: "Template Files", l: 363, e: 437}
+      - {h: "Tracked Files", l: 438, e: 471}
+      - {h: "Machine-local settings keys", l: 472, e: 520}
+      - {h: "Backup and Hook Scripts", l: 521, e: 535}
+      - {h: "Repository Rename", l: 536, e: 636}
+      - {h: "Regression Test", l: 637, e: 664}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""

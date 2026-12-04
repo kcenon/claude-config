@@ -314,6 +314,7 @@ probe_path_set
 : > "$WORK/keep.list"
 CLEANED=""
 SETTINGS_FILE=""
+SETTINGS_DROPPED=0
 for t in claude codex agents; do
     root="$(target_root "$t")"
     extra=()
@@ -336,7 +337,11 @@ for t in claude codex agents; do
         awk -F'\t' -v t="$t" '$1 == "KEEP" { print t "\t" $2 "\t" $3 }' "$WORK/$t.out" >> "$WORK/keep.list"
         if grep -q '^SETTINGS' "$WORK/$t.out"; then
             SETTINGS_FILE="$root/settings.json"
-            if [ "$RESET_SETTINGS" = 1 ]; then
+            # Claude Code cleaned but not installed again: settings.json would
+            # register the hooks just removed, so it goes too (as
+            # uninstall_claude_global moves it aside).
+            [ "$selected" = 1 ] || SETTINGS_DROPPED=1
+            if [ "$RESET_SETTINGS" = 1 ] || [ "$selected" = 0 ]; then
                 printf '%s\tsettings.json\n' "$t" >> "$WORK/remove.list"
             else
                 printf '%s\tsettings.json\n' "$t" >> "$WORK/backup.list"
@@ -390,7 +395,10 @@ while IFS=$'\t' read -r t key; do
     printf '  %s/%s\n' "$(target_root "$t")" "$key"
 done < "$WORK/remove.list"
 [ "$N_REMOVE" != 0 ] || echo "  (none)"
-if [ -n "$SETTINGS_FILE" ] && [ "$RESET_SETTINGS" = 0 ]; then
+if [ "$SETTINGS_DROPPED" = 1 ]; then
+    echo ""
+    echo "$SETTINGS_FILE is removed too: Claude Code is not installed again, and it registers the hooks removed above."
+elif [ -n "$SETTINGS_FILE" ] && [ "$RESET_SETTINGS" = 0 ]; then
     echo ""
     echo "Backed up and left for the installer, which carries your own keys over:"
     echo "  $SETTINGS_FILE (--reset-settings removes it as well)"

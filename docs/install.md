@@ -159,7 +159,10 @@ either: project and enterprise installs, the memory sync scheduler,
 rebuilds it from the template and carries your own keys over (`model`,
 `theme`, ...; [Machine-local settings keys](#machine-local-settings-keys)), as
 a reinstall does. With `--reset-settings` it is removed too, and the new one
-holds only the template.
+holds only the template. When Claude Code is cleaned but not installed again
+(installed, but left out of `--tools`), `settings.json` is backed up and
+removed whatever the options, because it registers the hooks just removed;
+`--uninstall claude` moves it aside for the same reason.
 
 Codex CLI: `config.toml` and `hooks.json` are written new, so the hook trust
 records Codex kept in `config.toml` are gone. Start `codex`, open `/hooks` and
