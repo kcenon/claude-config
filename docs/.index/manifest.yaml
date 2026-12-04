@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 176220
+    size: 177960
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 27}
-      - {h: "Changed", l: 28, e: 49}
-      - {h: "Removed", l: 50, e: 53}
-      - {h: "Fixed", l: 54, e: 77}
-      - {h: "1.17.0 - 2026-11-17", l: 78, e: 84}
-      - {h: "Added", l: 85, e: 91}
-      - {h: "Changed", l: 92, e: 104}
-      - {h: "Removed", l: 105, e: 108}
-      - {h: "Fixed", l: 109, e: 126}
-      - {h: "1.16.0 - 2026-10-30", l: 127, e: 147}
-      - {h: "Removed", l: 148, e: 181}
-      - {h: "Changed", l: 182, e: 220}
-      - {h: "Fixed", l: 221, e: 282}
-      - {h: "1.15.0 - 2026-10-23", l: 283, e: 284}
-      - {h: "Added", l: 285, e: 296}
-      - {h: "Changed", l: 297, e: 327}
-      - {h: "Fixed", l: 328, e: 334}
-      - {h: "1.14.0 - 2026-09-29", l: 335, e: 336}
-      - {h: "Added", l: 337, e: 345}
-      - {h: "Changed", l: 346, e: 368}
-      - {h: "Removed", l: 369, e: 400}
-      - {h: "Fixed", l: 401, e: 442}
-      - {h: "Security", l: 443, e: 479}
-      - {h: "1.13.0 - 2026-09-13", l: 480, e: 481}
-      - {h: "Added", l: 482, e: 667}
-      - {h: "Changed", l: 668, e: 720}
-      - {h: "Fixed", l: 721, e: 854}
-      - {h: "Security", l: 855, e: 873}
-      - {h: "Known limitation", l: 874, e: 881}
-      - {h: "1.12.0 - 2026-08-01", l: 882, e: 883}
-      - {h: "Added", l: 884, e: 1015}
-      - {h: "Fixed", l: 1016, e: 1258}
-      - {h: "1.11.0 - 2026-07-03", l: 1259, e: 1260}
-      - {h: "Fixed", l: 1261, e: 1274}
-      - {h: "Security", l: 1275, e: 1352}
-      - {h: "Added", l: 1353, e: 1381}
-      - {h: "Changed", l: 1382, e: 1428}
-      - {h: "1.10.0 - 2026-04-20", l: 1429, e: 1437}
-      - {h: "1.9.0 - 2026-04-13", l: 1438, e: 1447}
-      - {h: "1.8.0 - 2026-04-13", l: 1448, e: 1453}
-      - {h: "1.7.0 - 2026-04-06", l: 1454, e: 1468}
-      - {h: "1.6.0 - 2026-04-03", l: 1469, e: 1481}
-      - {h: "1.5.0 - 2026-03-21", l: 1482, e: 1500}
-      - {h: "1.4.0 - 2026-01-22", l: 1501, e: 1506}
-      - {h: "1.3.0 - 2026-01-15", l: 1507, e: 1515}
-      - {h: "1.2.0 - 2026-01-15", l: 1516, e: 1524}
-      - {h: "1.1.0 - 2025-01-15", l: 1525, e: 1535}
-      - {h: "1.0.0 - 2025-12-03", l: 1536, e: 1542}
+      - {h: "Changed", l: 28, e: 51}
+      - {h: "Removed", l: 52, e: 55}
+      - {h: "Fixed", l: 56, e: 79}
+      - {h: "1.17.0 - 2026-11-17", l: 80, e: 86}
+      - {h: "Added", l: 87, e: 93}
+      - {h: "Changed", l: 94, e: 106}
+      - {h: "Removed", l: 107, e: 110}
+      - {h: "Fixed", l: 111, e: 128}
+      - {h: "1.16.0 - 2026-10-30", l: 129, e: 149}
+      - {h: "Removed", l: 150, e: 183}
+      - {h: "Changed", l: 184, e: 222}
+      - {h: "Fixed", l: 223, e: 284}
+      - {h: "1.15.0 - 2026-10-23", l: 285, e: 286}
+      - {h: "Added", l: 287, e: 298}
+      - {h: "Changed", l: 299, e: 329}
+      - {h: "Fixed", l: 330, e: 336}
+      - {h: "1.14.0 - 2026-09-29", l: 337, e: 338}
+      - {h: "Added", l: 339, e: 347}
+      - {h: "Changed", l: 348, e: 370}
+      - {h: "Removed", l: 371, e: 402}
+      - {h: "Fixed", l: 403, e: 444}
+      - {h: "Security", l: 445, e: 481}
+      - {h: "1.13.0 - 2026-09-13", l: 482, e: 483}
+      - {h: "Added", l: 484, e: 669}
+      - {h: "Changed", l: 670, e: 722}
+      - {h: "Fixed", l: 723, e: 856}
+      - {h: "Security", l: 857, e: 875}
+      - {h: "Known limitation", l: 876, e: 883}
+      - {h: "1.12.0 - 2026-08-01", l: 884, e: 885}
+      - {h: "Added", l: 886, e: 1017}
+      - {h: "Fixed", l: 1018, e: 1260}
+      - {h: "1.11.0 - 2026-07-03", l: 1261, e: 1262}
+      - {h: "Fixed", l: 1263, e: 1276}
+      - {h: "Security", l: 1277, e: 1354}
+      - {h: "Added", l: 1355, e: 1383}
+      - {h: "Changed", l: 1384, e: 1430}
+      - {h: "1.10.0 - 2026-04-20", l: 1431, e: 1439}
+      - {h: "1.9.0 - 2026-04-13", l: 1440, e: 1449}
+      - {h: "1.8.0 - 2026-04-13", l: 1450, e: 1455}
+      - {h: "1.7.0 - 2026-04-06", l: 1456, e: 1470}
+      - {h: "1.6.0 - 2026-04-03", l: 1471, e: 1483}
+      - {h: "1.5.0 - 2026-03-21", l: 1484, e: 1502}
+      - {h: "1.4.0 - 2026-01-22", l: 1503, e: 1508}
+      - {h: "1.3.0 - 2026-01-15", l: 1509, e: 1517}
+      - {h: "1.2.0 - 2026-01-15", l: 1518, e: 1526}
+      - {h: "1.1.0 - 2025-01-15", l: 1527, e: 1537}
+      - {h: "1.0.0 - 2025-12-03", l: 1538, e: 1544}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 20752
+    size: 21130
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1524,7 +1524,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 15595
+    size: 15615
     tags: [docs]
     sections:
       - {h: "기능과 설정", l: 1, e: 4}
@@ -1563,7 +1563,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14551
+    size: 14571
     tags: [docs]
     sections:
       - {h: "Features and Configuration", l: 1, e: 4}
@@ -1658,7 +1658,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 20895
+    size: 20995
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
@@ -1669,7 +1669,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 20529
+    size: 20616
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
@@ -2999,82 +2999,82 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 37153
+    size: 37998
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 40, e: 65}
-      - {h: "Arguments", l: 66, e: 104}
-      - {h: "Argument Parsing", l: 105, e: 201}
-      - {h: "Phase 0a -- Regulated-track detection", l: 202, e: 237}
-      - {h: "Instructions", l: 238, e: 239}
-      - {h: "Mode Routing", l: 240, e: 246}
-      - {h: "Batch Mode Instructions", l: 247, e: 258}
-      - {h: "Phase 0: Execution Mode Selection (Single-Item Mode)", l: 259, e: 262}
-      - {h: "0-1. Gather Failure Information", l: 263, e: 268}
-      - {h: "0-2. If `--solo` or `--team` flag was provided", l: 269, e: 272}
-      - {h: "0-3. If no flag was provided (interactive selection)", l: 273, e: 296}
-      - {h: "0-4. Mode Routing", l: 297, e: 303}
-      - {h: "Solo Mode Instructions", l: 304, e: 305}
-      - {h: "1. PR Information Retrieval", l: 306, e: 329}
-      - {h: "2. Failed Workflow Analysis", l: 330, e: 344}
-      - {h: "3. Post Failure Analysis Comment", l: 345, e: 350}
-      - {h: "4. Checkout PR Branch", l: 351, e: 380}
-      - {h: "5. Fix Issues", l: 381, e: 399}
-      - {h: "6. Verify Fix Locally", l: 400, e: 405}
-      - {h: "7. Commit Fix", l: 406, e: 419}
-      - {h: "8. Push and Verify", l: 420, e: 425}
-      - {h: "TLS/Sandbox Error Handling", l: 426, e: 429}
-      - {h: "CI Monitoring", l: 430, e: 435}
-      - {h: "5b. Traceability impact injection (regulated track only)", l: 436, e: 516}
-      - {h: "9. Iterate if Needed", l: 517, e: 523}
-      - {h: "9b. Evidence-attachment gate (regulated track only)", l: 524, e: 640}
-      - {h: "10a. Sonar Gate (sonarcloud[bot] PR Decoration)", l: 641, e: 673}
-      - {h: "10. Auto-Merge on Success", l: 674, e: 704}
-      - {h: "11. Failure Escalation", l: 705, e: 712}
-      - {h: "Team Mode Instructions", l: 713, e: 716}
-      - {h: "Policies", l: 717, e: 720}
-      - {h: "Command-Specific Rules", l: 721, e: 729}
-      - {h: "Output", l: 730, e: 736}
-      - {h: "PR Fix Summary", l: 737, e: 748}
-      - {h: "Workflows Fixed", l: 749, e: 754}
-      - {h: "Commits Made", l: 755, e: 762}
-      - {h: "PR Fix Summary (INCOMPLETE)", l: 763, e: 773}
-      - {h: "Escalation", l: 774, e: 778}
-      - {h: "Action Required", l: 779, e: 782}
-      - {h: "Reanchoring Loop Invariants", l: 783, e: 790}
-      - {h: "Error Handling", l: 791, e: 794}
-      - {h: "Side Effects and Loop-Safety", l: 795, e: 797}
+      - {h: "Arguments", l: 66, e: 105}
+      - {h: "Argument Parsing", l: 106, e: 202}
+      - {h: "Phase 0a -- Regulated-track detection", l: 203, e: 238}
+      - {h: "Instructions", l: 239, e: 240}
+      - {h: "Mode Routing", l: 241, e: 247}
+      - {h: "Batch Mode Instructions", l: 248, e: 259}
+      - {h: "Phase 0: Execution Mode Selection (Single-Item Mode)", l: 260, e: 265}
+      - {h: "0-1. Gather Failure Information", l: 266, e: 271}
+      - {h: "0-2. If `--solo` or `--team` flag was provided", l: 272, e: 275}
+      - {h: "0-3. If no flag was provided (interactive selection)", l: 276, e: 299}
+      - {h: "0-4. Mode Routing", l: 300, e: 306}
+      - {h: "Solo Mode Instructions", l: 307, e: 308}
+      - {h: "1. PR Information Retrieval", l: 309, e: 332}
+      - {h: "2. Failed Workflow Analysis", l: 333, e: 347}
+      - {h: "3. Post Failure Analysis Comment", l: 348, e: 353}
+      - {h: "4. Checkout PR Branch", l: 354, e: 383}
+      - {h: "5. Fix Issues", l: 384, e: 402}
+      - {h: "6. Verify Fix Locally", l: 403, e: 408}
+      - {h: "7. Commit Fix", l: 409, e: 422}
+      - {h: "8. Push and Verify", l: 423, e: 428}
+      - {h: "TLS/Sandbox Error Handling", l: 429, e: 432}
+      - {h: "CI Monitoring", l: 433, e: 438}
+      - {h: "5b. Traceability impact injection (regulated track only)", l: 439, e: 519}
+      - {h: "9. Iterate if Needed", l: 520, e: 526}
+      - {h: "9b. Evidence-attachment gate (regulated track only)", l: 527, e: 643}
+      - {h: "10a. Sonar Gate (sonarcloud[bot] PR Decoration)", l: 644, e: 676}
+      - {h: "10. Auto-Merge on Success", l: 677, e: 707}
+      - {h: "11. Failure Escalation", l: 708, e: 715}
+      - {h: "Team Mode Instructions", l: 716, e: 719}
+      - {h: "Policies", l: 720, e: 723}
+      - {h: "Command-Specific Rules", l: 724, e: 732}
+      - {h: "Output", l: 733, e: 739}
+      - {h: "PR Fix Summary", l: 740, e: 751}
+      - {h: "Workflows Fixed", l: 752, e: 757}
+      - {h: "Commits Made", l: 758, e: 765}
+      - {h: "PR Fix Summary (INCOMPLETE)", l: 766, e: 776}
+      - {h: "Escalation", l: 777, e: 781}
+      - {h: "Action Required", l: 782, e: 785}
+      - {h: "Reanchoring Loop Invariants", l: 786, e: 793}
+      - {h: "Error Handling", l: 794, e: 797}
+      - {h: "Side Effects and Loop-Safety", l: 798, e: 800}
   - path: "global/skills/_internal/pr-work/reference/batch-mode.md"
     title: "Batch Mode Instructions"
     description: ""
     category: reference
     scope: global
-    size: 17730
+    size: 17463
     tags: [global,reference,skill]
     sections:
       - {h: "B-0. Batch Discovery", l: 5, e: 54}
       - {h: "B-1. Failure Severity Sorting", l: 55, e: 69}
-      - {h: "B-2. Auto Size/Mode Estimation per Item", l: 70, e: 86}
-      - {h: "B-3. Batch Plan Summary and Approval", l: 87, e: 91}
-      - {h: "Batch Plan: pr-work", l: 92, e: 112}
-      - {h: "B-4.0. Per-Item Rule Reminder", l: 113, e: 130}
-      - {h: "B-4. Sequential Execution Loop", l: 131, e: 134}
-      - {h: "B-4.a. Default -- Subagent Delegation", l: 135, e: 187}
-      - {h: "B-4.b. Legacy -- Inline Execution (`--inline` flag)", l: 188, e: 227}
-      - {h: "B-4.c. Delegation vs Inline Trade-offs", l: 228, e: 241}
-      - {h: "B-4.1. Chunked Confirmation Gate", l: 242, e: 300}
-      - {h: "Batch Context", l: 301, e: 309}
-      - {h: "Batch Progress", l: 310, e: 313}
-      - {h: "Next Action", l: 314, e: 338}
-      - {h: "B-5. Batch Summary Report", l: 339, e: 343}
-      - {h: "Batch Execution Summary", l: 344, e: 354}
-      - {h: "Failed Items", l: 355, e: 359}
+      - {h: "B-2. Auto Size/Mode Estimation per Item", l: 70, e: 88}
+      - {h: "B-3. Batch Plan Summary and Approval", l: 89, e: 93}
+      - {h: "Batch Plan: pr-work", l: 94, e: 114}
+      - {h: "B-4.0. Per-Item Rule Reminder", l: 115, e: 132}
+      - {h: "B-4. Sequential Execution Loop", l: 133, e: 136}
+      - {h: "B-4.a. Default -- Subagent Delegation", l: 137, e: 189}
+      - {h: "B-4.b. Legacy -- Inline Execution (`--inline` flag)", l: 190, e: 229}
+      - {h: "B-4.c. Delegation vs Inline Trade-offs", l: 230, e: 243}
+      - {h: "B-4.1. Chunked Confirmation Gate", l: 244, e: 302}
+      - {h: "Batch Context", l: 303, e: 311}
+      - {h: "Batch Progress", l: 312, e: 315}
+      - {h: "Next Action", l: 316, e: 335}
+      - {h: "B-5. Batch Summary Report", l: 336, e: 340}
+      - {h: "Batch Execution Summary", l: 341, e: 351}
+      - {h: "Failed Items", l: 352, e: 356}
   - path: "global/skills/_internal/pr-work/reference/build-verification.md"
     title: "Build Verification Strategies"
     description: ""
     category: reference
     scope: global
-    size: 6047
+    size: 6137
     tags: [build,global,reference,skill]
     sections:
       - {h: "Strategy Selection", l: 10, e: 17}
@@ -3116,7 +3116,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 4180
+    size: 4284
     tags: [ci,global,reference,skill]
     sections:
       - {h: "Common CI Failure Patterns", l: 5, e: 6}
@@ -3132,7 +3132,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 10680
+    size: 10681
     tags: [global,reference,skill]
     sections:
       - {h: "Required Fields by Issue Type", l: 14, e: 55}
@@ -3749,7 +3749,7 @@ documents:
     description: ""
     category: root
     scope: global
-    size: 17528
+    size: 17543
     tags: [ci,global,skill]
     sections:
       - {h: "Atomic Multi-Phase Execution", l: 25, e: 36}

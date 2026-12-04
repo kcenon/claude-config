@@ -211,7 +211,10 @@ try {
     # it by itself.
     $hbSkills = Join-Path $hb '.agents' 'skills'
     Check ((Get-TreeDigest (Join-Path $RootDir 'core' 'skills' 'ci-fix')) -ceq (Get-TreeDigest (Join-Path $hbSkills 'ci-fix'))) 'with INSTALL_CODEX=y, ~/.agents/skills/ holds the global shared skills'
-    Check (-not (Test-Path -LiteralPath (Join-Path $hbSkills 'pr-work')) -and -not (Test-Path -LiteralPath (Join-Path $hbSkills 'git-status'))) 'with INSTALL_CODEX=y, ~/.agents/skills/ holds no Claude-only or project skill'
+    Check (-not (Test-Path -LiteralPath (Join-Path $hbSkills 'harness')) -and -not (Test-Path -LiteralPath (Join-Path $hbSkills 'git-status'))) 'with INSTALL_CODEX=y, ~/.agents/skills/ holds no Claude-only or project skill'
+    # Defect (#1102): the Claude Code part of a split skill reaches the Codex
+    # copy, or the shared files of it do not.
+    Check ((Get-TreeDigest (Join-Path $RootDir 'core' 'skills' 'pr-work')) -ceq (Get-TreeDigest (Join-Path $hbSkills 'pr-work'))) 'with INSTALL_CODEX=y, a split skill reaches ~/.agents/skills/ without its Claude Code part'
     Check (@([System.IO.File]::ReadAllLines((Join-Path $hbSkills 'ci-fix' 'agents' 'openai.yaml')) | Where-Object { $_ -ceq '  allow_implicit_invocation: false' }).Count -eq 1) 'with INSTALL_CODEX=y, a hidden shared skill has allow_implicit_invocation: false'
 
     Write-Host ''

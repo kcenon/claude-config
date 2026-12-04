@@ -77,6 +77,7 @@ Analyze and fix failed CI/CD workflows for a pull request.
 - `[--solo|--team]`: Execution mode override (optional)
   - `--solo` — Force solo mode for all items
   - `--team` — Force team mode for all items
+  - Team mode is described in `reference/team-mode.md`, which this skill has only on a tool with a team feature. Without that file every item runs in solo mode, and `--team` prints a one-line notice that it fell back to solo.
   - If omitted in single-item mode: auto-recommend based on failure complexity, then ask user
   - If omitted in batch mode: auto-decide per item using weighted scoring (no per-item prompt)
 
@@ -87,15 +88,15 @@ Analyze and fix failed CI/CD workflows for a pull request.
 
 - `[--no-confirm]`: Skip the chunked confirmation gate fired every 5 items in batch mode. Intended for CI-driven or fully unattended batches; interactive sessions should leave it off so the gate can serve as both a user-control checkpoint and an attention refresh for accumulated context.
 
-- `[--auto-restart]`: Force a session restart every `CONFIRM_INTERVAL` items instead of showing the interactive chunked gate. The batch writes `.claude/resume.md` using the Batch Workflow Resume Format and exits cleanly; a fresh `claude` session picks up the next PR from the resume file. Use for long unattended PR-fixing batches where a full process-level attention reset per chunk matters more than human confirmation. Ignored in single-item mode.
+- `[--auto-restart]`: Force a session restart every `CONFIRM_INTERVAL` items instead of showing the interactive chunked gate. The batch writes the tool's session-resume file using the Batch Workflow Resume Format and exits cleanly; a fresh session picks up the next PR from the resume file. Use for long unattended PR-fixing batches where a full process-level attention reset per chunk matters more than human confirmation. Ignored in single-item mode. The restart is described in `reference/auto-restart.md`, which this skill has only on a tool with a session-resume file; without that file the flag is ignored with a one-line notice and the interactive chunked gate runs.
 
 - `[--no-restart]`: Suppress the forced restart. When combined with `--auto-restart`, the batch falls back to the interactive chunked gate. Meaningful primarily as a defensive flag in scripts that want to guarantee no session exit even if `--auto-restart` is set elsewhere (aliases, wrappers, or a future default change).
 
 - `[--dry-run]`: Show batch plan only, do not execute
 
 - `[--inline]`: Process each batch item in the parent conversation context instead of delegating to a fresh subagent.
-  - **Default (omitted)**: Each failing PR is handled by a fresh `general-purpose` Agent. The parent keeps only the queue state and a short per-item summary; CI log fetches, diff reads, and build outputs live inside the subagent and are discarded on completion. This is the preferred mode for batches >3 items because rule compliance at item 30 looks like item 1.
-  - **With `--inline`**: The parent executes Solo/Team workflow directly for every item. Lower token overhead (~10-15% savings) but accumulated CI log noise drives rule drift around items 15-25. Use for tiny batches (≤3 items) or when several PRs share a root cause and you want cross-item context.
+  - **Default (omitted)**: Each failing PR is handled by a fresh general-purpose subagent. The parent keeps only the queue state and a short per-item summary; CI log fetches, diff reads, and build outputs live inside the subagent and are discarded on completion. This is the preferred mode for batches >3 items because rule compliance at item 30 looks like item 1.
+  - **With `--inline`**: The parent executes Solo/Team workflow directly for every item. Lower token overhead (~10-15% savings) but accumulated CI log noise drives rule drift around items 15-25. Use for tiny batches (≤3 items) or when several PRs share a root cause and you want cross-item context, or on a tool that cannot delegate to a subagent.
   - Ignored in single-item mode.
 
 - `[--org <organization>]`: Scope to a specific GitHub organization
@@ -249,16 +250,18 @@ at every entry point and are no-ops otherwise.
 See `reference/batch-mode.md` for the complete batch mode workflow including discovery, priority sorting, plan approval, and sequential execution.
 
 **Batch-only behaviors** (do not apply in single-item mode):
-- **Subagent delegation by default** (B-4): each failing PR is dispatched to a fresh `general-purpose` Agent so CI log fetches and file reads live inside the subagent and never reach the parent. The parent retains only `{pr_number, repo, status, ci_conclusion}` per item. Pass `--inline` to fall back to the legacy single-context loop.
+- **Subagent delegation by default** (B-4): each failing PR is dispatched to a fresh general-purpose subagent so CI log fetches and file reads live inside the subagent and never reach the parent. The parent retains only `{pr_number, repo, status, ci_conclusion}` per item. Pass `--inline` to fall back to the legacy single-context loop.
 - **Per-item rule reminder** (B-4.0): a 5-line invariant block is emitted as a fresh tool result before each PR so language/CI/attribution rules stay in the recent attention window. In delegated mode this reminder is embedded in the subagent prompt; in `--inline` mode it is emitted directly in the parent context.
 - **No `@load: reference/...` inside the per-item loop**: keep the inline reminder as the most recent context anchor.
-- **Chunked confirmation gate** (B-4.1): user confirmation prompt every 5 items, bypassable with `--no-confirm`. When `--auto-restart` is set (and `--no-restart` is not), the gate is replaced by a forced session restart that writes `.claude/resume.md` and exits; a fresh `claude` session resumes from the next PR.
+- **Chunked confirmation gate** (B-4.1): user confirmation prompt every 5 items, bypassable with `--no-confirm`. When `--auto-restart` is set (and `--no-restart` is not) and the skill has `reference/auto-restart.md`, the gate is replaced by a forced session restart that writes the session-resume file and exits; a fresh session resumes from the next PR.
 
 ---
 
 ### Phase 0: Execution Mode Selection (Single-Item Mode)
 
 Determine whether to run in Solo mode (single agent, sequential) or Team mode (diagnoser + fixer agents in parallel).
+
+Team mode exists only where this skill has `reference/team-mode.md`. Without it, set `$EXEC_MODE` to `solo` and skip 0-2 and 0-3; if `--team` was given, print `[Mode: solo — team mode is not available on this tool]`.
 
 #### 0-1. Gather Failure Information
 
@@ -282,7 +285,7 @@ Auto-recommend based on failure complexity:
 
 **Decisive signals → apply silently.** When the signals are unambiguous (all point the same direction — e.g. 1 failed workflow in a single error category → solo, 2+ failed workflows across multiple categories → team), set `$EXEC_MODE` to the recommended mode WITHOUT asking and print a one-line notice, e.g. `[Mode: solo — 1 failed workflow; pass --team to override]` (or `[Mode: team — 3 failed workflows; pass --solo to override]`). The user can still override with the `--solo`/`--team` flags handled in 0-2.
 
-**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. 1 failed workflow but multiple error categories and a prior failed fix attempt) use `AskUserQuestion` to present the choice:
+**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. 1 failed workflow but multiple error categories and a prior failed fix attempt) ask the user to choose:
 
 - **Question**: "PR #$PR_NUMBER has $FAILED_RUNS failed workflow(s) (mixed signals). Which execution mode?"
 - **Header**: "Mode"
@@ -392,7 +395,7 @@ Based on workflow analysis, fix the identified issues:
 | **Link error** | Fix undefined references, library linking |
 
 **Known-pattern shortcut**: before hand-authoring a fix, check the `ci-fix` skill
-(`~/.claude/skills/_internal/ci-fix/SKILL.md`). It classifies the failure log against three recurring
+(`../ci-fix/SKILL.md`). It classifies the failure log against three recurring
 patterns (MSVC C4996, CMake FetchContent shallow clone, `__cpp_lib_format` probe) and applies
 a codified remediation. Invoke with `/ci-fix <pr-number>` — falls through to this manual
 workflow when no pattern matches.
@@ -425,7 +428,7 @@ git push origin "$HEAD_BRANCH"
 
 #### TLS/Sandbox Error Handling
 
-The profile `env` sets `SSL_CERT_FILE` / `SSL_CERT_DIR`, so `git` / `curl` succeed inside the sandbox. `gh` on macOS ignores them; it runs outside the sandbox through `sandbox.excludedCommands`, which matches only a call that is `gh` alone, so follow the `gh` invariant in `~/.claude/CLAUDE.md`. Never flag a TLS error as an authentication failure without verifying.
+How `git`, `curl` and `gh` reach the network from the tool's sandbox is described in `reference/gh-sandbox.md`, which this skill has only on a tool whose sandbox treats `gh` apart; follow it where it is present. Without that file, follow the `gh` invariant of the tool's instruction file, where it has one. Never flag a TLS error as an authentication failure without verifying.
 
 #### CI Monitoring
 
@@ -536,7 +539,7 @@ must pass for the merge to proceed.
 least one issue (via `Closes #N`, `Fixes #N`, or `Resolves #N` in the body),
 and the linked issue body must open with the regulated YAML block per the
 six format invariants documented in
-`~/.claude/skills/_internal/issue-create/reference/regulated-fields.md`
+`../issue-create/reference/regulated-fields.md`
 "Embedded YAML block format":
 
 1. Block is the very first non-blank content of the issue body, fenced by
@@ -712,7 +715,7 @@ When max retry attempts (3) are exceeded: post summary comment to PR (language p
 
 ## Team Mode Instructions
 
-See `reference/team-mode.md` for the complete team mode workflow including architecture, teammate spawning, feedback loops, and cleanup.
+See `reference/team-mode.md` for the complete team mode workflow including architecture, teammate spawning, feedback loops, and cleanup. Only a tool with a team feature has that file; without it, team mode is not available and Phase 0 runs solo mode.
 
 ## Policies
 
@@ -782,7 +785,7 @@ If CI failed or max retries exceeded, use this format instead:
 
 ## Reanchoring Loop Invariants
 
-`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `~/.claude/skills/_internal/_shared/invariants.md` is emitted inside long loops.
+`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `_shared/invariants.md` in the skills directory, where the install provides it, is emitted inside long loops.
 
 Loop bind points for pr-work:
 - **Batch mode**: between items, same semantics as `issue-work` batch-mode (every N items).
@@ -794,4 +797,4 @@ See `reference/error-handling.md` for prerequisite checks, runtime errors, batch
 
 ## Side Effects and Loop-Safety
 
-This skill is `loop_safe: false`. It pushes commits, opens/updates pull requests, and merges them once CI passes. Re-running under `/loop` would push duplicate commits or re-attempt merges on already-handled PRs. Resume an interrupted run from its last phase via session-resume state rather than re-invoking from scratch.
+This skill is `loop_safe: false`. It pushes commits, opens/updates pull requests, and merges them once CI passes. Re-running it in a loop would push duplicate commits or re-attempt merges on already-handled PRs. Resume an interrupted run from its last phase via session-resume state rather than re-invoking from scratch.
