@@ -255,7 +255,7 @@ Since #1082 the rules that apply only to some files, and the reference documents
 
 ## Skills
 
-Since #1080 the skills have two sources. `core/skills/<name>/` holds the 23 skills whose text names actions, not the tools of one agent: the 11 project skills and 12 global ones (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`). `adapters/claude/skills/<name>/` holds the seven that direct Claude Code features (`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`, `soup-inventory`). The shared tree is one level deep, because Gemini CLI looks no deeper. The rules of the two trees are in `global/skills/_policy.md`.
+Since #1080 the skills have two sources. `core/skills/<name>/` holds the 24 skills whose text names actions, not the tools of one agent: the 11 project skills and 13 global ones (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability`). `adapters/claude/skills/<name>/` holds the six that direct Claude Code features (`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`). The shared tree is one level deep, because Gemini CLI looks no deeper. The rules of the two trees are in `global/skills/_policy.md`.
 
 | Source | Installed to | Claude Code reads it through | Codex CLI reads it through |
 |---|---|---|---|

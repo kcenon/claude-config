@@ -245,7 +245,7 @@ claude_config_backup/
 
 ## 스킬
 
-#1080부터 스킬의 원본은 두 곳입니다. `core/skills/<이름>/`에는 한 에이전트의 도구가 아니라 동작을 적은 23개 스킬이 있습니다. 프로젝트 스킬 11개와 글로벌 스킬 12개(`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `traceability`)입니다. `adapters/claude/skills/<이름>/`에는 Claude Code 기능을 지시하는 7개(`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`, `soup-inventory`)가 있습니다. Gemini CLI가 한 단계보다 깊이 찾지 않으므로 공유 트리는 한 단계 깊이입니다. 두 트리의 규칙은 `global/skills/_policy.md`에 있습니다.
+#1080부터 스킬의 원본은 두 곳입니다. `core/skills/<이름>/`에는 한 에이전트의 도구가 아니라 동작을 적은 24개 스킬이 있습니다. 프로젝트 스킬 11개와 글로벌 스킬 13개(`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability`)입니다. `adapters/claude/skills/<이름>/`에는 Claude Code 기능을 지시하는 6개(`fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work`, `release`)가 있습니다. Gemini CLI가 한 단계보다 깊이 찾지 않으므로 공유 트리는 한 단계 깊이입니다. 두 트리의 규칙은 `global/skills/_policy.md`에 있습니다.
 
 | 원본 | 설치 위치 | Claude Code가 읽는 방법 | Codex CLI가 읽는 방법 |
 |---|---|---|---|
