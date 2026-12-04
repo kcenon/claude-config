@@ -26,4 +26,4 @@ Prerequisite checks and runtime error handling for the release command.
 | Network error | Report "Cannot reach GitHub - check connection" | Verify internet connection |
 | Team mode: teammate failure | Fallback to Solo Mode from last completed step | Automatic recovery |
 | Team mode: reviewer disagrees on version | Report version concern to user for decision | User decides final version |
-| Agent Teams not enabled | Fall back to Solo Mode with warning | Enable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| Team mode not available (no `reference/team-mode.md`, or its requirement not met) | Fall back to Solo Mode with warning | Meet the requirement named in `reference/team-mode.md` |
