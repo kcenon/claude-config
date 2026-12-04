@@ -89,7 +89,7 @@ claude plugin install claude-config-lite@kcenon-plugins   # behavioral guardrail
 
 Non-interactive installs, private forks, Git clone, Windows notes, enterprise settings, `CLAUDE.local.md`, and environment variables are covered in the [Installation Guide](docs/guides/INSTALLATION.md).
 
-From a clone, `./scripts/install.sh --codex-only` registers the same command guards for Codex CLI under `~/.codex/` (`--codex` adds them to a Claude Code install); they run once trusted in Codex's `/hooks`. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
+From a clone, `./scripts/install.sh --tools codex` installs the shared tree in `~/.agents/` and registers the same command guards for Codex CLI under `~/.codex/` (`--tools claude,codex` installs both tools). Without `--tools` the installer takes the tools found on the machine, so Codex CLI on `PATH` now gets its adapter too. The guards run once trusted in Codex's `/hooks`. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 ---
 

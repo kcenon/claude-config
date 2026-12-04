@@ -244,7 +244,7 @@ if command -v jq > /dev/null 2>&1; then
             HOME="$INSTALL_HOME" USERPROFILE="$INSTALL_HOME" PATH="$FAKE_BIN:$PATH" \
             AGENT_LANGUAGE=korean CONTENT_LANGUAGE=exclusive_bilingual INSTALL_NPM=n \
             LAUNCHD_TARGET_DIR="$INSTALL_HOME/launchd-staging" \
-            SYSTEMD_USER_DIR="$INSTALL_HOME/systemd-staging" \
+            SYSTEMD_USER_DIR="$INSTALL_HOME/systemd-staging" INSTALL_TOOLS=claude \
             bash "$INSTALL_FIXTURE/scripts/install.sh" --type 1 --yes > "$1" 2>&1
     }
     installed="$INSTALL_HOME/.claude"

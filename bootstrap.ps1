@@ -9,6 +9,9 @@
 #
 # 또는 (직접 실행):
 #   pwsh -File bootstrap.ps1
+#
+# Tools (#1083): $env:INSTALL_TOOLS = 'claude,codex'; unset, the tools found
+# on this machine, Claude Code when none is found.
 # Ported from bootstrap.sh
 
 $ErrorActionPreference = 'Stop'
@@ -480,6 +483,7 @@ function Install-GlobalSettings {
     # scripts/install.ps1 deploys, imported by ~/.claude/CLAUDE.md.
     . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
     Install-SharedInstructions -RepoDir $InstallDir -ContentLanguage $script:contentLanguage
+    $script:BootstrapSharedInstalled = $true
 
     # conversation-language.md 템플릿 처리
     $tmplPath = Join-Path $InstallDir 'global' 'conversation-language.md.tmpl'
@@ -791,6 +795,44 @@ function Install-ProjectSettings {
     $script:ProjectDir = $projDir
 }
 
+# ── Tool selection (#1083) ───────────────────────────────────
+
+# The tool selection of scripts/install.ps1, from the cloned
+# scripts/lib/InstallPrompts.psm1: INSTALL_TOOLS, else the legacy
+# INSTALL_CODEX, else the tools found on this machine.
+function Resolve-BootstrapTools {
+    Import-Module (Join-Path $InstallDir 'scripts' 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking -Global
+    try {
+        $choice = Resolve-InstallTools -Explicit $env:INSTALL_TOOLS -Legacy $env:INSTALL_CODEX
+    } catch {
+        Write-Fail "$_"
+    }
+    if ($choice.Source -eq 'detected') {
+        Write-Info "Tools: $($choice.Tools) (found on this machine; choose with `$env:INSTALL_TOOLS = 'claude,codex')"
+    } else {
+        Write-Info "Tools: $($choice.Tools)"
+    }
+    return $choice.Tools
+}
+
+# The shared tree, unless the global install wrote it in this run, and the
+# Codex CLI adapter (scripts/lib/codex-target.ps1).
+function Install-BootstrapCodex {
+    Write-Info "Codex CLI adapter 설치 중..."
+    . (Join-Path $InstallDir 'scripts' 'install-manifest.ps1')
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    . (Join-Path $InstallDir 'scripts' 'lib' 'codex-target.ps1')
+    $language = $script:contentLanguage
+    if (-not $language) { $language = $env:CONTENT_LANGUAGE }
+    if (-not $language) { $language = Read-SettingsContentLanguage -Path (Join-Path $ClaudeDir 'settings.json') }
+    if (-not $language) { $language = 'english' }
+    if (-not $script:BootstrapSharedInstalled) {
+        Install-SharedInstructions -RepoDir $InstallDir -ContentLanguage $language
+        $script:BootstrapSharedInstalled = $true
+    }
+    Install-CodexTarget -RepoDir $InstallDir -ContentLanguage $language
+}
+
 # ── Main ─────────────────────────────────────────────────────
 
 function Invoke-Main {
@@ -799,6 +841,15 @@ function Invoke-Main {
     # imports hooks/lib/InstallerFetch.psm1 from the just-cloned tag (#620).
     # Trust root: GITHUB_REF tag → cloned hooks/lib/* → pinned sha256 verify.
     Invoke-CloneRepository
+    $tools = Resolve-BootstrapTools
+    if (-not (Test-InstallTool $tools 'claude')) {
+        # Codex alone: no Claude Code CLI check, no install type, no ~/.claude.
+        Install-BootstrapCodex
+        Write-Host ""
+        Write-Ok "설치 완료! (shared tree: ~/.agents, Codex CLI: $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }))"
+        Write-Info "확인: cd $InstallDir; ./scripts/verify.ps1 -Tools codex"
+        return
+    }
     Confirm-ClaudeCli
 
     $installType = Select-InstallType
@@ -823,6 +874,9 @@ function Invoke-Main {
         default {
             Write-Fail "잘못된 선택입니다."
         }
+    }
+    if ((Test-InstallTool $tools 'codex') -and $installType -ne '4') {
+        Install-BootstrapCodex
     }
 
     Write-Host ""

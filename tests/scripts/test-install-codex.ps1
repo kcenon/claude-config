@@ -86,7 +86,15 @@ try {
         Set-Content -LiteralPath (Join-Path $fakeBin 'npm') -Value ("#!/bin/sh`nexit 0`n" -replace "`r", '')
         & chmod +x (Join-Path $fakeBin 'claude') (Join-Path $fakeBin 'npm')
     }
-    $env:PATH = "$fakeBin$([System.IO.Path]::PathSeparator)$($saved['PATH'])"
+    # Since #1083 an install without a tool selection installs the tools found
+    # on the machine, so a directory holding a real codex or claude is left
+    # out of PATH.
+    $sep = [System.IO.Path]::PathSeparator
+    $kept = @($saved['PATH'] -split [regex]::Escape([string]$sep) | Where-Object {
+        $_ -and -not (Get-ChildItem -LiteralPath $_ -File -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -in 'codex', 'claude' })
+    })
+    $env:PATH = (@($fakeBin) + $kept) -join $sep
+    Remove-Item Env:INSTALL_TOOLS -ErrorAction SilentlyContinue
     $env:AGENT_LANGUAGE = 'english'
     $env:CONTENT_LANGUAGE = 'english'
 
@@ -147,7 +155,11 @@ try {
     # Defect: Codex gets no global instructions; it reads no import and no
     # file outside its home, so the text has to be copied there.
     Check ((Test-Path -LiteralPath $codexAgents) -and (Get-CodexText $codexAgents) -ceq (Get-CodexText $agentsEnglish)) 'codex-only install writes ~/.codex/AGENTS.md, the shared text for the policy'
-    Check (-not (Test-Path -LiteralPath (Join-Path $h '.agents'))) 'codex-only install writes no ~/.agents'
+    # Since #1083 a Codex-only install builds on the shared tree, as every
+    # tool selection does ("install the shared tree once and each chosen
+    # tool's adapter on top of it"); before, it wrote nothing under ~/.agents.
+    # Defect: Codex gets no shared skills or rules on a machine without Claude Code.
+    Check ((Get-CodexText (Join-Path $h '.agents' 'instructions.md')) -ceq (Get-CodexText $agentsEnglish) -and (Test-Path -LiteralPath (Join-Path $h '.agents' 'skills' 'ci-fix' 'SKILL.md'))) 'codex-only install writes the shared tree to ~/.agents'
     # Defect: verify passes while AGENTS.md is not the shared text.
     Add-Content -LiteralPath $codexAgents -Value 'local note'
     $r = Invoke-Child $h $Verifier @('-CodexOnly')
@@ -182,8 +194,8 @@ try {
 
     Write-Host ''
     Write-Host '=== Claude-only install ==='
-    # Defect: the target is on by default, or its presence changes what a
-    # Claude-only install writes under ~/.claude. Inputs: "1" = global only,
+    # Defect: the target is on when Codex is not found on the machine, or its
+    # presence changes what a Claude-only install writes under ~/.claude. Inputs: "1" = global only,
     # "n" = no npm packages.
     $ha = New-Home 'claude-a'
     $hb = New-Home 'claude-b'

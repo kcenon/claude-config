@@ -3,8 +3,19 @@
 # Installs backed up CLAUDE.md settings to a new Windows system
 # Requires: PowerShell 7+ (pwsh). Not optional -- this script uses the
 # three-argument Join-Path (-AdditionalChildPath), which is PowerShell 6+ only.
+#
+# Tool selection (#1083): -Tools claude,codex or $env:INSTALL_TOOLS; unset,
+# the tools found on this machine, Claude Code when none is found. Every tool
+# gets the shared tree in ~/.agents first. -Uninstall <tool> or
+# $env:UNINSTALL_TOOL removes one tool's adapter and leaves ~/.agents and the
+# other tools alone. $env:INSTALL_CODEX (y, only, n) is the legacy name.
 
 #Requires -Version 7.0
+
+param(
+    [string]$Tools = '',
+    [string]$Uninstall = ''
+)
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -590,16 +601,81 @@ Write-Host "                                                    " -ForegroundCol
 Write-Host "==================================================" -ForegroundColor Blue
 Write-Host ""
 
-# ── Codex CLI target (#1078) ─────────────────────────────────
-# Off unless asked for: INSTALL_CODEX=y adds it after the chosen install type,
-# INSTALL_CODEX=only installs it alone and ends here, before anything under
-# ~/.claude is read or written and before the Claude Code CLI check.
-$installCodex = if ($env:INSTALL_CODEX) { $env:INSTALL_CODEX } else { 'n' }
-if ($installCodex -notin @('y', 'only', 'n')) {
-    Write-Err "INSTALL_CODEX must be y, only or n, not '$installCodex'"
+# ── Tool selection (#1083) ───────────────────────────────────
+# -Tools or INSTALL_TOOLS, else the legacy INSTALL_CODEX, else the tools found
+# on this machine (Claude Code when none is found). The functions are in
+# scripts/lib/InstallPrompts.psm1.
+Import-Module (Join-Path $ScriptDir 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking
+
+# Uninstall-ClaudeGlobal: removes the global Claude Code install by its
+# manifest, ~/.claude/.install-manifest.json. A file edited since the install
+# is kept. settings.json is not in the manifest (the installer merges it with
+# machine-local keys), and it registers the hooks removed here, so it is moved
+# aside to settings.json.uninstalled. Mirrors uninstall_claude_global.
+function Uninstall-ClaudeGlobal {
+    $root = Join-Path $HOME '.claude'
+    $manifest = Join-Path $root '.install-manifest.json'
+    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+        Write-Info "Claude Code: no install manifest in $root, so nothing of this installer is there to remove."
+        return
+    }
+    Write-Info "Removing the Claude Code adapter from $root"
+    $prevManifest = $env:MANIFEST_PATH
+    $env:MANIFEST_PATH = $manifest
+    try {
+        $null = Invoke-ManifestRemoveTracked -Root $root
+    } finally {
+        $env:MANIFEST_PATH = $prevManifest
+    }
+    $settings = Join-Path $root 'settings.json'
+    if (Test-Path -LiteralPath $settings -PathType Leaf) {
+        $aside = Join-Path $root 'settings.json.uninstalled'
+        if (Test-Path -LiteralPath $aside) { $aside = "$aside.$(Get-Date -Format yyyyMMddHHmmss)" }
+        Move-Item -LiteralPath $settings -Destination $aside
+        Write-Warn "settings.json registered the removed hooks; it was moved to $aside. Copy back any key of your own."
+    }
+    Remove-Item -LiteralPath (Join-Path $root '.full-suite-active') -Force -ErrorAction SilentlyContinue
+    Write-Info "Left in place: ~/.agents/, the other tools' files, your own files and session data in $root, project and enterprise installs, ~/.config/ccstatusline and npm packages."
+}
+
+# -Uninstall <tool>: removes one tool's adapter and ends here. The shared tree
+# and the other tools' files stay.
+$uninstallList = if ($Uninstall) { $Uninstall } else { $env:UNINSTALL_TOOL }
+if ($uninstallList) {
+    try {
+        $uninstallList = ConvertTo-InstallToolList $uninstallList
+    } catch {
+        Write-Err "-Uninstall: $_"
+        exit 1
+    }
+    . (Join-Path $ScriptDir 'install-manifest.ps1')
+    . (Join-Path $ScriptDir 'lib' 'codex-target.ps1')
+    try {
+        if (Test-InstallTool $uninstallList 'claude') { Uninstall-ClaudeGlobal }
+        if (Test-InstallTool $uninstallList 'codex') { Uninstall-CodexTarget }
+    } catch {
+        Write-Err "Uninstall failed: $_"
+        exit 1
+    }
+    Write-Host ""
+    Write-Success "Uninstalled: $uninstallList. ~/.agents/ was left in place."
+    exit 0
+}
+
+try {
+    $toolChoice = Resolve-InstallTools -Explicit $(if ($Tools) { $Tools } else { $env:INSTALL_TOOLS }) -Legacy $env:INSTALL_CODEX
+} catch {
+    Write-Err "$_"
     exit 1
 }
-if ($installCodex -ne 'n') {
+$installTools = $toolChoice.Tools
+if ($toolChoice.Source -eq 'detected') {
+    Write-Info "Tools: $installTools (found on this machine; choose with -Tools claude,codex)"
+} else {
+    Write-Info "Tools: $installTools"
+}
+$sharedTreeInstalled = $false
+if (Test-InstallTool $installTools 'codex') {
     . (Join-Path $ScriptDir 'lib' 'codex-target.ps1')
 }
 
@@ -609,17 +685,26 @@ if ($env:INSTALL_GUARD_ASK_MODE -and $env:INSTALL_GUARD_ASK_MODE -cnotin @('ask'
     Write-Err "INSTALL_GUARD_ASK_MODE must be ask, resolve or auto, not '$env:INSTALL_GUARD_ASK_MODE'"
     exit 1
 }
-if ($installCodex -eq 'only') {
+if (-not (Test-InstallTool $installTools 'claude')) {
+    # Codex alone: the shared tree and the Codex adapter. Nothing under
+    # ~/.claude is written, and the Claude Code CLI check and the language
+    # prompts do not run. The content-language policy is CONTENT_LANGUAGE,
+    # else the one an earlier Claude Code install recorded, else english, so
+    # that this run does not re-render the file ~/.claude/CLAUDE.md imports.
     . (Join-Path $ScriptDir 'install-manifest.ps1')
-    Write-Info "Installing the Codex CLI guards only ($(Get-CodexTargetHome))"
+    $codexContentLanguage = if ($env:CONTENT_LANGUAGE) { $env:CONTENT_LANGUAGE } else { Read-SettingsContentLanguage -Path (Join-Path $HOME '.claude/settings.json') }
+    if (-not $codexContentLanguage) { $codexContentLanguage = 'english' }
+    Write-Info "Installing the shared tree ($(Join-Path $HOME '.agents')) and the Codex CLI adapter ($(Get-CodexTargetHome))"
     try {
-        Install-CodexTarget -RepoDir $BackupDir
+        . (Join-Path $BackupDir 'scripts' 'lib' 'shared-instructions.ps1')
+        Install-SharedInstructions -RepoDir $BackupDir -ContentLanguage $codexContentLanguage
+        Install-CodexTarget -RepoDir $BackupDir -ContentLanguage $codexContentLanguage
     } catch {
         Write-Err "Codex target install failed: $_"
         exit 1
     }
     Write-Host ""
-    Write-Success "Codex target installed. Check it with: ./scripts/verify.ps1 -CodexOnly"
+    Write-Success "Codex target installed. Check it with: ./scripts/verify.ps1 -Tools codex"
     exit 0
 }
 
@@ -789,6 +874,7 @@ if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
     # Claude Code part and is copied by the loop above.
     . (Join-Path $BackupDir 'scripts' 'lib' 'shared-instructions.ps1')
     Install-SharedInstructions -RepoDir $BackupDir -ContentLanguage $script:contentLanguage
+    $sharedTreeInstalled = $true
 
     # global/.claudeignore. docs/CLAUDE_DOCKER_CONTRACT.md guarantees this file
     # under ~/.claude/ after a full install from ANY of the four entry points,
@@ -1112,17 +1198,24 @@ if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     Write-Host "  - CLAUDE.local.md: Personal settings (not committed)"
 }
 
-# ── Codex CLI target, when INSTALL_CODEX=y asked for it ──────
+# ── Codex CLI adapter, when the tool selection names it ──────
+# An install type without the global part (2, 4) has not installed the shared
+# tree yet, which the Codex adapter builds on.
 
-if ($installCodex -eq 'y') {
+if (Test-InstallTool $installTools 'codex') {
     Write-Host ""
     Write-Host "======================================================"
-    Write-Info "Codex CLI guards ($(Get-CodexTargetHome))"
+    Write-Info "Codex CLI adapter ($(Get-CodexTargetHome))"
     Write-Host "======================================================"
     if (-not (Get-Command Invoke-ManifestTrackedCopy -ErrorAction SilentlyContinue)) {
         . (Join-Path $ScriptDir 'install-manifest.ps1')
     }
     try {
+        if (-not $sharedTreeInstalled) {
+            . (Join-Path $BackupDir 'scripts' 'lib' 'shared-instructions.ps1')
+            Install-SharedInstructions -RepoDir $BackupDir -ContentLanguage $script:contentLanguage
+            $sharedTreeInstalled = $true
+        }
         Install-CodexTarget -RepoDir $BackupDir -ContentLanguage $script:contentLanguage
     } catch {
         Write-Err "Codex target install failed: $_"
@@ -1175,7 +1268,7 @@ if ($installType -eq '4' -or $installType -eq '5') {
 
 if ($installType -eq '1' -or $installType -eq '3' -or $installType -eq '5') {
     Write-Host "  Global settings:"
-    Write-Host "    - ~/.agents/instructions.md (shared instructions, imported by CLAUDE.md)"
+    Write-Host "    - ~/.agents/ (shared tree: instructions.md imported by CLAUDE.md, rules/, skills/)"
     Write-Host "    - ~/.claude/CLAUDE.md"
     Write-Host "    - ~/.claude/commit-settings.md"
     $optionalGlobal = @('conversation-language.md', 'git-identity.md', 'token-management.md')
@@ -1215,6 +1308,12 @@ if ($installType -eq '2' -or $installType -eq '3' -or $installType -eq '5') {
     if (Test-Path $sourceAgents) {
         Write-Host "    - $projectDir\.claude\agents\ (Agents)"
     }
+}
+
+if (Test-InstallTool $installTools 'codex') {
+    Write-Host "  Codex CLI:"
+    Write-Host "    - ~/.agents/ (shared tree)"
+    Write-Host "    - $(Get-CodexTargetHome) (hooks/, agents/, hooks.json, AGENTS.md)"
 }
 
 Write-Host ""

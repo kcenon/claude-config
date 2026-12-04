@@ -115,6 +115,7 @@ run_install() {
         CLAUDE_MEMORY_REPO_URL="$repo_url" \
         LAUNCHD_TARGET_DIR="$home_dir/launchd-staging" \
         SYSTEMD_USER_DIR="$home_dir/systemd-staging" \
+        INSTALL_TOOLS=claude \
         bash "$fixture/scripts/install.sh" --type 1 --yes >"$OUTPUT" 2>&1
 }
 

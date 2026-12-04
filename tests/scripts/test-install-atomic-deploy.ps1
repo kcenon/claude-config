@@ -103,6 +103,7 @@ function Invoke-Install {
     $origPath = $env:PATH
     $origAgentLanguage = $env:AGENT_LANGUAGE
     $origContentLanguage = $env:CONTENT_LANGUAGE
+    $origInstallTools = $env:INSTALL_TOOLS
 
     try {
         $env:HOME = $HomeDir
@@ -110,6 +111,9 @@ function Invoke-Install {
         $env:PATH = "$FakeBin$([System.IO.Path]::PathSeparator)$origPath"
         $env:AGENT_LANGUAGE = 'english'
         $env:CONTENT_LANGUAGE = 'english'
+        # Since #1083 an install without a tool selection also installs a
+        # Codex CLI found on the machine.
+        $env:INSTALL_TOOLS = 'claude'
 
         $installer = Join-Path $Fixture 'scripts' 'install.ps1'
         $inputs = "1`nn`n"
@@ -125,6 +129,7 @@ function Invoke-Install {
         $env:PATH = $origPath
         $env:AGENT_LANGUAGE = $origAgentLanguage
         $env:CONTENT_LANGUAGE = $origContentLanguage
+        $env:INSTALL_TOOLS = $origInstallTools
     }
 }
 

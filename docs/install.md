@@ -4,10 +4,101 @@
 `scripts/install.ps1` preserve local customizations across re-installs by
 recording SHA-256 manifests for managed install trees.
 
+## Tool Selection
+
+Since #1083 the installers set up the shared tree once and an adapter for each
+chosen tool on top of it:
+
+| Part | Location | Installed for |
+|------|----------|---------------|
+| Shared tree: `instructions.md`, `rules/`, `skills/` | `~/.agents/` | every tool selection |
+| Claude Code adapter | `~/.claude/` (and a project's `.claude/`) | `claude` |
+| Codex CLI adapter | `$CODEX_HOME`, default `~/.codex/` | `codex` |
+
+| Entry point | Choose the tools | Remove one tool |
+|-------------|------------------|-----------------|
+| `scripts/install.sh` | `--tools claude,codex` or `INSTALL_TOOLS=claude,codex` | `--uninstall <tool>` or `UNINSTALL_TOOL=<tool>` |
+| `scripts/install.ps1` | `-Tools claude,codex` or `$env:INSTALL_TOOLS` | `-Uninstall <tool>` or `$env:UNINSTALL_TOOL` |
+| `bootstrap.sh` | `--tools claude,codex` or `INSTALL_TOOLS` | (use `scripts/install.sh` in the clone) |
+| `bootstrap.ps1` | `$env:INSTALL_TOOLS` | (use `scripts/install.ps1` in the clone) |
+
+There is no prompt for it. Without a selection the installers take the tools
+found on the machine: a tool counts when its command (`claude`, `codex`) is on
+`PATH` or when this repository installed it before (its install manifest
+exists). When none is found the selection is `claude`, which is what an
+install did before. On a machine with Codex CLI on `PATH` an unattended install
+without a selection therefore now installs the Codex adapter too; pass
+`--tools claude` to keep the old result.
+
+Further rules:
+
+- The legacy names stay: `--codex` and `INSTALL_CODEX=y` mean `claude,codex`,
+  `--codex-only` and `INSTALL_CODEX=only` mean `codex`, `INSTALL_CODEX=n` means
+  `claude`. `--tools` and `INSTALL_TOOLS` win over them.
+- `install.sh` and `bootstrap.sh`: an install type given with `--type` or
+  `INSTALL_TYPE` adds `claude` to a detected selection, because the install
+  type is a Claude Code choice. `install.ps1` asks for the install type only
+  when `claude` is selected.
+- The Codex hook entry needs `jq` on POSIX. A detected Codex without `jq` is
+  skipped with a warning; an explicit one stops the run before anything is
+  written.
+- With `codex` alone nothing under `~/.claude` is written and the Claude Code
+  CLI check and the language prompts do not run. The shared tree is rendered
+  for `CONTENT_LANGUAGE`, else the policy an earlier Claude Code install
+  recorded in `~/.claude/settings.json`, else `english`, so that a Codex run
+  does not re-render the file `~/.claude/CLAUDE.md` imports.
+- `verify.sh --tools claude,codex` (`verify.ps1 -Tools`) checks the shared tree
+  and each named adapter and prints one line per tool:
+  `Shared tree (~/.agents): N checks, in sync: N, different: 0, missing: 0`.
+  Without `--tools` it checks the tools whose install manifest exists, else
+  `claude`. The checks of the repository and of `~/.claude` run only with
+  `claude`.
+
+The shared tree is copied, not linked: a link under `~/.agents` would need
+developer mode or elevation on Windows, and `verify` catches a copy that
+drifted from the source.
+
+Not in the shared tree: the guard scripts. The design table of
+[tool-neutral-layout.md](design/tool-neutral-layout.md#installed-locations)
+lists `~/.agents/guards/`, but each adapter still runs its own copy of
+`core/guards/` (`~/.claude/hooks/guards/`, `~/.codex/hooks/guards/`); moving
+them would change the hook paths Claude Code runs. See Stage 9 Results there.
+
+## Uninstall One Tool
+
+`scripts/install.sh --uninstall codex` (or `claude`) removes one adapter by its
+install manifest and leaves `~/.agents/` and the other tool's files in place:
+
+- Each file the manifest tracks is deleted when its bytes are still the ones
+  the installer wrote. A file edited since the install is kept, reported as
+  `Kept (edited since the install): <key>`, and stays in the manifest; the
+  manifest is deleted when it tracks nothing more. Directories left empty are
+  removed, the tool's home directory itself is not.
+- `codex`: `config.toml` and its hook trust records stay. A `hooks.json` or
+  `AGENTS.md` the installer did not write stays, and the run warns when such a
+  `hooks.json` still registers the removed entry.
+- `claude`: the global install under `~/.claude`. `settings.json` has no
+  manifest key and registers the hooks just removed, so it is moved to
+  `settings.json.uninstalled`; copy back any key of your own. Files the
+  installer never wrote (session data, `settings.local.json`), project and
+  enterprise installs, `~/.config/ccstatusline`, npm packages and the memory
+  sync scheduler (`--uninstall-memory-sync`) are not touched.
+
+To remove the shared tree as well, delete the files listed in
+`~/.agents/.install-manifest.json` and the manifest; no installer option does
+it, because every tool reads it.
+
 ## Manifest
 
 Locations:
 
+- Shared tree: `~/.agents/.install-manifest.json`, keys relative to `~/.agents`
+  (`instructions.md`, `rules/...`, `skills/...`). Every tool selection installs
+  the whole tree through one function, so the prune of this root never removes
+  a file another selection installed. After the copy the installer lists each
+  file it kept because it was edited (`~/.agents: kept N locally edited
+  file(s)`), and `verify` reports it as `DIFF`.
+- Codex CLI adapter: `$CODEX_HOME/.install-manifest.json`
 - Global install tree: `~/.claude/.install-manifest.json`
 - Project install tree: `<project>/.claude/.install-manifest.json`
 - Enterprise install tree: `<enterprise-dir>/.install-manifest.json`, where
@@ -346,6 +437,9 @@ overwrite, force, prune, and retired-file seeding paths for the Bash
 helper. `tests/scripts/test-install-manifest-helpers.sh` and
 `tests/scripts/test-install-manifest-helpers.ps1` cover template copies,
 tree copies, tracked prune, and settings mutation helpers.
+`tests/scripts/test-install-tools.sh` and `tests/scripts/test-install-tools.ps1`
+cover the tool selection, the shared tree, verify per tool and the uninstall of
+one tool.
 
 Run the focused Bash tests from the repository root:
 

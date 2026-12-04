@@ -21,19 +21,31 @@ BACKUP_DIR="$(dirname "$SCRIPT_DIR")"
 # omitted, the current directory is used if it holds a project install
 # manifest and is not this checkout; otherwise the comparison is skipped.
 #
-# --codex: also compare the Codex CLI target (~/.codex, #1078) with the
-# repository. --codex-only: compare only that target, for a machine without a
-# Claude Code install; the checks of the repository and of ~/.claude do not run.
+# --tools claude,codex: the adapters to compare with the repository (#1083),
+# each after the shared tree in ~/.agents, with a summary per tool. Without
+# it, the tools this repository installed (their install manifest exists),
+# or claude when there is none. The checks of the repository and of ~/.claude
+# run only when claude is among them. --codex (claude,codex) and --codex-only
+# (codex) are the names of #1078 for the same.
 PROJECT_DIR=""
-VERIFY_CODEX=n
+VERIFY_TOOLS=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --codex)
-            VERIFY_CODEX=y
+            VERIFY_TOOLS="claude,codex"
             shift
             ;;
         --codex-only)
-            VERIFY_CODEX=only
+            VERIFY_TOOLS="codex"
+            shift
+            ;;
+        --tools)
+            [ $# -ge 2 ] || { echo "--tools needs a list, such as claude,codex" >&2; exit 2; }
+            VERIFY_TOOLS="$2"
+            shift 2
+            ;;
+        --tools=*)
+            VERIFY_TOOLS="${1#*=}"
             shift
             ;;
         --project-dir)
@@ -46,7 +58,7 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h | --help)
-            echo "usage: $0 [--project-dir <dir>] [--codex | --codex-only]"
+            echo "usage: $0 [--project-dir <dir>] [--tools claude,codex | --codex | --codex-only]"
             exit 0
             ;;
         *)
@@ -176,13 +188,158 @@ validate_import_syntax() {
     return 0
 }
 
-if [ "$VERIFY_CODEX" != "n" ]; then
+# Which tools to check (#1083); the functions are in install-prompts.sh.
+# shellcheck disable=SC1091
+. "$BACKUP_DIR/scripts/lib/install-prompts.sh"
+if [ -z "$VERIFY_TOOLS" ]; then
+    [ ! -f "$HOME/.claude/.install-manifest.json" ] || VERIFY_TOOLS="claude"
+    [ ! -f "${CODEX_HOME:-$HOME/.codex}/.install-manifest.json" ] || VERIFY_TOOLS="${VERIFY_TOOLS:+$VERIFY_TOOLS,}codex"
+fi
+VERIFY_TOOLS="$(normalize_install_tools "${VERIFY_TOOLS:-claude}")" || exit 2
+info "Tools: $VERIFY_TOOLS (choose with --tools claude,codex)"
+if install_tools_has "$VERIFY_TOOLS" codex; then
     # shellcheck disable=SC1091
     . "$BACKUP_DIR/scripts/lib/codex-target.sh"
 fi
 
-# --codex-only: the Codex target alone, with its own summary.
-if [ "$VERIFY_CODEX" = "only" ]; then
+SYNC_TOTAL=0
+SYNC_OK=0
+SYNC_DIFF=0
+SYNC_MISS=0
+
+# File content as the installers leave it: a UTF-8 BOM dropped and CR removed
+# (the PowerShell installer rewrites every .sh with LF endings).
+_sync_text() {
+    LC_ALL=C sed "1s/^$(printf '\357\273\277')//" "$1" | tr -d '\r'
+}
+
+# Compare a source file with its installed counterpart
+check_sync() {
+    local src="$1"
+    local dst="$2"
+    local label="$3"
+    SYNC_TOTAL=$((SYNC_TOTAL + 1))
+
+    if [ ! -f "$dst" ]; then
+        warning "MISS: $label"
+        SYNC_MISS=$((SYNC_MISS + 1))
+    elif cmp -s <(_sync_text "$src") <(_sync_text "$dst"); then
+        success "SYNC: $label"
+        SYNC_OK=$((SYNC_OK + 1))
+    else
+        error "DIFF: $label"
+        SYNC_DIFF=$((SYNC_DIFF + 1))
+    fi
+}
+
+# A rule rendered from X.md.tmpl at install time carries the chosen language
+# policy, so it cannot equal any source file. Check instead that it exists and
+# that no placeholder or tmpl-contract marker survived the rendering.
+check_sync_rendered() {
+    local dst="$1"
+    local label="$2"
+    SYNC_TOTAL=$((SYNC_TOTAL + 1))
+
+    if [ ! -f "$dst" ]; then
+        warning "MISS: $label"
+        SYNC_MISS=$((SYNC_MISS + 1))
+    elif grep -qE '\{\{[A-Z_]+\}\}|tmpl-contract' "$dst"; then
+        error "DIFF: $label (unrendered placeholder)"
+        SYNC_DIFF=$((SYNC_DIFF + 1))
+    else
+        success "SYNC: $label (rendered)"
+        SYNC_OK=$((SYNC_OK + 1))
+    fi
+}
+
+# check_sync_tree <src_dir> <dst_dir> <label_prefix> <depth> <name pattern>...
+# Compares the files under src_dir that match a pattern with their copies
+# under dst_dir. depth is "top" (non-recursive, like the hook copies) or "all"
+# (like manifest_copy_tree). The installers render X.md.tmpl over its X.md
+# sibling, so X.md is checked with check_sync_rendered instead.
+check_sync_tree() {
+    local src_dir="$1" dst_dir="$2" prefix="$3" depth="$4"
+    shift 4
+    [ -d "$src_dir" ] || return 0
+
+    local find_args=("$src_dir")
+    [ "$depth" = "top" ] && find_args+=(-maxdepth 1)
+    find_args+=(-type f "(")
+    local pat first=1
+    for pat in "$@"; do
+        [ "$first" -eq 1 ] || find_args+=(-o)
+        find_args+=(-name "$pat")
+        first=0
+    done
+    find_args+=(")")
+
+    local src_file rel
+    while IFS= read -r src_file; do
+        rel="${src_file#"$src_dir"/}"
+        case "$rel" in
+            *.md.tmpl)
+                check_sync_rendered "$dst_dir/${rel%.tmpl}" "$prefix/${rel%.tmpl}"
+                continue
+                ;;
+        esac
+        [ -f "$src_file.tmpl" ] && continue
+        check_sync "$src_file" "$dst_dir/$rel" "$prefix/$rel"
+    done < <(find "${find_args[@]}" | LC_ALL=C sort)
+}
+
+# verify_shared_tree: the shared tree every tool builds on (#1079, #1080,
+# #1082), counted into the SYNC_* totals and into SHARED_OK, SHARED_DIFF and
+# SHARED_MISS for the summary per tool. ~/.agents/instructions.md is rendered
+# for the policy ~/.claude/settings.json records, english when it records
+# none. With "any" and no recorded policy (a Codex-only machine) it counts
+# when it is the render of any policy, as ~/.codex/AGENTS.md does.
+verify_shared_tree() {
+    local ok0="$SYNC_OK" diff0="$SYNC_DIFF" miss0="$SYNC_MISS" policy rendered dst="$HOME/.agents/instructions.md" skill p
+    policy="$(read_settings_content_language "$HOME/.claude/settings.json" || true)"
+    if ! rendered="$(mktemp "${TMPDIR:-/tmp}/verify-shared.XXXXXX" 2>&1)"; then
+        SYNC_TOTAL=$((SYNC_TOTAL + 1))
+        error "FAIL: ~/.agents/instructions.md -- could not render the template: $(printf '%s' "$rendered" | tr '\n' ' ')"
+        SYNC_DIFF=$((SYNC_DIFF + 1))
+        rendered=""
+    elif [ -z "$policy" ] && [ "${1:-}" = "any" ] && [ -f "$dst" ]; then
+        policy="english"
+        while IFS= read -r p; do
+            CONTENT_LANGUAGE="$p" render_policy_tmpl "$BACKUP_DIR/core/instructions/global.md.tmpl" "$rendered"
+            if cmp -s <(_sync_text "$rendered") <(_sync_text "$dst"); then policy="$p"; break; fi
+        done < <(all_policy_values)
+    fi
+    if [ -n "$rendered" ]; then
+        CONTENT_LANGUAGE="${policy:-english}" render_policy_tmpl "$BACKUP_DIR/core/instructions/global.md.tmpl" "$rendered"
+        check_sync "$rendered" "$dst" "~/.agents/instructions.md (rendered: ${policy:-english})"
+        rm -f "$rendered"
+    fi
+    # The rule files the shared instructions name (#1082).
+    check_sync_tree "$BACKUP_DIR/core/rules" "$HOME/.agents/rules" "~/.agents/rules" all "*"
+    # The global shared skills, which Codex reads there (#1080).
+    # shellcheck disable=SC1091
+    . "$BACKUP_DIR/scripts/lib/shared-skills.sh"
+    for skill in $(shared_skill_names "$BACKUP_DIR" global); do
+        check_sync_tree "$BACKUP_DIR/core/skills/$skill" "$HOME/.agents/skills/$skill" "~/.agents/skills/$skill" all "*"
+    done
+    SHARED_OK=$((SYNC_OK - ok0))
+    SHARED_DIFF=$((SYNC_DIFF - diff0))
+    SHARED_MISS=$((SYNC_MISS - miss0))
+}
+
+# tool_summary_line <label> <ok> <diff> <miss>
+tool_summary_line() {
+    echo "  $1: $(($2 + $3 + $4)) checks, in sync: $2, different: $3, missing: $4"
+}
+
+# Without claude: the shared tree and the Codex adapter, with their own
+# summary; the checks of the repository and of ~/.claude do not run.
+if ! install_tools_has "$VERIFY_TOOLS" claude; then
+    echo ""
+    echo "======================================================"
+    info "Shared tree (source vs $HOME/.agents)"
+    echo "======================================================"
+    echo ""
+    verify_shared_tree any
     echo ""
     echo "======================================================"
     info "Codex CLI target (source vs $(codex_target_home))"
@@ -190,13 +347,14 @@ if [ "$VERIFY_CODEX" = "only" ]; then
     echo ""
     verify_codex_target "$BACKUP_DIR"
     echo ""
-    echo "  Codex checks: $((CODEX_VERIFY_OK + CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS)), in sync: $CODEX_VERIFY_OK, different: $CODEX_VERIFY_DIFF, missing: $CODEX_VERIFY_MISS"
-    if [ $((CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS)) -gt 0 ]; then
+    tool_summary_line "Shared tree (~/.agents)" "$SHARED_OK" "$SHARED_DIFF" "$SHARED_MISS"
+    tool_summary_line "Codex CLI ($(codex_target_home))" "$CODEX_VERIFY_OK" "$CODEX_VERIFY_DIFF" "$CODEX_VERIFY_MISS"
+    if [ $((SHARED_DIFF + SHARED_MISS + CODEX_VERIFY_DIFF + CODEX_VERIFY_MISS)) -gt 0 ]; then
         echo ""
-        warning "The Codex target differs from the source. Reinstall it: ./scripts/install.sh --codex-only"
+        warning "The installed files differ from the source. Reinstall them: ./scripts/install.sh --tools codex"
         exit 1
     fi
-    success "The Codex target matches the source."
+    success "The shared tree and the Codex target match the source."
     exit 0
 fi
 
@@ -415,11 +573,6 @@ info "시스템 동기화 검증 (source vs ~/.claude/)"
 echo "======================================================"
 echo ""
 
-SYNC_TOTAL=0
-SYNC_OK=0
-SYNC_DIFF=0
-SYNC_MISS=0
-
 # A Windows tree (Git Bash / MSYS) is deployed by install.ps1, which ships
 # settings.windows.json and the .ps1 hooks as well; POSIX is deployed by
 # install.sh.
@@ -432,86 +585,6 @@ if [ "$windows_tree" -eq 1 ]; then
 else
     INSTALL_CMD="./scripts/install.sh"
 fi
-
-# File content as the installers leave it: a UTF-8 BOM dropped and CR removed
-# (the PowerShell installer rewrites every .sh with LF endings).
-_sync_text() {
-    LC_ALL=C sed "1s/^$(printf '\357\273\277')//" "$1" | tr -d '\r'
-}
-
-# Compare a source file with its installed counterpart
-check_sync() {
-    local src="$1"
-    local dst="$2"
-    local label="$3"
-    SYNC_TOTAL=$((SYNC_TOTAL + 1))
-
-    if [ ! -f "$dst" ]; then
-        warning "MISS: $label"
-        SYNC_MISS=$((SYNC_MISS + 1))
-    elif cmp -s <(_sync_text "$src") <(_sync_text "$dst"); then
-        success "SYNC: $label"
-        SYNC_OK=$((SYNC_OK + 1))
-    else
-        error "DIFF: $label"
-        SYNC_DIFF=$((SYNC_DIFF + 1))
-    fi
-}
-
-# A rule rendered from X.md.tmpl at install time carries the chosen language
-# policy, so it cannot equal any source file. Check instead that it exists and
-# that no placeholder or tmpl-contract marker survived the rendering.
-check_sync_rendered() {
-    local dst="$1"
-    local label="$2"
-    SYNC_TOTAL=$((SYNC_TOTAL + 1))
-
-    if [ ! -f "$dst" ]; then
-        warning "MISS: $label"
-        SYNC_MISS=$((SYNC_MISS + 1))
-    elif grep -qE '\{\{[A-Z_]+\}\}|tmpl-contract' "$dst"; then
-        error "DIFF: $label (unrendered placeholder)"
-        SYNC_DIFF=$((SYNC_DIFF + 1))
-    else
-        success "SYNC: $label (rendered)"
-        SYNC_OK=$((SYNC_OK + 1))
-    fi
-}
-
-# check_sync_tree <src_dir> <dst_dir> <label_prefix> <depth> <name pattern>...
-# Compares the files under src_dir that match a pattern with their copies
-# under dst_dir. depth is "top" (non-recursive, like the hook copies) or "all"
-# (like manifest_copy_tree). The installers render X.md.tmpl over its X.md
-# sibling, so X.md is checked with check_sync_rendered instead.
-check_sync_tree() {
-    local src_dir="$1" dst_dir="$2" prefix="$3" depth="$4"
-    shift 4
-    [ -d "$src_dir" ] || return 0
-
-    local find_args=("$src_dir")
-    [ "$depth" = "top" ] && find_args+=(-maxdepth 1)
-    find_args+=(-type f "(")
-    local pat first=1
-    for pat in "$@"; do
-        [ "$first" -eq 1 ] || find_args+=(-o)
-        find_args+=(-name "$pat")
-        first=0
-    done
-    find_args+=(")")
-
-    local src_file rel
-    while IFS= read -r src_file; do
-        rel="${src_file#"$src_dir"/}"
-        case "$rel" in
-            *.md.tmpl)
-                check_sync_rendered "$dst_dir/${rel%.tmpl}" "$prefix/${rel%.tmpl}"
-                continue
-                ;;
-        esac
-        [ -f "$src_file.tmpl" ] && continue
-        check_sync "$src_file" "$dst_dir/$rel" "$prefix/$rel"
-    done < <(find "${find_args[@]}" | LC_ALL=C sort)
-}
 
 # settings.json cannot be diffed against its source profile: the installer
 # republishes it through jq (install-manifest.sh) rather than copying bytes,
@@ -667,17 +740,11 @@ for f in CLAUDE.md commit-settings.md .claudeignore; do
         check_sync "$BACKUP_DIR/global/$f" "$GLOBAL_DST/$f" "$f"
     fi
 done
-# The shared instructions ~/.claude/CLAUDE.md imports (#1079).
-check_sync_policy_tmpl "$BACKUP_DIR/core/instructions/global.md.tmpl" "$HOME/.agents/instructions.md" \
-    "~/.agents/instructions.md (rendered: $INSTALLED_CONTENT_LANGUAGE)"
-# The rule files the shared instructions name (#1082).
-check_sync_tree "$BACKUP_DIR/core/rules" "$HOME/.agents/rules" "~/.agents/rules" all "*"
-# The global shared skills, which Codex reads there (#1080).
-# shellcheck disable=SC1091
-. "$BACKUP_DIR/scripts/lib/shared-skills.sh"
-for skill in $(shared_skill_names "$BACKUP_DIR" global); do
-    check_sync_tree "$BACKUP_DIR/core/skills/$skill" "$HOME/.agents/skills/$skill" "~/.agents/skills/$skill" all "*"
-done
+# The shared tree: the instructions ~/.claude/CLAUDE.md imports (#1079), the
+# rule files they name (#1082) and the global shared skills (#1080).
+echo ""
+info "Shared tree (source vs ~/.agents/):"
+verify_shared_tree
 
 # A Windows tree publishes settings.windows.json as ~/.claude/settings.json,
 # and this script also runs under Git Bash / MSYS on such a tree.
@@ -779,8 +846,13 @@ else
     done
 fi
 
-# The Codex CLI target, on request (#1078).
-if [ "$VERIFY_CODEX" = "y" ]; then
+# The checks so far beyond the shared tree are the Claude Code adapter's.
+CLAUDE_OK=$((SYNC_OK - SHARED_OK))
+CLAUDE_DIFF=$((SYNC_DIFF - SHARED_DIFF))
+CLAUDE_MISS=$((SYNC_MISS - SHARED_MISS))
+
+# The Codex CLI target, when the tool selection names it (#1078, #1083).
+if install_tools_has "$VERIFY_TOOLS" codex; then
     echo ""
     info "Codex CLI target 동기화:"
     verify_codex_target "$BACKUP_DIR"
@@ -790,8 +862,13 @@ if [ "$VERIFY_CODEX" = "y" ]; then
     SYNC_MISS=$((SYNC_MISS + CODEX_VERIFY_MISS))
 fi
 
-# Sync summary
+# Sync summary, then the same per tool (#1083).
 echo ""
+tool_summary_line "Shared tree (~/.agents)" "$SHARED_OK" "$SHARED_DIFF" "$SHARED_MISS"
+tool_summary_line "Claude Code (~/.claude)" "$CLAUDE_OK" "$CLAUDE_DIFF" "$CLAUDE_MISS"
+if install_tools_has "$VERIFY_TOOLS" codex; then
+    tool_summary_line "Codex CLI ($(codex_target_home))" "$CODEX_VERIFY_OK" "$CODEX_VERIFY_DIFF" "$CODEX_VERIFY_MISS"
+fi
 echo "  ─────────────────────────────────────────"
 echo "  동기화 검사:   ${SYNC_TOTAL}개"
 echo -e "  ${GREEN}일치:          ${SYNC_OK}개${NC}"

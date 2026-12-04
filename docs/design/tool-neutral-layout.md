@@ -53,7 +53,7 @@ The existing paths (`global/`, `project/`, `plugin/`) keep working until the sta
 | Project instructions | `AGENTS.md` in the repository | `CLAUDE.md` imports `@AGENTS.md` | read directly |
 | Skills | `~/.agents/skills/` | copied to `~/.claude/skills/` | read directly |
 | On-demand rules | `~/.agents/rules/` | named by path; also installed to `.claude/rules/` with `paths:` | named by path |
-| Guard scripts | `~/.agents/guards/` | registered in `settings.json` | registered in `hooks.json` or the `[hooks]` table |
+| Guard scripts | planned `~/.agents/guards/`; installed per tool, see [Stage 9 Results](#stage-9-results) | `~/.claude/hooks/guards/`, registered in `settings.json` | `~/.codex/hooks/guards/`, registered in `hooks.json` |
 | Agent definitions | none | generated Markdown | generated TOML |
 | Permissions, approvals, model | none | per tool | per tool |
 
@@ -73,7 +73,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 6 | #1080 | Move tool-neutral skills to a flat shared tree | #1075 | done; see [Stage 6 Results](#stage-6-results) |
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | done; see [Stage 8 Results](#stage-8-results) |
-| 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | open |
+| 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | done; see [Stage 9 Results](#stage-9-results) |
 | decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | decided; see [Claude-Bound Skills](#claude-bound-skills) |
 | last | #1085 | Rename the repository to a tool-neutral name | #1083 | open |
 
@@ -81,7 +81,7 @@ Stages 3 and 4 come first after the groundwork because the guards are where the 
 
 ### Guard CLI Contract
 
-Stage 3 (#1077) moved the rules of the four command guards to `core/guards/` and left a Claude Code entry of the same name in `adapters/claude/hooks/`, which replaces `global/hooks/`. The installed paths did not change: the entries go to `~/.claude/hooks/`, the core guards to `~/.claude/hooks/guards/`, and the libraries the bash guards source stay in `~/.claude/hooks/lib/`. The Claude entry sources (bash) or dot-sources (PowerShell) its core guard and starts no new process. `~/.agents/guards/` is left to #1083.
+Stage 3 (#1077) moved the rules of the four command guards to `core/guards/` and left a Claude Code entry of the same name in `adapters/claude/hooks/`, which replaces `global/hooks/`. The installed paths did not change: the entries go to `~/.claude/hooks/`, the core guards to `~/.claude/hooks/guards/`, and the libraries the bash guards source stay in `~/.claude/hooks/lib/`. The Claude entry sources (bash) or dot-sources (PowerShell) its core guard and starts no new process. `~/.agents/guards/` was left to #1083, which kept the guards per tool; see [Stage 9 Results](#stage-9-results).
 
 A core guard run directly takes the command as its first argument and, for `dangerous-command-guard`, the working directory as an optional second one:
 
@@ -260,13 +260,13 @@ A consumer that mounts only `~/.claude` (claude-docker, [CLAUDE_DOCKER_CONTRACT.
 - The 11 project skills and `doc-index` and `sonar-fix` needed no rewording. The other ten had 20 lines reworded: a question tool became "ask the user to choose", a subagent tool call "delegate each partition to its own general-purpose subagent", a `~/.claude/skills/_internal/<sibling>/` path the sibling's name with `../<sibling>/`, `/loop` "a loop that re-runs it", and the two `.claude/` paths of `implement-all-levels` the shared rule paths of #1082. The count of #1080 (Claude Code tool names, `~/.claude`, `CLAUDE.md`, `/loop`), widened to `.claude/`, is 0 for every `core/skills/` body; the generator rejects a body that names one, and `tests/scripts/test_gen_skills.py` counts again with the pattern of the issue. Frontmatter, `reference/` and `scripts/` were not reworded; `doc-review`, for one, still describes its team mode with Claude Code Agent Teams in `reference/team-mode.md`.
 - For the 14 shared skills with `disable-model-invocation: true` the generator writes `agents/openai.yaml` with `policy.allow_implicit_invocation: false` (X12, read in the documentation again on 2026-12-03: implicit invocation off, `$<skill>` still works). It is left out of the Claude Code copies.
 - A Claude-only install (`--type 3`, macOS, 2026-12-03, fresh clones in a temporary HOME) of the tree before and after the change listed the same 19 global and 11 project skill directories with the same `name:` fields and the same files; the ten reworded `SKILL.md` and `_policy.md` differ in content. The installed `~/.agents/skills/` holds the 12 global shared skills and the project `.agents/skills/` the 11 project ones.
-- `--codex-only` still writes nothing under `~/.agents`, so it installs no skills; with `--codex` the global install writes them. Installing the shared tree for a Codex-only install is #1083.
+- `--codex-only` still writes nothing under `~/.agents`, so it installs no skills; with `--codex` the global install writes them. #1083 installs the shared tree for a Codex-only install too.
 
 Not run: no Codex or Claude Code session was started against the installed skills, so that Codex lists the twelve global skills from `~/.agents/skills/` (X1, check 7 ran a project path only) and honours `allow_implicit_invocation` is read, not observed. `research` names `_shared/invariants.md`, which is installed for Claude Code only. U11 stays open; the shared tree does not need the answer.
 
 ### Stage 7 Results
 
-#1081 moved the nine roles to `core/agents/<name>.md` (`name`, `description`, `writes`, instructions) and their Claude Code settings to `adapters/claude/agents/<name>.yaml`. `tools/gen_agents.py` writes `project/.claude/agents/<name>.md` and `adapters/codex/agents/<name>.toml`, and CI runs it with `--check`. The installers do not copy the Codex files yet; that is #1083.
+#1081 moved the nine roles to `core/agents/<name>.md` (`name`, `description`, `writes`, instructions) and their Claude Code settings to `adapters/claude/agents/<name>.yaml`. `tools/gen_agents.py` writes `project/.claude/agents/<name>.md` and `adapters/codex/agents/<name>.toml`, and CI runs it with `--check`. The installers did not copy the Codex files; #1083 does, to `~/.codex/agents/`.
 
 - The tool settings sit in the adapter, not beside the role in `core/agents/`, because the table above keeps tool settings out of `core/agents/`.
 - The Claude Code file cannot carry the source note on its first line, which has to be `---`. The note is a YAML comment on line 2; it is the only difference from the files before the move. Claude Code 2.1.334 listed the nine roles with the same descriptions and tools with and without that line (print mode, macOS, 2026-12-03).
@@ -284,6 +284,23 @@ Not run: no Codex or Claude Code session was started against the installed skill
 Claude Code 2.1.335 was started in print mode in a temporary HOME holding a fresh install (`--type 3`) of the tree before and after the change, with an `InstructionsLoaded` hook passed through `--settings` (macOS, 2026-12-03). The session ended at the sign-in check; no model was called. Both runs loaded the same nine files: `~/.claude/CLAUDE.md` with its three imports, the project `CLAUDE.md` with `AGENTS.md`, and the three always-on rules. No file under `.agents/rules/` was loaded at launch, though the second install had written 50 of them there, and the installed `.claude/rules/` and `.claude/reference/` were identical to the first install's. This adds a run to C8 for a rule directory other than `.claude/rules/`. A path-scoped rule loading on a matching file needs a model turn and was not run; the files and their frontmatter did not change.
 
 Not run: Codex was not started. Whether a Codex session reads a rule named in the table when the work matches is model behavior, not a tool fact, and running Codex would have written session state under the user's `~/.codex`.
+
+### Stage 9 Results
+
+#1083 made the tools of an install a choice: `--tools claude,codex` for `scripts/install.sh` and `bootstrap.sh`, `-Tools` for `scripts/install.ps1` and `scripts/verify.ps1`, `INSTALL_TOOLS` for all of them, and `--uninstall <tool>` (`UNINSTALL_TOOL`) to remove one. [docs/install.md](../install.md#tool-selection) has the rules; this section records the choices.
+
+- The shared tree (`instructions.md`, `rules/`, `skills/`) is installed for every selection by the one function that wrote it before (`install_shared_instructions`, `Install-SharedInstructions`), under its own manifest `~/.agents/.install-manifest.json`. Because no other code writes `~/.agents`, pruning every key that the current source does not produce removes nothing another selection installed. A file edited there is kept, as before, and now named after the run and reported as `DIFF` by `verify`.
+- `--codex-only` now writes the shared tree. The issue asks to "install the shared tree once and each chosen tool's adapter on top of it", and Codex reads `~/.agents/skills/` (X1); before, a Codex-only install had no skills or rules. The test `codex-only install writes no ~/.agents` of #1078 was turned into the opposite check for this reason.
+- The default is the tools found on the machine (the command on `PATH`, or the tool's install manifest), else `claude`. The issue asks for it, and it changes an unattended install on a machine with Codex CLI: that install now also writes `~/.codex`. `CHANGELOG.md` and the installation guides say so; `--tools claude` keeps the old result. There is no prompt, so an interactive install asks no new question.
+- A Codex-only run renders the shared tree for the content-language policy that a Claude Code install recorded in `~/.claude/settings.json`, when there is one and `CONTENT_LANGUAGE` is unset. Rendering it for the default instead would have re-written the file `~/.claude/CLAUDE.md` imports.
+- The Codex adapter now copies the nine agent roles to `~/.codex/agents/` and tracks them in its manifest.
+- `verify` checks the shared tree once and each selected adapter, and prints one count line per part. The repository and `~/.claude` checks run only with `claude`.
+- Uninstall goes by the manifest of the tool: unedited tracked files are deleted, edited ones kept and named. It never touches `~/.agents`. For Claude Code, `settings.json`, which has no manifest key and registers the removed hooks, is moved to `settings.json.uninstalled`.
+- The guards stay per tool: `~/.claude/hooks/guards/`, which the Claude Code entries source and `settings.json` reaches through those entries, and `~/.codex/hooks/guards/`. Moving them to `~/.agents/guards/`, as the table above planned, would change the hook paths Claude Code runs, the dual-variant contract of [CLAUDE_DOCKER_CONTRACT.md](../CLAUDE_DOCKER_CONTRACT.md) and the `verify` checks, for no change in behavior; a third copy in `~/.agents` that no hook reads would only drift. Both copies come from `core/guards/`, so the source is still one.
+- `_shared/invariants.md`, which `research` names, is still installed for Claude Code only. It names `~/.claude` paths, which a file in the shared tree may not.
+- U10 was not settled: the installers copy and do not link, so they do not depend on the answer.
+
+Checked with `tests/scripts/test-install-tools.sh` and `tests/scripts/test-install-tools.ps1` (macOS, scratch HOMEs, 2026-12-04): `--tools claude` on an empty HOME passes `verify`; `--tools claude,codex` writes the same files outside `~/.agents` and `~/.codex` as `--tools claude`; an edited file under `~/.agents` survives a reinstall and is named; uninstalling either tool leaves `~/.agents` and the other tool byte for byte. Not run: no Claude Code or Codex session was started against the installed tree, and the PowerShell suite ran on macOS only, where `verify.ps1` compares `settings.json` with the Windows profile and reports a difference in `permissions` that the code before #1083 reports too.
 
 ## Claude-Bound Skills
 
@@ -373,7 +390,7 @@ Each item names the stage that settles it. Until then, no later stage may rely o
 |---|---|---|---|
 | U4 | Does Codex expand an import inside `AGENTS.md`, and does it read a global file outside its home directory? | Neither is stated in the documentation or the source that was read. | #1079, which builds the Codex file as a copy and so does not depend on the answer; it records what it finds |
 | U9 | Do the facts that were only read hold for the installed versions? | Sources were not pinned to a release, and Codex `0.173.0` changed hook failure handling (`onFailure`). The facts marked "run" were observed on Claude Code 2.1.334 and Codex CLI 0.172.0; the others were not. | The stage that relies on the fact; a tool upgrade repeats the runs in `tests/cross-tool/` |
-| U10 | Does a file link under `~/.agents` need developer mode or elevation on Windows? | The choice to copy and not link in #1083 assumes it; no source was read for this table. | #1083 |
+| U10 | Does a file link under `~/.agents` need developer mode or elevation on Windows? | No source was read for this table. #1083 copies and does not link, so it does not depend on the answer. | A stage that wants links |
 | U11 | How deep does Codex search inside a `.agents/skills` directory? | Not found in the documentation or the source that was read. Check 7 showed that a skill one level deep is listed, which is all the shared tree needs (G2). | #1080, only if a deeper layout is ever wanted |
 
 ## Decisions Taken with the Epic

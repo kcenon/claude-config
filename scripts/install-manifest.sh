@@ -270,6 +270,98 @@ manifest_prune_tracked() {
     manifest_prune_removed "$dest_root" "${MANIFEST_MANAGED_KEYS[@]}"
 }
 
+# manifest_edited_keys <dest_root>
+# Prints, one per line, the keys of MANIFEST_PATH whose file exists and differs
+# from the stored hash: a file the user edited after the install, which a
+# reinstall keeps (#1083).
+manifest_edited_keys() {
+    local dest_root="$1"
+    [ -f "$MANIFEST_PATH" ] || return 0
+    manifest_available || return 0
+    MANIFEST_PATH="$MANIFEST_PATH" DEST_ROOT="$dest_root" "$_manifest_json_tool" <<'PY'
+import hashlib, json, os
+root = os.path.realpath(os.environ["DEST_ROOT"])
+try:
+    with open(os.environ["MANIFEST_PATH"]) as f:
+        files = json.load(f).get("files", {})
+except Exception:
+    files = {}
+for key, sha in sorted(files.items() if isinstance(files, dict) else []):
+    path = os.path.realpath(os.path.join(root, os.path.normpath(key)))
+    if not path.startswith(root + os.sep) or not os.path.isfile(path):
+        continue
+    with open(path, "rb") as f:
+        if hashlib.sha256(f.read()).hexdigest() != sha:
+            print(key)
+PY
+}
+
+# manifest_remove_tracked <dest_root>
+# Uninstall (#1083): deletes every file MANIFEST_PATH tracks under dest_root
+# that still matches its stored hash, with the directories this leaves empty
+# (never dest_root itself). A file edited since the install is kept and stays
+# in the manifest; the manifest is deleted when it tracks nothing more.
+# Prints one line per file and a closing count.
+manifest_remove_tracked() {
+    local dest_root="$1"
+    [ -f "$MANIFEST_PATH" ] || return 0
+    if ! manifest_available; then
+        echo "  Nothing removed: no JSON tool (python3) to read $MANIFEST_PATH" >&2
+        return 1
+    fi
+    MANIFEST_PATH="$MANIFEST_PATH" DEST_ROOT="$dest_root" "$_manifest_json_tool" <<'PY'
+import hashlib, json, os
+manifest_path = os.environ["MANIFEST_PATH"]
+root = os.path.realpath(os.environ["DEST_ROOT"])
+try:
+    with open(manifest_path) as f:
+        manifest = json.load(f)
+    files = manifest.get("files", {})
+except Exception:
+    print("  Nothing removed: the manifest is unreadable: " + manifest_path)
+    raise SystemExit(0)
+removed = kept = 0
+for key, sha in sorted(list(files.items())):
+    path = os.path.realpath(os.path.join(root, os.path.normpath(key)))
+    if os.path.isabs(key) or not path.startswith(root + os.sep):
+        print("  Kept (path outside the install root): " + key)
+        kept += 1
+        continue
+    if not os.path.exists(path):
+        del files[key]
+        continue
+    try:
+        with open(path, "rb") as f:
+            current = hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        current = ""
+    if current != sha:
+        print("  Kept (edited since the install): " + key)
+        kept += 1
+        continue
+    os.remove(path)
+    del files[key]
+    removed += 1
+    print("  Removed: " + key)
+    parent = os.path.dirname(path)
+    while parent.startswith(root + os.sep):
+        try:
+            if os.listdir(parent):
+                break
+            os.rmdir(parent)
+        except OSError:
+            break
+        parent = os.path.dirname(parent)
+if files:
+    with open(manifest_path, "w") as f:
+        json.dump(manifest, f, indent=2, sort_keys=True)
+        f.write("\n")
+else:
+    os.remove(manifest_path)
+print("  {} file(s) removed, {} kept".format(removed, kept))
+PY
+}
+
 _manifest_safe_dest() {
     local dest_root="$1" key="$2"
     case "$key" in

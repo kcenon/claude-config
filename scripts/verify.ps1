@@ -15,7 +15,12 @@ param(
     [switch]$Codex,
     # Compare only the Codex CLI target, for a machine without a Claude Code
     # install; the checks of the repository and of ~/.claude do not run.
-    [switch]$CodexOnly
+    [switch]$CodexOnly,
+    # The adapters to compare (#1083), each after the shared tree in
+    # ~/.agents, with a summary per tool: claude, codex or both. Without it,
+    # the tools this repository installed (their install manifest exists), or
+    # claude when there is none. -Codex is claude,codex and -CodexOnly codex.
+    [string]$Tools = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,12 +39,196 @@ $BackupDir = Split-Path -Parent $ScriptDir
 
 Write-Banner -Title 'Claude Configuration Verification Tool'
 
-if ($Codex -or $CodexOnly) {
+# Which tools to check (#1083); the functions are in InstallPrompts.psm1.
+Import-Module (Join-Path $ScriptDir 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking
+if (-not $Tools) {
+    if ($CodexOnly) { $Tools = 'codex' }
+    elseif ($Codex) { $Tools = 'claude,codex' }
+    else {
+        $found = @()
+        if (Test-Path -LiteralPath (Join-Path $ClaudeDir '.install-manifest.json') -PathType Leaf) { $found += 'claude' }
+        $codexManifest = Join-Path $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }) '.install-manifest.json'
+        if (Test-Path -LiteralPath $codexManifest -PathType Leaf) { $found += 'codex' }
+        $Tools = if ($found.Count -gt 0) { $found -join ',' } else { 'claude' }
+    }
+}
+try {
+    $Tools = ConvertTo-InstallToolList $Tools
+} catch {
+    Write-ErrorMessage "-Tools: $_"
+    exit 2
+}
+Write-InfoMessage "Tools: $Tools (choose with -Tools claude,codex)"
+if (Test-InstallTool $Tools 'codex') {
     . (Join-Path $PSScriptRoot 'lib' 'codex-target.ps1')
 }
 
-# -CodexOnly: the Codex target alone, with its own summary.
-if ($CodexOnly) {
+# Get-SharedSkillNames, at script scope: the project section uses it too.
+. (Join-Path $ScriptDir 'lib' 'shared-skills.ps1')
+
+$SYNC_TOTAL = 0
+$SYNC_OK    = 0
+$SYNC_DIFF  = 0
+$SYNC_MISS  = 0
+
+function Get-SyncText {
+    # File content as the installers leave it: a UTF-8 BOM dropped and CRLF
+    # folded to LF (Install-BashScript rewrites every .sh that way). The
+    # comparison is exact and case-sensitive after that; Compare-Object, used
+    # before #944, ignored line order and case.
+    param([string]$Path)
+
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $start = 0
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+        $start = 3
+    }
+    return [System.Text.Encoding]::UTF8.GetString($bytes, $start, $bytes.Length - $start).Replace("`r`n", "`n")
+}
+
+function Test-SyncFile {
+    param(
+        [string]$Source,
+        [string]$Destination,
+        [string]$Label
+    )
+
+    $script:SYNC_TOTAL++
+
+    if (-not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
+        Write-WarningMessage "MISS: $Label"
+        $script:SYNC_MISS++
+    }
+    elseif ((Get-SyncText -Path $Source) -ceq (Get-SyncText -Path $Destination)) {
+        Write-SuccessMessage "SYNC: $Label"
+        $script:SYNC_OK++
+    }
+    else {
+        Write-ErrorMessage "DIFF: $Label"
+        $script:SYNC_DIFF++
+    }
+}
+
+function Test-SyncRendered {
+    # A rule rendered from X.md.tmpl at install time carries the chosen
+    # language policy, so it cannot equal any source file. Check instead that
+    # it exists and that no placeholder or tmpl-contract marker survived.
+    param(
+        [string]$Destination,
+        [string]$Label
+    )
+
+    $script:SYNC_TOTAL++
+
+    if (-not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
+        Write-WarningMessage "MISS: $Label"
+        $script:SYNC_MISS++
+    }
+    elseif ((Get-SyncText -Path $Destination) -cmatch '\{\{[A-Z_]+\}\}|tmpl-contract') {
+        Write-ErrorMessage "DIFF: $Label (unrendered placeholder)"
+        $script:SYNC_DIFF++
+    }
+    else {
+        Write-SuccessMessage "SYNC: $Label (rendered)"
+        $script:SYNC_OK++
+    }
+}
+
+function Test-SyncTree {
+    # Compares the files under $SourceDir that match $Filters with their
+    # copies under $DestDir, the way Copy-ManifestTree and
+    # Copy-InstallHookFiles deploy them. The installers render X.md.tmpl over
+    # its X.md sibling, so X.md is checked with Test-SyncRendered instead.
+    param(
+        [string]$SourceDir,
+        [string]$DestDir,
+        [string]$LabelPrefix,
+        [string[]]$Filters = @('*'),
+        [switch]$Recurse
+    )
+
+    if (-not (Test-Path -LiteralPath $SourceDir -PathType Container)) { return }
+    $root = [System.IO.Path]::GetFullPath($SourceDir).TrimEnd(
+        [System.IO.Path]::DirectorySeparatorChar,
+        [System.IO.Path]::AltDirectorySeparatorChar
+    )
+    $files = @(foreach ($filter in $Filters) {
+        Get-ChildItem -LiteralPath $SourceDir -Filter $filter -File -Recurse:$Recurse -ErrorAction SilentlyContinue
+    }) | Sort-Object FullName -Unique
+
+    $rendered = @{}
+    foreach ($tmpl in ($files | Where-Object { $_.Name -like '*.md.tmpl' })) {
+        $rendered[$tmpl.FullName.Substring(0, $tmpl.FullName.Length - '.tmpl'.Length)] = $true
+    }
+    foreach ($srcFile in $files) {
+        $full = $srcFile.FullName
+        if ($full -like '*.md.tmpl') { $full = $full.Substring(0, $full.Length - '.tmpl'.Length) }
+        elseif ($rendered.ContainsKey($full)) { continue }
+        $rel = $full.Substring($root.Length + 1) -replace '\\', '/'
+        $dest = Join-Path $DestDir $rel
+        if ($rendered.ContainsKey($full)) {
+            Test-SyncRendered -Destination $dest -Label "$LabelPrefix/$rel"
+        }
+        else {
+            Test-SyncFile -Source $srcFile.FullName -Destination $dest -Label "$LabelPrefix/$rel"
+        }
+    }
+}
+
+# Test-SharedTree [-AnyPolicy]: the shared tree every tool builds on (#1079,
+# #1080, #1082), counted into the SYNC totals; returns @{ Ok; Diff; Miss } for
+# the summary per tool. ~/.agents (beside the .claude directory under
+# comparison) holds instructions.md rendered for the policy settings.json
+# records, english when it records none. With -AnyPolicy and no recorded
+# policy (a Codex-only machine) it counts when it is the render of any
+# policy, as ~/.codex/AGENTS.md does. Mirrors verify_shared_tree.
+function Test-SharedTree {
+    param([switch]$AnyPolicy)
+    $ok0 = $script:SYNC_OK; $diff0 = $script:SYNC_DIFF; $miss0 = $script:SYNC_MISS
+    $agentsDir = Join-Path (Split-Path -Parent $ClaudeDir) '.agents'
+    $dst = Join-Path $agentsDir 'instructions.md'
+    $tmpl = Join-Path $BackupDir 'core' 'instructions' 'global.md.tmpl'
+    $policy = Read-SettingsContentLanguage -Path (Join-Path $ClaudeDir 'settings.json')
+    $rendered = Join-Path ([System.IO.Path]::GetTempPath()) "verify-shared_$([guid]::NewGuid()).md"
+    try {
+        if (-not $policy -and $AnyPolicy -and (Test-Path -LiteralPath $dst -PathType Leaf)) {
+            foreach ($p in (Get-AllPolicyValues)) {
+                Invoke-PolicyTemplate -Source $tmpl -Destination $rendered -ContentLanguage $p
+                if ((Get-SyncText -Path $rendered) -ceq (Get-SyncText -Path $dst)) { $policy = $p; break }
+            }
+        }
+        if (-not $policy) { $policy = 'english' }
+        Invoke-PolicyTemplate -Source $tmpl -Destination $rendered -ContentLanguage $policy
+        Test-SyncFile -Source $rendered -Destination $dst -Label "~/.agents/instructions.md (rendered: $policy)"
+    }
+    finally {
+        Remove-Item -LiteralPath $rendered -Force -ErrorAction SilentlyContinue
+    }
+    # The rule files the shared instructions name (#1082).
+    Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') `
+        -DestDir (Join-Path $agentsDir 'rules') -LabelPrefix '~/.agents/rules' -Recurse
+    # The global shared skills, which Codex reads there (#1080).
+    foreach ($skill in (Get-SharedSkillNames -RepoDir $BackupDir -Scope global)) {
+        Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'skills' $skill) `
+            -DestDir (Join-Path $agentsDir 'skills' $skill) -LabelPrefix "~/.agents/skills/$skill" -Recurse
+    }
+    return @{ Ok = $script:SYNC_OK - $ok0; Diff = $script:SYNC_DIFF - $diff0; Miss = $script:SYNC_MISS - $miss0 }
+}
+
+function Write-ToolSummary {
+    param([string]$Label, [hashtable]$Result)
+    Write-Host "  ${Label}: $($Result.Ok + $Result.Diff + $Result.Miss) checks, in sync: $($Result.Ok), different: $($Result.Diff), missing: $($Result.Miss)"
+}
+
+# Without claude: the shared tree and the Codex adapter, with their own
+# summary; the checks of the repository and of ~/.claude do not run.
+if (-not (Test-InstallTool $Tools 'claude')) {
+    Write-Host ""
+    Write-Host "======================================================"
+    Write-InfoMessage "Shared tree (source vs $(Join-Path (Split-Path -Parent $ClaudeDir) '.agents'))"
+    Write-Host "======================================================"
+    Write-Host ""
+    $sharedResult = Test-SharedTree -AnyPolicy
     Write-Host ""
     Write-Host "======================================================"
     Write-InfoMessage "Codex CLI target (source vs $(Get-CodexTargetHome))"
@@ -47,13 +236,14 @@ if ($CodexOnly) {
     Write-Host ""
     $codexResult = Test-CodexTarget -RepoDir $BackupDir
     Write-Host ""
-    Write-Host "  Codex checks: $($codexResult.Ok + $codexResult.Diff + $codexResult.Miss), in sync: $($codexResult.Ok), different: $($codexResult.Diff), missing: $($codexResult.Miss)"
-    if (($codexResult.Diff + $codexResult.Miss) -gt 0) {
+    Write-ToolSummary 'Shared tree (~/.agents)' $sharedResult
+    Write-ToolSummary "Codex CLI ($(Get-CodexTargetHome))" $codexResult
+    if (($sharedResult.Diff + $sharedResult.Miss + $codexResult.Diff + $codexResult.Miss) -gt 0) {
         Write-Host ""
-        Write-WarningMessage 'The Codex target differs from the source. Reinstall it: $env:INSTALL_CODEX = ''only''; ./scripts/install.ps1'
+        Write-WarningMessage 'The installed files differ from the source. Reinstall them: ./scripts/install.ps1 -Tools codex'
         exit 1
     }
-    Write-SuccessMessage 'The Codex target matches the source.'
+    Write-SuccessMessage 'The shared tree and the Codex target match the source.'
     exit 0
 }
 
@@ -439,115 +629,6 @@ Write-InfoMessage "시스템 동기화 검증 (source vs ~/.claude/)"
 Write-Host "======================================================"
 Write-Host ""
 
-$SYNC_TOTAL = 0
-$SYNC_OK    = 0
-$SYNC_DIFF  = 0
-$SYNC_MISS  = 0
-
-function Get-SyncText {
-    # File content as the installers leave it: a UTF-8 BOM dropped and CRLF
-    # folded to LF (Install-BashScript rewrites every .sh that way). The
-    # comparison is exact and case-sensitive after that; Compare-Object, used
-    # before #944, ignored line order and case.
-    param([string]$Path)
-
-    $bytes = [System.IO.File]::ReadAllBytes($Path)
-    $start = 0
-    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
-        $start = 3
-    }
-    return [System.Text.Encoding]::UTF8.GetString($bytes, $start, $bytes.Length - $start).Replace("`r`n", "`n")
-}
-
-function Test-SyncFile {
-    param(
-        [string]$Source,
-        [string]$Destination,
-        [string]$Label
-    )
-
-    $script:SYNC_TOTAL++
-
-    if (-not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
-        Write-WarningMessage "MISS: $Label"
-        $script:SYNC_MISS++
-    }
-    elseif ((Get-SyncText -Path $Source) -ceq (Get-SyncText -Path $Destination)) {
-        Write-SuccessMessage "SYNC: $Label"
-        $script:SYNC_OK++
-    }
-    else {
-        Write-ErrorMessage "DIFF: $Label"
-        $script:SYNC_DIFF++
-    }
-}
-
-function Test-SyncRendered {
-    # A rule rendered from X.md.tmpl at install time carries the chosen
-    # language policy, so it cannot equal any source file. Check instead that
-    # it exists and that no placeholder or tmpl-contract marker survived.
-    param(
-        [string]$Destination,
-        [string]$Label
-    )
-
-    $script:SYNC_TOTAL++
-
-    if (-not (Test-Path -LiteralPath $Destination -PathType Leaf)) {
-        Write-WarningMessage "MISS: $Label"
-        $script:SYNC_MISS++
-    }
-    elseif ((Get-SyncText -Path $Destination) -cmatch '\{\{[A-Z_]+\}\}|tmpl-contract') {
-        Write-ErrorMessage "DIFF: $Label (unrendered placeholder)"
-        $script:SYNC_DIFF++
-    }
-    else {
-        Write-SuccessMessage "SYNC: $Label (rendered)"
-        $script:SYNC_OK++
-    }
-}
-
-function Test-SyncTree {
-    # Compares the files under $SourceDir that match $Filters with their
-    # copies under $DestDir, the way Copy-ManifestTree and
-    # Copy-InstallHookFiles deploy them. The installers render X.md.tmpl over
-    # its X.md sibling, so X.md is checked with Test-SyncRendered instead.
-    param(
-        [string]$SourceDir,
-        [string]$DestDir,
-        [string]$LabelPrefix,
-        [string[]]$Filters = @('*'),
-        [switch]$Recurse
-    )
-
-    if (-not (Test-Path -LiteralPath $SourceDir -PathType Container)) { return }
-    $root = [System.IO.Path]::GetFullPath($SourceDir).TrimEnd(
-        [System.IO.Path]::DirectorySeparatorChar,
-        [System.IO.Path]::AltDirectorySeparatorChar
-    )
-    $files = @(foreach ($filter in $Filters) {
-        Get-ChildItem -LiteralPath $SourceDir -Filter $filter -File -Recurse:$Recurse -ErrorAction SilentlyContinue
-    }) | Sort-Object FullName -Unique
-
-    $rendered = @{}
-    foreach ($tmpl in ($files | Where-Object { $_.Name -like '*.md.tmpl' })) {
-        $rendered[$tmpl.FullName.Substring(0, $tmpl.FullName.Length - '.tmpl'.Length)] = $true
-    }
-    foreach ($srcFile in $files) {
-        $full = $srcFile.FullName
-        if ($full -like '*.md.tmpl') { $full = $full.Substring(0, $full.Length - '.tmpl'.Length) }
-        elseif ($rendered.ContainsKey($full)) { continue }
-        $rel = $full.Substring($root.Length + 1) -replace '\\', '/'
-        $dest = Join-Path $DestDir $rel
-        if ($rendered.ContainsKey($full)) {
-            Test-SyncRendered -Destination $dest -Label "$LabelPrefix/$rel"
-        }
-        else {
-            Test-SyncFile -Source $srcFile.FullName -Destination $dest -Label "$LabelPrefix/$rel"
-        }
-    }
-}
-
 function ConvertTo-CanonicalJson {
     # Order-insensitive rendering of a settings subtree: object keys sorted,
     # array order preserved (hook order within a matcher is significant).
@@ -708,20 +789,12 @@ function Test-SyncPolicyTemplate {
     }
 }
 
-# The shared instructions ~/.claude/CLAUDE.md imports (#1079), in .agents
+# The shared tree: the instructions ~/.claude/CLAUDE.md imports (#1079), the
+# rule files they name (#1082) and the global shared skills (#1080), in .agents
 # beside the .claude directory under comparison.
-Test-SyncPolicyTemplate -Template (Join-Path $BackupDir 'core' 'instructions' 'global.md.tmpl') `
-    -Destination (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'instructions.md') `
-    -Label "~/.agents/instructions.md (rendered: $installedContentLanguage)"
-# The rule files the shared instructions name (#1082).
-Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'rules') `
-    -DestDir (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'rules') -LabelPrefix '~/.agents/rules' -Recurse
-# The global shared skills, which Codex reads there (#1080).
-. (Join-Path $ScriptDir 'lib' 'shared-skills.ps1')
-foreach ($skill in (Get-SharedSkillNames -RepoDir $BackupDir -Scope global)) {
-    Test-SyncTree -SourceDir (Join-Path $BackupDir 'core' 'skills' $skill) `
-        -DestDir (Join-Path (Split-Path -Parent $GlobalDst) '.agents' 'skills' $skill) -LabelPrefix "~/.agents/skills/$skill" -Recurse
-}
+Write-Host ""
+Write-InfoMessage "Shared tree (source vs ~/.agents/):"
+$sharedResult = Test-SharedTree
 
 # Windows publishes settings.windows.json as ~/.claude/settings.json; comparing
 # against the POSIX profile reported a permanent DIFF here before #914.
@@ -825,8 +898,11 @@ else {
     }
 }
 
-# The Codex CLI target, on request (#1078).
-if ($Codex) {
+# The checks so far beyond the shared tree are the Claude Code adapter's.
+$claudeResult = @{ Ok = $SYNC_OK - $sharedResult.Ok; Diff = $SYNC_DIFF - $sharedResult.Diff; Miss = $SYNC_MISS - $sharedResult.Miss }
+
+# The Codex CLI target, when the tool selection names it (#1078, #1083).
+if (Test-InstallTool $Tools 'codex') {
     Write-Host ""
     Write-InfoMessage "Codex CLI target 동기화:"
     $codexResult = Test-CodexTarget -RepoDir $BackupDir
@@ -836,8 +912,13 @@ if ($Codex) {
     $SYNC_MISS += $codexResult.Miss
 }
 
-# Sync summary
+# Sync summary, then the same per tool (#1083).
 Write-Host ""
+Write-ToolSummary 'Shared tree (~/.agents)' $sharedResult
+Write-ToolSummary 'Claude Code (~/.claude)' $claudeResult
+if (Test-InstallTool $Tools 'codex') {
+    Write-ToolSummary "Codex CLI ($(Get-CodexTargetHome))" $codexResult
+}
 Write-Host "  ─────────────────────────────────────────"
 Write-Host "  동기화 검사:   ${SYNC_TOTAL}개"
 Write-Host "  일치:          ${SYNC_OK}개" -ForegroundColor Green

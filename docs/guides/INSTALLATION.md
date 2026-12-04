@@ -38,11 +38,42 @@ $env:INSTALL_TYPE = '3'; irm https://raw.githubusercontent.com/kcenon/claude-con
 $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
 ```
 
-Recognized overrides: `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
+Recognized overrides: `INSTALL_TOOLS`, `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
 `AGENT_LANGUAGE`, `CONTENT_LANGUAGE`. PowerShell also accepts `FORCE_MODE=1`
 for the same default-accepting unattended path that Bash exposes as `--yes`.
 When a prompt is reached interactively over `curl | bash`, bootstrap reads your
 answer from `/dev/tty` instead of consuming the piped script body.
+
+### Choosing the Tools
+
+The installers set up one shared tree in `~/.agents/` (instructions, rules read
+on demand, skills) and an adapter for each chosen tool on top of it: Claude
+Code in `~/.claude/`, Codex CLI in `~/.codex/` (#1083).
+
+```bash
+./scripts/install.sh --tools claude          # Claude Code only
+./scripts/install.sh --tools claude,codex    # both
+./scripts/install.sh --tools codex           # Codex CLI only; ~/.claude is not touched
+./scripts/verify.sh --tools claude,codex     # one result line per tool
+./scripts/install.sh --uninstall codex       # remove one tool; ~/.agents and the other tool stay
+curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
+```
+
+```powershell
+.\scripts\install.ps1 -Tools claude,codex
+.\scripts\verify.ps1 -Tools claude,codex
+.\scripts\install.ps1 -Uninstall codex
+$env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+```
+
+Without a selection the installers take the tools found on the machine (the
+`claude` or `codex` command on `PATH`, or an earlier install by this
+repository), and Claude Code when none is found. **A machine with Codex CLI on
+`PATH` therefore gets the Codex adapter from an unattended install that did
+not ask for it before**; pass `--tools claude` to keep the old result. The
+names of #1078 still work: `--codex` is `--tools claude,codex`, `--codex-only`
+is `--tools codex`, and so are `INSTALL_CODEX=y` and `only`. The details,
+including what an uninstall keeps, are in [docs/install.md](../install.md#tool-selection).
 
 ### Private Repository
 
@@ -158,7 +189,7 @@ See [plugin-lite/README.md](../../plugin-lite/README.md) for more details.
 | `CLAUDE.md` | Claude Code | `@AGENTS.md` and what only Claude Code reads |
 | `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` | Claude Code | Path-scoped rules, the rest of the always-on Claude rules, reference documents, permissions |
 
-`AGENTS.md` is rendered for the content-language policy of the install, from `core/instructions/project.md.tmpl`. A global install writes the matching global file, `~/.agents/instructions.md`, which `~/.claude/CLAUDE.md` imports; with `--codex` the same text goes to `~/.codex/AGENTS.md`.
+`AGENTS.md` is rendered for the content-language policy of the install, from `core/instructions/project.md.tmpl`. A global install writes the matching global file, `~/.agents/instructions.md`, which `~/.claude/CLAUDE.md` imports; with the Codex adapter (`--tools` naming `codex`) the same text goes to `~/.codex/AGENTS.md`.
 
 A project that already has a `CLAUDE.md` or an `AGENTS.md` of its own keeps it: the installers replace only a file they wrote and nobody edited since, as for every other file. Claude Code reads `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so when the kept `CLAUDE.md` lacks the line `@AGENTS.md` the installer says so and prints the line to add.
 

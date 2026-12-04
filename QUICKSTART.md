@@ -88,7 +88,7 @@ Selection (1-4) [default: 1]: 1
 
 **Guard ask mode (optional, off by default):** `./scripts/install.sh --guard-ask-mode resolve` (or `INSTALL_GUARD_ASK_MODE=resolve`; `auto` also turns on auto mode) lets the model resolve a confirmation the guard can explain, such as a `git reset --hard` on a dirty tree, instead of asking you. It removes your review of those commands; read [HOOKS.md: Guard ask mode](HOOKS.md#guard-ask-mode) first. `--guard-ask-mode ask` turns it off.
 
-**Codex CLI (optional):** `./scripts/install.sh --codex-only` (Windows: `$env:INSTALL_CODEX = 'only'` before `.\scripts\install.ps1`) registers the command guards for Codex under `~/.codex/`. Trust the hook once in Codex's `/hooks`, or the guards do not run. See [docs/guides/CODEX.md](docs/guides/CODEX.md).
+**Choosing the tools:** `./scripts/install.sh --tools claude,codex` (Windows: `.\scripts\install.ps1 -Tools claude,codex`) installs the shared tree in `~/.agents/` once and an adapter for each tool: Claude Code in `~/.claude/`, Codex CLI in `~/.codex/`. Without `--tools` the installer takes the tools it finds (the `claude` or `codex` command on `PATH`, or an earlier install), so a machine with Codex CLI gets the Codex adapter too; `--tools claude` keeps a Claude Code-only install. `--tools codex` leaves `~/.claude` alone. `./scripts/install.sh --uninstall codex` removes one tool and keeps `~/.agents/` and the other tool. For Codex, trust the hook once in Codex's `/hooks`, or the guards do not run. See [docs/guides/CODEX.md](docs/guides/CODEX.md) and [docs/install.md](docs/install.md#tool-selection).
 
 ### Step 3: Verify Git Identity (30 seconds)
 
@@ -147,7 +147,7 @@ ls ~/.claude/
 |---|---|
 | Global | `~/.agents/instructions.md` (the rules every coding agent reads), `~/.agents/rules/` (rules read on demand), and under `~/.claude/`: `CLAUDE.md`, which imports it, `commit-settings.md`, `conversation-language.md`, `settings.json`, `hooks/`, `skills/` |
 | Project | `AGENTS.md` (the project rules every coding agent reads), `.agents/rules/` (the rules its table names), `CLAUDE.md`, which imports it with `@AGENTS.md`, `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` |
-| `--codex` | `~/.codex/AGENTS.md`, a copy of `~/.agents/instructions.md`, and the guards under `~/.codex/hooks/` |
+| `--tools` naming `codex` | `~/.agents/` as above, `~/.codex/AGENTS.md`, a copy of `~/.agents/instructions.md`, the guards under `~/.codex/hooks/`, and the agent roles under `~/.codex/agents/` |
 
 A project that already has its own `CLAUDE.md` keeps it. Add the line `@AGENTS.md` to it, or Claude Code does not read the shared project rules; the installer prints this line when it is missing.
 

@@ -117,6 +117,7 @@ run_install() {
         INSTALL_NPM=n \
         LAUNCHD_TARGET_DIR="$home_dir/launchd-staging" \
         SYSTEMD_USER_DIR="$home_dir/systemd-staging" \
+        INSTALL_TOOLS=claude \
         "$@" \
         bash "$FIXTURE/scripts/install.sh" --type "$type" --yes >"$out" 2>&1 </dev/null
 }
