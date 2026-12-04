@@ -60,7 +60,7 @@ a bare `gh` session with no working tree.
 | Team mode: file conflict | Lead collects conflict file list, determines primary owner via git blame, applies primary owner's changes, preserves non-owner's changes in a separate commit | Assign distinct file ownership at task creation; if conflict occurs, Lead arbitrates based on git blame history |
 | Team mode: review loop exceeded | Approve with remaining items noted in PR | Max 2 review rounds enforced |
 | Team mode: coordination timeout | Shutdown team, preserve branch commits | Continue manually or re-run Solo |
-| Agent Teams not enabled | Fall back to Solo Mode with warning | Enable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| Team mode not available (no `reference/team-mode.md`, or its requirement not met) | Fall back to Solo Mode with warning | Meet the requirement named in `reference/team-mode.md` |
 
 ### Batch Mode Errors
 
@@ -70,5 +70,5 @@ a bare `gh` session with no working tree.
 | No open issues found | Report "No open issues matching criteria" | Adjust `--priority` filter or create issues |
 | GitHub API rate limit during discovery | Pause until reset, then resume | Wait or reduce `--limit` |
 | Single item failure in batch | Mark FAILED, continue to next item | Review failed items in batch summary |
-| Session interrupted during batch | Write progress to `.claude/resume.md` | Resume with next session start |
+| Session interrupted during batch | Write progress to the session-resume file (`reference/batch-mode.md`, B-4.1) | Resume with next session start |
 | All items in batch fail | Report batch summary with all failures | Review individual failure reasons |

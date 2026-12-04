@@ -160,10 +160,10 @@ Codex reads skills from `~/.agents/skills/` and from `.agents/skills/` in the pr
 
 | Scope | Skills | Installed to |
 |---|---|---|
-| Global | `branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability` | `~/.agents/skills/`, by the global install beside `~/.agents/instructions.md` (with `--codex` too) |
+| Global | `branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `issue-work`, `preflight`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability` | `~/.agents/skills/`, by the global install beside `~/.agents/instructions.md` (with `--codex` too) |
 | Project | `api-design`, `ci-debugging`, `code-quality`, `coding-guidelines`, `doc-update`, `documentation`, `git-status`, `performance-review`, `pr-review`, `project-workflow`, `security-audit` | `.agents/skills/`, by the project install and by `scripts/init-project.*` with the full profile |
 
-Codex does not get `fleet-orchestrator`, `harness`, `issue-work`, `memory-review`, `pr-work` or `release` yet: they name Claude Code features and stay in `adapters/claude/skills/`. #1084 decided which of them become available on Codex; see [Workflows Not Available on Codex](#workflows-not-available-on-codex). A shared skill that names one of them, such as `ci-fix` naming `pr-work`, still works on Codex; only the hand-off to that skill does not exist there.
+Codex does not get `fleet-orchestrator`, `harness`, `memory-review`, `pr-work` or `release` yet: they name Claude Code features and stay in `adapters/claude/skills/`. Of `issue-work` Codex gets the shared workflow; its Claude Code part (team mode and `--auto-restart`, see below) is in `adapters/claude/skills/issue-work/` and only the Claude Code copy has it. #1084 decided which of them become available on Codex; see [Workflows Not Available on Codex](#workflows-not-available-on-codex). A shared skill that names one of them, such as `ci-fix` naming `pr-work`, still works on Codex; only the hand-off to that skill does not exist there.
 
 Claude Code runs every global skill only when the user names it (`disable-model-invocation: true`). For those skills, and for `doc-update` and `git-status`, `tools/gen_skills.py` writes `agents/openai.yaml` beside the `SKILL.md` with `policy.allow_implicit_invocation: false`: Codex then does not start the skill by itself, and `$<skill name>` still runs it. The key is read from the Codex skills documentation (fact X12); no Codex session was run against the installed files.
 
@@ -173,19 +173,19 @@ Like the rules, the skills are not written by `--codex-only`, which installs not
 
 ### Workflows Not Available on Codex
 
-#1084 recorded, for each of the seven Claude-bound skills, the Claude Code features it uses and whether Codex has them; the feature table and the reasons are in [Claude-Bound Skills](../design/tool-neutral-layout.md#claude-bound-skills). The decision is a recommendation the owner can overturn. `soup-inventory` moved to the shared tree in #1100; until the other follow-up issues are done, none of the remaining six runs on Codex.
+#1084 recorded, for each of the seven Claude-bound skills, the Claude Code features it uses and whether Codex has them; the feature table and the reasons are in [Claude-Bound Skills](../design/tool-neutral-layout.md#claude-bound-skills). The decision is a recommendation the owner can overturn. `soup-inventory` moved to the shared tree in #1100, and the solo and batch workflows of `issue-work` in #1101; until the other follow-up issues are done, none of the remaining five runs on Codex.
 
 | Workflow | Skill | On Codex | Why |
 |---|---|---|---|
 | SOUP register | `soup-inventory` | Yes, since #1100 | Shared skill; see [Skills](#skills). Not run in a Codex session. |
-| Issue to pull request | `issue-work` | Solo and batch planned (#1101); team mode and `--auto-restart` not | Team mode uses Claude Code Agent Teams and messages to running agents, and `--auto-restart` uses the Claude Code session-resume file; neither is verified on Codex. |
-| Fix a failing pull request | `pr-work` | Solo and batch planned (#1102); team mode and `--auto-restart` not | As `issue-work`. |
+| Issue to pull request | `issue-work` | Solo and batch since #1101; team mode and `--auto-restart` not | Shared skill; see [Skills](#skills). Team mode uses Claude Code Agent Teams and messages to running agents, and `--auto-restart` uses the Claude Code session-resume file; neither is verified on Codex, so both are in the Claude Code part. Without it, `--team` runs solo mode and `--auto-restart` is ignored with a notice (the interactive gate runs). Not run in a Codex session. |
+| Fix a failing pull request | `pr-work` | Solo and batch planned (#1102); team mode and `--auto-restart` not | As `issue-work` before #1101. |
 | Release | `release` | Solo planned (#1103); team mode not | Team mode uses Agent Teams. |
-| Directive across many repositories | `fleet-orchestrator` | No | It polls background subagents without blocking; nothing in this repository shows Codex can. Run the per-repository workflow (`issue-work`, once shared) in each repository instead. |
+| Directive across many repositories | `fleet-orchestrator` | No | It polls background subagents without blocking; nothing in this repository shows Codex can. Run the per-repository workflow (`issue-work`) in each repository instead. |
 | Agent team design | `harness` | No | It writes Claude Code agent files, agent memory and Agent Teams orchestrators. A Codex agent file holds three keys and loses the role on any other (Run Results, check 6). |
 | Memory review | `memory-review` | No | It reviews Claude Code's auto-memory in `~/.claude/memory-shared/` ([MEMORY_SYNC.md](../MEMORY_SYNC.md)). |
 
-A batch of `issue-work` or `pr-work` on Codex would delegate each item to a subagent. One Codex subagent was seen to run (Run Results, check 5); the batch delegation of these skills was not run on Codex. `--inline` processes the items without a subagent.
+A batch of `issue-work` (or of `pr-work`, once shared) on Codex delegates each item to a subagent. One Codex subagent was seen to run (Run Results, check 5); the batch delegation of these skills was not run on Codex. `--inline` processes the items without a subagent.
 
 ## Coverage on Codex
 
