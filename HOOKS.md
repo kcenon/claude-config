@@ -593,9 +593,12 @@ dispatcher's p50 410 ms (spread 36 ms), a 62% reduction (#920).
 
 **Registration**: `global/settings.windows.json` registers
 `edit-guard-dispatcher.ps1` as the only hook on the `Edit|Write` matcher, with
-`timeout: 30`. POSIX registers `memory-write-guard.sh` directly, and there is
-likewise no `edit-guard-dispatcher.sh`, which the `*-dispatcher.*` exemption in
-`.github/workflows/validate-hooks-doc.yml` allows. The dispatcher stays although
+`timeout: 30`. POSIX registers `memory-write-guard.sh` directly and never names
+a dispatcher. `edit-guard-dispatcher.sh` is the twin of the `.ps1`, with the
+same routing table and decisions, for one place only: claude-docker rewrites
+the Windows command to it when it mounts a Windows `~/.claude` into a Linux
+container, which has no `pwsh` (#1114). Like every dispatcher it is left out of
+the hook counts. The dispatcher stays although
 it routes a single guard since #964, so a later file-channel guard needs no new
 registration.
 
@@ -869,6 +872,7 @@ this catalog for the canonical hook inventory.
 |---|---|---|
 | [`bash-guard-dispatcher.sh`](#bash-guard-dispatcher) | PreToolUse (Bash) | dispatcher stage |
 | [`dangerous-command-guard.sh`](#dangerous-command-guard) | PreToolUse (Bash) | yes |
+| [`edit-guard-dispatcher.sh`](#edit-guard-dispatcher) | PreToolUse (Edit|Write) | dispatcher twin |
 | [`memory-access-logger.sh`](#memory-access-logger) | PostToolUse (Read) | yes |
 | [`memory-integrity-check.sh`](#memory-integrity-check) | SessionStart (sync) | yes |
 | [`memory-write-guard.sh`](#memory-write-guard) | PreToolUse (Edit|Write) | yes |
@@ -877,7 +881,7 @@ this catalog for the canonical hook inventory.
 
 _Total: 6 bash hooks, 6 with PowerShell counterparts._
 
-_Dispatcher stages, not counted as hooks: 1._
+_Dispatcher scripts, not counted as hooks: 2._
 
 ### Hook Details
 
@@ -916,6 +920,24 @@ Denies irreversible shell operations and asks before destructive local ones.
 | PowerShell counterpart | present (`dangerous-command-guard.ps1`) |
 | Source | `adapters/claude/hooks/dangerous-command-guard.sh` |
 | Core guard | `core/guards/dangerous-command-guard.sh` |
+
+### edit-guard-dispatcher
+
+_File:_ `edit-guard-dispatcher.sh`
+
+_Anchor:_ `#edit-guard-dispatcher`
+
+Runs the guards of the Edit|Write routing table on POSIX, as the twin of edit-guard-dispatcher.ps1.
+
+| Field | Value |
+|---|---|
+| Hook Type | PreToolUse (Edit|Write) |
+| Trigger / Matcher | Edit|Write |
+| Exit codes | 0 (always - the decision travels in the JSON payload) |
+| Response format | hookSpecificOutput with hookEventName |
+| Fail policy | fail-open with a diagnostic, as memory-write-guard (#521) |
+| PowerShell counterpart | twin: `edit-guard-dispatcher.ps1` is the same dispatcher for Windows |
+| Source | `adapters/claude/hooks/edit-guard-dispatcher.sh` |
 
 ### memory-access-logger
 

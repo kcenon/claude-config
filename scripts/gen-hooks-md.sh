@@ -50,13 +50,21 @@ esac
 
 # A dispatcher is a per-platform execution strategy, not a paired guard. The
 # parity audit in validate-hooks-doc.yml and the count in COMPATIBILITY.md
-# leave `*-dispatcher.*` out, and so does the total here: a .ps1 of the same
-# name is the next stage of the same dispatcher, not a counterpart (#1048).
+# leave `*-dispatcher.*` out, and so does the total here (#1048).
 is_dispatcher() {
     case "$1" in
         *-dispatcher.sh) return 0 ;;
     esac
     return 1
+}
+
+# A dispatcher .sh is one of two things. When global/settings.windows.json
+# names the .sh itself, it is the first stage of a two-stage Windows
+# dispatcher and the .ps1 of the same name is the next stage (#1041). When it
+# does not, the .sh is the POSIX twin of the .ps1 dispatcher, which the
+# claude-docker rewrite of the Windows command reaches (#1114).
+is_dispatcher_stage() {
+    grep -qF "hooks/$(basename "$1")" "$REPO_ROOT/global/settings.windows.json" 2>/dev/null
 }
 
 # Build a slug from a filename for stable section anchors.
@@ -142,7 +150,10 @@ render_hook() {
 
     local ps1="${file%.sh}.ps1"
     local ps1_status="absent"
-    if is_dispatcher "$file"; then
+    if is_dispatcher "$file" && ! is_dispatcher_stage "$file"; then
+        ps1_status="twin: \`$(basename "$ps1")\` is the same dispatcher for Windows"
+        [[ -f "$ps1" ]] || ps1_status="absent"
+    elif is_dispatcher "$file"; then
         ps1_status="none: a dispatcher stage pairs with nothing"
         if [[ -f "$ps1" ]]; then
             ps1_status="none: \`$(basename "$ps1")\` is the next stage of the same dispatcher"
@@ -215,6 +226,7 @@ build_generated_section() {
             local pcell="no"
             if is_dispatcher "$f"; then
                 pcell="dispatcher stage"
+                is_dispatcher_stage "$f" || pcell="dispatcher twin"
                 stages=$((stages + 1))
             else
                 if [[ -f "$ps1" ]]; then
@@ -230,7 +242,7 @@ build_generated_section() {
         printf '\n_Total: %d bash hooks, %d with PowerShell counterparts._\n' \
             "$total" "$ps1_total"
         if [[ "$stages" -gt 0 ]]; then
-            printf '\n_Dispatcher stages, not counted as hooks: %d._\n' "$stages"
+            printf '\n_Dispatcher scripts, not counted as hooks: %d._\n' "$stages"
         fi
 
         printf '\n### Hook Details\n'

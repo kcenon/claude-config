@@ -59,7 +59,10 @@ jobs:
           # because 15 pwsh cold starts per Bash call dominated hook latency;
           # POSIX spawns a cheap bash per guard and has nothing to consolidate.
           # Its .sh and .ps1 are the two stages of that one dispatcher, not a
-          # pair (#1041). Windows guard COVERAGE is not weakened: it is
+          # pair (#1041). The Edit|Write dispatcher's .sh is the twin of its
+          # .ps1, for the claude-docker rewrite of the Windows command (#1114);
+          # it is a dispatcher all the same and stays out of the counts.
+          # Windows guard COVERAGE is not weakened: it is
           # enforced by tests/scripts/test-windows-hooks-parity.sh, which diffs
           # the dispatcher's routing table against the POSIX registrations, so a
           # guard dropped from the routing table still fails CI.
