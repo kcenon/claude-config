@@ -147,7 +147,7 @@ ls ~/.claude/
 |---|---|
 | Global | `~/.agents/instructions.md` (the rules every coding agent reads), `~/.agents/rules/` (rules read on demand), and under `~/.claude/`: `CLAUDE.md`, which imports it, `commit-settings.md`, `conversation-language.md`, `settings.json`, `hooks/`, `skills/` |
 | Project | `AGENTS.md` (the project rules every coding agent reads), `.agents/rules/` (the rules its table names), `CLAUDE.md`, which imports it with `@AGENTS.md`, `.claude/rules/`, `.claude/reference/`, `.claude/settings.json` |
-| `--tools` naming `codex` | `~/.agents/` as above, `~/.codex/AGENTS.md`, a copy of `~/.agents/instructions.md`, the guards under `~/.codex/hooks/`, and the agent roles under `~/.codex/agents/` |
+| `--tools` naming `codex` | `~/.agents/` as above, `~/.codex/AGENTS.md`, a copy of `~/.agents/instructions.md`, the guards under `~/.codex/hooks/`, the agent roles under `~/.codex/agents/`, the command rules `~/.codex/rules/default.rules`, and a `config.toml` template (written only where none exists; otherwise beside it as `config.toml.claude-config`) |
 
 A project that already has its own `CLAUDE.md` keeps it. Add the line `@AGENTS.md` to it, or Claude Code does not read the shared project rules; the installer prints this line when it is missing.
 

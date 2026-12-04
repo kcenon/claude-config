@@ -1,0 +1,38 @@
+# Codex CLI user configuration: the claude-config template for Windows
+# (adapters/codex/config/config.windows.toml, #1078).
+#
+# scripts/install.ps1 writes this file as $env:CODEX_HOME\config.toml (default
+# ~\.codex\config.toml) only when no config.toml exists there. An existing
+# config.toml is never overwritten: the template goes beside it as
+# config.toml.claude-config, and you copy the keys you want.
+#
+# Every key below was checked against the Codex configuration reference and
+# against codex-cli 0.172.0; docs/guides/CODEX.md says how. The guards are
+# registered in hooks.json, not here, and the command rules are in
+# rules\default.rules. Codex itself adds tables to this file later, such as
+# the hook trust records under [hooks.state]. The keys are those of the POSIX
+# template plus [windows].
+
+# Codex asks before a command leaves the sandbox. "untrusted" is no longer
+# supported and "on-failure" is deprecated.
+approval_policy = "on-request"
+
+# Sandboxed commands may write in the workspace only.
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+# No outbound network from sandboxed commands; a command that needs it asks.
+network_access = false
+
+[features]
+# Lifecycle hooks from hooks.json. On by default; set here because the guards
+# run only while it is on.
+hooks = true
+
+[windows]
+# The native Windows sandbox. "elevated" needs a one-time setup with
+# administrator rights. Where the device and policy support it, the Codex
+# documentation prefers "mxc", which fails when MXC is unavailable; use
+# "unelevated" only when elevated setup is unavailable and your
+# organization's policy permits it.
+sandbox = "elevated"

@@ -193,6 +193,78 @@ try {
     Check ($r.Code -eq 1 -and $r.Out -match 'not registered in hooks.json') 'verify fails while the registration is only beside hooks.json'
 
     Write-Host ''
+    Write-Host "=== existing files: none, this installer's, the user's, the user's edit ==="
+    # The four files of ~/.codex that a user or Codex may also write, placed by
+    # the same rule (#1078): written when missing, replaced only when it is the
+    # unedited file of an earlier install, else kept with the new text beside
+    # it as <name>.claude-config.
+    . (Join-Path $RootDir 'scripts' 'lib' 'codex-target.ps1')
+    $owned = @('config.toml', 'rules/default.rules', 'AGENTS.md', 'hooks.json')
+    function Get-Expected {
+        param([string]$CodexDir, [string]$Name)
+        switch ($Name) {
+            'config.toml' { return Get-CodexText (Join-Path $RootDir 'adapters' 'codex' 'config' 'config.windows.toml') }
+            'rules/default.rules' { return Get-CodexText (Join-Path $RootDir 'adapters' 'codex' 'rules' 'default.rules') }
+            'AGENTS.md' { return Get-CodexText $agentsEnglish }
+            'hooks.json' { return ((New-CodexTargetHooksJson -EntryPath (Join-Path $CodexDir 'hooks' 'pre-tool-use.ps1')) + "`n").Replace("`r`n", "`n") }
+        }
+    }
+    $hn = New-Home 'owned-none'
+    $cn = Join-Path $hn '.codex'
+    $null = Invoke-Child $hn $Installer -InstallCodex 'only'
+    foreach ($f in $owned) {
+        # Defect: a file the target needs is not written on a machine without one.
+        Check ((Get-CodexText (Join-Path $cn $f)) -ceq (Get-Expected $cn $f) -and -not (Test-Path -LiteralPath (Join-Path $cn "$f.claude-config"))) "none: $f is written"
+    }
+    # Defect: verify does not count the new files, or fails a fresh install.
+    $r = Invoke-Child $hn $Verifier @('-CodexOnly')
+    Check ($r.Code -eq 0 -and $r.Out -match 'SYNC: codex config.toml' -and $r.Out -match 'SYNC: codex rules/default.rules') 'none: verify passes and counts config.toml and the rules'
+    $null = Invoke-Child $hn $Installer -InstallCodex 'only'
+    foreach ($f in $owned) {
+        # Defect: a reinstall takes its own unedited file for the user's.
+        Check ((Get-CodexText (Join-Path $cn $f)) -ceq (Get-Expected $cn $f) -and -not (Test-Path -LiteralPath (Join-Path $cn "$f.claude-config"))) "this installer's: $f stays, nothing beside it"
+    }
+    $hu = New-Home 'owned-user'
+    $cu = Join-Path $hu '.codex'
+    New-Item -ItemType Directory -Path (Join-Path $cu 'rules') -Force | Out-Null
+    foreach ($f in $owned) { [System.IO.File]::WriteAllText((Join-Path $cu $f), "user file $f`n") }
+    $r = Invoke-Child $hu $Installer -InstallCodex 'only'
+    foreach ($f in $owned) {
+        # Defect: the installer overwrites a file the user wrote before any install.
+        Check ([System.IO.File]::ReadAllText((Join-Path $cu $f)) -ceq "user file $f`n" -and (Get-CodexText (Join-Path $cu "$f.claude-config")) -ceq (Get-Expected $cu $f)) "the user's: $f is kept, the new text is beside it"
+    }
+    Check ($r.Out -match 'Codex config.toml kept' -and $r.Out -match 'Codex rules/default.rules kept') "the user's: the output names the kept config.toml and rules"
+    # Defect: verify fails on the user's own config.toml, or passes while Codex
+    # loads none of the rules.
+    $r = Invoke-Child $hu $Verifier @('-CodexOnly')
+    Check ($r.Code -eq 1 -and $r.Out -match 'INFO: codex config.toml \(template\) -- config.toml is kept as yours' -and $r.Out -match 'default.rules.claude-config, which Codex does not load') "the user's: verify reports config.toml without counting it, and fails on the rules"
+    # The user's edit, the way Codex itself makes one.
+    Add-Content -LiteralPath (Join-Path $cn 'config.toml') -Value "[hooks.state.`"x:pre_tool_use:0:0`"]`ntrusted_hash = `"x`""
+    Add-Content -LiteralPath (Join-Path $cn 'rules' 'default.rules') -Value 'prefix_rule(pattern = ["ls"], decision = "allow")'
+    Add-Content -LiteralPath (Join-Path $cn 'AGENTS.md') -Value 'local edit'
+    Add-Content -LiteralPath (Join-Path $cn 'hooks.json') -Value ''
+    $edited = @{}
+    foreach ($f in $owned) { $edited[$f] = [System.IO.File]::ReadAllText((Join-Path $cn $f)) }
+    $null = Invoke-Child $hn $Installer -InstallCodex 'only'
+    foreach ($f in $owned) {
+        # Defect: a reinstall overwrites a file edited after the install.
+        Check ([System.IO.File]::ReadAllText((Join-Path $cn $f)) -ceq $edited[$f] -and (Get-CodexText (Join-Path $cn "$f.claude-config")) -ceq (Get-Expected $cn $f)) "the user's edit: $f is kept, the new text is beside it"
+    }
+    # Defect: verify fails once Codex has recorded trust or added an allowed
+    # command, although the shipped rules are all there.
+    $r = Invoke-Child $hn $Verifier @('-CodexOnly')
+    Check ($r.Out -match 'INFO: codex config.toml \(template\)' -and $r.Out -notmatch 'DIFF: codex config.toml') "the user's edit: verify takes a config.toml with a trust record as not counted"
+    Check ($r.Out -match 'SYNC: codex rules/default.rules') "the user's edit: verify finds the shipped rules in an appended default.rules"
+    # Defect: the uninstall deletes the config.toml Codex recorded trust in,
+    # or leaves the unedited template and rules behind.
+    $hr = New-Home 'owned-remove'
+    $null = Invoke-Child $hr $Installer -InstallCodex 'only'
+    $r = Invoke-Child $hr $Installer @('-Uninstall', 'codex')
+    Check ($r.Code -eq 0 -and -not (Test-Path -LiteralPath (Join-Path $hr '.codex' 'config.toml')) -and -not (Test-Path -LiteralPath (Join-Path $hr '.codex' 'rules' 'default.rules'))) 'uninstall removes the unedited config.toml and rules'
+    $null = Invoke-Child $hn $Installer @('-Uninstall', 'codex')
+    Check ([System.IO.File]::ReadAllText((Join-Path $cn 'config.toml')) -ceq $edited['config.toml']) 'uninstall keeps the edited config.toml'
+
+    Write-Host ''
     Write-Host '=== Claude-only install ==='
     # Defect: the target is on when Codex is not found on the machine, or its
     # presence changes what a Claude-only install writes under ~/.claude. Inputs: "1" = global only,

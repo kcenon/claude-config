@@ -202,6 +202,89 @@ check "verify fails while the registration is only beside hooks.json" \
     "[ '$VRC' = 1 ] && grep -q 'not registered in hooks.json' '$OUT'"
 
 echo ""
+echo "=== existing files: none, this installer's, the user's, the user's edit ==="
+# The four files of ~/.codex that a user or Codex may also write. Each is
+# placed by the same rule (#1078): written when missing, replaced only when it
+# is the unedited file of an earlier install, else kept with the new text
+# beside it as <name>.claude-config.
+OWNED="config.toml rules/default.rules AGENTS.md hooks.json"
+# shellcheck disable=SC1091
+. "$REPO_ROOT/scripts/lib/codex-target.sh"
+# expected <home> <name> <file>: writes what the installer writes for <name>.
+expected() {
+    case "$2" in
+        config.toml) cp "$REPO_ROOT/adapters/codex/config/config.posix.toml" "$3" ;;
+        rules/default.rules) cp "$REPO_ROOT/adapters/codex/rules/default.rules" "$3" ;;
+        AGENTS.md) cp "$WORK/agents-english.md" "$3" ;;
+        hooks.json) codex_target_hooks_json "$1/.codex/hooks/pre-tool-use.sh" > "$3" ;;
+    esac
+}
+HN="$(new_home owned-none)"
+run_install "$HN" --codex-only || fail "install into an empty ~/.codex exits 0"
+for f in $OWNED; do
+    expected "$HN" "$f" "$WORK/want"
+    # Defect: a file the target needs is not written on a machine without one.
+    check "none: $f is written" "cmp -s '$WORK/want' '$HN/.codex/$f' && [ ! -e '$HN/.codex/$f.claude-config' ]"
+done
+run_verify "$HN" --codex-only
+# Defect: verify does not count the new files, or fails a fresh install.
+check "none: verify passes and counts config.toml and the rules" \
+    "[ '$VRC' = 0 ] && grep -q 'SYNC: codex config.toml' '$OUT' && grep -q 'SYNC: codex rules/default.rules' '$OUT'"
+run_install "$HN" --codex-only || fail "reinstall exits 0"
+for f in $OWNED; do
+    expected "$HN" "$f" "$WORK/want"
+    # Defect: a reinstall takes its own unedited file for the user's and
+    # leaves a .claude-config copy beside it.
+    check "this installer's: $f stays, nothing beside it" "cmp -s '$WORK/want' '$HN/.codex/$f' && [ ! -e '$HN/.codex/$f.claude-config' ]"
+done
+HU="$(new_home owned-user)"
+mkdir -p "$HU/.codex/rules"
+for f in $OWNED; do printf 'user file %s\n' "$f" > "$HU/.codex/$f"; done
+run_install "$HU" --codex-only || fail "install over the user's files exits 0"
+for f in $OWNED; do
+    expected "$HU" "$f" "$WORK/want"
+    # Defect: the installer overwrites a file the user wrote before any install.
+    check "the user's: $f is kept, the new text is beside it" \
+        "[ \"\$(cat '$HU/.codex/$f')\" = 'user file $f' ] && cmp -s '$WORK/want' '$HU/.codex/$f.claude-config'"
+done
+check "the user's: the output names the kept config.toml and rules" \
+    "grep -q 'Codex config.toml kept' '$OUT' && grep -q 'Codex rules/default.rules kept' '$OUT'"
+run_verify "$HU" --codex-only
+# Defect: verify fails on the user's own config.toml, or passes while Codex
+# loads none of the rules.
+check "the user's: verify reports config.toml without counting it, and fails on the rules" \
+    "[ '$VRC' = 1 ] && grep -q 'INFO: codex config.toml (template) -- config.toml is kept as yours' '$OUT' && grep -q 'default.rules.claude-config, which Codex does not load' '$OUT'"
+# The user's edit, the way Codex itself makes one: a trust record in
+# config.toml, an allowed command appended to default.rules.
+printf '[hooks.state."x:pre_tool_use:0:0"]\ntrusted_hash = "x"\n' >> "$HN/.codex/config.toml"
+printf 'prefix_rule(pattern = ["ls"], decision = "allow")\n' >> "$HN/.codex/rules/default.rules"
+printf 'local edit\n' >> "$HN/.codex/AGENTS.md"
+printf '\n' >> "$HN/.codex/hooks.json"
+for f in $OWNED; do cp "$HN/.codex/$f" "$WORK/edited-$(basename "$f")"; done
+run_install "$HN" --codex-only || fail "reinstall over edited files exits 0"
+for f in $OWNED; do
+    expected "$HN" "$f" "$WORK/want"
+    # Defect: a reinstall overwrites a file edited after the install.
+    check "the user's edit: $f is kept, the new text is beside it" \
+        "cmp -s '$WORK/edited-$(basename "$f")' '$HN/.codex/$f' && cmp -s '$WORK/want' '$HN/.codex/$f.claude-config'"
+done
+# Defect: verify fails once Codex has recorded trust in config.toml or added an
+# allowed command to default.rules, although the shipped rules are all there.
+# (AGENTS.md and hooks.json were edited too, so only these lines are checked.)
+run_verify "$HN" --codex-only
+check "the user's edit: verify takes a config.toml with a trust record as not counted" \
+    "grep -q 'INFO: codex config.toml (template)' '$OUT' && ! grep -q 'DIFF: codex config.toml' '$OUT'"
+check "the user's edit: verify finds the shipped rules in an appended default.rules" "grep -q 'SYNC: codex rules/default.rules' '$OUT'"
+# Defect: the uninstall deletes the config.toml Codex recorded trust in, or
+# leaves the unedited template and rules behind.
+HR="$(new_home owned-remove)"
+run_install "$HR" --codex-only || fail "install before the uninstall exits 0"
+run_install "$HR" --uninstall codex || fail "--uninstall codex exits 0"
+check "uninstall removes the unedited config.toml and rules" "[ ! -e '$HR/.codex/config.toml' ] && [ ! -e '$HR/.codex/rules/default.rules' ]"
+check "uninstall keeps the edited config.toml" \
+    "run_install '$HN' --uninstall codex && cmp -s '$WORK/edited-config.toml' '$HN/.codex/config.toml'"
+
+echo ""
 echo "=== Claude-only install ==="
 
 # Defect: the Codex target is on when Codex is not found on the machine, or

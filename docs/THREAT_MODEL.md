@@ -1,7 +1,7 @@
 # Memory Sync — Threat Model
 
-**Version**: 1.2.0
-**Last updated**: 2026-12-03
+**Version**: 1.3.0
+**Last updated**: 2026-12-04
 **Status**: Active
 **Issue**: [#534](https://github.com/kcenon/claude-config/issues/534)
 **Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
@@ -585,6 +585,7 @@ recoverability over zero-tolerance enforcement.
 | 1.0.0 | 2026-05-01 | Initial publication. Covers R1–R7 from epic [#505](https://github.com/kcenon/claude-config/issues/505) risk table; aligns with `MEMORY_SYNC.md` v1.0.0. |
 | 1.1.0 | 2026-12-02 | Appendix A: what the command guards cover on Codex CLI ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
 | 1.2.0 | 2026-12-03 | Appendix B: what the opt-in guard ask mode removes and what stays ([#1094](https://github.com/kcenon/claude-config/issues/1094)). Sections 1 to 12 are unchanged. |
+| 1.3.0 | 2026-12-04 | Appendix A: the Codex command rules and the `config.toml` template, and how the rules relate to the guards ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
 
 Subsequent versions follow the version-bump rules in
 [`MEMORY_SYNC.md`](./MEMORY_SYNC.md#18-versioning).
@@ -609,6 +610,8 @@ cover when the optional Codex target is installed
 | Fail policy | Fail-closed: a missing guard, unreadable input or a guard without a verdict blocks with a reason. `merge-gate-guard` keeps its own fail-open on `gh` errors. |
 | Memory hooks | Not registered on Codex. Codex does not read or write `~/.claude/memory-shared/`; a write there from a Codex session would skip Layer 1 (`memory-write-guard`) and meet the pre-commit and sync validators of Layers 2 and 3 first. |
 | Decision log | Not written on Codex. |
+| Command rules | `~/.codex/rules/default.rules` forbids two commands the guards also block: a recursive `rm` of `/` and `gh repo delete` (tool-neutral layout, facts X13 and X15). Codex applies a rule itself, with no hook and no trust step, so by the documentation these two stay blocked in the gap the "Before trust" row describes; no Codex session was run to confirm it, only `codex execpolicy check`. The rules add to the guards and do not replace them: a rule matches a word prefix only, so every other guard rule stays with the guards alone, and the rules never forbid what the guards allow. A user can edit the file, and Codex appends to it the commands the user allows, so the rules are as reliable as the user's own file; `verify` reports a shipped rule that is missing. |
+| Config template | Written only where no `config.toml` exists: `workspace-write` sandbox, no network for sandboxed commands, approval on request, hooks on. An existing `config.toml` is kept as it is, whatever it allows. |
 
 ---
 
