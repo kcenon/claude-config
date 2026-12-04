@@ -1,7 +1,7 @@
 ---
 status: Active
 audience: maintainer
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-04
 supersedes: []
 superseded_by: null
 ---
@@ -74,7 +74,7 @@ Each stage is its own issue and pull request, and each leaves the repository ins
 | 7 | #1081 | Generate agent definitions per tool from one role file | #1076 | done; see [Stage 7 Results](#stage-7-results) |
 | 8 | #1082 | Move rules and references to the shared tree with a routing table | #1079 | done; see [Stage 8 Results](#stage-8-results) |
 | 9 | #1083 | Install the shared tree once and an adapter per chosen tool | #1077, #1079, #1080, #1081, #1082 | open |
-| decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | open |
+| decision | #1084 | Decide the fate of the seven Claude-bound skills | #1080 | decided; see [Claude-Bound Skills](#claude-bound-skills) |
 | last | #1085 | Rename the repository to a tool-neutral name | #1083 | open |
 
 Stages 3 and 4 come first after the groundwork because the guards are where the ports differ most. Stages 5, 6 and 7 do not depend on each other.
@@ -285,6 +285,78 @@ Claude Code 2.1.335 was started in print mode in a temporary HOME holding a fres
 
 Not run: Codex was not started. Whether a Codex session reads a rule named in the table when the work matches is model behavior, not a tool fact, and running Codex would have written session state under the user's `~/.codex`.
 
+## Claude-Bound Skills
+
+#1084 decides what happens to the seven skills #1080 left in `adapters/claude/skills/`. It is a recommendation recorded as a decision: the owner can overturn any row in review. No skill file changed, and no tool was run for it; every "Codex equivalent" below comes from a fact, a run or a document already in this repository.
+
+How the features were found: the `SKILL.md`, `reference/` and `scripts/` files of each skill were searched with the patterns `tools/gen_skills.py` rejects in a shared body (`CLAUDE_ONLY_REFERENCES`) and for the features those patterns do not name (memory, hooks, sandbox, session restart, agent files). A feature that only a comment or a loop-safety note mentions is listed but does not decide anything.
+
+### Feature Table
+
+"Not verified" means no fact, run or document in this repository says whether Codex has the feature. It is not a claim that Codex lacks it. For the decisions, a feature that is not verified counts as missing, as the rule under [Not Verified](#not-verified) asks.
+
+| ID | Claude Code feature | Used by | Codex equivalent | Source |
+|---|---|---|---|---|
+| F1 | A one-shot subagent per work item (`Agent` with `subagent_type: general-purpose`, a model per call) | `issue-work`, `pr-work` (batch mode, default), `fleet-orchestrator` (workers), `harness` (the orchestrators it writes) | partly | A Codex subagent ran and wrote a file (Run Results, check 5); Codex offered nine generated roles as agent types, none spawned (Stage 7 Results); X9, X10. A built-in general-purpose type and a model per call were not observed. |
+| F2 | A background subagent polled without blocking (`Agent` with `run_in_background`, `TaskOutput(block=false)`) | `fleet-orchestrator` | not verified | No fact or run covers background subagents on Codex. |
+| F3 | A message to a running agent (`SendMessage`) | `harness`, the `team-mode.md` of `issue-work`, `pr-work`, `release` | not verified | No fact or run covers it. |
+| F4 | Agent Teams: `TeamCreate`, `TeamDelete` and the shared task list (`TaskCreate`, `TaskUpdate`, `TaskList`, `TaskGet`), behind `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | `harness`, the `team-mode.md` of `issue-work`, `pr-work`, `release`; cleanup lines in their `batch-mode.md` | not verified | No fact or run covers it. |
+| F5 | A shell command in the background (`run_in_background` on `Bash`) for builds and the CI watch | `issue-work`, `pr-work` (`reference/build-verification.md`) | not verified | No fact or run covers it. The skills already allow the same wait in the foreground. |
+| F6 | A choice tool (`AskUserQuestion`) for the solo/team choice and the batch gate | `issue-work`, `pr-work`, `release` | not verified | No fact or run covers it. Since #1080 the shared skills ask in the conversation instead (Stage 6 Results), which needs no tool feature. |
+| F7 | `/loop` | all but `harness` and `fleet-orchestrator` | not verified | Named only in the loop-safety note; no step uses it. |
+| F8 | The instruction file: the `gh` invariant "in `~/.claude/CLAUDE.md`"; in `memory-review` the keyword alias of `global/CLAUDE.md` | `issue-work`, `pr-work`, `release`, `memory-review` | partly | The shared invariants reach Codex in `~/.codex/AGENTS.md` (X7, Stage 5 Results). The `gh` sandbox note and the skill aliases stayed with the Claude Code adapter (Stage 5 Results). |
+| F9 | A sibling skill named by `~/.claude/skills/_internal/<name>/` | `soup-inventory`, `issue-work`, `pr-work`, `release` | yes for a shared sibling, no for a Claude-only one | A shared sibling is named by `../<name>/` and installed to `~/.agents/skills/` (X1, Stage 6 Results). A Claude-only sibling is not installed for Codex (`docs/guides/CODEX.md`, Skills). |
+| F10 | The reanchoring block from `~/.claude/skills/_internal/_shared/invariants.md` | `issue-work`, `pr-work`, `release`, `fleet-orchestrator` | no | The file is installed for Claude Code only (`docs/guides/CODEX.md`, Skills, on `research`). This is an install gap, not a tool limit. |
+| F11 | A session restart through `.claude/resume.md` (`--auto-restart`) | `issue-work`, `pr-work` | no | The resume rule (`session-resume.md`) stayed with the Claude Code adapter (Stage 5 and Stage 8 Results). Whether Codex can resume a session from a file is not verified. |
+| F12 | The Claude Code sandbox: `gh` runs outside it through `sandbox.excludedCommands` | `pr-work` | not verified | `docs/THREAT_MODEL.md` covers what the guards see on Codex, not how Codex sandboxes `gh`. |
+| F13 | Claude Code auto-memory and its synced store `~/.claude/memory-shared/` | `memory-review` | not verified | `docs/MEMORY_SYNC.md`: the store holds Claude Code's auto-memory. No document in this repository describes a Codex memory. |
+| F14 | Agent definition files `.claude/agents/<name>.md` with frontmatter (`tools`, `model`, `permissionMode`, `memory`, `hooks`, `isolation`, `background` and others) | `harness` | partly | A Codex agent is a TOML file with `name`, `description` and `developer_instructions` (X9); an unknown key drops the role (check 6); `sandbox_mode` does not limit it (X10, check 5). The other fields have no counterpart in the file (`docs/guides/CODEX.md`, Agent Roles). |
+| F15 | Agent memory directories (`.claude/agent-memory/`, `~/.claude/agent-memory/`) | `harness` | not verified | No fact or run covers it. |
+| F16 | Skills under `.claude/skills/` | `harness` (writes them) | yes, at another path | Codex reads `.agents/skills/` (X1, check 7); Claude Code does not (C4, check 7). |
+| F17 | Claude-only frontmatter keys (`allowed-tools`, `disallowed-tools`, `context: fork`) | all seven | not needed | Codex drops a key it does not know (X2, check 7). |
+
+The `hooks` that `pr-work` and `release` name are this repository's git hooks and its `hooks` version track, the `hook` of `harness/reference/qa-agent-guide.md` is a front-end hook, and the scripts of `issue-work` run only `git`, `jq` and `mkdir`; none is a Claude Code feature. `fleet-orchestrator` reads agent Markdown under `--agents-dir` as data, which needs no tool feature either.
+
+### References per Skill
+
+Counted with `CLAUDE_ONLY_REFERENCES` of `tools/gen_skills.py` on 5ce9265; it matches `.claude/` as well as `~/.claude/`, so `harness` counts 23 where the text of #1084 said at most 19. The lines are the lines a rewrite has to touch at least.
+
+| Skill | `SKILL.md` (lines) | References (lines) | Other files | Lines with a reference outside `SKILL.md` |
+|---|---|---|---|---|
+| `memory-review` | 317 | 19 (19) | none | 0 |
+| `harness` | 300 | 23 (18) | 9 reference files, 3031 lines | 95, in 4 files |
+| `issue-work` | 763 | 15 (14) | 6 reference files, 10 scripts, 6434 lines | 42, in 3 files; the scripts have none |
+| `fleet-orchestrator` | 500 | 16 (14) | 2 reference files, 537 lines | 3, in 1 file |
+| `pr-work` | 797 | 9 (8) | 7 reference files, 1367 lines | 43, in 5 files |
+| `release` | 555 | 7 (6) | 2 reference files, 212 lines | 14, in 1 file |
+| `soup-inventory` | 341 | 6 (6) | 3 reference files, 619 lines | 0 |
+
+### Decisions
+
+| Skill | Choice | Reason in short | Follow-up |
+|---|---|---|---|
+| `soup-inventory` | 1. rewrite and move to `core/skills/` | Only F7, F9 and F17; six lines, every sibling it names is shared | #1100 |
+| `issue-work` | 2. split | The solo and batch workflows need F1 at most, with `--inline` as the fallback; team mode (F3, F4) and `--auto-restart` (F11) stay Claude-only | #1101 |
+| `pr-work` | 2. split | As `issue-work`; also F12 in one paragraph | #1102 |
+| `release` | 2. split | The solo flow is `git` and `gh`; team mode (F3, F4) stays Claude-only | #1103 |
+| `fleet-orchestrator` | 3. Claude-only | Its core is F2, which is not verified on Codex | none |
+| `harness` | 3. Claude-only | What it writes is Claude Code configuration (F14 to F16) | none |
+| `memory-review` | 3. Claude-only | What it reviews is Claude Code memory (F13) | none |
+
+**`soup-inventory`: rewrite.** The workflow reads lockfiles and writes `soup.yaml`; nothing in it depends on a tool. Its six references are five `~/.claude/skills/_internal/` paths to `evidence-pack`, `traceability` and `risk-control`, which are all in `core/skills/` since #1080 (F9: yes), and `/loop` in the loop-safety note (F7). The three reference files have none. The cost is six lines in `SKILL.md`, so the skill moves to `core/skills/` as it is and becomes available on Codex. The decision is firm.
+
+**`issue-work`: split.** The solo workflow is `gh`, `git` and the ten scripts, which name no Claude Code feature; `SKILL.md` calls them by their `~/.claude/skills/_internal/issue-work/` path, which becomes a path relative to the skill, as `preflight` does. What ties it to Claude Code is optional: team mode (F3, F4, all in `reference/team-mode.md` and `--team`), `--auto-restart` (F11), the background build (F5, already optional) and the choice tool (F6, replaceable by a question in the conversation as in #1080). Batch mode delegates each item to a subagent by default (F1, partly on Codex) and has `--inline` for a tool without one. So the workflow moves to `core/skills/` with neutral wording and the team mode, its cleanup lines and the restart stay in a short Claude Code part. The cost is 14 lines of `SKILL.md`, 25 of `reference/batch-mode.md` and one of `reference/error-handling.md`; `reference/team-mode.md` (16 lines with a reference) moves as it is. The split needs a place for the Claude part: `tools/gen_skills.py` rejects a name that is in both source trees, so the follow-up decides between an overlay in the generator and the precedent of `doc-review`, whose `reference/team-mode.md` describes Agent Teams from inside `core/skills/`. Weak point: that batch delegation works on Codex rests on one check with a custom role (check 5), not on a run of this skill.
+
+**`pr-work`: split.** The same structure as `issue-work`: a solo and batch workflow over `gh` and `git`, an optional team mode (F3, F4), `--auto-restart` (F11) and the background watch of `reference/build-verification.md` (F5). In addition one paragraph explains the Claude Code sandbox exception for `gh` (F12), which belongs in the Claude part. The cost is 8 lines of `SKILL.md` and 28 in four reference files; `reference/team-mode.md` (15) moves as it is. `release` and `ci-fix` name parts of `pr-work`, so its paths change with the split. Weak point as for `issue-work`.
+
+**`release`: split.** The solo flow bumps a version file, writes the changelog, tags and opens the release with `git` and `gh`. Its six reference lines are the choice tool (F6), the `gh` invariant in `~/.claude/CLAUDE.md` (F8), two paths into `pr-work` (F9), `_shared/invariants.md` (F10) and `/loop` (F7). Team mode is all in `reference/team-mode.md` (14 lines, F3, F4). The cost is small, but the sibling paths point into `pr-work`, so this follow-up comes after the `pr-work` one. The skill is written for this repository's version tracks; that does not depend on a tool and does not change the choice. The reanchoring block (F10) has nothing to read on Codex until `_shared/invariants.md` is installed for it; that gap is shared with `research` and is not this skill's to close.
+
+**`fleet-orchestrator`: Claude-only.** The skill is a supervisor that starts one background worker per repository and polls them without blocking (`Agent(..., run_in_background=true)`, `TaskOutput(block=false)`, F2) while it renders a status table from a `flock` manifest. Without background workers it is `issue-work` run once per repository, which needs no separate skill. F2 is not verified on Codex, and check 5 shows one subagent that ran, not several in parallel or a poll. The reference count is low (17 lines), but a rewrite would replace the polling loop, the core of the skill, not reword it. Weak point: this rests on missing evidence, not on evidence that Codex lacks the feature. If a recorded run shows parallel background subagents with a status poll on Codex, the manifest and `flock` parts are tool-neutral and the decision should be revisited.
+
+**`harness`: Claude-only.** The skill designs agent teams and writes them as Claude Code configuration: agent files under `.claude/agents/` with Claude Code frontmatter (F14), agent memory (F15), skills under `.claude/skills/` (F16) and orchestrators built on Agent Teams and messages (F3, F4). A Codex agent file holds three keys and loses the role on any other (check 6), so the output itself would have to change, not only the wording. It is the most expensive of the seven: 18 lines of `SKILL.md` and 95 in four of nine reference files, 3331 lines in all. Four reference files (`skill-writing-guide.md`, `skill-testing-guide.md`, `long-running-harness-guide.md`, `verification-contract.md`) are about design, not Claude Code; they could become a shared skill later, but no workflow of this repository needs that on Codex now, so no follow-up is opened.
+
+**`memory-review`: Claude-only.** The skill walks the entries of an audit report of `~/.claude/memory-shared/` and calls the memory-sync scripts installed there. That store holds Claude Code's auto-memory (`docs/MEMORY_SYNC.md`); nothing in this repository describes a Codex memory (F13). Rewording its 19 lines would leave a Codex session with nothing to review. The decision is firm while memory sync covers Claude Code only.
+
 ## Not Verified
 
 Each item names the stage that settles it. Until then, no later stage may rely on the item being true. U1 to U3 and U6 to U8 were settled by the runs of #1076 and are now rows of [Run Results](#run-results); U5 was settled by #1078 from the source and is now X14. The remaining IDs keep their numbers.
@@ -301,7 +373,7 @@ Each item names the stage that settles it. Until then, no later stage may rely o
 - The existing repository is restructured in place; it is not replaced by a new one.
 - A guard verdict of "ask" becomes a block with a reason on a tool whose hooks cannot ask. X6 is the reason for Codex; #1078 confirms the decision in review.
 - A Gemini CLI or Antigravity adapter is out of scope. The layout leaves room for one; it is built when a tool is chosen.
-- Rewriting the skills that direct Claude Code features is out of scope. #1084 decides which, if any, get a follow-up issue.
+- Rewriting the skills that direct Claude Code features is out of scope. #1084 decided which get a follow-up issue; see [Claude-Bound Skills](#claude-bound-skills).
 
 ## Rules for Every Stage
 
