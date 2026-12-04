@@ -107,7 +107,7 @@ class CommittedTreeTests(unittest.TestCase):
         # ~/.claude path, CLAUDE.md, /loop) in a skill every agent reads.
         # Counted with the pattern of #1080, not the generator's list.
         skills = sorted((REPO / gen.SHARED_DIR).glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 24)
+        self.assertEqual(len(skills), 25)
         for path in skills:
             self.assertEqual(ISSUE_COUNT.findall(body_of(path)), [],
                              path.relative_to(REPO).as_posix())
@@ -117,6 +117,15 @@ class CommittedTreeTests(unittest.TestCase):
         # the move: one dropped, one in the other scope, or a new one.
         self.assertEqual(skill_names(REPO / gen.GLOBAL_OUT), GLOBAL_BEFORE)
         self.assertEqual(skill_names(REPO / gen.PROJECT_OUT), PROJECT_BEFORE)
+
+    def test_claude_code_part_of_issue_work_is_in_its_claude_code_copy_only(self):
+        # Defect: the Claude-only team mode and restart text of a split
+        # skill reaches the shared tree, or drops out of the Claude Code copy.
+        part = ("reference/team-mode.md", "reference/auto-restart.md")
+        for sub in part:
+            self.assertTrue((REPO / gen.CLAUDE_DIR / "issue-work" / sub).is_file(), sub)
+            self.assertTrue((REPO / gen.GLOBAL_OUT / "issue-work" / sub).is_file(), sub)
+            self.assertFalse((REPO / gen.SHARED_DIR / "issue-work" / sub).exists(), sub)
 
     def test_every_hidden_shared_skill_is_hidden_on_codex_too(self):
         # Defect: Codex starts by itself a skill that Claude Code runs only
@@ -179,6 +188,58 @@ class SourceRuleTests(Sandbox):
         code, err = run(self.root, "--check")
         self.assertEqual(code, 1)
         self.assertIn("same name", err)
+
+
+class OverlayTests(Sandbox):
+    """The Claude Code part of a shared skill (#1101)."""
+
+    def test_overlay_file_reaches_the_claude_code_copy_only(self):
+        # Defect: an overlay file is dropped, lands in the shared source (and
+        # so in ~/.agents/skills/), or in the wrong scope's Claude Code copy.
+        self.write("adapters/claude/skills/git-status/reference/claude-part.md", "Part.\n")
+        self.assertEqual(run(self.root)[0], 0)
+        self.assertEqual(run(self.root, "--check")[0], 0)
+        self.assertTrue((self.root / gen.PROJECT_OUT / "git-status/reference/claude-part.md").is_file())
+        self.assertFalse((self.root / gen.GLOBAL_OUT / "git-status").exists())
+        self.assertFalse((self.root / "core/skills/git-status/reference/claude-part.md").exists())
+
+    def test_overlay_with_a_skill_md_is_rejected(self):
+        # Defect: an overlay that brings its own SKILL.md replaces the
+        # shared body in the Claude Code copy, or one nested deeper is
+        # copied as a second skill.
+        self.write("adapters/claude/skills/issue-work/SKILL.md", self.skill("issue-work"))
+        code, err = run(self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("same name", err)
+        (self.root / "adapters/claude/skills/issue-work/SKILL.md").unlink()
+        self.write("adapters/claude/skills/issue-work/reference/SKILL.md", self.skill("inner"))
+        code, err = run(self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("adapters/claude/skills/issue-work/reference/SKILL.md", err)
+
+    def test_overlay_file_with_the_path_of_a_shared_file_is_rejected(self):
+        # Defect: the overlay silently replaces a shared file in the Claude
+        # Code copy, so the two copies of one skill read differently.
+        self.write("adapters/claude/skills/issue-work/reference/batch-mode.md", "Other.\n")
+        code, err = run(self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("same path", err)
+
+    def test_overlay_directory_where_the_shared_skill_has_a_file_is_rejected(self):
+        # Defect: the generator crashes on writing below a file, or the
+        # overlay shadows a shared script.
+        self.write("adapters/claude/skills/issue-work/scripts/triage.sh/extra.md", "Extra.\n")
+        code, err = run(self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("core/skills/issue-work/scripts/triage.sh has the same path", err)
+
+    def test_directory_without_skill_md_or_shared_skill_is_rejected(self):
+        # Defect: an overlay whose shared skill was renamed or removed is
+        # skipped without a word, and its files never reach any copy.
+        self.write("adapters/claude/skills/no-such-skill/reference/part.md", "Part.\n")
+        code, err = run(self.root, "--check")
+        self.assertEqual(code, 1)
+        self.assertIn("adapters/claude/skills/no-such-skill: no SKILL.md", err)
 
 
 class GeneratedTreeTests(Sandbox):

@@ -7,15 +7,23 @@ Sources:
                                    deeper; the SKILL.md body names actions,
                                    not the tools of one agent
   adapters/claude/skills/<name>/... a skill that directs Claude Code features;
-                                   only Claude Code is pointed at it
+                                   only Claude Code is pointed at it. When
+                                   it has no SKILL.md and core/skills/<name>/
+                                   exists, it is the Claude Code part of that
+                                   shared skill (an overlay, #1101): its files
+                                   are added to the Claude Code copy only, and
+                                   none may have the path of a file of the
+                                   shared skill
 
 Generated:
   global/skills/_internal/<name>/  byte-for-byte copies of the global skills
-                                   of core/skills/ and of every skill of
-                                   adapters/claude/skills/, installed to
-                                   ~/.claude/skills/_internal/ as before
+                                   of core/skills/ with their overlays, and of
+                                   every skill of adapters/claude/skills/,
+                                   installed to ~/.claude/skills/_internal/
+                                   as before
   project/.claude/skills/<name>/   byte-for-byte copies of the project skills
-                                   of core/skills/, installed to a project's
+                                   of core/skills/ with their overlays,
+                                   installed to a project's
                                    .claude/skills/ as before
   core/skills/<name>/agents/openai.yaml
                                    for a shared skill whose frontmatter says
@@ -139,26 +147,38 @@ def claude_only_references(body: list):
     return found
 
 
-def skill_dirs(root: Path, rel_base: str):
-    """The skill directories of a source tree, one level deep."""
+def skill_dirs(root: Path, rel_base: str, overlay_names=()):
+    """The skill directories of a source tree, one level deep.
+
+    A directory without SKILL.md whose name is in overlay_names is the
+    Claude Code part of the shared skill of that name; it is returned in
+    the second list. Any other directory without SKILL.md is an error.
+    """
     base = root / rel_base
     if not base.is_dir():
-        return []
-    dirs = []
+        return [], []
+    dirs, overlays = [], []
     for entry in sorted(base.iterdir()):
         rel = f"{rel_base}/{entry.name}"
         if not entry.is_dir():
             raise SourceError(f"{rel}: only skill directories belong in {rel_base}/")
-        if not (entry / "SKILL.md").is_file():
-            raise SourceError(
-                f"{rel}: no SKILL.md. A skill is {rel_base}/<name>/SKILL.md, one level deep")
         nested = [p for p in entry.rglob("SKILL.md") if p.parent != entry]
+        if not (entry / "SKILL.md").is_file():
+            if entry.name not in overlay_names:
+                raise SourceError(
+                    f"{rel}: no SKILL.md. A skill is {rel_base}/<name>/SKILL.md, one level deep")
+            if nested:
+                raise SourceError(
+                    f"{nested[0].relative_to(root).as_posix()}: the Claude Code part "
+                    f"of {SHARED_DIR}/{entry.name} holds no SKILL.md")
+            overlays.append(entry)
+            continue
         if nested:
             raise SourceError(
                 f"{nested[0].relative_to(root).as_posix()}: a skill inside "
                 f"another skill; each skill is {rel_base}/<name>/SKILL.md, one level deep")
         dirs.append(entry)
-    return dirs
+    return dirs, overlays
 
 
 def read_skill(directory: Path, rel: str):
@@ -180,11 +200,11 @@ def mode_of(path: Path) -> int:
 def build(root: Path) -> dict:
     """Return {relative output path: (bytes, mode)} for every generated file."""
     outputs = {}
-    shared = skill_dirs(root, SHARED_DIR)
-    claude = skill_dirs(root, CLAUDE_DIR)
+    shared, _ = skill_dirs(root, SHARED_DIR)
     if not shared:
         raise SourceError(f"{SHARED_DIR}/: no skills")
     shared_names = {d.name for d in shared}
+    claude, overlays = skill_dirs(root, CLAUDE_DIR, shared_names)
     for name in PROJECT_SKILLS:
         if name not in shared_names:
             raise SourceError(f"{GENERATOR}: PROJECT_SKILLS names {name}, which {SHARED_DIR}/ does not have")
@@ -207,10 +227,31 @@ def build(root: Path) -> dict:
         if hidden:
             outputs[f"{rel}/{CODEX_POLICY}"] = (CODEX_POLICY_TEXT.encode("utf-8"), 0o644)
 
+    for directory in overlays:
+        # The Claude Code part of a shared skill: added to its Claude Code
+        # copy only, never to core/skills/ and so never to ~/.agents/skills/.
+        rel = f"{CLAUDE_DIR}/{directory.name}"
+        target = root / SHARED_DIR / directory.name
+        out_base = PROJECT_OUT if directory.name in PROJECT_SKILLS else GLOBAL_OUT
+        for path in files_under(directory):
+            sub = path.relative_to(directory).as_posix()
+            parts = sub.split("/")
+            # The file itself, or a file where the overlay has a directory.
+            for depth in range(1, len(parts) + 1):
+                taken = target.joinpath(*parts[:depth])
+                if taken.is_file() or (depth == len(parts) and taken.exists()):
+                    raise SourceError(
+                        f"{rel}/{sub}: {SHARED_DIR}/{directory.name}/"
+                        f"{'/'.join(parts[:depth])} has the same path; the Claude Code "
+                        f"part of a shared skill only adds files")
+            outputs[f"{out_base}/{directory.name}/{sub}"] = (path.read_bytes(), mode_of(path))
+
     for directory in claude:
         rel = f"{CLAUDE_DIR}/{directory.name}"
         if directory.name in shared_names:
-            raise SourceError(f"{rel}: {SHARED_DIR}/{directory.name} has the same name")
+            raise SourceError(
+                f"{rel}: {SHARED_DIR}/{directory.name} has the same name; the Claude "
+                f"Code part of a shared skill holds no SKILL.md")
         if directory.name in GLOBAL_OUT_KEEP:
             raise SourceError(f"{rel}: the name is reserved in {GLOBAL_OUT}/")
         read_skill(directory, rel)
