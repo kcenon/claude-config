@@ -68,7 +68,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 21592
+    size: 21573
     tags: [compatibility,config]
     sections:
       - {h: "Compatibility Guide", l: 1, e: 6}
@@ -76,22 +76,22 @@ documents:
       - {h: "Feature Dependencies", l: 23, e: 24}
       - {h: "Hook Event Types", l: 25, e: 37}
       - {h: "Settings Features", l: 38, e: 57}
-      - {h: "Component Dependencies", l: 58, e: 72}
-      - {h: "Settings Field Inventory and Stability", l: 73, e: 94}
-      - {h: "settings.json top-level fields", l: 95, e: 131}
-      - {h: "env fields in settings.json", l: 132, e: 143}
-      - {h: "Operational guidance", l: 144, e: 149}
-      - {h: "Version check", l: 150, e: 155}
-      - {h: "Skill Directory Layout (P4)", l: 156, e: 165}
-      - {h: "Strict-schema kill switch", l: 166, e: 173}
-      - {h: "Known Problematic Versions", l: 174, e: 189}
-      - {h: "Upgrade Guidance", l: 190, e: 191}
-      - {h: "Upgrading common_harness", l: 192, e: 211}
-      - {h: "Upgrading Claude Code", l: 212, e: 221}
-      - {h: "Cross-Platform Notes", l: 222, e: 229}
-      - {h: "PowerShell parity status", l: 230, e: 250}
-      - {h: "Cross-platform `timeout` fallback (`core/guards/lib/timeout-wrapper.sh`)", l: 251, e: 264}
-      - {h: "Codex CLI", l: 265, e: 282}
+      - {h: "Component Dependencies", l: 58, e: 70}
+      - {h: "Settings Field Inventory and Stability", l: 71, e: 92}
+      - {h: "settings.json top-level fields", l: 93, e: 129}
+      - {h: "env fields in settings.json", l: 130, e: 141}
+      - {h: "Operational guidance", l: 142, e: 147}
+      - {h: "Version check", l: 148, e: 153}
+      - {h: "Skill Directory Layout (P4)", l: 154, e: 163}
+      - {h: "Strict-schema kill switch", l: 164, e: 171}
+      - {h: "Known Problematic Versions", l: 172, e: 187}
+      - {h: "Upgrade Guidance", l: 188, e: 189}
+      - {h: "Upgrading common_harness", l: 190, e: 209}
+      - {h: "Upgrading Claude Code", l: 210, e: 219}
+      - {h: "Cross-Platform Notes", l: 220, e: 227}
+      - {h: "PowerShell parity status", l: 228, e: 248}
+      - {h: "Cross-platform `timeout` fallback (`core/guards/lib/timeout-wrapper.sh`)", l: 249, e: 262}
+      - {h: "Codex CLI", l: 263, e: 280}
   - path: "ENFORCEMENT.md"
     title: "Enforcement Cheat Sheet"
     description: ""
@@ -112,7 +112,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 68814
+    size: 68981
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -171,53 +171,53 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 6551
+    size: 6749
     tags: [config]
     sections:
       - {h: "Quick Check", l: 5, e: 16}
       - {h: "Required Tools", l: 17, e: 26}
-      - {h: "Optional Tools", l: 27, e: 35}
-      - {h: "Auto-installed by bootstrap", l: 36, e: 43}
-      - {h: "Install Commands by Platform", l: 44, e: 45}
-      - {h: "macOS (Homebrew)", l: 46, e: 56}
-      - {h: "Debian / Ubuntu (apt)", l: 57, e: 77}
-      - {h: "RHEL / Fedora / CentOS (yum/dnf)", l: 78, e: 91}
-      - {h: "Windows (winget — preferred)", l: 92, e: 105}
-      - {h: "Windows (Chocolatey — alternative)", l: 106, e: 112}
-      - {h: "Per-Hook Tool Map", l: 113, e: 123}
-      - {h: "Verifying After Install", l: 124, e: 150}
+      - {h: "Optional Tools", l: 27, e: 36}
+      - {h: "Auto-installed by bootstrap", l: 37, e: 44}
+      - {h: "Install Commands by Platform", l: 45, e: 46}
+      - {h: "macOS (Homebrew)", l: 47, e: 57}
+      - {h: "Debian / Ubuntu (apt)", l: 58, e: 78}
+      - {h: "RHEL / Fedora / CentOS (yum/dnf)", l: 79, e: 92}
+      - {h: "Windows (winget — preferred)", l: 93, e: 106}
+      - {h: "Windows (Chocolatey — alternative)", l: 107, e: 113}
+      - {h: "Per-Hook Tool Map", l: 114, e: 124}
+      - {h: "Verifying After Install", l: 125, e: 151}
   - path: "QUICKSTART.md"
     title: "Quick Start Guide"
     description: ""
     category: root
     scope: root
-    size: 8196
+    size: 8354
     tags: []
     sections:
-      - {h: "Contents", l: 7, e: 23}
-      - {h: "3-Minute Installation", l: 24, e: 25}
-      - {h: "Step 1: Copy (30 seconds)", l: 26, e: 41}
-      - {h: "Step 2: Install (1 minute)", l: 42, e: 92}
-      - {h: "Step 3: Verify Git Identity (30 seconds)", l: 93, e: 124}
-      - {h: "Step 4: Restart (30 seconds)", l: 125, e: 133}
-      - {h: "Verification", l: 134, e: 155}
-      - {h: "Daily Usage", l: 156, e: 157}
-      - {h: "Backup (after settings change)", l: 158, e: 165}
-      - {h: "Sync (between multiple systems)", l: 166, e: 176}
-      - {h: "Troubleshooting", l: 177, e: 178}
-      - {h: "Scripts won't run", l: 179, e: 190}
-      - {h: "File not found", l: 191, e: 198}
-      - {h: "Worried about overwriting", l: 199, e: 208}
-      - {h: "Learn More", l: 209, e: 217}
-      - {h: "What's Next", l: 218, e: 219}
-      - {h: "Try a skill", l: 220, e: 233}
-      - {h: "Choose your path", l: 234, e: 247}
+      - {h: "Contents", l: 7, e: 25}
+      - {h: "3-Minute Installation", l: 26, e: 27}
+      - {h: "Step 1: Copy (30 seconds)", l: 28, e: 43}
+      - {h: "Step 2: Install (1 minute)", l: 44, e: 94}
+      - {h: "Step 3: Verify Git Identity (30 seconds)", l: 95, e: 126}
+      - {h: "Step 4: Restart (30 seconds)", l: 127, e: 135}
+      - {h: "Verification", l: 136, e: 157}
+      - {h: "Daily Usage", l: 158, e: 159}
+      - {h: "Backup (after settings change)", l: 160, e: 167}
+      - {h: "Sync (between multiple systems)", l: 168, e: 178}
+      - {h: "Troubleshooting", l: 179, e: 180}
+      - {h: "Scripts won't run", l: 181, e: 192}
+      - {h: "File not found", l: 193, e: 200}
+      - {h: "Worried about overwriting", l: 201, e: 210}
+      - {h: "Learn More", l: 211, e: 219}
+      - {h: "What's Next", l: 220, e: 221}
+      - {h: "Try a skill", l: 222, e: 235}
+      - {h: "Choose your path", l: 236, e: 249}
   - path: "README.ko.md"
     title: "Claude Configuration Backup & Deployment System"
     description: ""
     category: root
     scope: root
-    size: 10273
+    size: 10429
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
@@ -235,7 +235,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 9410
+    size: 9563
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
@@ -264,32 +264,32 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14594
+    size: 14471
     tags: [docs]
     sections:
       - {h: "Scope", l: 5, e: 10}
       - {h: "Invariants", l: 11, e: 12}
-      - {h: "1. Directory Structure Spec", l: 13, e: 51}
-      - {h: "2. Hook Command Grammar", l: 52, e: 61}
-      - {h: "3. Dual-Variant Pairing", l: 62, e: 84}
-      - {h: "4. Probe Contract", l: 85, e: 96}
-      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 127}
-      - {h: "Breaking-Change Process", l: 128, e: 136}
-      - {h: "Out of Scope", l: 137, e: 144}
+      - {h: "1. Directory Structure Spec", l: 13, e: 47}
+      - {h: "2. Hook Command Grammar", l: 48, e: 57}
+      - {h: "3. Dual-Variant Pairing", l: 58, e: 80}
+      - {h: "4. Probe Contract", l: 81, e: 92}
+      - {h: "5. CRLF Normalization Guarantee", l: 93, e: 123}
+      - {h: "Breaking-Change Process", l: 124, e: 132}
+      - {h: "Out of Scope", l: 133, e: 140}
   - path: "docs/CUSTOM_EXTENSIONS.md"
     title: "Custom Extensions vs Official Features"
     description: ""
     category: docs
     scope: docs
-    size: 32436
+    size: 32917
     tags: [docs,documentation]
     sections:
       - {h: "Custom Extensions vs Official Features", l: 1, e: 10}
       - {h: "Quick Reference", l: 11, e: 18}
       - {h: "Why This Matters", l: 19, e: 25}
       - {h: "Feature Classification", l: 26, e: 27}
-      - {h: "Official Claude Code Features", l: 28, e: 45}
-      - {h: "Custom Extensions (This Project Only)", l: 46, e: 62}
+      - {h: "Official Claude Code Features", l: 28, e: 44}
+      - {h: "Custom Extensions (This Project Only)", l: 45, e: 62}
       - {h: "⚠️ Design Concepts (Not Implemented)", l: 63, e: 74}
       - {h: "Detailed Breakdown", l: 75, e: 76}
       - {h: "Hook Types and Async Execution (Official)", l: 77, e: 133}
@@ -322,7 +322,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 28790
+    size: 29318
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 31}
@@ -350,47 +350,47 @@ documents:
       - {h: "Clone", l: 256, e: 259}
       - {h: "Install the data-side hook", l: 260, e: 269}
       - {h: "Verify", l: 270, e: 276}
-      - {h: "Tracker-side PreToolUse hook (already registered)", l: 277, e: 287}
-      - {h: "If this fails", l: 288, e: 301}
-      - {h: "7. Phase 5 — Redirect Project Memory to the Shared Clone", l: 302, e: 306}
-      - {h: "Primary: redirect via `autoMemoryDirectory` (recommended)", l: 307, e: 325}
-      - {h: "Stage the swap", l: 326, e: 330}
-      - {h: "Move classified files into the clone", l: 331, e: 341}
-      - {h: "Create the symlink (fallback only)", l: 342, e: 348}
-      - {h: "Verify", l: 349, e: 354}
-      - {h: "Commit the migrated files", l: 355, e: 365}
-      - {h: "If this fails", l: 366, e: 378}
-      - {h: "8. Phase 6 — Verify the Write-Guard Hook", l: 379, e: 384}
-      - {h: "Open a new Claude Code session", l: 385, e: 388}
-      - {h: "Issue a deliberately unsafe write", l: 389, e: 402}
-      - {h: "Expected outcome", l: 403, e: 408}
-      - {h: "Verify", l: 409, e: 413}
-      - {h: "Cleanup", l: 414, e: 420}
-      - {h: "If this fails", l: 421, e: 435}
-      - {h: "9. Phase 7 — First Manual Sync", l: 436, e: 440}
-      - {h: "Dry-run", l: 441, e: 461}
-      - {h: "Real sync", l: 462, e: 477}
-      - {h: "Verify", l: 478, e: 484}
-      - {h: "If this fails", l: 485, e: 499}
-      - {h: "10. Phase 8 — Post-Migration Validation", l: 500, e: 504}
-      - {h: "Commands", l: 505, e: 511}
-      - {h: "Expected results", l: 512, e: 523}
-      - {h: "If this fails", l: 524, e: 535}
-      - {h: "11. Phase 9 — Post-Flight (Session Health)", l: 536, e: 540}
-      - {h: "SessionStart hook output", l: 541, e: 550}
-      - {h: "`memory-status.sh`", l: 551, e: 569}
-      - {h: "`memory-notify.sh`", l: 570, e: 582}
-      - {h: "12. Schedule (Forward Reference)", l: 583, e: 603}
-      - {h: "13. Rollback Procedure", l: 604, e: 609}
-      - {h: "Commands", l: 610, e: 622}
-      - {h: "Verify", l: 623, e: 634}
-      - {h: "If rollback itself fails", l: 635, e: 645}
-      - {h: "14. Cleanup (After Observation Period)", l: 646, e: 651}
-      - {h: "After 7 days of stable operation", l: 652, e: 664}
-      - {h: "Per-file backfill backups", l: 665, e: 672}
-      - {h: "Do not delete", l: 673, e: 679}
-      - {h: "15. Common Pitfalls", l: 680, e: 694}
-      - {h: "16. Versioning", l: 695, e: 720}
+      - {h: "Tracker-side PreToolUse hook (already registered)", l: 277, e: 289}
+      - {h: "If this fails", l: 290, e: 303}
+      - {h: "7. Phase 5 — Redirect Project Memory to the Shared Clone", l: 304, e: 308}
+      - {h: "Primary: redirect via `autoMemoryDirectory` (recommended)", l: 309, e: 327}
+      - {h: "Stage the swap", l: 328, e: 332}
+      - {h: "Move classified files into the clone", l: 333, e: 343}
+      - {h: "Create the symlink (fallback only)", l: 344, e: 350}
+      - {h: "Verify", l: 351, e: 356}
+      - {h: "Commit the migrated files", l: 357, e: 367}
+      - {h: "If this fails", l: 368, e: 380}
+      - {h: "8. Phase 6 — Verify the Write-Guard Hook", l: 381, e: 386}
+      - {h: "Open a new Claude Code session", l: 387, e: 390}
+      - {h: "Issue a deliberately unsafe write", l: 391, e: 404}
+      - {h: "Expected outcome", l: 405, e: 410}
+      - {h: "Verify", l: 411, e: 415}
+      - {h: "Cleanup", l: 416, e: 422}
+      - {h: "If this fails", l: 423, e: 438}
+      - {h: "9. Phase 7 — First Manual Sync", l: 439, e: 443}
+      - {h: "Dry-run", l: 444, e: 464}
+      - {h: "Real sync", l: 465, e: 480}
+      - {h: "Verify", l: 481, e: 487}
+      - {h: "If this fails", l: 488, e: 502}
+      - {h: "10. Phase 8 — Post-Migration Validation", l: 503, e: 507}
+      - {h: "Commands", l: 508, e: 514}
+      - {h: "Expected results", l: 515, e: 526}
+      - {h: "If this fails", l: 527, e: 538}
+      - {h: "11. Phase 9 — Post-Flight (Session Health)", l: 539, e: 543}
+      - {h: "SessionStart hook output", l: 544, e: 553}
+      - {h: "`memory-status.sh`", l: 554, e: 572}
+      - {h: "`memory-notify.sh`", l: 573, e: 585}
+      - {h: "12. Schedule (Forward Reference)", l: 586, e: 609}
+      - {h: "13. Rollback Procedure", l: 610, e: 615}
+      - {h: "Commands", l: 616, e: 628}
+      - {h: "Verify", l: 629, e: 640}
+      - {h: "If rollback itself fails", l: 641, e: 651}
+      - {h: "14. Cleanup (After Observation Period)", l: 652, e: 657}
+      - {h: "After 7 days of stable operation", l: 658, e: 670}
+      - {h: "Per-file backfill backups", l: 671, e: 678}
+      - {h: "Do not delete", l: 679, e: 685}
+      - {h: "15. Common Pitfalls", l: 686, e: 700}
+      - {h: "16. Versioning", l: 701, e: 726}
   - path: "docs/MEMORY_STABILIZATION_CHECKLIST.md"
     title: "Memory Sync — Single-Machine Stabilization Checklist"
     description: ""
@@ -428,7 +428,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 58595
+    size: 59013
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 34}
@@ -460,46 +460,46 @@ documents:
       - {h: "Manual sync", l: 633, e: 661}
       - {h: "Reading `memory-status.sh` output", l: 662, e: 685}
       - {h: "Acting on `memory-integrity-check` warnings at SessionStart", l: 686, e: 719}
-      - {h: "7. Validators", l: 720, e: 743}
-      - {h: "Continuous integration", l: 744, e: 760}
-      - {h: "8. Trust Tiers", l: 761, e: 790}
-      - {h: "9. Audit", l: 791, e: 792}
-      - {h: "Weekly audit ([#528](https://github.com/kcenon/common_harness/issues/528))", l: 793, e: 812}
-      - {h: "Exit codes", l: 813, e: 819}
-      - {h: "Idempotency", l: 820, e: 825}
-      - {h: "Network and dependency tolerance", l: 826, e: 833}
-      - {h: "Schedule", l: 834, e: 841}
-      - {h: "Monthly semantic review ([#530](https://github.com/kcenon/common_harness/issues/530))", l: 842, e: 861}
-      - {h: "Schedule", l: 862, e: 891}
-      - {h: "Cost and opt-in note", l: 892, e: 903}
-      - {h: "`/memory-review` interactive review", l: 904, e: 939}
-      - {h: "10. Privacy: Memory-Access Logging", l: 940, e: 966}
-      - {h: "Privacy summary", l: 967, e: 977}
-      - {h: "11. Conflict Resolution", l: 978, e: 1012}
-      - {h: "Resolution rules", l: 1013, e: 1023}
-      - {h: "When to abort instead of resolving", l: 1024, e: 1042}
-      - {h: "12. Rollback Procedures", l: 1043, e: 1044}
-      - {h: "Single-machine rollback", l: 1045, e: 1068}
-      - {h: "Whole-system rollback", l: 1069, e: 1080}
-      - {h: "Disaster recovery (repository loss)", l: 1081, e: 1089}
-      - {h: "13. SSH Commit Signing", l: 1090, e: 1098}
-      - {h: "Initial setup", l: 1099, e: 1111}
-      - {h: "Rotation procedure", l: 1112, e: 1124}
-      - {h: "Compromise procedure", l: 1125, e: 1146}
-      - {h: "14. Uninstall", l: 1147, e: 1172}
-      - {h: "15. Test Mode", l: 1173, e: 1197}
-      - {h: "16. Troubleshooting", l: 1198, e: 1199}
-      - {h: "\"memory-sync.sh exits 5 (lock contention)\"", l: 1200, e: 1221}
-      - {h: "\"Last sync 28h ago — sync may be stuck\"", l: 1222, e: 1245}
-      - {h: "\"Auto-quarantine on post-pull validation\"", l: 1246, e: 1272}
-      - {h: "\"Merge conflict — manual resolution required\" (exit 3)", l: 1273, e: 1276}
-      - {h: "\"memory-write-guard hook blocked write\"", l: 1277, e: 1295}
-      - {h: "\"claude-memory push refused: signed commits required\"", l: 1296, e: 1312}
-      - {h: "Common pitfalls cross-reference", l: 1313, e: 1322}
-      - {h: "17. Glossary", l: 1323, e: 1340}
-      - {h: "18. Versioning", l: 1341, e: 1359}
-      - {h: "19. Related", l: 1360, e: 1370}
-      - {h: "Issues by phase", l: 1371, e: 1379}
+      - {h: "7. Validators", l: 720, e: 744}
+      - {h: "Continuous integration", l: 745, e: 762}
+      - {h: "8. Trust Tiers", l: 763, e: 792}
+      - {h: "9. Audit", l: 793, e: 794}
+      - {h: "Weekly audit ([#528](https://github.com/kcenon/common_harness/issues/528))", l: 795, e: 814}
+      - {h: "Exit codes", l: 815, e: 821}
+      - {h: "Idempotency", l: 822, e: 827}
+      - {h: "Network and dependency tolerance", l: 828, e: 835}
+      - {h: "Schedule", l: 836, e: 843}
+      - {h: "Monthly semantic review ([#530](https://github.com/kcenon/common_harness/issues/530))", l: 844, e: 863}
+      - {h: "Schedule", l: 864, e: 898}
+      - {h: "Cost and opt-in note", l: 899, e: 910}
+      - {h: "`/memory-review` interactive review", l: 911, e: 947}
+      - {h: "10. Privacy: Memory-Access Logging", l: 948, e: 974}
+      - {h: "Privacy summary", l: 975, e: 985}
+      - {h: "11. Conflict Resolution", l: 986, e: 1020}
+      - {h: "Resolution rules", l: 1021, e: 1031}
+      - {h: "When to abort instead of resolving", l: 1032, e: 1050}
+      - {h: "12. Rollback Procedures", l: 1051, e: 1052}
+      - {h: "Single-machine rollback", l: 1053, e: 1076}
+      - {h: "Whole-system rollback", l: 1077, e: 1088}
+      - {h: "Disaster recovery (repository loss)", l: 1089, e: 1097}
+      - {h: "13. SSH Commit Signing", l: 1098, e: 1106}
+      - {h: "Initial setup", l: 1107, e: 1119}
+      - {h: "Rotation procedure", l: 1120, e: 1132}
+      - {h: "Compromise procedure", l: 1133, e: 1154}
+      - {h: "14. Uninstall", l: 1155, e: 1180}
+      - {h: "15. Test Mode", l: 1181, e: 1205}
+      - {h: "16. Troubleshooting", l: 1206, e: 1207}
+      - {h: "\"memory-sync.sh exits 5 (lock contention)\"", l: 1208, e: 1228}
+      - {h: "\"Last sync 28h ago — sync may be stuck\"", l: 1229, e: 1252}
+      - {h: "\"Auto-quarantine on post-pull validation\"", l: 1253, e: 1279}
+      - {h: "\"Merge conflict — manual resolution required\" (exit 3)", l: 1280, e: 1283}
+      - {h: "\"memory-write-guard hook blocked write\"", l: 1284, e: 1302}
+      - {h: "\"claude-memory push refused: signed commits required\"", l: 1303, e: 1319}
+      - {h: "Common pitfalls cross-reference", l: 1320, e: 1329}
+      - {h: "17. Glossary", l: 1330, e: 1347}
+      - {h: "18. Versioning", l: 1348, e: 1366}
+      - {h: "19. Related", l: 1367, e: 1377}
+      - {h: "Issues by phase", l: 1378, e: 1386}
   - path: "docs/MEMORY_TRUST_BASELINE.md"
     title: "Memory Trust Baseline Classification"
     description: ""
@@ -524,7 +524,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 27765
+    size: 27779
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 9, e: 23}
@@ -580,7 +580,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 24001
+    size: 24227
     tags: [ci,docs,memory]
     sections:
       - {h: "Table of Contents", l: 9, e: 23}
@@ -610,33 +610,33 @@ documents:
       - {h: "Frontmatter-only files", l: 289, e: 293}
       - {h: "Secret-shaped strings in body", l: 294, e: 306}
       - {h: "6. Owner Identity Allowlist", l: 307, e: 312}
-      - {h: "Recognized owner email patterns", l: 313, e: 336}
-      - {h: "Correction note (§3.2)", l: 337, e: 343}
-      - {h: "Recognized owner paths", l: 344, e: 352}
-      - {h: "Token patterns that always trigger findings", l: 353, e: 369}
-      - {h: "7. Validator Exit-Code Contract", l: 370, e: 376}
-      - {h: "Full exit-code table", l: 377, e: 389}
-      - {h: "Usage code", l: 390, e: 394}
-      - {h: "`--all` mode", l: 395, e: 400}
-      - {h: "Distinction between exit 1 and exit 2 in `validate.sh`", l: 401, e: 413}
-      - {h: "`injection-check.sh` never blocks", l: 414, e: 423}
-      - {h: "8. Bash Compatibility Constraints", l: 424, e: 432}
-      - {h: "Empty-array guards", l: 433, e: 454}
-      - {h: "BASH_REMATCH save-then-use pattern", l: 455, e: 474}
-      - {h: "`wc -l` output normalization", l: 475, e: 494}
-      - {h: "Correction note (§3.3 and §3.4)", l: 495, e: 506}
-      - {h: "9. Baseline Behavior Expectation", l: 507, e: 517}
-      - {h: "validate.sh --all", l: 518, e: 534}
-      - {h: "secret-check.sh --all", l: 535, e: 547}
-      - {h: "injection-check.sh --all", l: 548, e: 569}
-      - {h: "How to verify", l: 570, e: 583}
-      - {h: "10. Versioning", l: 584, e: 585}
-      - {h: "Spec version", l: 586, e: 598}
-      - {h: "Change log", l: 599, e: 600}
-      - {h: "v1.2.0 — 2026-10-29", l: 601, e: 610}
-      - {h: "v1.1.0 — 2026-10-29", l: 611, e: 616}
-      - {h: "v1.0.1 — 2026-05-01", l: 617, e: 634}
-      - {h: "v1.0.0 — 2026-05-01", l: 635, e: 652}
+      - {h: "Recognized owner email patterns", l: 313, e: 337}
+      - {h: "Correction note (§3.2)", l: 338, e: 344}
+      - {h: "Recognized owner paths", l: 345, e: 353}
+      - {h: "Token patterns that always trigger findings", l: 354, e: 370}
+      - {h: "7. Validator Exit-Code Contract", l: 371, e: 377}
+      - {h: "Full exit-code table", l: 378, e: 391}
+      - {h: "Usage code", l: 392, e: 396}
+      - {h: "`--all` mode", l: 397, e: 402}
+      - {h: "Distinction between exit 1 and exit 2 in `validate.sh`", l: 403, e: 415}
+      - {h: "`injection-check.sh` never blocks", l: 416, e: 425}
+      - {h: "8. Bash Compatibility Constraints", l: 426, e: 434}
+      - {h: "Empty-array guards", l: 435, e: 456}
+      - {h: "BASH_REMATCH save-then-use pattern", l: 457, e: 476}
+      - {h: "`wc -l` output normalization", l: 477, e: 496}
+      - {h: "Correction note (§3.3 and §3.4)", l: 497, e: 508}
+      - {h: "9. Baseline Behavior Expectation", l: 509, e: 519}
+      - {h: "validate.sh --all", l: 520, e: 536}
+      - {h: "secret-check.sh --all", l: 537, e: 549}
+      - {h: "injection-check.sh --all", l: 550, e: 571}
+      - {h: "How to verify", l: 572, e: 585}
+      - {h: "10. Versioning", l: 586, e: 587}
+      - {h: "Spec version", l: 588, e: 600}
+      - {h: "Change log", l: 601, e: 602}
+      - {h: "v1.2.0 — 2026-10-29", l: 603, e: 612}
+      - {h: "v1.1.0 — 2026-10-29", l: 613, e: 618}
+      - {h: "v1.0.1 — 2026-05-01", l: 619, e: 636}
+      - {h: "v1.0.0 — 2026-05-01", l: 637, e: 654}
   - path: "docs/PLUGIN_BUILD.md"
     title: "Plugin Build Policy"
     description: ""
@@ -656,7 +656,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 7744
+    size: 7860
     tags: [docs]
     sections:
       - {h: "Symptom", l: 7, e: 20}
@@ -734,7 +734,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8320
+    size: 8463
     tags: [docs]
     sections:
       - {h: "Threat model in scope", l: 7, e: 20}
@@ -743,85 +743,85 @@ documents:
       - {h: "Why we do not auto-update the pin", l: 49, e: 55}
       - {h: "Drift detection", l: 56, e: 91}
       - {h: "Rotating the pin", l: 92, e: 126}
-      - {h: "Tamper test", l: 127, e: 142}
-      - {h: "Multi-entry-point parity (#620)", l: 143, e: 163}
-      - {h: "PowerShell installer pin", l: 164, e: 179}
-      - {h: "Related", l: 180, e: 187}
+      - {h: "Tamper test", l: 127, e: 144}
+      - {h: "Multi-entry-point parity (#620)", l: 145, e: 165}
+      - {h: "PowerShell installer pin", l: 166, e: 181}
+      - {h: "Related", l: 182, e: 189}
   - path: "docs/THREAT_MODEL.md"
     title: "Memory Sync — Threat Model"
     description: ""
     category: docs
     scope: docs
-    size: 36994
+    size: 37093
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 30}
       - {h: "1. Purpose and Scope", l: 31, e: 39}
-      - {h: "In scope", l: 40, e: 56}
-      - {h: "Out of scope", l: 57, e: 67}
-      - {h: "Authoritative references", l: 68, e: 77}
-      - {h: "2. Assets", l: 78, e: 92}
-      - {h: "3. Adversary and Failure Models", l: 93, e: 109}
-      - {h: "4. Defense Layers Overview", l: 110, e: 121}
-      - {h: "Orthogonal layers", l: 122, e: 135}
-      - {h: "5. Threat R1 — Sync Silent Failure", l: 136, e: 137}
-      - {h: "Threat description", l: 138, e: 143}
-      - {h: "Likelihood / Impact", l: 144, e: 153}
-      - {h: "Attack surface", l: 154, e: 164}
-      - {h: "Detection layer", l: 165, e: 172}
-      - {h: "Mitigation", l: 173, e: 183}
-      - {h: "Residual risk", l: 184, e: 196}
-      - {h: "6. Threat R2 — Contaminated Memory Propagation", l: 197, e: 198}
-      - {h: "Threat description", l: 199, e: 206}
-      - {h: "Likelihood / Impact", l: 207, e: 215}
-      - {h: "Attack surface", l: 216, e: 224}
-      - {h: "Detection layer", l: 225, e: 238}
-      - {h: "Mitigation", l: 239, e: 251}
-      - {h: "Residual risk", l: 252, e: 268}
-      - {h: "7. Threat R3 — SSH Signing Key Loss", l: 269, e: 270}
-      - {h: "Threat description", l: 271, e: 277}
-      - {h: "Likelihood / Impact", l: 278, e: 288}
-      - {h: "Attack surface", l: 289, e: 294}
-      - {h: "Detection layer", l: 295, e: 303}
-      - {h: "Mitigation", l: 304, e: 316}
-      - {h: "Residual risk", l: 317, e: 329}
-      - {h: "8. Threat R4 — Audit Findings Overload", l: 330, e: 331}
-      - {h: "Threat description", l: 332, e: 340}
-      - {h: "Likelihood / Impact", l: 341, e: 348}
-      - {h: "Attack surface", l: 349, e: 357}
-      - {h: "Detection layer", l: 358, e: 363}
-      - {h: "Mitigation", l: 364, e: 374}
-      - {h: "Residual risk", l: 375, e: 385}
-      - {h: "9. Threat R5 — Backfill Destroys Data", l: 386, e: 387}
-      - {h: "Threat description", l: 388, e: 394}
-      - {h: "Likelihood / Impact", l: 395, e: 402}
-      - {h: "Attack surface", l: 403, e: 409}
-      - {h: "Detection layer", l: 410, e: 418}
-      - {h: "Mitigation", l: 419, e: 429}
-      - {h: "Residual risk", l: 430, e: 440}
-      - {h: "10. Threat R6 — Validator False-Positives", l: 441, e: 442}
-      - {h: "Threat description", l: 443, e: 450}
-      - {h: "Likelihood / Impact", l: 451, e: 458}
-      - {h: "Attack surface", l: 459, e: 467}
-      - {h: "Detection layer", l: 468, e: 475}
-      - {h: "Mitigation", l: 476, e: 489}
-      - {h: "Residual risk", l: 490, e: 501}
-      - {h: "11. Threat R7 — GitHub Outage / Repo Loss", l: 502, e: 503}
-      - {h: "Threat description", l: 504, e: 509}
-      - {h: "Likelihood / Impact", l: 510, e: 516}
-      - {h: "Attack surface", l: 517, e: 525}
-      - {h: "Detection layer", l: 526, e: 532}
-      - {h: "Mitigation", l: 533, e: 545}
-      - {h: "Residual risk", l: 546, e: 556}
-      - {h: "12. Residual Risks", l: 557, e: 580}
-      - {h: "13. Versioning", l: 581, e: 636}
-      - {h: "Cross-references", l: 637, e: 645}
+      - {h: "In scope", l: 40, e: 57}
+      - {h: "Out of scope", l: 58, e: 68}
+      - {h: "Authoritative references", l: 69, e: 78}
+      - {h: "2. Assets", l: 79, e: 93}
+      - {h: "3. Adversary and Failure Models", l: 94, e: 110}
+      - {h: "4. Defense Layers Overview", l: 111, e: 122}
+      - {h: "Orthogonal layers", l: 123, e: 136}
+      - {h: "5. Threat R1 — Sync Silent Failure", l: 137, e: 138}
+      - {h: "Threat description", l: 139, e: 144}
+      - {h: "Likelihood / Impact", l: 145, e: 154}
+      - {h: "Attack surface", l: 155, e: 165}
+      - {h: "Detection layer", l: 166, e: 173}
+      - {h: "Mitigation", l: 174, e: 184}
+      - {h: "Residual risk", l: 185, e: 197}
+      - {h: "6. Threat R2 — Contaminated Memory Propagation", l: 198, e: 199}
+      - {h: "Threat description", l: 200, e: 207}
+      - {h: "Likelihood / Impact", l: 208, e: 216}
+      - {h: "Attack surface", l: 217, e: 225}
+      - {h: "Detection layer", l: 226, e: 239}
+      - {h: "Mitigation", l: 240, e: 252}
+      - {h: "Residual risk", l: 253, e: 269}
+      - {h: "7. Threat R3 — SSH Signing Key Loss", l: 270, e: 271}
+      - {h: "Threat description", l: 272, e: 278}
+      - {h: "Likelihood / Impact", l: 279, e: 289}
+      - {h: "Attack surface", l: 290, e: 295}
+      - {h: "Detection layer", l: 296, e: 304}
+      - {h: "Mitigation", l: 305, e: 317}
+      - {h: "Residual risk", l: 318, e: 330}
+      - {h: "8. Threat R4 — Audit Findings Overload", l: 331, e: 332}
+      - {h: "Threat description", l: 333, e: 341}
+      - {h: "Likelihood / Impact", l: 342, e: 349}
+      - {h: "Attack surface", l: 350, e: 358}
+      - {h: "Detection layer", l: 359, e: 364}
+      - {h: "Mitigation", l: 365, e: 375}
+      - {h: "Residual risk", l: 376, e: 386}
+      - {h: "9. Threat R5 — Backfill Destroys Data", l: 387, e: 388}
+      - {h: "Threat description", l: 389, e: 395}
+      - {h: "Likelihood / Impact", l: 396, e: 403}
+      - {h: "Attack surface", l: 404, e: 410}
+      - {h: "Detection layer", l: 411, e: 419}
+      - {h: "Mitigation", l: 420, e: 430}
+      - {h: "Residual risk", l: 431, e: 441}
+      - {h: "10. Threat R6 — Validator False-Positives", l: 442, e: 443}
+      - {h: "Threat description", l: 444, e: 451}
+      - {h: "Likelihood / Impact", l: 452, e: 459}
+      - {h: "Attack surface", l: 460, e: 468}
+      - {h: "Detection layer", l: 469, e: 476}
+      - {h: "Mitigation", l: 477, e: 490}
+      - {h: "Residual risk", l: 491, e: 502}
+      - {h: "11. Threat R7 — GitHub Outage / Repo Loss", l: 503, e: 504}
+      - {h: "Threat description", l: 505, e: 510}
+      - {h: "Likelihood / Impact", l: 511, e: 517}
+      - {h: "Attack surface", l: 518, e: 526}
+      - {h: "Detection layer", l: 527, e: 533}
+      - {h: "Mitigation", l: 534, e: 546}
+      - {h: "Residual risk", l: 547, e: 557}
+      - {h: "12. Residual Risks", l: 558, e: 581}
+      - {h: "13. Versioning", l: 582, e: 637}
+      - {h: "Cross-references", l: 638, e: 646}
   - path: "docs/TOKEN_OPTIMIZATION.md"
     title: "Token Optimization Guide"
     description: ""
     category: docs
     scope: docs
-    size: 31958
+    size: 32117
     tags: [docs]
     sections:
       - {h: "Official Token Optimization Methods", l: 7, e: 10}
@@ -871,65 +871,65 @@ documents:
       - {h: "Baseline Measurements", l: 487, e: 508}
       - {h: "Default Tier Rationale", l: 509, e: 515}
       - {h: "Invocation", l: 516, e: 528}
-      - {h: "Tiered Skills", l: 529, e: 539}
-      - {h: "Follow-up", l: 540, e: 552}
-      - {h: "Harness Routing Audit", l: 553, e: 556}
-      - {h: "Audited files", l: 557, e: 562}
-      - {h: "Classification", l: 563, e: 575}
-      - {h: "Threshold", l: 576, e: 592}
-      - {h: "Intent", l: 593, e: 598}
-      - {h: "Related frontmatter drift checks", l: 599, e: 609}
-      - {h: "Best Practices", l: 610, e: 611}
-      - {h: "1. Start Lean", l: 612, e: 617}
-      - {h: "2. Use @load Sparingly", l: 618, e: 631}
-      - {h: "3. Regular Cleanup", l: 632, e: 643}
-      - {h: "4. Monitor Token Usage", l: 644, e: 650}
-      - {h: "Cost Savings Calculator", l: 651, e: 652}
-      - {h: "Individual Developer", l: 653, e: 660}
-      - {h: "Team (5 Developers)", l: 661, e: 667}
-      - {h: "Enterprise (50 Developers)", l: 668, e: 676}
-      - {h: "Implementation Checklist", l: 677, e: 687}
-      - {h: "FAQ", l: 688, e: 689}
-      - {h: "Q: Is .claudeignore an official Claude Code feature?", l: 690, e: 693}
-      - {h: "Q: What's the difference between permissions.deny and .claudeignore?", l: 694, e: 699}
-      - {h: "Q: Will this break my workflow?", l: 700, e: 703}
-      - {h: "Q: How do I access excluded content?", l: 704, e: 707}
-      - {h: "Q: Can I customize .claudeignore?", l: 708, e: 711}
-      - {h: "Q: What if I need everything loaded?", l: 712, e: 715}
-      - {h: "Q: Does this affect code generation quality?", l: 716, e: 719}
-      - {h: "Measuring Token Load from Transcripts", l: 720, e: 790}
-      - {h: "Unused Tool Definitions", l: 791, e: 852}
-      - {h: "Auto-Compact Window", l: 853, e: 888}
-      - {h: "Support", l: 889, e: 899}
+      - {h: "Tiered Skills", l: 529, e: 543}
+      - {h: "Follow-up", l: 544, e: 556}
+      - {h: "Harness Routing Audit", l: 557, e: 560}
+      - {h: "Audited files", l: 561, e: 566}
+      - {h: "Classification", l: 567, e: 579}
+      - {h: "Threshold", l: 580, e: 596}
+      - {h: "Intent", l: 597, e: 602}
+      - {h: "Related frontmatter drift checks", l: 603, e: 613}
+      - {h: "Best Practices", l: 614, e: 615}
+      - {h: "1. Start Lean", l: 616, e: 621}
+      - {h: "2. Use @load Sparingly", l: 622, e: 635}
+      - {h: "3. Regular Cleanup", l: 636, e: 647}
+      - {h: "4. Monitor Token Usage", l: 648, e: 654}
+      - {h: "Cost Savings Calculator", l: 655, e: 656}
+      - {h: "Individual Developer", l: 657, e: 664}
+      - {h: "Team (5 Developers)", l: 665, e: 671}
+      - {h: "Enterprise (50 Developers)", l: 672, e: 680}
+      - {h: "Implementation Checklist", l: 681, e: 691}
+      - {h: "FAQ", l: 692, e: 693}
+      - {h: "Q: Is .claudeignore an official Claude Code feature?", l: 694, e: 697}
+      - {h: "Q: What's the difference between permissions.deny and .claudeignore?", l: 698, e: 703}
+      - {h: "Q: Will this break my workflow?", l: 704, e: 707}
+      - {h: "Q: How do I access excluded content?", l: 708, e: 711}
+      - {h: "Q: Can I customize .claudeignore?", l: 712, e: 715}
+      - {h: "Q: What if I need everything loaded?", l: 716, e: 719}
+      - {h: "Q: Does this affect code generation quality?", l: 720, e: 723}
+      - {h: "Measuring Token Load from Transcripts", l: 724, e: 794}
+      - {h: "Unused Tool Definitions", l: 795, e: 856}
+      - {h: "Auto-Compact Window", l: 857, e: 892}
+      - {h: "Support", l: 893, e: 903}
   - path: "docs/ad-sdlc-integration.md"
     title: "AD-SDLC Integration Guide"
     description: ""
     category: docs
     scope: docs
-    size: 7307
+    size: 7579
     tags: [docs]
     sections:
       - {h: "Overview", l: 5, e: 8}
       - {h: "Resource Mapping", l: 9, e: 10}
       - {h: "Skills → AD-SDLC Agents", l: 11, e: 24}
-      - {h: "Guidelines → AD-SDLC Agents", l: 25, e: 35}
-      - {h: "Reference Methods", l: 36, e: 37}
-      - {h: "Recommended (v0.1.0+): Plugin + SDK Skills Frontmatter", l: 38, e: 49}
-      - {h: "Method 1 (legacy): URL Reference in Agent Prompts", l: 50, e: 54}
-      - {h: "Reference Guidelines", l: 55, e: 61}
-      - {h: "Method 2 (legacy): Local Clone Reference", l: 62, e: 71}
-      - {h: "Method 3 (legacy): Direct Remote Reference", l: 72, e: 81}
-      - {h: "Recommended References by Agent", l: 82, e: 83}
-      - {h: "Worker Agent", l: 84, e: 88}
-      - {h: "Code Generation Rules", l: 89, e: 108}
-      - {h: "PR Reviewer Agent", l: 109, e: 113}
-      - {h: "Review Checklist", l: 114, e: 133}
-      - {h: "SDS Writer Agent", l: 134, e: 138}
-      - {h: "API Design Guidelines", l: 139, e: 153}
-      - {h: "Expected Benefits", l: 154, e: 162}
-      - {h: "Plugin Activation", l: 163, e: 178}
-      - {h: "Cautions", l: 179, e: 184}
-      - {h: "Related Links", l: 185, e: 190}
+      - {h: "Guidelines → AD-SDLC Agents", l: 25, e: 37}
+      - {h: "Reference Methods", l: 38, e: 39}
+      - {h: "Recommended (v0.1.0+): Plugin + SDK Skills Frontmatter", l: 40, e: 51}
+      - {h: "Method 1 (legacy): URL Reference in Agent Prompts", l: 52, e: 56}
+      - {h: "Reference Guidelines", l: 57, e: 63}
+      - {h: "Method 2 (legacy): Local Clone Reference", l: 64, e: 73}
+      - {h: "Method 3 (legacy): Direct Remote Reference", l: 74, e: 83}
+      - {h: "Recommended References by Agent", l: 84, e: 85}
+      - {h: "Worker Agent", l: 86, e: 90}
+      - {h: "Code Generation Rules", l: 91, e: 110}
+      - {h: "PR Reviewer Agent", l: 111, e: 115}
+      - {h: "Review Checklist", l: 116, e: 135}
+      - {h: "SDS Writer Agent", l: 136, e: 140}
+      - {h: "API Design Guidelines", l: 141, e: 155}
+      - {h: "Expected Benefits", l: 156, e: 164}
+      - {h: "Plugin Activation", l: 165, e: 180}
+      - {h: "Cautions", l: 181, e: 186}
+      - {h: "Related Links", l: 187, e: 192}
   - path: "docs/architecture-review-skills-rules.md"
     title: "Skills and Rules System Architecture Review"
     description: ""
@@ -969,7 +969,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8800
+    size: 8970
     tags: [docs]
     sections:
       - {h: "Overview", l: 16, e: 22}
@@ -994,7 +994,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 9357
+    size: 10074
     tags: [docs]
     sections:
       - {h: "Overview", l: 5, e: 8}
@@ -1005,44 +1005,44 @@ documents:
       - {h: "After Merge", l: 63, e: 67}
       - {h: "Release Workflow", l: 68, e: 69}
       - {h: "Creating a Release", l: 70, e: 137}
-      - {h: "CI/CD Policy", l: 138, e: 154}
-      - {h: "CI Checks", l: 155, e: 165}
-      - {h: "Merge Rules", l: 166, e: 178}
-      - {h: "Branch Protection Configuration", l: 179, e: 195}
-      - {h: "Enforcement Layers", l: 196, e: 206}
-      - {h: "FAQ", l: 207, e: 208}
-      - {h: "What about hotfixes?", l: 209, e: 223}
-      - {h: "What if CI fails on a release PR?", l: 224, e: 226}
+      - {h: "CI/CD Policy", l: 138, e: 155}
+      - {h: "CI Checks", l: 156, e: 170}
+      - {h: "Merge Rules", l: 171, e: 183}
+      - {h: "Branch Protection Configuration", l: 184, e: 200}
+      - {h: "Enforcement Layers", l: 201, e: 211}
+      - {h: "FAQ", l: 212, e: 213}
+      - {h: "What about hotfixes?", l: 214, e: 228}
+      - {h: "What if CI fails on a release PR?", l: 229, e: 231}
   - path: "docs/claudeignore-migration.md"
     title: ".claudeignore Migration Strategy"
     description: ""
     category: docs
     scope: docs
-    size: 8162
+    size: 8287
     tags: [docs]
     sections:
-      - {h: "Overview", l: 14, e: 19}
-      - {h: "Current Token Savings", l: 20, e: 27}
-      - {h: "Migration Matrix", l: 28, e: 29}
-      - {h: "Global `.claudeignore` Entries", l: 30, e: 41}
-      - {h: "Project `.claudeignore` Entries", l: 42, e: 60}
-      - {h: "Migration Status Summary", l: 61, e: 70}
-      - {h: "Action Items", l: 71, e: 72}
-      - {h: "Phase 3a: Immediate (This PR)", l: 73, e: 83}
-      - {h: "Phase 3b: Short-term (Future PR)", l: 84, e: 94}
-      - {h: "Phase 3c: Long-term (Monitoring)", l: 95, e: 105}
-      - {h: "Gap Analysis", l: 106, e: 107}
-      - {h: "Gap 1: Large Meta-Documentation Files", l: 108, e: 122}
-      - {h: "Gap 2: README and Documentation Files", l: 123, e: 138}
-      - {h: "Total Gap Impact", l: 139, e: 145}
-      - {h: "Fallback Plan", l: 146, e: 156}
-      - {h: "References", l: 157, e: 161}
+      - {h: "Overview", l: 15, e: 20}
+      - {h: "Current Token Savings", l: 21, e: 28}
+      - {h: "Migration Matrix", l: 29, e: 30}
+      - {h: "Global `.claudeignore` Entries", l: 31, e: 42}
+      - {h: "Project `.claudeignore` Entries", l: 43, e: 61}
+      - {h: "Migration Status Summary", l: 62, e: 71}
+      - {h: "Action Items", l: 72, e: 73}
+      - {h: "Phase 3a: Immediate (This PR)", l: 74, e: 84}
+      - {h: "Phase 3b: Short-term (Future PR)", l: 85, e: 95}
+      - {h: "Phase 3c: Long-term (Monitoring)", l: 96, e: 106}
+      - {h: "Gap Analysis", l: 107, e: 108}
+      - {h: "Gap 1: Large Meta-Documentation Files", l: 109, e: 123}
+      - {h: "Gap 2: README and Documentation Files", l: 124, e: 139}
+      - {h: "Total Gap Impact", l: 140, e: 146}
+      - {h: "Fallback Plan", l: 147, e: 157}
+      - {h: "References", l: 158, e: 162}
   - path: "docs/content-language-policy.md"
     title: "Content-Language Policy"
     description: ""
     category: docs
     scope: docs
-    size: 14257
+    size: 14547
     tags: [docs]
     sections:
       - {h: "Installer UI (simplified)", l: 13, e: 34}
@@ -1056,11 +1056,11 @@ documents:
       - {h: "Allowed ASCII containers in Korean mode", l: 138, e: 153}
       - {h: "Accept / reject matrix", l: 154, e: 171}
       - {h: "When to choose this policy", l: 172, e: 188}
-      - {h: "Install-time Substitution", l: 189, e: 235}
-      - {h: "Enterprise Conflict Detection", l: 236, e: 244}
-      - {h: "Drift Test", l: 245, e: 258}
-      - {h: "Changing Policy After Install", l: 259, e: 274}
-      - {h: "Sources of Truth", l: 275, e: 286}
+      - {h: "Install-time Substitution", l: 189, e: 236}
+      - {h: "Enterprise Conflict Detection", l: 237, e: 245}
+      - {h: "Drift Test", l: 246, e: 259}
+      - {h: "Changing Policy After Install", l: 260, e: 275}
+      - {h: "Sources of Truth", l: 276, e: 288}
   - path: "docs/contributing/README_POLICY.md"
     title: "README Evidence Policy"
     description: ""
@@ -1489,18 +1489,18 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 7655
+    size: 7705
     tags: [docs]
     sections:
       - {h: "Background", l: 9, e: 26}
       - {h: "Architecture", l: 27, e: 51}
       - {h: "Relationship to Existing Skills", l: 52, e: 65}
       - {h: "When to Reach For This Skill", l: 66, e: 76}
-      - {h: "Example Invocations", l: 77, e: 93}
-      - {h: "Output Artifacts", l: 94, e: 108}
-      - {h: "Failure Isolation", l: 109, e: 123}
-      - {h: "Dependencies", l: 124, e: 131}
-      - {h: "References", l: 132, e: 138}
+      - {h: "Example Invocations", l: 77, e: 91}
+      - {h: "Output Artifacts", l: 92, e: 106}
+      - {h: "Failure Isolation", l: 107, e: 121}
+      - {h: "Dependencies", l: 122, e: 129}
+      - {h: "References", l: 130, e: 136}
   - path: "docs/guides/CODEX.md"
     title: "Codex CLI Guards"
     description: ""
@@ -1525,7 +1525,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 15658
+    size: 16133
     tags: [docs]
     sections:
       - {h: "기능과 설정", l: 1, e: 4}
@@ -1535,36 +1535,36 @@ documents:
       - {h: "코드를 편집할 때", l: 27, e: 30}
       - {h: "커밋할 때", l: 31, e: 35}
       - {h: "Claude가 파일에 접근할 때", l: 36, e: 40}
-      - {h: "세션이 실행될 때", l: 41, e: 45}
-      - {h: "PR을 생성할 때", l: 46, e: 50}
-      - {h: "Agent Teams 사용 시", l: 51, e: 55}
-      - {h: "컨텐츠 언어 정책", l: 56, e: 81}
-      - {h: "Rules", l: 82, e: 85}
-      - {h: "사용 가능한 Rules", l: 86, e: 95}
-      - {h: "Rules 작동 방식", l: 96, e: 112}
-      - {h: "스킬 — 무엇을 할 수 있나요", l: 113, e: 123}
-      - {h: "워크플로우 자동화", l: 124, e: 135}
-      - {h: "코드 분석", l: 136, e: 144}
-      - {h: "설계 및 문서화", l: 145, e: 156}
-      - {h: "Agents", l: 157, e: 160}
-      - {h: "사용 가능한 Agents", l: 161, e: 174}
-      - {h: "Agent 설정", l: 175, e: 197}
-      - {h: "Agent Teams", l: 198, e: 203}
-      - {h: "빠른 시작", l: 204, e: 220}
-      - {h: "MCP 설정", l: 221, e: 224}
-      - {h: "사용 가능한 서버", l: 225, e: 234}
-      - {h: "설정 방법", l: 235, e: 240}
-      - {h: "스크립트 설명", l: 241, e: 254}
-      - {h: "Git Hooks", l: 255, e: 264}
-      - {h: "Pre-commit Hook", l: 265, e: 269}
-      - {h: "Commit-msg Hook", l: 270, e: 274}
-      - {h: "Pre-push Hook", l: 275, e: 278}
+      - {h: "세션이 실행될 때", l: 41, e: 44}
+      - {h: "PR을 생성할 때", l: 45, e: 49}
+      - {h: "Agent Teams 사용 시", l: 50, e: 54}
+      - {h: "컨텐츠 언어 정책", l: 55, e: 80}
+      - {h: "Rules", l: 81, e: 84}
+      - {h: "사용 가능한 Rules", l: 85, e: 93}
+      - {h: "Rules 작동 방식", l: 94, e: 110}
+      - {h: "스킬 — 무엇을 할 수 있나요", l: 111, e: 121}
+      - {h: "워크플로우 자동화", l: 122, e: 133}
+      - {h: "코드 분석", l: 134, e: 142}
+      - {h: "설계 및 문서화", l: 143, e: 154}
+      - {h: "Agents", l: 155, e: 158}
+      - {h: "사용 가능한 Agents", l: 159, e: 172}
+      - {h: "Agent 설정", l: 173, e: 195}
+      - {h: "Agent Teams", l: 196, e: 201}
+      - {h: "빠른 시작", l: 202, e: 218}
+      - {h: "MCP 설정", l: 219, e: 222}
+      - {h: "사용 가능한 서버", l: 223, e: 232}
+      - {h: "설정 방법", l: 233, e: 238}
+      - {h: "스크립트 설명", l: 239, e: 253}
+      - {h: "Git Hooks", l: 254, e: 263}
+      - {h: "Pre-commit Hook", l: 264, e: 268}
+      - {h: "Commit-msg Hook", l: 269, e: 273}
+      - {h: "Pre-push Hook", l: 274, e: 277}
   - path: "docs/guides/FEATURES.md"
     title: "Features and Configuration"
     description: ""
     category: docs
     scope: docs
-    size: 14611
+    size: 14802
     tags: [docs]
     sections:
       - {h: "Features and Configuration", l: 1, e: 4}
@@ -1574,114 +1574,114 @@ documents:
       - {h: "When you edit code", l: 27, e: 30}
       - {h: "When you commit", l: 31, e: 35}
       - {h: "When Claude accesses files", l: 36, e: 40}
-      - {h: "When a session runs", l: 41, e: 45}
-      - {h: "When you create PRs", l: 46, e: 50}
-      - {h: "When using Agent Teams", l: 51, e: 55}
-      - {h: "Content Language Policy", l: 56, e: 81}
-      - {h: "Rules", l: 82, e: 85}
-      - {h: "Available Rules", l: 86, e: 95}
-      - {h: "How Rules Work", l: 96, e: 111}
-      - {h: "Skills — What You Can Do", l: 112, e: 122}
-      - {h: "Workflow Automation", l: 123, e: 134}
-      - {h: "Code Analysis", l: 135, e: 143}
-      - {h: "Design and Documentation", l: 144, e: 155}
-      - {h: "Agents", l: 156, e: 159}
-      - {h: "Available Agents", l: 160, e: 173}
-      - {h: "Agent Configuration", l: 174, e: 196}
-      - {h: "Agent Teams", l: 197, e: 202}
-      - {h: "Quick Start", l: 203, e: 219}
-      - {h: "MCP Configuration", l: 220, e: 223}
-      - {h: "Available Servers", l: 224, e: 233}
-      - {h: "Setup", l: 234, e: 239}
-      - {h: "Scripts", l: 240, e: 254}
-      - {h: "Git Hooks", l: 255, e: 265}
-      - {h: "Pre-commit Hook", l: 266, e: 271}
-      - {h: "Commit-msg Hook", l: 272, e: 277}
-      - {h: "Pre-push Hook", l: 278, e: 282}
+      - {h: "When a session runs", l: 41, e: 44}
+      - {h: "When you create PRs", l: 45, e: 49}
+      - {h: "When using Agent Teams", l: 50, e: 54}
+      - {h: "Content Language Policy", l: 55, e: 80}
+      - {h: "Rules", l: 81, e: 84}
+      - {h: "Available Rules", l: 85, e: 93}
+      - {h: "How Rules Work", l: 94, e: 109}
+      - {h: "Skills — What You Can Do", l: 110, e: 120}
+      - {h: "Workflow Automation", l: 121, e: 132}
+      - {h: "Code Analysis", l: 133, e: 141}
+      - {h: "Design and Documentation", l: 142, e: 153}
+      - {h: "Agents", l: 154, e: 157}
+      - {h: "Available Agents", l: 158, e: 171}
+      - {h: "Agent Configuration", l: 172, e: 194}
+      - {h: "Agent Teams", l: 195, e: 200}
+      - {h: "Quick Start", l: 201, e: 217}
+      - {h: "MCP Configuration", l: 218, e: 221}
+      - {h: "Available Servers", l: 222, e: 231}
+      - {h: "Setup", l: 232, e: 237}
+      - {h: "Scripts", l: 238, e: 252}
+      - {h: "Git Hooks", l: 253, e: 263}
+      - {h: "Pre-commit Hook", l: 264, e: 269}
+      - {h: "Commit-msg Hook", l: 270, e: 275}
+      - {h: "Pre-push Hook", l: 276, e: 280}
   - path: "docs/guides/INSTALLATION.ko.md"
     title: "설치 안내"
     description: ""
     category: docs
     scope: docs
-    size: 13792
+    size: 13882
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
       - {h: "원라인 설치", l: 5, e: 6}
       - {h: "Public Repository", l: 7, e: 18}
-      - {h: "비대화형 설치", l: 19, e: 73}
-      - {h: "Private Repository", l: 74, e: 81}
-      - {h: "Git Clone 방식", l: 82, e: 95}
-      - {h: "Plugin 설치 (Beta)", l: 96, e: 120}
-      - {h: "Windows (PowerShell)", l: 121, e: 134}
-      - {h: "Docker 호환 dual-variant 설치", l: 135, e: 140}
-      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 141, e: 176}
-      - {h: "Enterprise 설정", l: 177, e: 180}
-      - {h: "메모리 계층", l: 181, e: 190}
-      - {h: "OS별 Enterprise 경로", l: 191, e: 198}
-      - {h: "Enterprise 설정 설치", l: 199, e: 210}
-      - {h: "Enterprise 템플릿 내용", l: 211, e: 222}
-      - {h: "개인 설정 (CLAUDE.local.md)", l: 223, e: 235}
-      - {h: "고급 사용법", l: 236, e: 237}
-      - {h: "GitHub Actions 자동 동기화", l: 238, e: 259}
-      - {h: "특정 파일만 백업", l: 260, e: 269}
-      - {h: "환경 변수로 커스터마이즈", l: 270, e: 290}
+      - {h: "비대화형 설치", l: 19, e: 74}
+      - {h: "Private Repository", l: 75, e: 82}
+      - {h: "Git Clone 방식", l: 83, e: 96}
+      - {h: "Plugin 설치 (Beta)", l: 97, e: 121}
+      - {h: "Windows (PowerShell)", l: 122, e: 135}
+      - {h: "Docker 호환 dual-variant 설치", l: 136, e: 141}
+      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 142, e: 177}
+      - {h: "Enterprise 설정", l: 178, e: 181}
+      - {h: "메모리 계층", l: 182, e: 191}
+      - {h: "OS별 Enterprise 경로", l: 192, e: 199}
+      - {h: "Enterprise 설정 설치", l: 200, e: 211}
+      - {h: "Enterprise 템플릿 내용", l: 212, e: 223}
+      - {h: "개인 설정 (CLAUDE.local.md)", l: 224, e: 236}
+      - {h: "고급 사용법", l: 237, e: 238}
+      - {h: "GitHub Actions 자동 동기화", l: 239, e: 260}
+      - {h: "특정 파일만 백업", l: 261, e: 270}
+      - {h: "환경 변수로 커스터마이즈", l: 271, e: 289}
   - path: "docs/guides/INSTALLATION.md"
     title: "Installation Guide"
     description: ""
     category: docs
     scope: docs
-    size: 13448
+    size: 13535
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}
       - {h: "One-Line Installation", l: 5, e: 6}
       - {h: "Public Repository", l: 7, e: 18}
-      - {h: "Non-interactive install", l: 19, e: 77}
-      - {h: "Private Repository", l: 78, e: 85}
-      - {h: "Git Clone Method", l: 86, e: 99}
-      - {h: "Windows (PowerShell)", l: 100, e: 119}
-      - {h: "Docker-compatible dual-variant install", l: 120, e: 138}
-      - {h: "Plugin Installation (Beta)", l: 139, e: 164}
-      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 165, e: 200}
-      - {h: "Enterprise Settings", l: 201, e: 204}
-      - {h: "Memory Hierarchy", l: 205, e: 214}
-      - {h: "Enterprise Paths by OS", l: 215, e: 222}
-      - {h: "Installing Enterprise Settings", l: 223, e: 234}
-      - {h: "Enterprise Template Contents", l: 235, e: 246}
-      - {h: "Personal Settings (CLAUDE.local.md)", l: 247, e: 259}
-      - {h: "Advanced Usage", l: 260, e: 261}
-      - {h: "GitHub Actions Auto-Sync", l: 262, e: 283}
-      - {h: "Backup Specific Files Only", l: 284, e: 293}
-      - {h: "Customize with Environment Variables", l: 294, e: 314}
+      - {h: "Non-interactive install", l: 19, e: 78}
+      - {h: "Private Repository", l: 79, e: 86}
+      - {h: "Git Clone Method", l: 87, e: 100}
+      - {h: "Windows (PowerShell)", l: 101, e: 120}
+      - {h: "Docker-compatible dual-variant install", l: 121, e: 139}
+      - {h: "Plugin Installation (Beta)", l: 140, e: 165}
+      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 166, e: 201}
+      - {h: "Enterprise Settings", l: 202, e: 205}
+      - {h: "Memory Hierarchy", l: 206, e: 215}
+      - {h: "Enterprise Paths by OS", l: 216, e: 223}
+      - {h: "Installing Enterprise Settings", l: 224, e: 235}
+      - {h: "Enterprise Template Contents", l: 236, e: 247}
+      - {h: "Personal Settings (CLAUDE.local.md)", l: 248, e: 260}
+      - {h: "Advanced Usage", l: 261, e: 262}
+      - {h: "GitHub Actions Auto-Sync", l: 263, e: 284}
+      - {h: "Backup Specific Files Only", l: 285, e: 294}
+      - {h: "Customize with Environment Variables", l: 295, e: 313}
   - path: "docs/guides/STRUCTURE.ko.md"
     title: "저장소 구조"
     description: ""
     category: docs
     scope: docs
-    size: 21055
+    size: 21989
     tags: [docs]
     sections:
       - {h: "저장소 구조", l: 1, e: 4}
-      - {h: "구조", l: 5, e: 214}
-      - {h: "목표 구조", l: 215, e: 244}
+      - {h: "구조", l: 5, e: 221}
+      - {h: "목표 구조", l: 222, e: 264}
   - path: "docs/guides/STRUCTURE.md"
     title: "Repository Structure"
     description: ""
     category: docs
     scope: docs
-    size: 20667
+    size: 21575
     tags: [docs]
     sections:
       - {h: "Repository Structure", l: 1, e: 4}
-      - {h: "Structure", l: 5, e: 224}
-      - {h: "Target Layout", l: 225, e: 254}
+      - {h: "Structure", l: 5, e: 231}
+      - {h: "Target Layout", l: 232, e: 274}
   - path: "docs/guides/USE_CASES.ko.md"
     title: "사용 시나리오와 FAQ"
     description: ""
     category: docs
     scope: docs
-    size: 6661
+    size: 6601
     tags: [docs]
     sections:
       - {h: "사용 시나리오와 FAQ", l: 1, e: 4}
@@ -1689,20 +1689,20 @@ documents:
       - {h: "시나리오 A: 회사 + 집 컴퓨터 동기화", l: 7, e: 24}
       - {h: "시나리오 B: 팀 프로젝트 설정 공유", l: 25, e: 43}
       - {h: "시나리오 C: 새 개발 머신 설정", l: 44, e: 61}
-      - {h: "시나리오 D: 열린 이슈 또는 실패 PR 일괄 처리", l: 62, e: 101}
-      - {h: "FAQ", l: 102, e: 103}
-      - {h: "Q1: Git identity를 왜 개인화해야 하나요?", l: 104, e: 114}
-      - {h: "Q2: 백업을 여러 곳에서 관리하면?", l: 115, e: 127}
-      - {h: "Q3: 프로젝트마다 다른 설정을 쓰고 싶어요", l: 128, e: 143}
-      - {h: "Q4: 스크립트가 실행 안 돼요", l: 144, e: 156}
-      - {h: "Q5: Private repo로 사용하고 싶어요", l: 157, e: 168}
-      - {h: "Memory sync (다중 머신)", l: 169, e: 178}
+      - {h: "시나리오 D: 열린 이슈 또는 실패 PR 일괄 처리", l: 62, e: 98}
+      - {h: "FAQ", l: 99, e: 100}
+      - {h: "Q1: Git identity를 왜 개인화해야 하나요?", l: 101, e: 111}
+      - {h: "Q2: 백업을 여러 곳에서 관리하면?", l: 112, e: 124}
+      - {h: "Q3: 프로젝트마다 다른 설정을 쓰고 싶어요", l: 125, e: 140}
+      - {h: "Q4: 스크립트가 실행 안 돼요", l: 141, e: 153}
+      - {h: "Q5: Private repo로 사용하고 싶어요", l: 154, e: 165}
+      - {h: "Memory sync (다중 머신)", l: 166, e: 175}
   - path: "docs/guides/USE_CASES.md"
     title: "Use Cases and FAQ"
     description: ""
     category: docs
     scope: docs
-    size: 5923
+    size: 5854
     tags: [docs]
     sections:
       - {h: "Use Cases and FAQ", l: 1, e: 4}
@@ -1710,30 +1710,30 @@ documents:
       - {h: "Use Case A: Sync Work + Home Computers", l: 7, e: 24}
       - {h: "Use Case B: Share Team Project Settings", l: 25, e: 43}
       - {h: "Use Case C: New Development Machine Setup", l: 44, e: 61}
-      - {h: "Use Case D: Batch-Process Open Issues or Failing PRs", l: 62, e: 112}
-      - {h: "FAQ", l: 113, e: 114}
-      - {h: "Q1: Why do I need to personalize Git identity?", l: 115, e: 125}
-      - {h: "Q2: How to manage backups across multiple locations?", l: 126, e: 138}
-      - {h: "Q3: I want different settings for each project", l: 139, e: 154}
-      - {h: "Q4: Scripts won't run", l: 155, e: 167}
-      - {h: "Q5: I want to use a private repo", l: 168, e: 181}
-      - {h: "Memory sync (multi-machine)", l: 182, e: 191}
+      - {h: "Use Case D: Batch-Process Open Issues or Failing PRs", l: 62, e: 109}
+      - {h: "FAQ", l: 110, e: 111}
+      - {h: "Q1: Why do I need to personalize Git identity?", l: 112, e: 122}
+      - {h: "Q2: How to manage backups across multiple locations?", l: 123, e: 135}
+      - {h: "Q3: I want different settings for each project", l: 136, e: 151}
+      - {h: "Q4: Scripts won't run", l: 152, e: 164}
+      - {h: "Q5: I want to use a private repo", l: 165, e: 178}
+      - {h: "Memory sync (multi-machine)", l: 179, e: 188}
   - path: "docs/hooks-ownership.md"
     title: "Hooks Ownership"
     description: ""
     category: docs
     scope: docs
-    size: 5631
+    size: 5864
     tags: [docs,hook,hooks]
     sections:
-      - {h: "Ownership Table", l: 13, e: 83}
-      - {h: "Adding a new hook", l: 84, e: 93}
+      - {h: "Ownership Table", l: 13, e: 86}
+      - {h: "Adding a new hook", l: 87, e: 96}
   - path: "docs/install.md"
     title: "Install Behavior"
     description: ""
     category: docs
     scope: docs
-    size: 29288
+    size: 29974
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
@@ -1742,20 +1742,20 @@ documents:
       - {h: "Manifest", l: 93, e: 154}
       - {h: "Copy Decision", l: 155, e: 188}
       - {h: "Prune Decision", l: 189, e: 212}
-      - {h: "Non-Interactive Override", l: 213, e: 259}
-      - {h: "Toolchain Fallback", l: 260, e: 270}
-      - {h: "Template Files", l: 271, e: 336}
-      - {h: "Tracked Files", l: 337, e: 370}
-      - {h: "Machine-local settings keys", l: 371, e: 419}
-      - {h: "Backup and Hook Scripts", l: 420, e: 434}
-      - {h: "Repository Rename", l: 435, e: 535}
-      - {h: "Regression Test", l: 536, e: 562}
+      - {h: "Non-Interactive Override", l: 213, e: 262}
+      - {h: "Toolchain Fallback", l: 263, e: 273}
+      - {h: "Template Files", l: 274, e: 348}
+      - {h: "Tracked Files", l: 349, e: 382}
+      - {h: "Machine-local settings keys", l: 383, e: 431}
+      - {h: "Backup and Hook Scripts", l: 432, e: 446}
+      - {h: "Repository Rename", l: 447, e: 547}
+      - {h: "Regression Test", l: 548, e: 574}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""
     category: docs
     scope: docs
-    size: 4821
+    size: 5107
     tags: [docs,skill]
     sections:
       - {h: "Why This Flag Exists", l: 7, e: 10}
@@ -1768,8 +1768,8 @@ documents:
       - {h: "Anti-Pattern 1 — \"It's mostly read-only\"", l: 50, e: 53}
       - {h: "Anti-Pattern 2 — \"Retry inside the skill, so /loop is also fine\"", l: 54, e: 57}
       - {h: "Anti-Pattern 3 — \"The happy path is idempotent\"", l: 58, e: 61}
-      - {h: "Classification Summary", l: 62, e: 78}
-      - {h: "Related", l: 79, e: 83}
+      - {h: "Classification Summary", l: 62, e: 81}
+      - {h: "Related", l: 82, e: 86}
   - path: "docs/official-spec-rereview-2026-05-29.md"
     title: "Official Spec Re-Review -- 2026-05-29"
     description: ""
@@ -1819,16 +1819,16 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 10427
+    size: 10529
     tags: [docs,global,plugin]
     sections:
-      - {h: "Decision Matrix", l: 17, e: 30}
-      - {h: "Probe File Contract", l: 31, e: 73}
-      - {h: "Behavior Matrix", l: 74, e: 94}
-      - {h: "Retained Divergences", l: 95, e: 116}
-      - {h: "Failure Modes", l: 117, e: 152}
-      - {h: "Spec Compliance", l: 153, e: 176}
-      - {h: "Related", l: 177, e: 183}
+      - {h: "Decision Matrix", l: 17, e: 31}
+      - {h: "Probe File Contract", l: 32, e: 74}
+      - {h: "Behavior Matrix", l: 75, e: 95}
+      - {h: "Retained Divergences", l: 96, e: 117}
+      - {h: "Failure Modes", l: 118, e: 153}
+      - {h: "Spec Compliance", l: 154, e: 177}
+      - {h: "Related", l: 178, e: 184}
   - path: "docs/tier2-benchmark-results.md"
     title: "Tier 2 Benchmark Results"
     description: ""

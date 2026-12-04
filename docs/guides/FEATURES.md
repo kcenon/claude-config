@@ -25,7 +25,7 @@ For advanced customization, see [docs/TOKEN_OPTIMIZATION.md](../../docs/TOKEN_OP
 These behaviors activate immediately after installation — no configuration needed.
 
 ### When you edit code
-- Files are auto-formatted in your language (Python, TypeScript, Go, Rust, C++, Kotlin)
+- With the plugin installed (`plugin/hooks/hooks.json`), files are auto-formatted in your language (Python, TypeScript, Go, Rust, C++, Kotlin); the global and project settings register no formatter
 - Supported formatters: `black`, `prettier`, `gofmt`, `rustfmt`, `clang-format`, `ktlint`
 
 ### When you commit
@@ -39,7 +39,6 @@ These behaviors activate immediately after installation — no configuration nee
 - Other destructive commands ask for confirmation: `git reset --hard` on a dirty tree, `git clean -f`, `git push --force`, `rm -r .`, `find -delete`, `gh release delete`
 
 ### When a session runs
-- Old temporary files are cleaned up on session end
 - `permissions.allow` entries that can never match again are pruned from the project's `settings.local.json` on session end
 - With memory sync set up, a short memory health summary is shown at session start
 
@@ -49,7 +48,7 @@ These behaviors activate immediately after installation — no configuration nee
 - Release PRs (`develop` → `main`) are allowed through the `/release` skill
 
 ### When using Agent Teams
-- Worktree creation and cleanup is managed automatically
+- Worktrees are created and removed by Claude Code itself; no hook takes part (`settings.json` sets `worktree.baseRef` to `head`)
 
 > For full hook configuration details and customization, see [HOOKS.md](../../HOOKS.md).
 
@@ -87,10 +86,9 @@ Rules are modular configuration files in `.claude/rules/` that are conditionally
 
 | Rule | Auto-loaded for | Description |
 |------|-----------------|-------------|
-| `coding.md` | `**/*.ts`, `**/*.py`, `**/*.go`, etc. | General coding standards |
-| `testing.md` | `**/*.test.ts`, `**/test_*.py`, etc. | Testing conventions |
-| `security.md` | All code files | Security best practices |
-| `documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | Documentation standards |
+| `coding/essentials.md` | `**/*.ts`, `**/*.py`, `**/*.go`, `**/auth/**`, `**/security/**`, etc. | Coding standards, including the short form of the security rules |
+| `project-management/testing.md` | `**/*.test.ts`, `**/test_*.py`, etc. | Testing conventions |
+| `project-management/documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | Documentation standards |
 | `api/rest-api.md` | `**/api/**`, `**/routes/**` | REST API design patterns |
 
 ### How Rules Work

@@ -1,6 +1,6 @@
 # Plugin vs. Global Suite
 
-The Claude Config plugin (`plugin/`) ships a reduced standalone subset of
+The `common-harness` plugin (`plugin/`) ships a reduced standalone subset of
 the security guards in the full global suite (`adapters/claude/hooks/`). Its
 sensitive-file guard matches the same filename pattern set as the
 global suite's `permissions.deny` rules (the canonical
@@ -24,7 +24,8 @@ two surfaces still differ.
 | Development / testing | Load both deliberately | `claude --plugin-dir ./plugin` on a machine with the full suite | Yes — plugin guards stand down |
 
 The rule of thumb: if `scripts/install.sh` (or its PowerShell sibling)
-ran for install type 1 / 3 / 5, the global suite is active and the
+ran for install type 1 / 3 / 5 with Claude Code among the selected tools
+(a `--tools codex` run writes nothing under `~/.claude`), the global suite is active and the
 plugin's inline guards must stay out of the way. Otherwise the plugin is
 the standalone defense.
 

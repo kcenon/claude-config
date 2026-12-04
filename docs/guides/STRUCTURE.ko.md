@@ -16,6 +16,8 @@ claude_config_backup/
 │       └── compliance.md       # 컴플라이언스 규칙 템플릿
 │
 ├── core/                        # 도구 중립 원본 (에픽 #1074)
+│   ├── instructions/           # 항상 적용되는 지침: global.md.tmpl, project.md.tmpl과 영어 렌더링 결과 (#1079)
+│   ├── skills/                 # 공유 스킬, 스킬마다 디렉터리 하나 (#1080)
 │   ├── agents/                 # 에이전트마다 역할 파일 하나: 이름, 설명, 쓰기 여부, 지침 (#1081)
 │   ├── rules/                  # 필요할 때 읽는 규칙(paths: 포함)과 reference/ 문서 (#1082)
 │   └── guards/                 # 명령 가드: 명령 문자열을 받아 allow/block/ask와 이유를 돌려줌 (#1077)
@@ -31,17 +33,22 @@ claude_config_backup/
 │   ├── claude/
 │   │   ├── agents/             # 역할별 Claude Code 설정 (model, tools 등), tools/gen_agents.py가 읽음
 │   │   ├── rules/              # Claude Code만 읽는 규칙 (communication, environment, session-resume)
+│   │   ├── skills/             # Claude Code 전용 스킬과 나뉜 공유 스킬의 Claude Code 부분 (#1080)
 │   │   └── hooks/              # Claude Code 훅, ~/.claude/hooks/로 설치 — 전체 정본 목록은 HOOKS.md 참조
 │   │       ├── *.sh/.ps1      # 진입점: 페이로드를 읽고 core 가드를 실행해 Claude Code JSON으로 응답
 │   │       └── lib/
 │   │           └── CommonHelpers.psm1  # PowerShell 공유 모듈
 │   └── codex/
 │       ├── agents/             # 생성된 Codex 에이전트 파일 (<name>.toml), 직접 고치지 않음
+│       ├── config/             # config.toml 템플릿 (POSIX, Windows), docs/guides/CODEX.md 참조
+│       ├── rules/              # Codex 명령 규칙 (default.rules)
 │       └── hooks/              # core 가드의 Codex 진입점 (#1078), docs/guides/CODEX.md 참조
 │
 ├── tools/                       # 빌드 스크립트 (에픽 #1074)
 │   ├── gen_agents.py           # core/agents/로 project/.claude/agents/와 adapters/codex/agents/를 생성
-│   └── gen_rules.py            # core/rules/로 project/.claude/rules/, project/.claude/reference/와 라우팅 표를 생성
+│   ├── gen_rules.py            # core/rules/로 project/.claude/rules/, project/.claude/reference/와 라우팅 표를 생성
+│   ├── gen_skills.py           # core/skills/와 adapters/claude/skills/로 global/skills/_internal/과 project/.claude/skills/를 생성
+│   └── compare-codex-port.sh   # 손으로 만든 Codex 포트의 가드를 core/guards/와 비교 (#1078)
 │
 ├── global/                      # 글로벌 설정 백업 (~/.claude/)
 │   ├── CLAUDE.md               # 메인 설정 파일
@@ -52,7 +59,7 @@ claude_config_backup/
 │   ├── ccstatusline/           # 상태줄 설정
 │   ├── scripts/                # 유틸리티 스크립트
 │   │   ├── statusline-command.sh/.ps1
-│   │   └── weekly-usage.sh
+│   │   └── weekly-usage.sh/.ps1
 │   └── skills/                 # 글로벌 Skills (사용자 호출형)
 │       └── _internal/          # Claude Code 사본, core/skills/와 adapters/claude/skills/에서 생성 (스킬 절 참고)
 │           ├── _shared/        # 스킬 공통 헬퍼 (invariants.md)
@@ -94,8 +101,9 @@ claude_config_backup/
 │       │   │   ├── architecture.md
 │       │   │   ├── observability.md
 │       │   │   └── rest-api.md
+│       │   ├── compliance/     # 규제 트랙 규칙 (IEC 62304, ISO 13485, ISO 14971)
 │       │   ├── workflow/       # 워크플로우 및 GitHub 가이드라인
-│       │   │   ├── git-commit-format.md
+│       │   │   ├── git-conflict-resolution.md
 │       │   │   ├── github-issue-5w1h.md
 │       │   │   ├── github-pr-5w1h.md
 │       │   │   ├── build-verification.md
@@ -104,8 +112,7 @@ claude_config_backup/
 │       │   │   └── session-resume.md
 │       │   ├── core/           # 핵심 설정
 │       │   │   ├── environment.md
-│       │   │   ├── communication.md
-│       │   │   └── principles.md
+│       │   │   └── communication.md
 │       │   ├── project-management/
 │       │   │   ├── build.md
 │       │   │   ├── testing.md
@@ -129,7 +136,7 @@ claude_config_backup/
 │       │   ├── refactor-assistant.md
 │       │   ├── structure-explorer.md
 │       │   └── test-strategist.md
-│       └── skills/             # Claude Code Skills
+│       └── skills/             # tools/gen_skills.py가 core/skills/에서 생성, 직접 고치지 않음
 │           ├── coding-guidelines/
 │           ├── security-audit/
 │           ├── performance-review/
@@ -214,17 +221,17 @@ claude_config_backup/
 
 ## 목표 구조
 
-위 트리는 현재 구조이며 Claude Code만 대상으로 합니다. 에픽 #1074는 PR 하나에 한 단계씩, 저장소를 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 원본과 `adapters/` 아래의 도구별 어댑터, `tools/` 아래의 빌드·설치·검증 스크립트로 옮깁니다. 위 경로들은 각 경로를 옮기는 단계까지 그대로 동작합니다. 지금까지 옮긴 것은 명령 가드(`core/guards/`)와 Claude Code 훅(`adapters/claude/hooks/`)이며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다. 에이전트 역할은 `core/agents/`에 한 번만 씁니다(#1081). 역할은 거기서, 역할의 Claude Code 설정은 `adapters/claude/agents/`에서 고친 뒤 `python3 tools/gen_agents.py`를 실행하면 `project/.claude/agents/`와 `adapters/codex/agents/`가 다시 써집니다. 생성 파일이 스크립트 출력과 다르면 CI가 실패합니다.
+위 트리는 현재 구조입니다. 에픽 #1074(완료)는 원본을 `core/`(지침, 규칙, 스킬, 에이전트, 가드) 아래의 도구 중립 트리와 `adapters/` 아래의 도구별 어댑터로 옮겼습니다. 빌드 스크립트는 `tools/`에 있고, 설치·검증 스크립트는 `scripts/`에 그대로 있습니다. 명령 가드는 `core/guards/`, Claude Code 훅은 `adapters/claude/hooks/`에 있으며(#1077), 이 둘이 `global/hooks/`를 대체했습니다. 설치 경로 `~/.claude/hooks/`는 바뀌지 않았습니다. 에이전트 역할은 `core/agents/`에 한 번만 씁니다(#1081). 역할은 거기서, 역할의 Claude Code 설정은 `adapters/claude/agents/`에서 고친 뒤 `python3 tools/gen_agents.py`를 실행하면 `project/.claude/agents/`와 `adapters/codex/agents/`가 다시 써집니다. 지침, 규칙, 스킬은 아래 절에서 설명합니다. 생성 파일은 손으로 고치지 않습니다. 생성 파일이 스크립트 출력과 다르면 CI가 실패합니다.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md)에 목표 트리, 도구별 설치 위치, 단계 순서, 각 선택의 근거가 된 도구 사실과 아직 검증하지 않은 항목이 있습니다.
 
 ## 항상 적용되는 지침
 
-#1079부터 모든 세션이 읽는 규칙의 원본은 `core/instructions/` 하나이고, 도구마다 그 원본에서 만든 진입 파일을 받습니다. 위 트리에는 아직 `project/.claude/rules/` 아래에 `core/principles.md`, `workflow/branching-strategy.md`, `workflow/git-commit-format.md`가 있지만, 이 내용은 이제 프로젝트 지침에 있습니다. `communication.md`와 `environment.md`에는 Claude Code 기능을 가리키는 줄만 남았습니다.
+#1079부터 모든 세션이 읽는 규칙의 원본은 `core/instructions/` 하나이고, 도구마다 그 원본에서 만든 진입 파일을 받습니다. 예전 규칙 `core/principles.md`, `workflow/branching-strategy.md`, `workflow/git-commit-format.md`는 `project/.claude/rules/`에서 빠졌고, 이 내용은 이제 프로젝트 지침에 있습니다. `communication.md`와 `environment.md`에는 Claude Code 기능을 가리키는 줄만 남았습니다.
 
 | 원본 | 설치 위치 | Claude Code가 읽는 방법 | Codex CLI가 읽는 방법 |
 |---|---|---|---|
-| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `~/.claude/CLAUDE.md`의 `@~/.agents/instructions.md` | `~/.codex/AGENTS.md`에 둔 사본(`--codex`) |
+| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `~/.claude/CLAUDE.md`의 `@~/.agents/instructions.md` | `~/.codex/AGENTS.md`에 둔 사본(`--tools codex`) |
 | `core/instructions/project.md.tmpl` | 프로젝트의 `AGENTS.md` | 프로젝트 `CLAUDE.md`의 `@AGENTS.md` | `AGENTS.md`를 바로 읽음 |
 | `global/CLAUDE.md`, `global/commit-settings.md`, `global/conversation-language.md.tmpl` | `~/.claude/` | 바로 읽음 | 읽지 않음 |
 | `project/CLAUDE.md`, `project/.claude/rules/` | 프로젝트 | 바로 읽음 | 읽지 않음 |

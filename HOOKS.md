@@ -65,7 +65,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`; the two that th
 |---------|--------|----------|
 | `tokenize-shell.sh` | `core/guards/lib/` | Sourced by the core `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
 | `timeout-wrapper.sh` | `core/guards/lib/` | Sourced by the core `merge-gate-guard.sh` |
-| `CommonHelpers.psm1` | `adapters/claude/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `scripts/weekly-usage.ps1` |
+| `CommonHelpers.psm1` | `adapters/claude/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `global/scripts/weekly-usage.ps1` |
 | `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.agents/instructions.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
 | `validate-language.sh` | `hooks/lib/` | `~/.agents/instructions.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
 | `validate-traceability.sh` | `hooks/lib/` | The `pr-work` skill: `reference/traceability-impact-template.md` resolves `../../../../hooks/lib/validate-traceability.sh`, which is this copy once installed. The `pre-push` git hook uses its own copy in `.git/hooks/lib/` |
@@ -289,7 +289,7 @@ See [docs/MEMORY_SYNC.md](docs/MEMORY_SYNC.md) for operations and [docs/THREAT_M
 
 ### Core guards
 
-The rules of the four command guards live in `core/guards/` (#1077): `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, and the Windows-only `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. A core guard takes a command string, not a hook payload, and gives one verdict: allow, block or ask, with a reason. The installers copy them to `~/.claude/hooks/guards/`.
+The rules of the four command guards live in `core/guards/` (#1077): `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, and the Windows-only `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. A core guard takes a command string, not a hook payload, and gives one verdict: allow, block or ask, with a reason. The installers copy them to `~/.claude/hooks/guards/`, and for Codex CLI to `~/.codex/hooks/guards/`.
 
 The Claude Code hook of the same name in `adapters/claude/hooks/` reads the payload, sources (bash) or dot-sources (PowerShell) the core guard into its own process, and answers in Claude Code's JSON. It looks for the core guard in `guards/` beside itself (installed) and then in `../../../core/guards/` (repository). The settings files register the entries only, so the registered commands are unchanged. The decision log `dangerous-command-guard.log` is written by the Claude entry, not by the core guard.
 
@@ -309,7 +309,7 @@ pwsh -NoProfile -File core/guards/<guard>.ps1 '<command>' [<cwd>]
 
 A missing command argument, an error, or an end without a verdict exits 2 with a reason. `<cwd>` is used only by `dangerous-command-guard` and defaults to the current directory. The CLI writes no decision log. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` pin this contract.
 
-The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. When the ask has a remedy, a line before that note gives it: "To go on without the user, remove the concern and run the command again:" and the steps (#1094), with or without `CLAUDE_GUARD_ASK_MODE`. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed only on request, to `~/.codex/hooks/`; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
+The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. When the ask has a remedy, a line before that note gives it: "To go on without the user, remove the concern and run the command again:" and the steps (#1094), with or without `CLAUDE_GUARD_ASK_MODE`. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed to `~/.codex/hooks/` (or `$CODEX_HOME/hooks/`) when the installer takes Codex CLI: `--tools codex`, or by default when `codex` is found on the machine; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 ### Hook Response Format
 

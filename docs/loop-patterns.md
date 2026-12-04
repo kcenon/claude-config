@@ -1,6 +1,6 @@
 # Loop-Safety Patterns for Skills
 
-Convention for the `loop_safe` frontmatter field in `global/skills/*/SKILL.md`.
+Convention for the `loop_safe` frontmatter field in the `SKILL.md` of the global skills: the sources in `core/skills/` and `adapters/claude/skills/`, copied by `tools/gen_skills.py` to `global/skills/_internal/*/SKILL.md`.
 
 > **Loading**: This doc is not auto-loaded. Load with `@load: docs/loop-patterns` when reviewing or classifying skill loop-safety.
 
@@ -61,20 +61,23 @@ Idempotence under the happy path is not sufficient. Consider failure modes: part
 
 ## Classification Summary
 
-Current `global/skills/` state:
+Current state of the global skills (`global/skills/_internal/`):
 
 | `loop_safe: true` | `loop_safe: false` |
 |-------------------|---------------------|
 | `ci-fix` | `branch-cleanup` |
-| `doc-index` | `fleet-orchestrator` |
-| `doc-review` | `harness` |
-| `preflight` | `implement-all-levels` |
-| `research` | `issue-create` |
-|  | `issue-work` |
+| `doc-index` | `evidence-pack` |
+| `doc-review` | `fleet-orchestrator` |
+| `preflight` | `harness` |
+| `research` | `implement-all-levels` |
+| `risk-control` | `issue-create` |
+| `soup-inventory` | `issue-work` |
+| `traceability` | `memory-review` |
 |  | `pr-work` |
 |  | `release` |
+|  | `sonar-fix` |
 
-5 safe, 8 not-safe. When adding a new skill, update this table.
+8 safe, 11 not-safe. When adding a new skill, update this table.
 
 ## Related
 

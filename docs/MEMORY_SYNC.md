@@ -722,8 +722,9 @@ constrained to a 500ms hard cap to keep SessionStart responsive.
 Three validators implement the structural, secret-detection, and
 injection-detection layers of the
 [5-layer defense](./THREAT_MODEL.md#4-defense-layers-overview). They live in
-the `claude-memory` repository and are invoked by the write-guard,
-pre-commit, sync, and audit pipelines.
+`scripts/memory/` of this repository (deployed to `~/.claude/scripts/memory/`;
+the `claude-memory` repository carries copies) and are invoked by the
+write-guard, pre-commit, sync, and audit pipelines.
 
 | Validator | Purpose | Blocking exit codes |
 |-----------|---------|---------------------|
@@ -748,7 +749,8 @@ Validator and end-to-end memory-sync regressions are gated by
 (#621). The workflow mirrors `validate-hooks.yml` but covers the memory
 subsystem: it runs `tests/memory/run-sync-tests.sh`, `run-validation-tests.sh`,
 `run-semantic-review-tests.sh`, and `run-notify-tests.sh` on every PR that
-touches `scripts/memory-sync.sh`, `scripts/memory/`, or `tests/memory/`. The
+touches `scripts/memory-sync.sh`, `scripts/memory/`, `tests/memory/`,
+`adapters/claude/hooks/memory-write-guard.sh`, or the workflow itself. The
 sync-tests job exercises T5 (remote commit with secret → exit 2 + auto-
 quarantine), which is the reproducer scenario for the `set -e` bug fixed in
 #617 — the original issue manifested as silent quarantine bypass and would
@@ -833,11 +835,11 @@ produce duplicates. Pass `--dry-run` or `--output` to bypass the skip rule.
 
 #### Schedule
 
-The intended cadence is Mondays at 09:00 local. Unit files for launchd and
-systemd are tracked under `common_harness/scripts/launchd/` and
-`common_harness/scripts/systemd/` parallel to the hourly sync ([#527](https://github.com/kcenon/common_harness/issues/527));
-they are added in a follow-up issue once the script stabilises in manual
-use.
+The intended cadence is Mondays at 09:00 local. No unit file schedules it
+yet: `scripts/launchd/` and `scripts/systemd/` in this repository hold only
+the hourly sync ([#527](https://github.com/kcenon/common_harness/issues/527))
+and the monthly semantic review. Run it by hand until a follow-up issue adds
+units for it once the script stabilises in manual use.
 
 ### Monthly semantic review ([#530](https://github.com/kcenon/common_harness/issues/530))
 
@@ -867,10 +869,15 @@ weekly audit uses ([#528](https://github.com/kcenon/common_harness/issues/528)).
 | Linux    | `~/.config/systemd/user/semantic-review.{service,timer}`                | First Monday of each month    |
 
 The schedulers are **opt-in** — they are not staged automatically by
-`install.sh`. Operators who want the monthly job copy the unit files into
-the locations above and activate them by hand:
+`install.sh`. The installer does not deploy `semantic-review.sh` either,
+while both units run `~/.claude/scripts/semantic-review.sh`. Operators who
+want the monthly job copy the script and the unit files into place and
+activate them by hand:
 
 ```bash
+cp scripts/semantic-review.sh ~/.claude/scripts/
+chmod +x ~/.claude/scripts/semantic-review.sh
+
 # macOS
 cp scripts/launchd/com.kcenon.claude-semantic-review.plist \
    ~/Library/LaunchAgents/
@@ -909,7 +916,8 @@ operator-facing entry point that paginates audit findings, semantic-review
 findings, and quarantined items. The hourly sync engine and the weekly
 audit ([#528](https://github.com/kcenon/common_harness/issues/528)) surface
 drift, but neither mutates memory state on its own. Action happens through
-this skill (`global/skills/_internal/memory-review/SKILL.md`).
+this skill (source `adapters/claude/skills/memory-review/SKILL.md`,
+generated into `global/skills/_internal/memory-review/SKILL.md`).
 
 Within a Claude Code session:
 
@@ -1204,7 +1212,6 @@ A previous sync is still running and holds the lock for longer than the
 
 ```bash
 ps -ef | grep memory-sync.sh | grep -v grep
-ls -la /tmp/claude-memory-sync.lock 2>&1   # Linux
 ls -la "$HOME/.claude/.memory-sync.lock" 2>&1
 ```
 

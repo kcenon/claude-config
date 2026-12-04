@@ -59,7 +59,10 @@ reads the hook payload and answers in Claude Code's JSON; the rules live
 in the core guard of the same name in `core/guards/`, installed to
 `~/.claude/hooks/guards/`, which the entry sources or dot-sources into
 its own process (#1077). Ownership stays with the entry: a core guard
-is never registered in a settings file.
+is never registered in a settings file. The Codex adapter
+(`adapters/codex/hooks/pre-tool-use.{sh,ps1}`, #1078) runs its own copy
+of the core guards from a `hooks.json` in `$CODEX_HOME`; Codex does not
+read Claude Code settings, so that registration is not a second owner.
 
 `scripts/backup.sh` and `scripts/backup.ps1` do not copy installed hook
 scripts back into the repository (#1089). The hooks are repository

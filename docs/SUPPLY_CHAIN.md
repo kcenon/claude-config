@@ -131,14 +131,16 @@ forced mismatch:
 
 ```bash
 # Override the pin to an obviously-wrong value and run the installer arm
-# of bootstrap.sh interactively. The script must fail with the
-# "sha256 불일치 — 설치 중단." message and a non-zero exit.
+# of bootstrap.sh interactively. The CLI step must print
+# "claude-installer: sha256 mismatch — installer aborted".
 ANTHROPIC_INSTALLER_SHA256="0000000000000000000000000000000000000000000000000000000000000000" \
     bash bootstrap.sh
 ```
 
-Expected: install aborts with the mismatch banner before any code from
-`https://claude.ai/install.sh` is executed.
+Expected: the CLI install aborts with the mismatch warning before any code
+from `https://claude.ai/install.sh` is executed (`installer_fetch_verify_run`
+returns 12). `bootstrap.sh` then reports that the automatic CLI install
+failed and continues without the `claude` CLI.
 
 ## Multi-entry-point parity (#620)
 

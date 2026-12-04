@@ -40,7 +40,7 @@ tools consult an on-disk file instead of the Keychain:
 }
 ```
 
-After `scripts/sync.sh` propagates the change to `~/.claude/settings.json`,
+After `scripts/install.sh` (or `scripts/install.ps1`) publishes the change to `~/.claude/settings.json`,
 new Claude Code sessions inherit the variables.
 
 ## Coverage Matrix
@@ -170,15 +170,15 @@ Expected output (macOS, inside sandbox, after the fix):
 SSL_CERT_FILE=/etc/ssl/cert.pem
 SSL_CERT_DIR=/etc/ssl/certs
 
-[FAIL] gh api user
-       (expected — see "gh Caveat" above)
 [OK] curl https://api.github.com
 [OK] git ls-remote origin
 
-2 / 4 probes passed. git and curl work without sandbox bypass.
-For gh, use the excludedCommands remediation (option 1 under "gh Caveat").
+All required probes passed: 2 ok, 0 skipped.
+git and curl complete TLS handshakes inside the sandbox without bypass.
+gh was not probed; see docs/SANDBOX_TLS.md for the Darwin-gh caveat.
 ```
 
-The script reports `gh` as a FAIL on macOS even after this fix. That is the
-documented behavior, not a regression. `git` and `curl` passing is the goal
-of this change.
+The script probes `gh` only with `--include-gh`, and then reports a failure
+as `[SKIP] gh api user (expected failure on Darwin-Go binaries)` without
+failing the run. That is the documented behavior, not a regression. `git` and
+`curl` passing is the goal of this change.

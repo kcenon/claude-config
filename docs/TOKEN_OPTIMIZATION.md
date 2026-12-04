@@ -533,6 +533,10 @@ values fall back to `default_tier` with a warning.
 - `fleet-orchestrator`
 - `harness`
 - `release`
+- `evidence-pack`
+- `risk-control`
+- `soup-inventory`
+- `traceability`
 
 Additional skills will adopt the schema as their bodies cross the 5 KB
 threshold or as workflow demand justifies differentiated loading.
@@ -593,7 +597,7 @@ Current measurements (post-harness-diet):
 ### Intent
 
 - **Keep** short always-on invariants inside an `## Always-on Invariants` heading — they count as routing regardless of shape, because the block's purpose is guardrails.
-- **Move** procedural prose (how-to, workflow detail) into `docs/**`, `global/skills/**/SKILL.md`, or project-level `rules/**/*.md`.
+- **Move** procedural prose (how-to, workflow detail) into `docs/**`, a skill source (`core/skills/**/SKILL.md`, or `adapters/claude/skills/**/SKILL.md` for a Claude-only skill), or a rule source in `core/rules/**/*.md`.
 - **Prefer** a routing bullet that points to the existing file over a prose paragraph that duplicates it.
 
 ### Related frontmatter drift checks

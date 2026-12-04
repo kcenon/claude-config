@@ -16,6 +16,8 @@ claude_config_backup/
 │       └── compliance.md       # Compliance rules template
 │
 ├── core/                        # Tool-neutral source (epic #1074)
+│   ├── instructions/           # Always-on instructions: global.md.tmpl, project.md.tmpl and their English renders (#1079)
+│   ├── skills/                 # Shared skills, one directory per skill (#1080)
 │   ├── agents/                 # One role file per agent: name, description, writes, instructions (#1081)
 │   ├── rules/                  # Rules read on demand, with paths:, and reference/ documents (#1082)
 │   └── guards/                 # Command guards: a command string in, allow/block/ask + reason out (#1077)
@@ -31,17 +33,22 @@ claude_config_backup/
 │   ├── claude/
 │   │   ├── agents/             # Claude Code settings per role (model, tools, ...), read by tools/gen_agents.py
 │   │   ├── rules/              # Rules only Claude Code reads (communication, environment, session-resume)
+│   │   ├── skills/             # Claude Code-only skills and the Claude Code parts of split shared skills (#1080)
 │   │   └── hooks/              # Claude Code hooks, installed to ~/.claude/hooks/ — authoritative catalog: HOOKS.md
 │   │       ├── *.sh/.ps1      # Entries: read the payload, run the core guard, answer in Claude Code JSON
 │   │       └── lib/
 │   │           └── CommonHelpers.psm1  # PowerShell shared module
 │   └── codex/
 │       ├── agents/             # Generated Codex agent files (<name>.toml); do not edit
+│       ├── config/             # config.toml templates (POSIX, Windows); see docs/guides/CODEX.md
+│       ├── rules/              # Codex command rules (default.rules)
 │       └── hooks/              # Codex entry for the core guards (#1078); see docs/guides/CODEX.md
 │
 ├── tools/                       # Build scripts (epic #1074)
 │   ├── gen_agents.py           # Writes project/.claude/agents/ and adapters/codex/agents/ from core/agents/
-│   └── gen_rules.py            # Writes project/.claude/rules/, project/.claude/reference/ and the routing table from core/rules/
+│   ├── gen_rules.py            # Writes project/.claude/rules/, project/.claude/reference/ and the routing table from core/rules/
+│   ├── gen_skills.py           # Writes global/skills/_internal/ and project/.claude/skills/ from core/skills/ and adapters/claude/skills/
+│   └── compare-codex-port.sh   # Compares the guards of a hand-made Codex port with core/guards/ (#1078)
 │
 ├── global/                      # Global settings backup (~/.claude/)
 │   ├── CLAUDE.md               # Main configuration file
@@ -97,8 +104,9 @@ claude_config_backup/
 │       │   │   ├── architecture.md
 │       │   │   ├── observability.md
 │       │   │   └── rest-api.md
+│       │   ├── compliance/     # Regulated-track rules (IEC 62304, ISO 13485, ISO 14971)
 │       │   ├── workflow/       # Workflow & GitHub guidelines
-│       │   │   ├── git-commit-format.md
+│       │   │   ├── git-conflict-resolution.md
 │       │   │   ├── github-issue-5w1h.md
 │       │   │   ├── github-pr-5w1h.md
 │       │   │   ├── build-verification.md
@@ -107,8 +115,7 @@ claude_config_backup/
 │       │   │   └── session-resume.md
 │       │   ├── core/           # Core settings
 │       │   │   ├── environment.md
-│       │   │   ├── communication.md
-│       │   │   └── principles.md
+│       │   │   └── communication.md
 │       │   ├── project-management/
 │       │   │   ├── build.md
 │       │   │   ├── testing.md
@@ -132,7 +139,7 @@ claude_config_backup/
 │       │   ├── refactor-assistant.md
 │       │   ├── structure-explorer.md
 │       │   └── test-strategist.md
-│       └── skills/             # Claude Code Skills
+│       └── skills/             # Generated from core/skills/ by tools/gen_skills.py; do not edit
 │           ├── coding-guidelines/
 │           ├── security-audit/
 │           ├── performance-review/
@@ -224,17 +231,17 @@ claude_config_backup/
 
 ## Target Layout
 
-The tree above is the layout today, and it targets Claude Code only. Epic #1074 moves the repository, one stage per pull request, to a tool-neutral source under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/` and the build, install and verify scripts under `tools/`. The paths above keep working until the stage that moves each of them. Moved so far: the command guards to `core/guards/` and the Claude Code hooks to `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change. The agent roles are written once in `core/agents/` (#1081): edit a role there and its Claude Code settings in `adapters/claude/agents/`, then run `python3 tools/gen_agents.py`, which writes `project/.claude/agents/` and `adapters/codex/agents/`. CI fails when a generated file differs from what the script writes.
+The tree above is the layout today. Epic #1074 (done) moved the sources to a tool-neutral tree under `core/` (instructions, rules, skills, agents, guards) with one adapter per tool under `adapters/`; the build scripts are under `tools/`, and the install and verify scripts stay under `scripts/`. The command guards are in `core/guards/` and the Claude Code hooks in `adapters/claude/hooks/` (#1077), which replace `global/hooks/`; the installed paths under `~/.claude/hooks/` did not change. The agent roles are written once in `core/agents/` (#1081): edit a role there and its Claude Code settings in `adapters/claude/agents/`, then run `python3 tools/gen_agents.py`, which writes `project/.claude/agents/` and `adapters/codex/agents/`. The instructions, the rules and the skills are described in the sections below. Generated files are not edited by hand: CI fails when one differs from what its script writes.
 
 [docs/design/tool-neutral-layout.md](../design/tool-neutral-layout.md) holds the target tree, the installed locations per tool, the order of the stages, and the tool facts each choice rests on, with what is not verified yet.
 
 ## Always-on Instructions
 
-Since #1079 the rules every session loads have one source, `core/instructions/`, and each tool gets its own entry file built from it. The tree above still lists `core/principles.md`, `workflow/branching-strategy.md` and `workflow/git-commit-format.md` under `project/.claude/rules/`; their text is now in the project instructions, and `communication.md` and `environment.md` keep only the lines that name a Claude Code feature.
+Since #1079 the rules every session loads have one source, `core/instructions/`, and each tool gets its own entry file built from it. The former rules `core/principles.md`, `workflow/branching-strategy.md` and `workflow/git-commit-format.md` are gone from `project/.claude/rules/`; their text is now in the project instructions, and `communication.md` and `environment.md` keep only the lines that name a Claude Code feature.
 
 | Source | Installed to | Claude Code reads it through | Codex CLI reads it through |
 |---|---|---|---|
-| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `@~/.agents/instructions.md` in `~/.claude/CLAUDE.md` | a copy at `~/.codex/AGENTS.md` (`--codex`) |
+| `core/instructions/global.md.tmpl` | `~/.agents/instructions.md` | `@~/.agents/instructions.md` in `~/.claude/CLAUDE.md` | a copy at `~/.codex/AGENTS.md` (`--tools codex`) |
 | `core/instructions/project.md.tmpl` | `AGENTS.md` in the project | `@AGENTS.md` in the project `CLAUDE.md` | `AGENTS.md`, read directly |
 | `global/CLAUDE.md`, `global/commit-settings.md`, `global/conversation-language.md.tmpl` | `~/.claude/` | read directly | not read |
 | `project/CLAUDE.md`, `project/.claude/rules/` | the project | read directly | not read |
