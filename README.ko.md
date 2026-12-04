@@ -102,7 +102,7 @@ claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일�
 | 자동 동작, 규칙, 스킬, 에이전트, MCP, 스크립트, Git hooks | [docs/guides/FEATURES.ko.md](docs/guides/FEATURES.ko.md) |
 | 사용 시나리오, FAQ, memory sync | [docs/guides/USE_CASES.ko.md](docs/guides/USE_CASES.ko.md) |
 | Hooks 레퍼런스 | [HOOKS.md](HOOKS.md) |
-| Codex CLI 가드: 설치, 신뢰 단계, 아직 옮기지 않은 것 | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
+| Codex CLI 가드: 설치, 신뢰 단계, 설정 템플릿, 명령 규칙, 포트 비교 | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
 | 사전 요구 사항과 호환성 | [PREREQUISITES.md](PREREQUISITES.md), [COMPATIBILITY.md](COMPATIBILITY.md) |
 | 설치기 내부 (manifest, prune, drift) | [docs/install.md](docs/install.md) |
 | 브랜치 모델과 릴리스 절차 | [docs/branching-strategy.md](docs/branching-strategy.md) |

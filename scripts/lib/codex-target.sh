@@ -17,17 +17,23 @@
 #                           from core/instructions/global.md.tmpl like
 #                           ~/.agents/instructions.md; Codex expands no import
 #                           and reads its global file from its home (X7)
+#   config.toml             the template adapters/codex/config/config.posix.toml,
+#                           only where no config.toml exists (#1078)
+#   rules/default.rules     the command rules, from adapters/codex/rules/ (X13)
 #   .install-manifest.json  SHA-256 of each file above, for local-edit checks
-# Nothing under ~/.claude or .claude is read or written, and config.toml is
-# never written: the registration lives in hooks.json, which Codex reads beside
-# config.toml in the same layer (docs/guides/CODEX.md).
+# Nothing under ~/.claude or .claude is read or written. The registration
+# lives in hooks.json, which Codex reads beside config.toml in the same layer
+# (docs/guides/CODEX.md), so the config.toml template holds no [hooks] table.
 #
 # hooks.json is replaced only when it is the file a previous run wrote, unedited.
 # A hooks.json the user wrote, or edited after the install, is kept, and the
 # registration goes to hooks.json.claude-config beside it with a note on how to
-# merge it. AGENTS.md is placed the same way: one the user wrote, or edited
-# after the install, is kept, and the shared text goes to
-# AGENTS.md.claude-config beside it.
+# merge it. AGENTS.md, config.toml and rules/default.rules are placed the same
+# way: one the user wrote, or edited after the install, is kept, and the new
+# text goes beside it (AGENTS.md.claude-config, config.toml.claude-config,
+# rules/default.rules.claude-config). Codex edits two of them itself: it
+# writes hook trust records to config.toml and the commands the user allows to
+# rules/default.rules (X13), so after that a reinstall keeps them as edited.
 #
 # Codex runs a hook from the user layer only after the user trusts it in the
 # /hooks browser of an interactive session (X11); `codex exec` skips an
@@ -45,6 +51,10 @@ CODEX_TARGET_ENTRY='pre-tool-use.sh'
 CODEX_TARGET_TIMEOUT=30
 CODEX_TARGET_ASIDE='hooks.json.claude-config'
 CODEX_TARGET_AGENTS_ASIDE='AGENTS.md.claude-config'
+CODEX_TARGET_CONFIG_TEMPLATE='adapters/codex/config/config.posix.toml'
+CODEX_TARGET_CONFIG_ASIDE='config.toml.claude-config'
+CODEX_TARGET_RULES='rules/default.rules'
+CODEX_TARGET_RULES_ASIDE='rules/default.rules.claude-config'
 
 codex_target_home() {
     printf '%s\n' "${CODEX_HOME:-$HOME/.codex}"
@@ -113,6 +123,8 @@ install_codex_target() {
         [ "${#prev_keys[@]}" -eq 0 ] || MANIFEST_MANAGED_KEYS=("${prev_keys[@]}")
         return 1
     }
+    codex_target_install_config "$repo/$CODEX_TARGET_CONFIG_TEMPLATE" "$home"
+    codex_target_install_rules "$repo" "$home"
 
     manifest_prune_tracked "$home"
     MANIFEST_PATH="$prev_manifest"
@@ -216,6 +228,43 @@ codex_target_install_agents_md() {
     return 0
 }
 
+# codex_target_install_config <template> <codex home>
+#   Writes the template as config.toml where there is none, or where it is the
+#   unedited file of an earlier install; otherwise keeps config.toml and writes
+#   the template beside it. A config.toml that was there before is the user's
+#   own settings, so it is never replaced (#1078).
+codex_target_install_config() {
+    local template="$1" home="$2"
+    _codex_target_place "$template" "$home" "config.toml" "$CODEX_TARGET_CONFIG_ASIDE"
+    case "$CODEX_TARGET_PLACED" in
+        new) success "Codex config.toml written from the template: $home/config.toml" ;;
+        updated) success "Codex config.toml updated to the current template: $home/config.toml" ;;
+        current) info "Codex config.toml already the current template: $home/config.toml" ;;
+        aside)
+            warning "Codex config.toml kept: it was not written by this installer, or it was edited since"
+            warning "  (Codex writes its hook trust records there). The template was written to $home/$CODEX_TARGET_CONFIG_ASIDE."
+            echo "  Copy the keys you want from that file into config.toml; Codex reads only config.toml."
+            ;;
+    esac
+}
+
+# codex_target_install_rules <repo dir> <codex home>
+#   Places the command rules as rules/default.rules, the same way.
+codex_target_install_rules() {
+    local repo="$1" home="$2"
+    mkdir -p "$home/rules" || return 1
+    _codex_target_place "$repo/adapters/codex/$CODEX_TARGET_RULES" "$home" "$CODEX_TARGET_RULES" "$CODEX_TARGET_RULES_ASIDE"
+    case "$CODEX_TARGET_PLACED" in
+        new | updated) success "Codex command rules written: $home/$CODEX_TARGET_RULES" ;;
+        current) info "Codex command rules already current: $home/$CODEX_TARGET_RULES" ;;
+        aside)
+            warning "Codex rules/default.rules kept: it was not written by this installer, or it was edited since"
+            warning "  (Codex adds the commands you allow to it). The rules were written to $home/$CODEX_TARGET_RULES_ASIDE."
+            echo "  Codex loads only .rules files: copy the prefix_rule blocks of that file into rules/default.rules."
+            ;;
+    esac
+}
+
 # codex_target_trust_notice <changed|aside|"">: changed when this run replaced
 # a hooks.json it had written before.
 codex_target_trust_notice() {
@@ -260,7 +309,66 @@ verify_codex_target() {
     done
     _codex_verify_registration "$home"
     _codex_verify_agents_md "$repo" "$home"
+    _codex_verify_config "$repo/$CODEX_TARGET_CONFIG_TEMPLATE" "$home"
+    _codex_verify_rules "$repo/adapters/codex/$CODEX_TARGET_RULES" "$home"
     _codex_verify_trust "$home"
+}
+
+# config.toml is the user's settings file, and Codex writes to it too (trust
+# records, project trust), so a config.toml that is not the template is
+# reported, never counted. Only a missing config.toml is a MISS.
+_codex_verify_config() {
+    local template="$1" home="$2" label="codex config.toml (template)"
+    if [ ! -f "$home/config.toml" ]; then
+        warning "MISS: $label"
+        CODEX_VERIFY_MISS=$((CODEX_VERIFY_MISS + 1))
+    elif cmp -s <(tr -d '\r' < "$template") <(tr -d '\r' < "$home/config.toml"); then
+        success "SYNC: $label"
+        CODEX_VERIFY_OK=$((CODEX_VERIFY_OK + 1))
+    elif [ -f "$home/$CODEX_TARGET_CONFIG_ASIDE" ]; then
+        info "INFO: $label -- config.toml is kept as yours; the template is in $home/$CODEX_TARGET_CONFIG_ASIDE (not counted)"
+    else
+        info "INFO: $label -- config.toml differs from the template, as it does once Codex records hook trust (not counted)"
+    fi
+}
+
+# rules/default.rules counts when it holds every prefix_rule block of the
+# repository's file, byte for byte: Codex appends the commands the user allows
+# to the same file (X13), so the rest of it is not compared.
+_codex_verify_rules() {
+    local src="$1" home="$2" label="codex rules/default.rules (command rules)"
+    local dst text block="" line missing=0
+    dst="$home/$CODEX_TARGET_RULES"
+    if [ ! -f "$dst" ]; then
+        warning "MISS: $label"
+        CODEX_VERIFY_MISS=$((CODEX_VERIFY_MISS + 1))
+        return
+    fi
+    text="$(tr -d '\r' < "$dst")"
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        case "$line" in
+            'prefix_rule('*) block="$line" ;;
+            ')')
+                if [ -n "$block" ]; then
+                    block="$block"$'\n'"$line"
+                    case "$text" in *"$block"*) ;; *) missing=$((missing + 1)) ;; esac
+                    block=""
+                fi
+                ;;
+            *) [ -z "$block" ] || block="$block"$'\n'"$line" ;;
+        esac
+    done < "$src"
+    if [ "$missing" -eq 0 ]; then
+        success "SYNC: $label"
+        CODEX_VERIFY_OK=$((CODEX_VERIFY_OK + 1))
+    elif [ -f "$home/$CODEX_TARGET_RULES_ASIDE" ]; then
+        error "DIFF: $label -- $missing rule(s) missing; they are in $home/$CODEX_TARGET_RULES_ASIDE, which Codex does not load"
+        CODEX_VERIFY_DIFF=$((CODEX_VERIFY_DIFF + 1))
+    else
+        error "DIFF: $label -- $missing rule(s) missing"
+        CODEX_VERIFY_DIFF=$((CODEX_VERIFY_DIFF + 1))
+    fi
 }
 
 _codex_verify_file() {
@@ -339,9 +447,11 @@ _codex_verify_agents_md() {
 
 # uninstall_codex_target
 #   Removes what install_codex_target wrote, by its manifest: each file that
-#   still has the installed bytes. A file edited since the install, a
-#   hooks.json or AGENTS.md the installer did not write, config.toml with its
-#   trust records, ~/.agents and ~/.claude stay. Needs install-manifest.sh
+#   still has the installed bytes. A file edited since the install (config.toml
+#   once Codex has written a trust record to it, rules/default.rules once Codex
+#   has added an allowed command), a hooks.json, AGENTS.md, config.toml or
+#   rules/default.rules the installer did not write, ~/.agents and ~/.claude
+#   stay. Needs install-manifest.sh
 #   sourced and the caller's info/success/warning.
 uninstall_codex_target() {
     local home prev_manifest="${MANIFEST_PATH:-}" rc=0
@@ -357,7 +467,7 @@ uninstall_codex_target() {
     if [ -f "$home/hooks.json" ] && grep -qF "$home/hooks/$CODEX_TARGET_ENTRY" "$home/hooks.json" 2> /dev/null; then
         warning "$home/hooks.json still registers $home/hooks/$CODEX_TARGET_ENTRY; remove that PreToolUse group by hand."
     fi
-    info "Left in place: $home/config.toml (with any hook trust record), ~/.agents/ and every other tool's files."
+    info "Left in place: $home/config.toml unless it was the unedited template (a hook trust record is an edit), ~/.agents/ and every other tool's files."
     return "$rc"
 }
 

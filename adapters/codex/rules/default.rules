@@ -1,0 +1,32 @@
+# Codex CLI command rules: the claude-config set (adapters/codex/rules/default.rules, #1078).
+#
+# Installed as $CODEX_HOME/rules/default.rules when no such file exists, or
+# when it is the unedited file of an earlier install. A default.rules you wrote,
+# or one Codex has added an allowed command to, is kept, and this file goes
+# beside it as default.rules.claude-config, which Codex does not load.
+#
+# These rules add to the guards of core/guards/; they do not replace them.
+# Each rule forbids only commands the guards block too, so a rule never stops
+# a command the guards allow. A rule is a prefix of the command's words, so
+# only a block that holds for every command with that prefix is written here;
+# the rest (protected-branch pushes, force pushes, pipes into a shell, the
+# commands the guards ask about) stays with the guards. docs/guides/CODEX.md
+# lists what is left out and why. tests/scripts/test-codex-rules.sh checks
+# every example below against the guards and, where codex is installed, with
+# `codex execpolicy check`.
+
+prefix_rule(
+    pattern = ["rm", ["-r", "-R", "-rf", "-fr", "-Rf", "-fR", "--recursive"], "/"],
+    decision = "forbidden",
+    justification = "A recursive delete of the root directory is blocked; name the directory to delete instead.",
+    match = ["rm -rf /", "rm -r /", "rm -fR / --one-file-system", "rm --recursive /"],
+    not_match = ["rm -rf build", "rm -rf /tmp/x", "rm -f /", "rm -rf ./"],
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", "delete"],
+    decision = "forbidden",
+    justification = "gh repo delete deletes a repository irreversibly; the user has to run it in their own terminal.",
+    match = ["gh repo delete owner/repo --yes", "gh repo delete"],
+    not_match = ["gh repo view owner/repo", "gh repo deploy-key list"],
+)

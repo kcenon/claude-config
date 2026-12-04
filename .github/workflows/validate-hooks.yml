@@ -24,6 +24,7 @@ on:
       - 'scripts/install-manifest.sh'
       - 'scripts/install-manifest.ps1'
       - 'scripts/check-installer-pins.sh'
+      - 'tools/compare-codex-port.sh'
       - 'bootstrap.sh'
       - 'bootstrap.ps1'
       - '.github/workflows/*.yml'
@@ -287,6 +288,29 @@ jobs:
         # (-CodexOnly). The Windows job below runs it natively.
         run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
 
+      - name: Run Codex config template and rules grammar test
+        # #1078: the config.toml templates parse as TOML with documented keys
+        # only, and rules/default.rules is prefix_rule() calls whose examples
+        # match as declared. Needs Python 3.11+ (tomllib) or tomli.
+        run: python3 tests/scripts/test_codex_config.py
+
+      - name: Run Codex command rules test
+        # #1078: every command rules/default.rules forbids is blocked by the
+        # core guards through the Codex entry. The codex execpolicy cases print
+        # "codex not found: not run" here, where Codex is not installed.
+        run: bash tests/scripts/test-codex-rules.sh
+
+      - name: Run Codex command rules test (PowerShell)
+        # Same contract for the PowerShell entry. The Windows job below runs it
+        # natively.
+        run: pwsh -NoProfile -File tests/scripts/test-codex-rules.ps1
+
+      - name: Run Codex port comparison tool test
+        # #1078: tools/compare-codex-port.sh against a fake port with a
+        # difference in each direction; without a port it says the comparison
+        # was not run.
+        run: bash tests/scripts/test-compare-codex-port.sh
+
       - name: Run tool selection installer test
         # #1083: --tools, the default from the tools found, the shared tree
         # once under its own manifest, verify per tool and --uninstall of one
@@ -377,6 +401,11 @@ jobs:
         # starts it on Windows.
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-codex.ps1
+
+      - name: Run Codex command rules test on native Windows
+        # #1078: the Windows guards block every command the rules forbid.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-codex-rules.ps1
 
       - name: Run tool selection installer test on native Windows
         # #1083: verify.ps1 compares the Windows settings profile only here, so

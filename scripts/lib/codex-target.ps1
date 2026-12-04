@@ -14,18 +14,25 @@
 #   hooks.json              the PreToolUse registration of the entry
 #   AGENTS.md               the shared global instructions (#1079), rendered
 #                           from core/instructions/global.md.tmpl
+#   config.toml             the template adapters/codex/config/config.windows.toml,
+#                           only where no config.toml exists (#1078)
+#   rules/default.rules     the command rules, from adapters/codex/rules/ (X13)
 #   .install-manifest.json  SHA-256 of each file above, for local-edit checks
-# Nothing under ~/.claude or .claude is read or written, and config.toml is
-# never written. hooks.json is replaced only when it is the file a previous run
-# wrote, unedited; otherwise the registration goes to hooks.json.claude-config
-# beside it; AGENTS.md likewise, with AGENTS.md.claude-config beside it. The
-# header of codex-target.sh says what verify can and cannot tell
-# about the trust Codex records for the hook.
+# Nothing under ~/.claude or .claude is read or written. hooks.json is
+# replaced only when it is the file a previous run wrote, unedited; otherwise
+# the registration goes to hooks.json.claude-config beside it; AGENTS.md,
+# config.toml and rules/default.rules likewise, with <name>.claude-config
+# beside them. The header of codex-target.sh says why Codex's own edits to
+# config.toml and default.rules count as edits, and what verify can and
+# cannot tell about the trust Codex records for the hook.
 
 $script:CodexTargetEntry = 'pre-tool-use.ps1'
 $script:CodexTargetTimeout = 30
 $script:CodexTargetAside = 'hooks.json.claude-config'
 $script:CodexTargetAgentsAside = 'AGENTS.md.claude-config'
+$script:CodexTargetConfigAside = 'config.toml.claude-config'
+$script:CodexTargetRules = 'rules/default.rules'
+$script:CodexTargetRulesAside = 'rules/default.rules.claude-config'
 
 function Get-CodexTargetHome {
     if ($env:CODEX_HOME) { return $env:CODEX_HOME }
@@ -103,6 +110,11 @@ function Install-CodexTarget {
             Remove-Item -LiteralPath $newJson -Force -ErrorAction SilentlyContinue
         }
         $agentsPlaced = Install-CodexTargetAgentsMd -RepoDir $RepoDir -CodexHome $codexHome -ContentLanguage $ContentLanguage
+        # The template only where no config.toml exists; a config.toml that
+        # was there before is the user's own settings (#1078).
+        $configPlaced = Set-CodexTargetOwnedFile -NewFile (Join-Path $RepoDir 'adapters' 'codex' 'config' 'config.windows.toml') -CodexHome $codexHome -Name 'config.toml' -Aside $script:CodexTargetConfigAside
+        New-Item -ItemType Directory -Path (Join-Path $codexHome 'rules') -Force | Out-Null
+        $rulesPlaced = Set-CodexTargetOwnedFile -NewFile (Join-Path $RepoDir 'adapters' 'codex' 'rules' 'default.rules') -CodexHome $codexHome -Name $script:CodexTargetRules -Aside $script:CodexTargetRulesAside
         $null = Invoke-ManifestPruneTracked -Root $codexHome
     } finally {
         $env:MANIFEST_PATH = $prevManifest
@@ -131,6 +143,27 @@ function Install-CodexTarget {
             Write-CodexNote 'Codex AGENTS.md kept: it was not written by this installer, or it was edited since.' 'Yellow'
             Write-CodexNote "  The shared instructions were written to $(Join-Path $codexHome $script:CodexTargetAgentsAside) instead." 'Yellow'
             Write-Host '  Codex reads only AGENTS.md: copy the parts you want from that file into it.'
+        }
+    }
+    $configToml = Join-Path $codexHome 'config.toml'
+    switch ($configPlaced) {
+        'new'     { Write-CodexNote "Codex config.toml written from the template: $configToml" 'Green' }
+        'updated' { Write-CodexNote "Codex config.toml updated to the current template: $configToml" 'Green' }
+        'current' { Write-CodexNote "Codex config.toml already the current template: $configToml" }
+        'aside' {
+            Write-CodexNote 'Codex config.toml kept: it was not written by this installer, or it was edited since' 'Yellow'
+            Write-CodexNote "  (Codex writes its hook trust records there). The template was written to $(Join-Path $codexHome $script:CodexTargetConfigAside)." 'Yellow'
+            Write-Host '  Copy the keys you want from that file into config.toml; Codex reads only config.toml.'
+        }
+    }
+    $rulesFile = Join-Path $codexHome $script:CodexTargetRules
+    switch ($rulesPlaced) {
+        { $_ -in 'new', 'updated' } { Write-CodexNote "Codex command rules written: $rulesFile" 'Green' }
+        'current' { Write-CodexNote "Codex command rules already current: $rulesFile" }
+        'aside' {
+            Write-CodexNote 'Codex rules/default.rules kept: it was not written by this installer, or it was edited since' 'Yellow'
+            Write-CodexNote "  (Codex adds the commands you allow to it). The rules were written to $(Join-Path $codexHome $script:CodexTargetRulesAside)." 'Yellow'
+            Write-Host '  Codex loads only .rules files: copy the prefix_rule blocks of that file into rules/default.rules.'
         }
     }
     if ($agentsPlaced.Size -ge $script:SharedInstructionsCodexLimit) {
@@ -298,6 +331,48 @@ function Test-CodexTarget {
         }
     }
 
+    # config.toml is the user's settings file, and Codex writes to it too, so
+    # one that is not the template is reported, never counted; only a missing
+    # config.toml is a MISS. Mirrors _codex_verify_config.
+    $label = 'codex config.toml (template)'
+    $configToml = Join-Path $codexHome 'config.toml'
+    $template = Join-Path $RepoDir 'adapters' 'codex' 'config' 'config.windows.toml'
+    if (-not (Test-Path -LiteralPath $configToml -PathType Leaf)) {
+        Write-CodexNote "MISS: $label" 'Yellow'
+        $result.Miss++
+    } elseif ((Get-CodexSyncText $template) -ceq (Get-CodexSyncText $configToml)) {
+        Write-CodexNote "SYNC: $label" 'Green'
+        $result.Ok++
+    } elseif (Test-Path -LiteralPath (Join-Path $codexHome $script:CodexTargetConfigAside) -PathType Leaf) {
+        Write-CodexNote "INFO: $label -- config.toml is kept as yours; the template is in $(Join-Path $codexHome $script:CodexTargetConfigAside) (not counted)"
+    } else {
+        Write-CodexNote "INFO: $label -- config.toml differs from the template, as it does once Codex records hook trust (not counted)"
+    }
+
+    # rules/default.rules counts when it holds every prefix_rule block of the
+    # repository's file: Codex appends the commands the user allows to it
+    # (X13). Mirrors _codex_verify_rules.
+    $label = 'codex rules/default.rules (command rules)'
+    $rulesFile = Join-Path $codexHome $script:CodexTargetRules
+    if (-not (Test-Path -LiteralPath $rulesFile -PathType Leaf)) {
+        Write-CodexNote "MISS: $label" 'Yellow'
+        $result.Miss++
+    } else {
+        $installed = Get-CodexSyncText $rulesFile
+        $blocks = [regex]::Matches((Get-CodexSyncText (Join-Path $RepoDir 'adapters' 'codex' 'rules' 'default.rules')), '(?ms)^prefix_rule\(.*?^\)$')
+        $missing = @($blocks | Where-Object { -not $installed.Contains($_.Value) }).Count
+        if ($missing -eq 0) {
+            Write-CodexNote "SYNC: $label" 'Green'
+            $result.Ok++
+        } elseif (Test-Path -LiteralPath (Join-Path $codexHome $script:CodexTargetRulesAside) -PathType Leaf) {
+            Write-CodexNote "DIFF: $label -- $missing rule(s) missing; they are in $(Join-Path $codexHome $script:CodexTargetRulesAside), which Codex does not load" 'Red'
+            $result.Diff++
+        } else {
+            Write-CodexNote "DIFF: $label -- $missing rule(s) missing" 'Red'
+            $result.Diff++
+        }
+    }
+
     # Trust is reported, never counted (see the header of codex-target.sh).
     $config = Join-Path $codexHome 'config.toml'
     $hasRecord = $false
@@ -317,8 +392,10 @@ function Test-CodexTarget {
 
 # Uninstall-CodexTarget: removes what Install-CodexTarget wrote, by its
 # manifest: each file that still has the installed bytes. A file edited since
-# the install, a hooks.json or AGENTS.md the installer did not write,
-# config.toml with its trust records, ~/.agents and ~/.claude stay. Needs
+# the install (config.toml with a trust record, rules/default.rules with an
+# allowed command), a hooks.json, AGENTS.md, config.toml or
+# rules/default.rules the installer did not write, ~/.agents and ~/.claude
+# stay. Needs
 # install-manifest.ps1 dot-sourced. Mirrors uninstall_codex_target.
 function Uninstall-CodexTarget {
     $codexHome = Get-CodexTargetHome
@@ -340,7 +417,7 @@ function Uninstall-CodexTarget {
     if ((Test-Path -LiteralPath $hooksJson -PathType Leaf) -and ([System.IO.File]::ReadAllText($hooksJson)).Contains($entry)) {
         Write-CodexNote "$hooksJson still registers $entry; remove that PreToolUse group by hand." 'Yellow'
     }
-    Write-CodexNote "Left in place: $(Join-Path $codexHome 'config.toml') (with any hook trust record), ~/.agents/ and every other tool's files."
+    Write-CodexNote "Left in place: $(Join-Path $codexHome 'config.toml') unless it was the unedited template (a hook trust record is an edit), ~/.agents/ and every other tool's files."
 }
 
 function Get-CodexSyncText {

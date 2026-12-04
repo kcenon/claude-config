@@ -102,7 +102,7 @@ From a clone, `./scripts/install.sh --tools codex` installs the shared tree in `
 | Automatic behavior, rules, skills, agents, MCP, scripts, git hooks | [docs/guides/FEATURES.md](docs/guides/FEATURES.md) |
 | Use cases, FAQ, memory sync | [docs/guides/USE_CASES.md](docs/guides/USE_CASES.md) |
 | Hooks reference | [HOOKS.md](HOOKS.md) |
-| Codex CLI guards: install, trust step, what is not ported | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
+| Codex CLI guards: install, trust step, config template, command rules, port comparison | [docs/guides/CODEX.md](docs/guides/CODEX.md) |
 | Prerequisites and compatibility | [PREREQUISITES.md](PREREQUISITES.md), [COMPATIBILITY.md](COMPATIBILITY.md) |
 | Installer internals (manifest, prune, drift) | [docs/install.md](docs/install.md) |
 | Branch model and release workflow | [docs/branching-strategy.md](docs/branching-strategy.md) |

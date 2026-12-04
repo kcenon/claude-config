@@ -74,9 +74,11 @@ install manifest and leaves `~/.agents/` and the other tool's files in place:
   `Kept (edited since the install): <key>`, and stays in the manifest; the
   manifest is deleted when it tracks nothing more. Directories left empty are
   removed, the tool's home directory itself is not.
-- `codex`: `config.toml` and its hook trust records stay. A `hooks.json` or
-  `AGENTS.md` the installer did not write stays, and the run warns when such a
-  `hooks.json` still registers the removed entry.
+- `codex`: `config.toml` stays once it holds a hook trust record or was there
+  before the install; only the template nobody changed is removed. A
+  `hooks.json`, `AGENTS.md` or `rules/default.rules` the installer did not
+  write stays, and the run warns when such a `hooks.json` still registers the
+  removed entry.
 - `claude`: the global install under `~/.claude`. `settings.json` has no
   manifest key and registers the hooks just removed, so it is moved to
   `settings.json.uninstalled`; copy back any key of your own. Files the
