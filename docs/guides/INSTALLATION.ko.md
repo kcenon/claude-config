@@ -7,11 +7,11 @@
 ### Public Repository
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 > **bootstrap이 자동으로 처리하는 것.** Claude Code CLI 미설치 시 사용자 동의 후 Anthropic 공식 native installer(`https://claude.ai/install.sh`)를 실행해 `claude` 바이너리를 `~/.local/bin/`에 배치하고 백그라운드 자동 업데이트를 활성화합니다. npm 패키지 `@anthropic-ai/claude-code`는 더 이상 사용되지 않습니다. PowerShell은 `claude.ai/install.ps1`로 동일하게 동작합니다. 자세한 내용은 [PREREQUISITES.md → Auto-installed by bootstrap](../../PREREQUISITES.md#auto-installed-by-bootstrap).
@@ -23,18 +23,18 @@ CI·무인 설치 환경에서는 `scripts/install.sh`와 동일한 환경 변�
 
 ```bash
 # 무인 설치: 설치 타입만 env로 지정하고 나머지는 기본값 사용
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | INSTALL_TYPE=3 bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | INSTALL_TYPE=3 bash
 
 # 모든 프롬프트를 기본값으로 강제
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash -s -- --yes
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash -s -- --yes
 ```
 
 ```powershell
 # 무인 설치: 설치 타입만 env로 지정하고 나머지는 기본값 사용
-$env:INSTALL_TYPE = '3'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+$env:INSTALL_TYPE = '3'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 
 # 모든 프롬프트를 기본값으로 강제
-$env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+$env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 인식되는 오버라이드: `INSTALL_TOOLS`, `INSTALL_TYPE`, `PROJECT_DIR`, `INSTALL_NPM`, `OVERWRITE`,
@@ -54,14 +54,14 @@ $env:FORCE_MODE = '1'; irm https://raw.githubusercontent.com/kcenon/claude-confi
 ./scripts/install.sh --tools codex           # Codex CLI만; ~/.claude는 건드리지 않음
 ./scripts/verify.sh --tools claude,codex     # 도구마다 결과 한 줄
 ./scripts/install.sh --uninstall codex       # 도구 하나 제거; ~/.agents와 다른 도구는 그대로
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | INSTALL_TOOLS=claude,codex bash
 ```
 
 ```powershell
 .\scripts\install.ps1 -Tools claude,codex
 .\scripts\verify.ps1 -Tools claude,codex
 .\scripts\install.ps1 -Uninstall codex
-$env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+$env:INSTALL_TOOLS = 'claude,codex'; irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 선택하지 않으면 머신에서 발견된 도구(`PATH`의 `claude`·`codex` 명령, 또는 이 저장소가 전에
@@ -76,14 +76,14 @@ CLI가 있는 머신에서는, 전에는 묻지 않았던 Codex 어댑터가 무
 ```bash
 # GitHub Personal Access Token 사용
 curl -sSL -H "Authorization: token YOUR_GITHUB_TOKEN" \
-  https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+  https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 ```
 
 ### Git Clone 방식
 
 ```bash
 # 1. 저장소 클론
-git clone https://github.com/kcenon/claude-config.git ~/claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~/claude_config_backup
 
 # 2. 설치 스크립트 실행
 cd ~/claude_config_backup
@@ -99,10 +99,10 @@ Claude Code Plugin으로 설치하여 쉽게 배포하고 업데이트할 수 �
 
 ```bash
 # 마켓플레이스 추가
-/plugin marketplace add kcenon/claude-config
+/plugin marketplace add kcenon/common_harness
 
 # 플러그인 설치 (마켓플레이스: kcenon-plugins)
-/plugin install claude-config@kcenon-plugins
+/plugin install common-harness@kcenon-plugins
 ```
 
 또는 로컬에서 테스트:
@@ -114,11 +114,15 @@ claude --plugin-dir ./plugin
 
 자세한 내용은 [plugin/README.md](../../plugin/README.md)를 참조하세요.
 
+플러그인 이름은 #1085 전에는 `claude-config`, `claude-config-lite`였습니다.
+예전 이름으로 설치한 플러그인은 제거한 뒤 새 이름으로 다시 설치합니다.
+절차는 [docs/install.md](../install.md#plugin)에 있으며, 이름이 바뀐 마켓플레이스에서 실행해 보지 않았습니다.
+
 ### Windows (PowerShell)
 
 ```powershell
 # 1. 저장소 클론
-git clone https://github.com/kcenon/claude-config.git ~\claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~\claude_config_backup
 
 # 2. 설치 스크립트 실행 (PowerShell 7+ 권장)
 cd ~\claude_config_backup
@@ -140,8 +144,8 @@ cd ~\claude_config_backup
 
 ```bash
 # lite plugin 설치 (마켓플레이스: kcenon-plugins)
-claude plugin marketplace add kcenon/claude-config
-claude plugin install claude-config-lite@kcenon-plugins
+claude plugin marketplace add kcenon/common_harness
+claude plugin install common-harness-lite@kcenon-plugins
 
 # 또는 로컬 테스트
 claude --plugin-dir ./plugin-lite
@@ -270,14 +274,14 @@ cp -r ~/project/.claude ~/claude_config_backup/project/
 GITHUB_USER=your-username \
 GITHUB_REPO=your-repo \
 GITHUB_REF=v1.17.0 \
-INSTALL_DIR=~/my-claude-config \
-bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh)"
+INSTALL_DIR=~/my-common_harness \
+bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh)"
 ```
 
 | 변수 | 기본값 | 목적 |
 |------|--------|------|
 | `GITHUB_USER` | `kcenon` | 저장소를 소유한 GitHub user/org |
-| `GITHUB_REPO` | `claude-config` | 저장소 이름 |
+| `GITHUB_REPO` | `common_harness` | 저장소 이름 |
 | `GITHUB_REF` | 최신 release tag (예: `v1.17.0`) | clone할 tag, branch, commit. tag pinning은 SLSA-aligned supply-chain hardening으로 설치를 재현 가능하게 하고 `main`의 일시적 손상에 덜 취약하게 만듭니다. 개발 테스트에만 `develop`으로 override하세요. |
 | `INSTALL_DIR` | `~/claude_config_backup` | 저장소를 clone할 위치 |
 

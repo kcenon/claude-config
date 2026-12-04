@@ -1,4 +1,4 @@
-# VERSION_MAP: Single Source of Truth for claude-config version declarations.
+# VERSION_MAP: Single Source of Truth for common_harness version declarations.
 #
 # Each field tracks an INDEPENDENT SemVer — values are NOT synchronized.
 # scripts/check_versions.sh verifies each consumer matches its declared field.

@@ -14,7 +14,7 @@
 # Bash 3.2 compatible (macOS default): no mapfile, no associative arrays,
 # BASH_REMATCH save-then-use, ${var:-0} guards, wc output normalization.
 #
-# Issue: kcenon/claude-config#522 (Phase D engine).
+# Issue: kcenon/common_harness#522 (Phase D engine).
 
 set -euo pipefail
 

@@ -1,9 +1,9 @@
 # Claude Configuration Backup & Deployment System
 
-Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/releases/tag/v1.17.0) · [Korean](README.ko.md)
+Status: active · Release: [v1.17.0](https://github.com/kcenon/common_harness/releases/tag/v1.17.0) · [Korean](README.ko.md)
 
 <p align="center">
-  <a href="https://github.com/kcenon/claude-config/actions/workflows/validate-skills.yml"><img src="https://github.com/kcenon/claude-config/actions/workflows/validate-skills.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml"><img src="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml/badge.svg" alt="CI"></a>
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@ Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/rel
 
 Claude Code documentation moved to `code.claude.com/docs/en/*`; the links here use the new hosts. [COMPATIBILITY.md](COMPATIBILITY.md#settings-field-inventory-and-stability) classifies the stability of each settings field.
 
-The repository is moving to a tool-neutral layout that serves Claude Code and Codex from one source; nothing has moved yet. See [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md).
+The repository serves Claude Code and Codex from one tool-neutral source; see [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md). It was named `claude-config`, and its plugins `claude-config` and `claude-config-lite`, before #1085; [docs/install.md](docs/install.md#repository-rename) says what an existing install changes.
 
 ---
 
@@ -20,7 +20,7 @@ The repository is moving to a tool-neutral layout that serves Claude Code and Co
 
 ```bash
 # 1. One-line installation
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 
 # 2. Verify Git identity (auto-filled from git config when available)
 grep -E "^(name|email):" ~/.claude/git-identity.md
@@ -45,7 +45,7 @@ For detailed scenarios, see [Use Cases and FAQ](docs/guides/USE_CASES.md).
 
 ## What You Get
 
-Install claude-config and Claude Code immediately gains these capabilities:
+Install common_harness and Claude Code immediately gains these capabilities:
 
 **Security** — `.env`, `.pem`, and credentials are automatically blocked from being read or written. Irreversible commands like `rm -rf /` are denied, and destructive ones like `git reset --hard` or `git push --force` ask for confirmation first.
 
@@ -72,19 +72,19 @@ Install claude-config and Claude Code immediately gains these capabilities:
 bootstrap clones the release tag it pins, checks for the Claude Code CLI, and deploys the global layer to `~/.claude/` and, if you choose, a project layer.
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 To install as a Claude Code plugin from this repository's marketplace (`kcenon-plugins`):
 
 ```bash
-claude plugin marketplace add kcenon/claude-config
-claude plugin install claude-config@kcenon-plugins        # full suite
-claude plugin install claude-config-lite@kcenon-plugins   # behavioral guardrails only
+claude plugin marketplace add kcenon/common_harness
+claude plugin install common-harness@kcenon-plugins        # full suite
+claude plugin install common-harness-lite@kcenon-plugins   # behavioral guardrails only
 ```
 
 Non-interactive installs, private forks, Git clone, Windows notes, enterprise settings, `CLAUDE.local.md`, and environment variables are covered in the [Installation Guide](docs/guides/INSTALLATION.md).
@@ -116,7 +116,7 @@ From a clone, `./scripts/install.sh --tools codex` installs the shared tree in `
 
 ## Versioning
 
-claude-config does **not** carry a single repo-wide version. Each shipped artifact has its own SemVer line that bumps independently, recorded in `VERSION_MAP.yml`:
+common_harness does **not** carry a single repo-wide version. Each shipped artifact has its own SemVer line that bumps independently, recorded in `VERSION_MAP.yml`:
 
 | Field | Tracked artifact | Consumer files |
 |-------|------------------|----------------|

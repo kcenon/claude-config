@@ -64,8 +64,8 @@ The persistent log + dedup design ensures that:
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/scripts/memory-notify.sh`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/scripts/memory-notify.sh`
 - **Persistent log**: `~/.claude/logs/memory-alerts.log`
 - **Read-mark**: `~/.claude/.memory-alerts-read-mark`
 

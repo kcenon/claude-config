@@ -10,8 +10,8 @@
 #   ./scripts/batch-issue-work.sh <org/repo> [limit]
 #
 # Example:
-#   ./scripts/batch-issue-work.sh kcenon/claude-config
-#   ./scripts/batch-issue-work.sh kcenon/claude-config 3
+#   ./scripts/batch-issue-work.sh kcenon/common_harness
+#   ./scripts/batch-issue-work.sh kcenon/common_harness 3
 #
 # Per-item logs are written to:
 #   ~/.claude/batch-logs/<timestamp>/issue-<number>.log

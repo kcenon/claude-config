@@ -70,8 +70,8 @@ function New-Payload {
 
 # Paths need not exist: outside memory-shared nothing touches the filesystem.
 $envName  = '.' + 'env'      # split so this file is not itself flagged by path scanners
-$ordinary = 'D:/Sources/claude-config/README.md'
-$envPath  = "D:/Sources/claude-config/$envName"
+$ordinary = 'D:/Sources/common_harness/README.md'
+$envPath  = "D:/Sources/common_harness/$envName"
 
 Write-Host '=== edit-guard-dispatcher.ps1 tests ==='
 Write-Host ''

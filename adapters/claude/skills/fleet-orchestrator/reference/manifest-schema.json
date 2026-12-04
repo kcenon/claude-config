@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kcenon.github.io/claude-config/schemas/fleet-status-1.0.0.json",
+  "$id": "https://kcenon.github.io/common_harness/schemas/fleet-status-1.0.0.json",
   "title": "Fleet Status Manifest",
   "description": "Shared state file written by fleet-orchestrator workers and read by the supervisor. All writers MUST hold an exclusive flock on <manifest>.lock. Readers SHOULD hold a shared lock.",
   "type": "object",
@@ -90,7 +90,7 @@
         "repo": {
           "type": "string",
           "pattern": "^[^/]+/[^/]+$",
-          "description": "GitHub nameWithOwner form, e.g. 'kcenon/claude-config'."
+          "description": "GitHub nameWithOwner form, e.g. 'kcenon/common_harness'."
         },
         "status": {
           "type": "string",

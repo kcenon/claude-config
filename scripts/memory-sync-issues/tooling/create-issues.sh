@@ -17,7 +17,7 @@
 
 set -u
 
-REPO="kcenon/claude-config"
+REPO="kcenon/common_harness"
 ISSUES_DIR="/tmp/claude/issues"
 ID_MAP="/tmp/claude/issues-tooling/id-map.json"
 LOG="/tmp/claude/issues-tooling/create-issues.log"

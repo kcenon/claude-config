@@ -64,7 +64,7 @@ function Set-ReadmeRelease {
         return
     }
     $content = Get-Content -LiteralPath $path -Raw
-    $pattern = '\[v\d+\.\d+\.\d+\](\(https://github\.com/kcenon/claude-config/releases/tag/)v\d+\.\d+\.\d+\)'
+    $pattern = '\[v\d+\.\d+\.\d+\](\(https://github\.com/kcenon/common_harness/releases/tag/)v\d+\.\d+\.\d+\)'
     $replacement = '[v' + $NewVersion + ']${1}v' + $NewVersion + ')'
     $updated = [regex]::Replace($content, $pattern, $replacement)
     Set-Content -LiteralPath $path -Value $updated -NoNewline

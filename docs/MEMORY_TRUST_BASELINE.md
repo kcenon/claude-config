@@ -3,7 +3,7 @@
 **Version**: 1.0.0
 **Decided**: 2026-05-01
 **Decided by**: @kcenon (self-review)
-**Issue**: [#513](https://github.com/kcenon/claude-config/issues/513)
+**Issue**: [#513](https://github.com/kcenon/common_harness/issues/513)
 **Status**: Active
 
 ---
@@ -169,11 +169,11 @@ applied during scanning, not the source of the per-file tier.
   the three CI-policy files referenced in Section 5.
 - `scripts/memory/secret-check-env.example` (#618) -- runtime owner
   identity template.
-- Issue [#513](https://github.com/kcenon/claude-config/issues/513) --
+- Issue [#513](https://github.com/kcenon/common_harness/issues/513) --
   authoritative requirement for this decision record.
-- Issue [#618](https://github.com/kcenon/claude-config/issues/618) --
+- Issue [#618](https://github.com/kcenon/common_harness/issues/618) --
   removal of hardcoded maintainer email; runtime requirement above.
-- Epic [#505](https://github.com/kcenon/claude-config/issues/505) --
+- Epic [#505](https://github.com/kcenon/common_harness/issues/505) --
   Phase B trust-tier rollout.
 
 ## 10. Change Log

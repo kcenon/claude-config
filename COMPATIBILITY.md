@@ -1,12 +1,12 @@
 # Compatibility Guide
 
-This document maps claude-config versions to their minimum Claude Code requirements, lists feature dependencies, and documents known issues.
+This document maps common_harness versions to their minimum Claude Code requirements, lists feature dependencies, and documents known issues.
 
 ---
 
 ## Minimum Requirements
 
-| claude-config | Min Claude Code | Key Features Introduced |
+| common_harness | Min Claude Code | Key Features Introduced |
 |:---:|:---:|---|
 | **1.6.0** | **2.2.0+** | Agent Teams (TeamCreate guard), batch processing, version-check hook, `/harness` skill |
 | **1.5.0** | **2.1.0+** | Skills format (`.claude/skills/`), Agent Teams env var, 8 new hook types, worktree hooks, `teammateMode` |
@@ -98,7 +98,7 @@ PowerShell read-only discovery allowlist.
 |---|---|---:|---|
 | `$schema` | Stable | 2.0.0+ | Points to JSON Schema Store; enables editor validation. |
 | `description` | Undocumented | — | Self-descriptor string; not read by Claude Code. Advisory only. |
-| `version` | Undocumented | — | claude-config's own version string; not a Claude Code field. |
+| `version` | Undocumented | — | common_harness's own version string; not a Claude Code field. |
 | `respectGitignore` | Stable | 2.0.0+ | Controls `@` file picker. Default `true`. |
 | `cleanupPeriodDays` | Stable | 2.0.0+ | Session file retention. Minimum 1, rejected at 0. |
 | `minimumVersion` | Stable | 2.1.199+ | **Deliberately not set** (#902). An *update floor*, not a startup guard: the CLI still launches, but `claude update` refuses every release below the value and stays put. Observed pinning 2.1.199 while 2.1.201 was current. Any value here must be a version that has already shipped. |
@@ -117,7 +117,7 @@ PowerShell read-only discovery allowlist.
 | `sandbox.network.allowedDomains` / `allowLocalBinding` | Stable | 2.0.0+ | Sandbox network policy. |
 | `spinnerVerbs` | Stable | 2.1.0+ | Customize spinner action verbs. |
 | `alwaysThinkingEnabled` | Stable | 2.0.0+ | Enable extended thinking by default. |
-| `effortLevel` | Stable | 2.0.0+ | Valid: `low`, `medium`, `high`, `xhigh`. **Note:** `max` is NOT officially supported despite our local schema permitting it ([tracked](https://github.com/kcenon/claude-config/issues/336)). |
+| `effortLevel` | Stable | 2.0.0+ | Valid: `low`, `medium`, `high`, `xhigh`. **Note:** `max` is NOT officially supported despite our local schema permitting it ([tracked](https://github.com/kcenon/common_harness/issues/336)). |
 | `autoUpdatesChannel` | Stable | 2.1.0+ | `"stable"` or `"latest"`. |
 | `skipDangerousModePermissionPrompt` | Stable | 2.0.0+ | Ignored in project settings (security). |
 | `autoMode.classifyAllShell` / `soft_deny` | Documented | 2.1.335 (run) | Written only by the `auto` [guard ask mode](HOOKS.md#guard-ask-mode) (#1094), with `permissions.defaultMode: "auto"` and without `disableAutoMode`. Read from user, managed and `--settings` settings, not from project settings. Run on 2.1.335: with `classifyAllShell` a Bash allow rule no longer passes a command without the classifier; a hook `allow` still skips it, so the entries give no decision instead. |
@@ -138,8 +138,8 @@ PowerShell read-only discovery allowlist.
 | `env.MAX_MCP_OUTPUT_TOKENS` | Undocumented | 2.0.0+ | MCP output token cap. Not on env-vars reference page. |
 | `env.SSL_CERT_FILE` | POSIX-only | — | CA bundle path for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
 | `env.SSL_CERT_DIR` | POSIX-only | — | CA directory for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
-| `env.CLAUDE_GUARD_ASK_MODE` | claude-config | 2.1.335 (run) | Not a Claude Code field: read by the guard entries. `resolve` turns on the [guard ask mode](HOOKS.md#guard-ask-mode); absent by default. Relies on the `permission_mode` field of the `PreToolUse` input (run on 2.1.335). |
-| `env.CLAUDE_GUARD_AUTO_PROFILE` | claude-config | 2.1.335 (run) | Not a Claude Code field: `1` marks the `auto` profile of the guard ask mode; without it the entries never leave a call to the auto mode classifier. |
+| `env.CLAUDE_GUARD_ASK_MODE` | common_harness | 2.1.335 (run) | Not a Claude Code field: read by the guard entries. `resolve` turns on the [guard ask mode](HOOKS.md#guard-ask-mode); absent by default. Relies on the `permission_mode` field of the `PreToolUse` input (run on 2.1.335). |
+| `env.CLAUDE_GUARD_AUTO_PROFILE` | common_harness | 2.1.335 (run) | Not a Claude Code field: `1` marks the `auto` profile of the guard ask mode; without it the entries never leave a call to the auto mode classifier. |
 
 ### Operational guidance
 
@@ -155,7 +155,7 @@ No hook checks the Claude Code version: #964 removed the SessionStart version wa
 
 ## Skill Directory Layout (P4)
 
-EPIC #454 P4 introduced a strict/lenient schema split. claude-config-owned skills are nested under `global/skills/_internal/` so `scripts/spec_lint.py` dispatches them through the strict schema; plugin-distributed skills stay at `plugin/skills/` and `plugin-lite/skills/` and validate against the lenient schema.
+EPIC #454 P4 introduced a strict/lenient schema split. common_harness-owned skills are nested under `global/skills/_internal/` so `scripts/spec_lint.py` dispatches them through the strict schema; plugin-distributed skills stay at `plugin/skills/` and `plugin-lite/skills/` and validate against the lenient schema.
 
 | Layer | Path | Schema mode |
 |---|---|---|
@@ -189,9 +189,9 @@ The following Claude Code versions have confirmed bugs. No hook warns about them
 
 ## Upgrade Guidance
 
-### Upgrading claude-config
+### Upgrading common_harness
 
-When upgrading claude-config to a new version:
+When upgrading common_harness to a new version:
 
 1. **Check minimum Claude Code version** in the table above. If your Claude Code is older than the minimum, unsupported features will be silently ignored.
 

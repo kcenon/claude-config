@@ -61,7 +61,7 @@ Weekly audit surfaces these patterns, batched into one report so user reviews th
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: `kcenon/claude-memory/scripts/audit.sh`
 - **Output**: `kcenon/claude-memory/audit/YYYY-MM-DD.md`
 - **Scheduler**: launchd plist / systemd timer in claude-config

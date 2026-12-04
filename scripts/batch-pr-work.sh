@@ -11,8 +11,8 @@
 #   ./scripts/batch-pr-work.sh <org/repo> [limit]
 #
 # Example:
-#   ./scripts/batch-pr-work.sh kcenon/claude-config
-#   ./scripts/batch-pr-work.sh kcenon/claude-config 3
+#   ./scripts/batch-pr-work.sh kcenon/common_harness
+#   ./scripts/batch-pr-work.sh kcenon/common_harness 3
 #
 # Per-item logs are written to:
 #   ~/.claude/batch-logs/<timestamp>/pr-<number>.log

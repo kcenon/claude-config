@@ -60,7 +60,7 @@ Without this validation, the system might silently mishandle real-world race con
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Test environment**: 2 real machines (primary + #G1's onboarded second)
 - **Output**: `kcenon/claude-memory/audit/multi-machine-validation-YYYY-MM-DD.md`
 

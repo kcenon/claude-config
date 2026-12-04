@@ -263,4 +263,4 @@ not match the schema this file documents.
 - Skill body that produces records: `../SKILL.md`
 - Sibling matrix consumer: `../../traceability/reference/matrix-schema.md` (see `soup_ids[]` row field)
 - Sibling risk-side consumer: `../../risk-control/reference/risk-record-schema.md`
-- Parent epic: `kcenon/claude-config#588`
+- Parent epic: `kcenon/common_harness#588`

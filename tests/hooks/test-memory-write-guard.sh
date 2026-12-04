@@ -39,7 +39,7 @@ export OWNER_GITHUB_HANDLE="test-owner"
 export OWNER_HOME_USER="test-owner"
 
 # Symlink validators to ${HOME}/.claude/scripts/memory/ so the hook's
-# locator finds them regardless of the user's installed claude-config.
+# locator finds them regardless of the user's installed common_harness.
 mkdir -p "$HOME/.claude/scripts/memory"
 ln -sf "$(pwd)/scripts/memory/validate.sh"        "$HOME/.claude/scripts/memory/validate.sh"
 ln -sf "$(pwd)/scripts/memory/secret-check.sh"    "$HOME/.claude/scripts/memory/secret-check.sh"

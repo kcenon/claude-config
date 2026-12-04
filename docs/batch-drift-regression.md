@@ -11,7 +11,7 @@ superseded_by: null
 Automated regression test that verifies batch workflows retain rule compliance
 at scale. Ensures a 30-item batch does not drift measurably from a 5-item baseline.
 
-Part of epic [#287](https://github.com/kcenon/claude-config/issues/287).
+Part of epic [#287](https://github.com/kcenon/common_harness/issues/287).
 
 ## Overview
 

@@ -1,4 +1,4 @@
-# Codex CLI user configuration: the claude-config template for macOS and
+# Codex CLI user configuration: the common_harness template for macOS and
 # Linux (adapters/codex/config/config.posix.toml, #1078).
 #
 # scripts/install.sh writes this file as $CODEX_HOME/config.toml (default

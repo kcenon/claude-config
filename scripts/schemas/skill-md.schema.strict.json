@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/kcenon/claude-config/scripts/schemas/skill-md.schema.strict.json",
+  "$id": "https://github.com/kcenon/common_harness/scripts/schemas/skill-md.schema.strict.json",
   "title": "Claude Code SKILL.md Frontmatter (Strict)",
-  "description": "Strict variant for global/skills/_internal/* skills (claude-config-owned). Same fields as the canonical schema but all rules including P1-c halt_conditions enforcement are required. External plugin/plugin-lite skills validate against the lenient variant.",
+  "description": "Strict variant for global/skills/_internal/* skills (common_harness-owned). Same fields as the canonical schema but all rules including P1-c halt_conditions enforcement are required. External plugin/plugin-lite skills validate against the lenient variant.",
   "type": "object",
   "required": ["name", "description"],
   "additionalProperties": false,
@@ -156,28 +156,28 @@
     "max_iterations": {
       "type": "integer",
       "minimum": 1,
-      "description": "Iteration-control extension (claude-config): maximum number of self-loops before the skill is forced to halt."
+      "description": "Iteration-control extension (common_harness): maximum number of self-loops before the skill is forced to halt."
     },
     "halt_condition": {
       "type": "string",
       "minLength": 1,
-      "description": "Iteration-control extension (claude-config, legacy): plain-language condition that stops the iteration loop early. Superseded by halt_conditions; both accepted during P1 grace period."
+      "description": "Iteration-control extension (common_harness, legacy): plain-language condition that stops the iteration loop early. Superseded by halt_conditions; both accepted during P1 grace period."
     },
     "halt_conditions": {
       "oneOf": [
         { "type": "string", "minLength": 1 },
         { "type": "array", "items": { "$ref": "#/$defs/haltConditionEntry" }, "minItems": 1 }
       ],
-      "description": "Iteration-control extension (claude-config): structured halt conditions. Either a single-string form (legacy compatibility for one-shot rename from halt_condition) or an array of {type, expr} entries. Replaces halt_condition; both keys accepted during the P1 grace period."
+      "description": "Iteration-control extension (common_harness): structured halt conditions. Either a single-string form (legacy compatibility for one-shot rename from halt_condition) or an array of {type, expr} entries. Replaces halt_condition; both keys accepted during the P1 grace period."
     },
     "on_halt": {
       "type": "string",
       "minLength": 1,
-      "description": "Iteration-control extension (claude-config): action to take when halt_condition fires or max_iterations is reached."
+      "description": "Iteration-control extension (common_harness): action to take when halt_condition fires or max_iterations is reached."
     },
     "loop_safe": {
       "type": "boolean",
-      "description": "Iteration-control extension (claude-config): true when the skill is safe to run inside an autonomous /loop, false when it must exit the loop before acting."
+      "description": "Iteration-control extension (common_harness): true when the skill is safe to run inside an autonomous /loop, false when it must exit the loop before acting."
     },
     "tiers": {
       "type": "object",
@@ -187,29 +187,29 @@
         "standard": { "$ref": "#/$defs/tierEntry" },
         "deep":     { "$ref": "#/$defs/tierEntry" }
       },
-      "description": "Tier-preset extension (claude-config): per-tier loading hints for skills whose SKILL.md body exceeds 5 KB. See global/skills/_policy.md."
+      "description": "Tier-preset extension (common_harness): per-tier loading hints for skills whose SKILL.md body exceeds 5 KB. See global/skills/_policy.md."
     },
     "default_tier": {
       "type": "string",
       "enum": ["light", "standard", "deep"],
-      "description": "Tier-preset extension (claude-config): tier applied when the caller omits --tier. Defaults to 'standard' when this field is absent."
+      "description": "Tier-preset extension (common_harness): tier applied when the caller omits --tier. Defaults to 'standard' when this field is absent."
     },
     "severity": {
       "type": "string",
       "enum": ["S1", "S2", "S3"],
-      "description": "Severity extension (claude-config): primary severity tier this skill triages at. S1 = block-merge, S2 = review-required, S3 = advisory. Code-review domain only."
+      "description": "Severity extension (common_harness): primary severity tier this skill triages at. S1 = block-merge, S2 = review-required, S3 = advisory. Code-review domain only."
     },
     "finding_levels": {
       "type": "array",
       "items": { "type": "string", "enum": ["S1", "S2", "S3"] },
       "minItems": 1,
       "uniqueItems": true,
-      "description": "Severity extension (claude-config): set of severity levels this skill emits findings at. Subset of {S1, S2, S3}; non-empty and unique."
+      "description": "Severity extension (common_harness): set of severity levels this skill emits findings at. Subset of {S1, S2, S3}; non-empty and unique."
     },
     "iso_class": {
       "type": "string",
       "enum": ["A", "B", "C", "none"],
-      "description": "Safety-class extension (claude-config): IEC 62304 SW Safety Class the skill applies to. Required on every _internal SKILL.md per global/skills/_policy.md \"Safety-Class Metadata\"; default 'none' for skills that are not safety-relevant."
+      "description": "Safety-class extension (common_harness): IEC 62304 SW Safety Class the skill applies to. Required on every _internal SKILL.md per global/skills/_policy.md \"Safety-Class Metadata\"; default 'none' for skills that are not safety-relevant."
     },
     "safety_class": {
       "type": "object",
@@ -237,12 +237,12 @@
           "description": "Airborne software (RTCA DO-178C)."
         }
       },
-      "description": "Safety-class extension (claude-config, optional multi-domain): per-standard applicability map. Keys are mutually independent domain identifiers; a skill may set any non-empty subset. See global/skills/_policy.md \"Safety-Class Metadata\"."
+      "description": "Safety-class extension (common_harness, optional multi-domain): per-standard applicability map. Keys are mutually independent domain identifiers; a skill may set any non-empty subset. See global/skills/_policy.md \"Safety-Class Metadata\"."
     },
     "applies_at_or_above": {
       "type": "string",
       "enum": ["A", "B", "C"],
-      "description": "Safety-class extension (claude-config, optional): minimum IEC 62304 class at or above which the skill participates in regulated workflows. Consumers filter the active skill set by comparing the calling project's class against this field."
+      "description": "Safety-class extension (common_harness, optional): minimum IEC 62304 class at or above which the skill participates in regulated workflows. Consumers filter the active skill set by comparing the calling project's class against this field."
     }
   }
 }

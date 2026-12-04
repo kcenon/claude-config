@@ -73,9 +73,9 @@ Baseline session showed 3 of 17 memories legitimately use "Never" 3–5 times ea
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/scripts/injection-check.sh` after #C1
-- **Work tree** (interim): `kcenon/claude-config/scripts/memory/injection-check.sh`; moved in #C1
+- **Work tree** (interim): `kcenon/common_harness/scripts/memory/injection-check.sh`; moved in #C1
 - **Reference implementation**: `/tmp/claude/memory-validation/scripts/injection-check.sh` (100 lines, drafted 2026-05-01)
 
 ## How

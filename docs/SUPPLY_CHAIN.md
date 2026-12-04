@@ -1,6 +1,6 @@
 # Supply-Chain Integrity Policy
 
-This document describes how `claude-config` defends its install path against
+This document describes how `common_harness` defends its install path against
 supply-chain tampering, and how maintainers rotate pinned artifacts when
 upstream legitimately changes.
 
@@ -10,7 +10,7 @@ upstream legitimately changes.
 the origin, would execute attacker-controlled code on the user's machine.
 The two surfaces are:
 
-1. The `claude-config` source itself, fetched from GitHub. See M1.2a (#564 /
+1. The `common_harness` source itself, fetched from GitHub. See M1.2a (#564 /
    PR #571) — pinned to a release tag and cloned with `git clone --branch`,
    eliminating mutable-`main` exposure.
 2. The chained Anthropic Claude Code installer (`https://claude.ai/install.sh`)

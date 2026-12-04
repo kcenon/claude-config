@@ -3,8 +3,8 @@
 **Version**: 1.3.0
 **Last updated**: 2026-12-04
 **Status**: Active
-**Issue**: [#534](https://github.com/kcenon/claude-config/issues/534)
-**Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
+**Issue**: [#534](https://github.com/kcenon/common_harness/issues/534)
+**Epic**: [#505](https://github.com/kcenon/common_harness/issues/505)
 
 ---
 
@@ -32,7 +32,7 @@
 
 This document is the canonical security analysis of the cross-machine memory
 sync system implemented in
-[epic #505](https://github.com/kcenon/claude-config/issues/505). It enumerates
+[epic #505](https://github.com/kcenon/common_harness/issues/505). It enumerates
 the seven threat categories surfaced during epic design, maps each to the
 existing defense layer responsible for catching it, and calls out the residual
 risk that no automated control fully closes.
@@ -113,23 +113,23 @@ Five primary layers form the core defense, plus orthogonal layers:
 
 | # | Layer | Implementation | Catches | Gate type |
 |---|-------|---------------|---------|-----------|
-| 1 | Write-time | [`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) (PreToolUse, [#521](https://github.com/kcenon/claude-config/issues/521)) | Bad writes the moment Claude attempts an Edit/Write on a memory file | Block (deny) |
-| 2 | Pre-commit | claude-memory `.git/hooks/pre-commit` ([#517](https://github.com/kcenon/claude-config/issues/517)) | Bad commits the moment the author commits | Block (refuse commit) |
-| 3 | Sync pre-push | [`memory-sync.sh`](../scripts/memory-sync.sh) Stage 4 ([#520](https://github.com/kcenon/claude-config/issues/520)) | Bad commits before they leave this machine | Block (exit 1) |
-| 4 | Sync post-pull | `memory-sync.sh` Stage 7 ([#520](https://github.com/kcenon/claude-config/issues/520)) | Bad commits incoming from another machine | Quarantine (move to `quarantine/`, alert) |
-| 5 | Weekly audit | `audit.sh` ([#528](https://github.com/kcenon/claude-config/issues/528)) | Slow rot, stale (>90d), broken refs, duplicate-suspect, unused | Surface for review (`/memory-review`) |
+| 1 | Write-time | [`memory-write-guard.sh`](../adapters/claude/hooks/memory-write-guard.sh) (PreToolUse, [#521](https://github.com/kcenon/common_harness/issues/521)) | Bad writes the moment Claude attempts an Edit/Write on a memory file | Block (deny) |
+| 2 | Pre-commit | claude-memory `.git/hooks/pre-commit` ([#517](https://github.com/kcenon/common_harness/issues/517)) | Bad commits the moment the author commits | Block (refuse commit) |
+| 3 | Sync pre-push | [`memory-sync.sh`](../scripts/memory-sync.sh) Stage 4 ([#520](https://github.com/kcenon/common_harness/issues/520)) | Bad commits before they leave this machine | Block (exit 1) |
+| 4 | Sync post-pull | `memory-sync.sh` Stage 7 ([#520](https://github.com/kcenon/common_harness/issues/520)) | Bad commits incoming from another machine | Quarantine (move to `quarantine/`, alert) |
+| 5 | Weekly audit | `audit.sh` ([#528](https://github.com/kcenon/common_harness/issues/528)) | Slow rot, stale (>90d), broken refs, duplicate-suspect, unused | Surface for review (`/memory-review`) |
 
 ### Orthogonal layers
 
 | Layer | Implementation | Role |
 |-------|---------------|------|
-| Server-side | [`memory-validation.yml`](https://github.com/kcenon/claude-memory) GitHub Actions ([#519](https://github.com/kcenon/claude-config/issues/519)) | Mirror of layers 2–3; rejects pushes that bypass local hooks (e.g. `--no-verify`) |
+| Server-side | [`memory-validation.yml`](https://github.com/kcenon/claude-memory) GitHub Actions ([#519](https://github.com/kcenon/common_harness/issues/519)) | Mirror of layers 2–3; rejects pushes that bypass local hooks (e.g. `--no-verify`) |
 | Branch protection | `kcenon/claude-memory` `main` requires signed commits | Forgery cannot land via signed-but-stolen-key without per-machine compromise |
-| SessionStart visibility | [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) ([#522](https://github.com/kcenon/claude-config/issues/522)) | Surfaces last-sync age and unread alerts before any session work begins |
-| Monthly semantic review | `semantic-review.sh` ([#530](https://github.com/kcenon/claude-config/issues/530)), opt-in | Catches subtle injection that heuristic checks miss (self-reinforcing instructions, compositional injection) |
-| Access logging | [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) ([#531](https://github.com/kcenon/claude-config/issues/531)) | Path-only record; feeds unused-memory check; supports forensic review |
+| SessionStart visibility | [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh) ([#522](https://github.com/kcenon/common_harness/issues/522)) | Surfaces last-sync age and unread alerts before any session work begins |
+| Monthly semantic review | `semantic-review.sh` ([#530](https://github.com/kcenon/common_harness/issues/530)), opt-in | Catches subtle injection that heuristic checks miss (self-reinforcing instructions, compositional injection) |
+| Access logging | [`memory-access-logger.sh`](../adapters/claude/hooks/memory-access-logger.sh) ([#531](https://github.com/kcenon/common_harness/issues/531)) | Path-only record; feeds unused-memory check; supports forensic review |
 | Trust tiers | `verified` / `inferred` / `quarantined` ([`MEMORY_TRUST_MODEL.md`](./MEMORY_TRUST_MODEL.md)) | Auto-application gate: only `verified` is auto-applied; `inferred` is shown with marker; `quarantined` never auto-applied |
-| Settings-tier redirection | `autoMemoryDirectory` user/policy-only ([#673](https://github.com/kcenon/claude-config/issues/673)) | When auto-memory storage is redirected to the shared clone via `autoMemoryDirectory`, the setting is honored only from user/policy settings and `--settings`; project/local settings are rejected, so a cloned repository cannot point memory writes at an attacker-controlled path. Strictly stronger than the filesystem symlink it replaces, which any process with write access could repoint |
+| Settings-tier redirection | `autoMemoryDirectory` user/policy-only ([#673](https://github.com/kcenon/common_harness/issues/673)) | When auto-memory storage is redirected to the shared clone via `autoMemoryDirectory`, the setting is honored only from user/policy settings and `--settings`; project/local settings are rejected, so a cloned repository cannot point memory writes at an attacker-controlled path. Strictly stronger than the filesystem symlink it replaces, which any process with write access could repoint |
 
 ---
 
@@ -165,9 +165,9 @@ Not adversarial — environmental. The triggers are:
 ### Detection layer
 
 - **Primary**: [`memory-integrity-check.sh`](../adapters/claude/hooks/memory-integrity-check.sh)
-  ([#522](https://github.com/kcenon/claude-config/issues/522)). Runs at every
+  ([#522](https://github.com/kcenon/common_harness/issues/522)). Runs at every
   `SessionStart` and prints a warning when last sync exceeds 24 hours.
-- **Secondary**: `scripts/memory-status.sh --detail` ([#523](https://github.com/kcenon/claude-config/issues/523))
+- **Secondary**: `scripts/memory-status.sh --detail` ([#523](https://github.com/kcenon/common_harness/issues/523))
   shows last-sync age on demand.
 
 ### Mitigation
@@ -228,13 +228,13 @@ All five layers participate:
 
 | Layer | What it catches | Failure mode |
 |-------|----------------|--------------|
-| 1 — Write-guard ([#521](https://github.com/kcenon/claude-config/issues/521)) | `secret-check.sh` exit 1 → deny; `validate.sh` exit 1/2 → deny | Bypassable only if Claude bypasses the hook (which is enforced in `settings.json`) |
-| 2 — Pre-commit ([#517](https://github.com/kcenon/claude-config/issues/517)) | Same validators at commit time | Bypassable via `git commit --no-verify` |
-| 3 — Sync pre-push ([#520](https://github.com/kcenon/claude-config/issues/520)) | Same validators on local diff before push | Hard-coded into `memory-sync.sh`; no `--no-verify` equivalent |
-| 4 — Sync post-pull ([#520](https://github.com/kcenon/claude-config/issues/520)) | Validators on full incoming tree; auto-quarantine | Same — file moved to `quarantine/` rather than blocking sync |
-| 5 — Weekly audit ([#528](https://github.com/kcenon/claude-config/issues/528)) | Slow rot, suspicious patterns, stale | Surfaces, does not block |
-| Server (orthogonal, [#519](https://github.com/kcenon/claude-config/issues/519)) | GitHub Actions mirror of layers 2–3 | Catches `--no-verify` bypasses |
-| Monthly semantic review (orthogonal, [#530](https://github.com/kcenon/claude-config/issues/530)) | Subtle injection (compositional, contradictions) | AI-based; opt-in |
+| 1 — Write-guard ([#521](https://github.com/kcenon/common_harness/issues/521)) | `secret-check.sh` exit 1 → deny; `validate.sh` exit 1/2 → deny | Bypassable only if Claude bypasses the hook (which is enforced in `settings.json`) |
+| 2 — Pre-commit ([#517](https://github.com/kcenon/common_harness/issues/517)) | Same validators at commit time | Bypassable via `git commit --no-verify` |
+| 3 — Sync pre-push ([#520](https://github.com/kcenon/common_harness/issues/520)) | Same validators on local diff before push | Hard-coded into `memory-sync.sh`; no `--no-verify` equivalent |
+| 4 — Sync post-pull ([#520](https://github.com/kcenon/common_harness/issues/520)) | Validators on full incoming tree; auto-quarantine | Same — file moved to `quarantine/` rather than blocking sync |
+| 5 — Weekly audit ([#528](https://github.com/kcenon/common_harness/issues/528)) | Slow rot, suspicious patterns, stale | Surfaces, does not block |
+| Server (orthogonal, [#519](https://github.com/kcenon/common_harness/issues/519)) | GitHub Actions mirror of layers 2–3 | Catches `--no-verify` bypasses |
+| Monthly semantic review (orthogonal, [#530](https://github.com/kcenon/common_harness/issues/530)) | Subtle injection (compositional, contradictions) | AI-based; opt-in |
 
 ### Mitigation
 
@@ -331,7 +331,7 @@ attacker may forge memory entries that appear legitimate.
 
 ### Threat description
 
-The weekly `audit.sh` ([#528](https://github.com/kcenon/claude-config/issues/528))
+The weekly `audit.sh` ([#528](https://github.com/kcenon/common_harness/issues/528))
 surfaces too many findings (stale memories, duplicate-suspect pairs, broken
 references, unused entries) for the user to review. The user defers review,
 findings accumulate, and the audit channel becomes background noise that no
@@ -357,7 +357,7 @@ Not adversarial — a usability failure. Triggered by:
 
 ### Detection layer
 
-- The `/memory-review` skill ([#529](https://github.com/kcenon/claude-config/issues/529))
+- The `/memory-review` skill ([#529](https://github.com/kcenon/common_harness/issues/529))
   surfaces audit findings interactively and tracks review state.
 - `memory-status.sh --detail` shows audit-history activity.
 
@@ -387,7 +387,7 @@ findings at every session start.
 
 ### Threat description
 
-`backfill-frontmatter.sh` ([#512](https://github.com/kcenon/claude-config/issues/512))
+`backfill-frontmatter.sh` ([#512](https://github.com/kcenon/common_harness/issues/512))
 adds frontmatter to existing memory files. A bug in the script, an incorrect
 invocation, or a malformed input could overwrite legitimate content,
 corrupt frontmatter, or silently mis-attribute provenance.
@@ -395,7 +395,7 @@ corrupt frontmatter, or silently mis-attribute provenance.
 ### Likelihood / Impact
 
 - **Likelihood**: Low. The script has been exercised on the 17 baseline
-  memories ([#513](https://github.com/kcenon/claude-config/issues/513)),
+  memories ([#513](https://github.com/kcenon/common_harness/issues/513)),
   defaults to dry-run, and is idempotent.
 - **Impact**: High when realized. A buggy backfill could affect every
   memory file in one invocation.
@@ -582,10 +582,10 @@ recoverability over zero-tolerance enforcement.
 
 | Version | Date | Change |
 |---------|------|--------|
-| 1.0.0 | 2026-05-01 | Initial publication. Covers R1–R7 from epic [#505](https://github.com/kcenon/claude-config/issues/505) risk table; aligns with `MEMORY_SYNC.md` v1.0.0. |
-| 1.1.0 | 2026-12-02 | Appendix A: what the command guards cover on Codex CLI ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
-| 1.2.0 | 2026-12-03 | Appendix B: what the opt-in guard ask mode removes and what stays ([#1094](https://github.com/kcenon/claude-config/issues/1094)). Sections 1 to 12 are unchanged. |
-| 1.3.0 | 2026-12-04 | Appendix A: the Codex command rules and the `config.toml` template, and how the rules relate to the guards ([#1078](https://github.com/kcenon/claude-config/issues/1078)). Sections 1 to 12 are unchanged. |
+| 1.0.0 | 2026-05-01 | Initial publication. Covers R1–R7 from epic [#505](https://github.com/kcenon/common_harness/issues/505) risk table; aligns with `MEMORY_SYNC.md` v1.0.0. |
+| 1.1.0 | 2026-12-02 | Appendix A: what the command guards cover on Codex CLI ([#1078](https://github.com/kcenon/common_harness/issues/1078)). Sections 1 to 12 are unchanged. |
+| 1.2.0 | 2026-12-03 | Appendix B: what the opt-in guard ask mode removes and what stays ([#1094](https://github.com/kcenon/common_harness/issues/1094)). Sections 1 to 12 are unchanged. |
+| 1.3.0 | 2026-12-04 | Appendix A: the Codex command rules and the `config.toml` template, and how the rules relate to the guards ([#1078](https://github.com/kcenon/common_harness/issues/1078)). Sections 1 to 12 are unchanged. |
 
 Subsequent versions follow the version-bump rules in
 [`MEMORY_SYNC.md`](./MEMORY_SYNC.md#18-versioning).
@@ -595,7 +595,7 @@ Subsequent versions follow the version-bump rules in
 ## Appendix A — Command Guards on Codex CLI
 
 The command guards are outside the scope of Section 1. This appendix records,
-as [#1078](https://github.com/kcenon/claude-config/issues/1078) asks, what they
+as [#1078](https://github.com/kcenon/common_harness/issues/1078) asks, what they
 cover when the optional Codex target is installed
 ([docs/guides/CODEX.md](guides/CODEX.md)).
 
@@ -618,7 +618,7 @@ cover when the optional Codex target is installed
 ## Appendix B — Guard ask mode
 
 Also outside the scope of Section 1. This appendix records, as
-[#1094](https://github.com/kcenon/claude-config/issues/1094) asks, what the
+[#1094](https://github.com/kcenon/common_harness/issues/1094) asks, what the
 opt-in guard ask mode removes and what stays
 ([HOOKS.md: Guard ask mode](../HOOKS.md#guard-ask-mode)). The mode is off
 unless the installer is asked for it (`--guard-ask-mode resolve|auto`).
@@ -642,4 +642,4 @@ unless the installer is asked for it (`--guard-ask-mode resolve|auto`).
 - [`MEMORY_MIGRATION.md`](./MEMORY_MIGRATION.md) — single-machine migration runbook
 - [`MEMORY_STABILIZATION_CHECKLIST.md`](./MEMORY_STABILIZATION_CHECKLIST.md) — single-machine stabilization
 - [`SSH_COMMIT_SIGNING.md`](./SSH_COMMIT_SIGNING.md) — per-machine signing setup
-- Epic [#505](https://github.com/kcenon/claude-config/issues/505) — cross-machine memory sync
+- Epic [#505](https://github.com/kcenon/common_harness/issues/505) — cross-machine memory sync

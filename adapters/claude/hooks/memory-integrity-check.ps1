@@ -15,7 +15,7 @@ $ErrorActionPreference = 'Stop'
 # no unread alerts AND last sync within 24 hours.
 #
 # Performance budget: < 300ms typical; hard cap 500ms with warning to stderr.
-# Issue: kcenon/claude-config#522 (Phase D engine).
+# Issue: kcenon/common_harness#522 (Phase D engine).
 
 # --- Constants ---------------------------------------------------------------
 

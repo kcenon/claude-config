@@ -53,9 +53,9 @@ All 17 baseline memories lack the four Phase 2 fields. validate.sh emits 17 WARN
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/scripts/backfill-frontmatter.sh` after #C1
-- **Work tree** (interim): `kcenon/claude-config/scripts/memory/backfill-frontmatter.sh`
+- **Work tree** (interim): `kcenon/common_harness/scripts/memory/backfill-frontmatter.sh`
 
 ## How
 

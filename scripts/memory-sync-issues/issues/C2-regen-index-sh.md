@@ -56,7 +56,7 @@ Implement `scripts/regen-index.sh` that generates the `MEMORY.md` index by readi
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: `kcenon/claude-memory/scripts/regen-index.sh`
 - **Output target**: `kcenon/claude-memory/MEMORY.md`
 

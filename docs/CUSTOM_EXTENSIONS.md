@@ -384,7 +384,7 @@ PowerShell twin: `pwsh scripts/spec_lint.ps1 [-WarnOnly|-Strict|-Quiet] [-Mode s
 
 **Why a separate linter alongside `validate_skills.sh`**: `validate_skills.sh` enforces project-specific conventions (mirror sync, description quality, naming); the spec linter enforces the *official Claude Code spec*. Splitting them lets us upgrade the spec independently of in-repo conventions, and lets the spec linter run in advisory mode (`--warn-only` from `sync.sh` and `validate_skills.sh`) during a soft rollout while `validate_skills.sh` continues to gate the existing rules.
 
-> Tracked in issue [#334](https://github.com/kcenon/claude-config/issues/334) (parent epic [#328](https://github.com/kcenon/claude-config/issues/328)).
+> Tracked in issue [#334](https://github.com/kcenon/common_harness/issues/334) (parent epic [#328](https://github.com/kcenon/common_harness/issues/328)).
 
 ### Skill Context Isolation (`context: fork`)
 
@@ -398,7 +398,7 @@ Audit and review skills run in an isolated subagent context so their findings do
 
 The forked subagent does not see the calling conversation's history. Each skill body is self-contained and operates entirely from the supplied arguments, returning a structured report at the end. Per the official spec, `context: fork` only makes sense for skills with explicit task instructions — guideline-only skills should keep the default inline context.
 
-> Tracked in issue [#335](https://github.com/kcenon/claude-config/issues/335) (parent epic [#328](https://github.com/kcenon/claude-config/issues/328)).
+> Tracked in issue [#335](https://github.com/kcenon/common_harness/issues/335) (parent epic [#328](https://github.com/kcenon/common_harness/issues/328)).
 
 ### Where a Project's Own Rule Goes
 
@@ -455,7 +455,7 @@ For authoritative information on Claude Code features:
 - [Rules and Settings](https://code.claude.com/docs/en/settings)
 - [Hooks Configuration](https://code.claude.com/docs/en/hooks)
 
-> **2026 URL migration**: Claude Code documentation moved from `docs.anthropic.com/en/docs/claude-code/*` (and legacy `docs.claude.com/en/docs/claude-code/*`) to `code.claude.com/docs/en/*`. Old URLs 301-redirect but search rankings suffer; all links in this repo should use `code.claude.com`. See [issue #336](https://github.com/kcenon/claude-config/issues/336).
+> **2026 URL migration**: Claude Code documentation moved from `docs.anthropic.com/en/docs/claude-code/*` (and legacy `docs.claude.com/en/docs/claude-code/*`) to `code.claude.com/docs/en/*`. Old URLs 301-redirect but search rankings suffer; all links in this repo should use `code.claude.com`. See [issue #336](https://github.com/kcenon/common_harness/issues/336).
 
 ## ADR / Design Doc Frontmatter (#624)
 
@@ -507,7 +507,7 @@ If a feature from this configuration doesn't work:
 
 1. Check if it's an official feature or custom extension (this document)
 2. For official features: Report to [Claude Code Issues](https://github.com/anthropics/claude-code/issues)
-3. For custom extensions: Report to [this repository's issues](https://github.com/kcenon/claude-config/issues)
+3. For custom extensions: Report to [this repository's issues](https://github.com/kcenon/common_harness/issues)
 
 ---
 

@@ -57,8 +57,8 @@ This issue produces the **canonical procedure** that #E2 will execute and valida
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/docs/MEMORY_SYNC.md` (Single-machine migration section)
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/docs/MEMORY_SYNC.md` (Single-machine migration section)
 
 ## How
 

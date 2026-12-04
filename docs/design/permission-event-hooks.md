@@ -9,7 +9,7 @@ superseded_by: null
 # Design Proposal: PermissionRequest / PermissionDenied Hooks
 
 > **Status**: Proposal (no implementation)
-> **Audience**: claude-config maintainers
+> **Audience**: common_harness maintainers
 > **Spec source**: <https://code.claude.com/docs/en/hooks>
 
 > **Correction (#1023)**: the `PermissionDenied` row below is wrong. The event fires only in auto mode: "it doesn't run when you manually deny a permission dialog, when a `PreToolUse` hook blocks a call, or when a `deny` rule matches". Both settings profiles disable auto mode, so the `permission-denial-logger` this proposal led to never ran and was removed in #1023. The rest of this document is kept as written.
@@ -106,7 +106,7 @@ If (1) or (2) fail, defer until redaction is hardened separately.
 
 ## Decision: no approving PermissionRequest hook (#1094)
 
-The guard ask mode of [#1094](https://github.com/kcenon/claude-config/issues/1094) ([HOOKS.md: Guard ask mode](../../HOOKS.md#guard-ask-mode)) removes the user's confirmation of the guard's asks without a `PermissionRequest` hook. No hook of this repository answers a `PermissionRequest` with `allow`:
+The guard ask mode of [#1094](https://github.com/kcenon/common_harness/issues/1094) ([HOOKS.md: Guard ask mode](../../HOOKS.md#guard-ask-mode)) removes the user's confirmation of the guard's asks without a `PermissionRequest` hook. No hook of this repository answers a `PermissionRequest` with `allow`:
 
 - A `PermissionRequest` hook sees every prompt, not only the guard's: a command outside the allow list, and the retry of a command outside the sandbox. Approving by pattern there would remove what the sandbox adds, and `docs/SANDBOX_TLS.md` already records that a `PreToolUse` `allow` did not reliably approve an unsandboxed retry.
 - The documentation does not say whether it runs for a sub-agent's prompt and for the unsandboxed retry prompt.

@@ -16,7 +16,7 @@ Build a system that synchronizes Claude Code's auto-memory across multiple machi
 ### Scope (in)
 
 - New private repository: `kcenon/claude-memory` (data + validation tooling)
-- Sync engine, hooks, and install integration in `kcenon/claude-config`
+- Sync engine, hooks, and install integration in `kcenon/common_harness`
 - launchd / systemd scheduler for hourly bidirectional sync
 - Audit and review tooling for memory hygiene
 - 3-tier trust model: `verified`, `inferred`, `quarantined`
@@ -84,9 +84,9 @@ Validation infrastructure (Phase A) **must** ship before sync engine (Phase D), 
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config` (this repo, single source of truth for all 28 child issues)
+- **Issue tracker**: `kcenon/common_harness` (this repo, single source of truth for all 28 child issues)
 - **Work trees**:
-  - `kcenon/claude-config` — sync engine, hooks, install scripts, operational docs
+  - `kcenon/common_harness` — sync engine, hooks, install scripts, operational docs
   - `kcenon/claude-memory` (new private repo, created in #C1) — memory data, validators, audit job
 
 ### File-level deliverables

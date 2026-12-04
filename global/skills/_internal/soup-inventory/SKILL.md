@@ -337,5 +337,5 @@ verbatim rather than inventing new mappings.
 - Sibling matrix consumer: the `traceability` skill (`../traceability/SKILL.md`)
 - Sibling release-time consumer: the `evidence-pack` skill (`../evidence-pack/SKILL.md`)
 - Sibling risk-side consumer: the `risk-control` skill (`../risk-control/SKILL.md`)
-- Parent epic: `kcenon/claude-config#588`
-- Originating issue: `kcenon/claude-config#601`
+- Parent epic: `kcenon/common_harness#588`
+- Originating issue: `kcenon/common_harness#601`

@@ -60,7 +60,7 @@ This is **defense-in-depth at the semantic layer**. Read-only ensures the review
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: `kcenon/claude-memory/scripts/semantic-review.sh`
 - **Output**: `kcenon/claude-memory/audit/semantic-YYYY-MM.md`
 - **Schedule**: launchd plist / systemd timer (first Monday of each month)

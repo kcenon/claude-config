@@ -59,8 +59,8 @@ It's the equivalent of glancing at the dashboard before driving.
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/global/hooks/memory-integrity-check.sh`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/global/hooks/memory-integrity-check.sh`
 - **Settings update**: `global/settings.json` SessionStart matcher
 - **PowerShell mirror**: `global/hooks/memory-integrity-check.ps1`
 

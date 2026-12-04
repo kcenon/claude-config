@@ -22,7 +22,7 @@ Create the `kcenon/claude-memory` private GitHub repository, seed it with direct
 - Initial directory layout: `memories/`, `quarantine/`, `audit/`, `archive/`, `scripts/`, `tests/`
 - Seed `memories/` with the 17 baseline memories (with #B2 backfilled fields and #B3 confirmed tiers)
 - Move `validate.sh`, `secret-check.sh`, `injection-check.sh`, `quarantine-move.sh`, `quarantine-restore.sh`, `backfill-frontmatter.sh` from interim location to this repo
-- Initial README.md with cross-link to `kcenon/claude-config/docs/MEMORY_SYNC.md`
+- Initial README.md with cross-link to `kcenon/common_harness/docs/MEMORY_SYNC.md`
 - `.gitignore`, `.gitattributes` for LF + UTF-8 enforcement
 - Branch protection rules on `main`
 
@@ -35,7 +35,7 @@ Create the `kcenon/claude-memory` private GitHub repository, seed it with direct
 
 ## Why
 
-Phase A and B produce tools and decisions, but they live in temporary locations (`/tmp/claude/...` or `kcenon/claude-config/scripts/memory/`). They need a permanent home before further infrastructure (Phase C, D) can reference them by stable paths.
+Phase A and B produce tools and decisions, but they live in temporary locations (`/tmp/claude/...` or `kcenon/common_harness/scripts/memory/`). They need a permanent home before further infrastructure (Phase C, D) can reference them by stable paths.
 
 The repo also serves as the **first end-to-end smoke test**: if 17 memories with all corrected metadata and validators don't fit cleanly together, it surfaces here before sync code is written.
 
@@ -61,7 +61,7 @@ The repo also serves as the **first end-to-end smoke test**: if 17 memories with
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **New repo**: `kcenon/claude-memory` (private)
 - **Initial branch**: `main`
 - **Source files for seed**: 17 memories from current `~/.claude/projects/-Users-raphaelshin-Sources/memory/` (post #B2/#B3)
@@ -154,11 +154,11 @@ Personal Claude Code shared memory store for @kcenon.
 
 ## Operational guide
 
-See [`MEMORY_SYNC.md`](https://github.com/kcenon/claude-config/blob/main/docs/MEMORY_SYNC.md) in claude-config.
+See [`MEMORY_SYNC.md`](https://github.com/kcenon/common_harness/blob/main/docs/MEMORY_SYNC.md) in claude-config.
 
 ## Trust model
 
-See [`MEMORY_TRUST_MODEL.md`](https://github.com/kcenon/claude-config/blob/main/docs/MEMORY_TRUST_MODEL.md) in claude-config.
+See [`MEMORY_TRUST_MODEL.md`](https://github.com/kcenon/common_harness/blob/main/docs/MEMORY_TRUST_MODEL.md) in claude-config.
 ```
 
 **Seed commit contents**:
@@ -176,7 +176,7 @@ Seed claude-memory repo with 17 confirmed-tier memories,
 validation tooling (validate, secret-check, injection-check),
 quarantine mechanism, and backfill tool.
 
-Reference: kcenon/claude-config#<EPIC>
+Reference: kcenon/common_harness#<EPIC>
 ```
 Signed (per #C4 setup).
 

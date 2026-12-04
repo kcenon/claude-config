@@ -5,11 +5,11 @@
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
 # 사용법:
-#   curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+#   curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 #
 # 또는 (Private repo의 경우):
 #   curl -sSL -H "Authorization: token YOUR_GITHUB_TOKEN" \
-#     https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+#     https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 #
 # Tools (#1083): --tools claude,codex or INSTALL_TOOLS; unset, the tools found
 # on this machine, Claude Code when none is found. --yes accepts every default.
@@ -25,7 +25,7 @@ NC='\033[0m'
 
 # GitHub 저장소 설정
 GITHUB_USER="${GITHUB_USER:-kcenon}"
-GITHUB_REPO="${GITHUB_REPO:-claude-config}"
+GITHUB_REPO="${GITHUB_REPO:-common_harness}"
 
 # Pin install source to a release tag for SLSA-aligned supply-chain hardening.
 # Floating refs (e.g. `main`) ship whatever HEAD is at install time, leaving no
@@ -189,7 +189,7 @@ safe_rm_rf() {
 check_dependencies() {
     info "의존성 확인 중..."
 
-    # Required tools enforced by claude-config hooks (see PREREQUISITES.md).
+    # Required tools enforced by common_harness hooks (see PREREQUISITES.md).
     # `gh` and `perl` are checked in addition to git/curl because the
     # merge-gate-guard PreToolUse guard and the `lib/timeout-wrapper.sh`
     # fallback rely on them.

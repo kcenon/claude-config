@@ -28,6 +28,12 @@
 
 $script:CodexTargetEntry = 'pre-tool-use.ps1'
 $script:CodexTargetTimeout = 30
+# The .claude-config suffix keeps the repository's name before #1085: files
+# that earlier installs wrote beside carry it, and verify looks for them by
+# that name, so it does not follow the rename.
+# The description written to hooks.json keeps the old name too: it is part
+# of the installed file, and a changed hooks.json may need the hook trusted
+# again in Codex.
 $script:CodexTargetAside = 'hooks.json.claude-config'
 $script:CodexTargetAgentsAside = 'AGENTS.md.claude-config'
 $script:CodexTargetConfigAside = 'config.toml.claude-config'

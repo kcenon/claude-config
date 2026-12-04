@@ -101,10 +101,10 @@ $GitHubRef = if ($env:GITHUB_REF) { $env:GITHUB_REF }
              else { 'v1.10.0' }
 '@
     Write-Fixture (Join-Path $Repo 'README.md') @'
-Status: active · Release: [v1.10.0](https://github.com/kcenon/claude-config/releases/tag/v1.10.0)
+Status: active · Release: [v1.10.0](https://github.com/kcenon/common_harness/releases/tag/v1.10.0)
 '@
     Write-Fixture (Join-Path $Repo 'README.ko.md') @'
-Status: active · Release: [v1.10.0](https://github.com/kcenon/claude-config/releases/tag/v1.10.0)
+Status: active · Release: [v1.10.0](https://github.com/kcenon/common_harness/releases/tag/v1.10.0)
 '@
     Write-Fixture (Join-Path $Repo 'docs/guides/INSTALLATION.md') @'
 GITHUB_REF=v1.10.0 \
@@ -134,15 +134,15 @@ try {
     Assert-Exit 0 $LASTEXITCODE 'sync restores version drift'
     Assert-FileContains (Join-Path $Repo 'bootstrap.sh') 'GITHUB_REF="${GITHUB_REF:-v1.11.0}"' 'bootstrap.sh pin synced'
     Assert-FileContains (Join-Path $Repo 'bootstrap.ps1') "else { 'v1.11.0' }" 'bootstrap.ps1 pin synced'
-    Assert-FileContains (Join-Path $Repo 'README.md') '[v1.11.0](https://github.com/kcenon/claude-config/releases/tag/v1.11.0)' 'README.md release link synced'
-    Assert-FileContains (Join-Path $Repo 'README.ko.md') '[v1.11.0](https://github.com/kcenon/claude-config/releases/tag/v1.11.0)' 'README.ko.md release link synced'
+    Assert-FileContains (Join-Path $Repo 'README.md') '[v1.11.0](https://github.com/kcenon/common_harness/releases/tag/v1.11.0)' 'README.md release link synced'
+    Assert-FileContains (Join-Path $Repo 'README.ko.md') '[v1.11.0](https://github.com/kcenon/common_harness/releases/tag/v1.11.0)' 'README.ko.md release link synced'
     Assert-FileContains (Join-Path $Repo 'docs/guides/INSTALLATION.md') 'GITHUB_REF=v1.11.0 \' 'install guide code pin synced'
     Assert-FileContains (Join-Path $Repo 'docs/guides/INSTALLATION.ko.md') '예: `v1.11.0`' 'Korean install guide table pin synced'
 
     # A release link whose label and tag disagree, or no release link at all,
     # is drift even when one half matches.
     Write-Fixture (Join-Path $Repo 'README.md') @'
-Status: active · Release: [v1.11.0](https://github.com/kcenon/claude-config/releases/tag/v1.10.0)
+Status: active · Release: [v1.11.0](https://github.com/kcenon/common_harness/releases/tag/v1.10.0)
 '@
     $out = & pwsh -NoProfile -File (Join-Path $Repo 'scripts/check_versions.ps1') 2>&1 | Out-String
     Assert-Exit 2 $LASTEXITCODE 'a release link with a stale tag fails'

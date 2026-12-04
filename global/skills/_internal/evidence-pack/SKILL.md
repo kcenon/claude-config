@@ -269,5 +269,5 @@ existing packs are evidence in their own right and must not be silently replaced
 - Per-kind source mapping: `reference/source-mapping.md`
 - Sibling matrix producer: the `traceability` skill (`../traceability/SKILL.md`)
 - Compliance clause source files: `compliance/iec-62304.md`, `compliance/iso-13485.md`
-- Parent epic: `kcenon/claude-config#588`
-- Originating issue: `kcenon/claude-config#595`
+- Parent epic: `kcenon/common_harness#588`
+- Originating issue: `kcenon/common_harness#595`

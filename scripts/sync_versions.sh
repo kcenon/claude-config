@@ -79,8 +79,8 @@ set_readme_release() {
         echo "SKIP: $file (not found)" >&2
         return
     fi
-    sed_inplace 's|\[v[0-9]+\.[0-9]+\.[0-9]+\](\(https://github\.com/kcenon/claude-config/releases/tag/)|[v'"${new}"']\1|g' "$path"
-    sed_inplace 's|(github\.com/kcenon/claude-config/releases/tag/v)[0-9]+\.[0-9]+\.[0-9]+|\1'"${new}"'|g' "$path"
+    sed_inplace 's|\[v[0-9]+\.[0-9]+\.[0-9]+\](\(https://github\.com/kcenon/common_harness/releases/tag/)|[v'"${new}"']\1|g' "$path"
+    sed_inplace 's|(github\.com/kcenon/common_harness/releases/tag/v)[0-9]+\.[0-9]+\.[0-9]+|\1'"${new}"'|g' "$path"
     echo "synced: $file -> release=v$new"
 }
 

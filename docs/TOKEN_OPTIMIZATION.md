@@ -125,7 +125,7 @@ This project has migrated security-related exclusions to `settings.json`:
 
 ## Overview
 
-This guide explains how `claude-config` optimizes token usage through `.claudeignore` files (deprecated) and `permissions.deny` (official), reducing initial session costs from ~50,000 tokens to ~15,000-20,000 tokens.
+This guide explains how `common_harness` optimizes token usage through `.claudeignore` files (deprecated) and `permissions.deny` (official), reducing initial session costs from ~50,000 tokens to ~15,000-20,000 tokens.
 
 ## Problem Statement
 
@@ -540,7 +540,7 @@ threshold or as workflow demand justifies differentiated loading.
 ### Follow-up
 
 A/B measurement is scheduled post-rollout (tracked in
-[issue #401](https://github.com/kcenon/claude-config/issues/401)):
+[issue #401](https://github.com/kcenon/common_harness/issues/401)):
 
 - 20 test runs before/after to validate the −39% weighted projection
 - Dedicated light-tier PR review test case to verify the target token budget
@@ -676,7 +676,7 @@ Track token consumption:
 
 ## Implementation Checklist
 
-When installing `claude-config`:
+When installing `common_harness`:
 
 - [ ] Run `./bootstrap.sh` to install `.claudeignore` files
 - [ ] Verify `.claudeignore` files exist in global/, project/, plugin/
@@ -890,8 +890,8 @@ claude --resume <id> --autocompact 500k
 
 For issues or questions:
 
-- **GitHub Issues**: https://github.com/kcenon/claude-config/issues
-- **Documentation**: https://github.com/kcenon/claude-config
+- **GitHub Issues**: https://github.com/kcenon/common_harness/issues
+- **Documentation**: https://github.com/kcenon/common_harness
 - **Discussion**: GitHub Discussions
 
 ---

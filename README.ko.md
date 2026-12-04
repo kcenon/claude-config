@@ -1,9 +1,9 @@
 # Claude Configuration Backup & Deployment System
 
-Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/releases/tag/v1.17.0) · [English](README.md)
+Status: active · Release: [v1.17.0](https://github.com/kcenon/common_harness/releases/tag/v1.17.0) · [English](README.md)
 
 <p align="center">
-  <a href="https://github.com/kcenon/claude-config/actions/workflows/validate-skills.yml"><img src="https://github.com/kcenon/claude-config/actions/workflows/validate-skills.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml"><img src="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml/badge.svg" alt="CI"></a>
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@ Status: active · Release: [v1.17.0](https://github.com/kcenon/claude-config/rel
 
 Claude Code 문서는 `code.claude.com/docs/en/*`로 이동했고, 이 문서의 링크는 새 주소를 씁니다. settings 필드별 안정성 분류는 [COMPATIBILITY.md](COMPATIBILITY.md#settings-field-inventory-and-stability)를 확인하세요.
 
-이 저장소는 하나의 원본으로 Claude Code와 Codex를 함께 지원하는 도구 중립 구조로 옮겨 가는 중이며, 아직 옮긴 파일은 없습니다. [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md)를 확인하세요.
+이 저장소는 하나의 도구 중립 원본으로 Claude Code와 Codex를 함께 지원합니다. [docs/design/tool-neutral-layout.md](docs/design/tool-neutral-layout.md)를 확인하세요. #1085 전에는 저장소 이름이 `claude-config`, 플러그인 이름이 `claude-config`, `claude-config-lite`였으며, 기존 설치에서 바꿀 것은 [docs/install.md](docs/install.md#repository-rename)에 있습니다.
 
 ---
 
@@ -20,7 +20,7 @@ Claude Code 문서는 `code.claude.com/docs/en/*`로 이동했고, 이 문서의
 
 ```bash
 # 1. 원라인 설치
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 
 # 2. Git identity 확인 (가능하면 git config에서 자동 입력)
 grep -E "^(name|email):" ~/.claude/git-identity.md
@@ -45,7 +45,7 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 
 ## 설치하면 무엇이 달라지나요
 
-claude-config을 설치하면 Claude Code에 다음 기능이 즉시 적용됩니다:
+common_harness를 설치하면 Claude Code에 다음 기능이 즉시 적용됩니다:
 
 **보안** — `.env`, `.pem`, 인증 정보 파일이 자동으로 읽기/쓰기 차단됩니다. `rm -rf /` 같은 되돌릴 수 없는 명령은 거부되고, `git reset --hard`나 `git push --force` 같은 파괴적인 명령은 먼저 확인을 요청합니다.
 
@@ -72,19 +72,19 @@ claude-config을 설치하면 Claude Code에 다음 기능이 즉시 적용됩�
 bootstrap은 고정해 둔 릴리스 태그를 클론하고, Claude Code CLI를 확인한 뒤, 글로벌 설정을 `~/.claude/`에 배포합니다. 선택하면 프로젝트 설정도 배포합니다.
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 ```
 
 ```powershell
-irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 ```
 
 이 저장소의 마켓플레이스(`kcenon-plugins`)에서 Claude Code 플러그인으로 설치하려면:
 
 ```bash
-claude plugin marketplace add kcenon/claude-config
-claude plugin install claude-config@kcenon-plugins        # 전체 구성
-claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일만
+claude plugin marketplace add kcenon/common_harness
+claude plugin install common-harness@kcenon-plugins        # 전체 구성
+claude plugin install common-harness-lite@kcenon-plugins   # 행동 가드레일만
 ```
 
 비대화형 설치, 비공개 포크, Git clone, Windows 참고 사항, Enterprise 설정, `CLAUDE.local.md`, 환경 변수는 [설치 안내](docs/guides/INSTALLATION.ko.md)에 있습니다.
@@ -116,7 +116,7 @@ claude plugin install claude-config-lite@kcenon-plugins   # 행동 가드레일�
 
 ## 버전 관리
 
-claude-config는 **저장소 단일 버전을 사용하지 않습니다**. 출하되는 각 산출물이 독립된 SemVer 라인을 가지며 `VERSION_MAP.yml`에 한 곳으로 모여 있습니다:
+common_harness는 **저장소 단일 버전을 사용하지 않습니다**. 출하되는 각 산출물이 독립된 SemVer 라인을 가지며 `VERSION_MAP.yml`에 한 곳으로 모여 있습니다:
 
 | 필드 | 추적 산출물 | Consumer 파일 |
 |------|------------|---------------|

@@ -1,4 +1,4 @@
-# Codex CLI command rules: the claude-config set (adapters/codex/rules/default.rules, #1078).
+# Codex CLI command rules: the common_harness set (adapters/codex/rules/default.rules, #1078).
 #
 # Installed as $CODEX_HOME/rules/default.rules when no such file exists, or
 # when it is the unedited file of an earlier install. A default.rules you wrote,

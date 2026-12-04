@@ -246,7 +246,7 @@ or `router.yaml`. Those remain `doc-index`'s responsibility.
 - Schema for `traceability.yaml`: `reference/matrix-schema.md`
 - Validation rules and exit codes: `reference/validation-rules.md`
 - Catalogue producer: the `doc-index` skill (`../doc-index/SKILL.md`)
-- Parent epic: `kcenon/claude-config#588`
+- Parent epic: `kcenon/common_harness#588`
 
 ## Side Effects and Loop-Safety
 

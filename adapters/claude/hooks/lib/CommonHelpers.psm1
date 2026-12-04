@@ -1,5 +1,5 @@
 #Requires -Version 7.0
-# CommonHelpers.psm1 — Shared PowerShell module for claude-config scripts
+# CommonHelpers.psm1 — Shared PowerShell module for common_harness scripts
 # Ported from bash utility functions used across all hook and utility scripts.
 
 # ──────────────────────────────────────────────────────────────

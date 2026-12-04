@@ -88,8 +88,8 @@ touch "$WORK/repo/docs/global/skills/_internal-fake/notes.md"
 run_select "skill-lenient" "look-alike _internal-fake path with strict ON -> lenient" \
     "$WORK/repo/docs/global/skills/_internal-fake/notes.md" "True"
 
-# Real repo file (after D2: claude-config skills live under _internal/, dispatched as strict)
-run_select "skill-strict" "real claude-config skill under _internal/ with strict ON" \
+# Real repo file (after D2: common_harness skills live under _internal/, dispatched as strict)
+run_select "skill-strict" "real common_harness skill under _internal/ with strict ON" \
     "$ROOT_DIR/global/skills/_internal/preflight/SKILL.md" "True"
 
 # Final report

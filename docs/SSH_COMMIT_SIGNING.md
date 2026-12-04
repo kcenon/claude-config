@@ -2,8 +2,8 @@
 
 > **Status**: Active
 > **Audience**: Operators of any machine that pushes to `kcenon/claude-memory`
-> **Tracker**: kcenon/claude-config#518
-> **Related**: kcenon/claude-config#534 (rotation/compromise procedures in `docs/MEMORY_SYNC.md`)
+> **Tracker**: kcenon/common_harness#518
+> **Related**: kcenon/common_harness#534 (rotation/compromise procedures in `docs/MEMORY_SYNC.md`)
 
 Every machine that pushes commits to `kcenon/claude-memory` **must sign those
 commits with an SSH key**. Branch protection on `main` enforces this; unsigned
@@ -27,7 +27,7 @@ There are two paths: the **automated helper** (recommended) or **manual steps**.
 ### Automated path
 
 ```bash
-cd /path/to/kcenon/claude-config
+cd /path/to/kcenon/common_harness
 ./scripts/memory/setup-ssh-signing.sh
 ```
 
@@ -170,7 +170,7 @@ skips duplicates.
 
 ## Rotation (planned key replacement)
 
-Detailed steps live in `docs/MEMORY_SYNC.md` (kcenon/claude-config#534). Quick
+Detailed steps live in `docs/MEMORY_SYNC.md` (kcenon/common_harness#534). Quick
 summary:
 
 1. On the affected machine: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_v2`
@@ -191,7 +191,7 @@ If a private key may have leaked:
 4. Document the incident in your local notes (and in the next memory sync)
 
 The detailed compromise procedure is tracked in
-kcenon/claude-config#534.
+kcenon/common_harness#534.
 
 ## Edge cases
 

@@ -10,65 +10,65 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 182926
+    size: 186357
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
       - {h: "Unreleased", l: 8, e: 9}
       - {h: "Added", l: 10, e: 29}
-      - {h: "Changed", l: 30, e: 55}
-      - {h: "Removed", l: 56, e: 59}
-      - {h: "Fixed", l: 60, e: 83}
-      - {h: "1.17.0 - 2026-11-17", l: 84, e: 90}
-      - {h: "Added", l: 91, e: 97}
-      - {h: "Changed", l: 98, e: 110}
-      - {h: "Removed", l: 111, e: 114}
-      - {h: "Fixed", l: 115, e: 132}
-      - {h: "1.16.0 - 2026-10-30", l: 133, e: 153}
-      - {h: "Removed", l: 154, e: 187}
-      - {h: "Changed", l: 188, e: 226}
-      - {h: "Fixed", l: 227, e: 288}
-      - {h: "1.15.0 - 2026-10-23", l: 289, e: 290}
-      - {h: "Added", l: 291, e: 302}
-      - {h: "Changed", l: 303, e: 333}
-      - {h: "Fixed", l: 334, e: 340}
-      - {h: "1.14.0 - 2026-09-29", l: 341, e: 342}
-      - {h: "Added", l: 343, e: 351}
-      - {h: "Changed", l: 352, e: 374}
-      - {h: "Removed", l: 375, e: 406}
-      - {h: "Fixed", l: 407, e: 448}
-      - {h: "Security", l: 449, e: 485}
-      - {h: "1.13.0 - 2026-09-13", l: 486, e: 487}
-      - {h: "Added", l: 488, e: 673}
-      - {h: "Changed", l: 674, e: 726}
-      - {h: "Fixed", l: 727, e: 860}
-      - {h: "Security", l: 861, e: 879}
-      - {h: "Known limitation", l: 880, e: 887}
-      - {h: "1.12.0 - 2026-08-01", l: 888, e: 889}
-      - {h: "Added", l: 890, e: 1021}
-      - {h: "Fixed", l: 1022, e: 1264}
-      - {h: "1.11.0 - 2026-07-03", l: 1265, e: 1266}
-      - {h: "Fixed", l: 1267, e: 1280}
-      - {h: "Security", l: 1281, e: 1358}
-      - {h: "Added", l: 1359, e: 1387}
-      - {h: "Changed", l: 1388, e: 1434}
-      - {h: "1.10.0 - 2026-04-20", l: 1435, e: 1443}
-      - {h: "1.9.0 - 2026-04-13", l: 1444, e: 1453}
-      - {h: "1.8.0 - 2026-04-13", l: 1454, e: 1459}
-      - {h: "1.7.0 - 2026-04-06", l: 1460, e: 1474}
-      - {h: "1.6.0 - 2026-04-03", l: 1475, e: 1487}
-      - {h: "1.5.0 - 2026-03-21", l: 1488, e: 1506}
-      - {h: "1.4.0 - 2026-01-22", l: 1507, e: 1512}
-      - {h: "1.3.0 - 2026-01-15", l: 1513, e: 1521}
-      - {h: "1.2.0 - 2026-01-15", l: 1522, e: 1530}
-      - {h: "1.1.0 - 2025-01-15", l: 1531, e: 1541}
-      - {h: "1.0.0 - 2025-12-03", l: 1542, e: 1548}
+      - {h: "Changed", l: 30, e: 57}
+      - {h: "Removed", l: 58, e: 61}
+      - {h: "Fixed", l: 62, e: 85}
+      - {h: "1.17.0 - 2026-11-17", l: 86, e: 92}
+      - {h: "Added", l: 93, e: 99}
+      - {h: "Changed", l: 100, e: 112}
+      - {h: "Removed", l: 113, e: 116}
+      - {h: "Fixed", l: 117, e: 134}
+      - {h: "1.16.0 - 2026-10-30", l: 135, e: 155}
+      - {h: "Removed", l: 156, e: 189}
+      - {h: "Changed", l: 190, e: 228}
+      - {h: "Fixed", l: 229, e: 290}
+      - {h: "1.15.0 - 2026-10-23", l: 291, e: 292}
+      - {h: "Added", l: 293, e: 304}
+      - {h: "Changed", l: 305, e: 335}
+      - {h: "Fixed", l: 336, e: 342}
+      - {h: "1.14.0 - 2026-09-29", l: 343, e: 344}
+      - {h: "Added", l: 345, e: 353}
+      - {h: "Changed", l: 354, e: 376}
+      - {h: "Removed", l: 377, e: 408}
+      - {h: "Fixed", l: 409, e: 450}
+      - {h: "Security", l: 451, e: 487}
+      - {h: "1.13.0 - 2026-09-13", l: 488, e: 489}
+      - {h: "Added", l: 490, e: 675}
+      - {h: "Changed", l: 676, e: 728}
+      - {h: "Fixed", l: 729, e: 862}
+      - {h: "Security", l: 863, e: 881}
+      - {h: "Known limitation", l: 882, e: 889}
+      - {h: "1.12.0 - 2026-08-01", l: 890, e: 891}
+      - {h: "Added", l: 892, e: 1023}
+      - {h: "Fixed", l: 1024, e: 1266}
+      - {h: "1.11.0 - 2026-07-03", l: 1267, e: 1268}
+      - {h: "Fixed", l: 1269, e: 1282}
+      - {h: "Security", l: 1283, e: 1360}
+      - {h: "Added", l: 1361, e: 1389}
+      - {h: "Changed", l: 1390, e: 1436}
+      - {h: "1.10.0 - 2026-04-20", l: 1437, e: 1445}
+      - {h: "1.9.0 - 2026-04-13", l: 1446, e: 1455}
+      - {h: "1.8.0 - 2026-04-13", l: 1456, e: 1461}
+      - {h: "1.7.0 - 2026-04-06", l: 1462, e: 1476}
+      - {h: "1.6.0 - 2026-04-03", l: 1477, e: 1489}
+      - {h: "1.5.0 - 2026-03-21", l: 1490, e: 1508}
+      - {h: "1.4.0 - 2026-01-22", l: 1509, e: 1514}
+      - {h: "1.3.0 - 2026-01-15", l: 1515, e: 1523}
+      - {h: "1.2.0 - 2026-01-15", l: 1524, e: 1532}
+      - {h: "1.1.0 - 2025-01-15", l: 1533, e: 1543}
+      - {h: "1.0.0 - 2025-12-03", l: 1544, e: 1550}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
     category: config
     scope: root
-    size: 21583
+    size: 21592
     tags: [compatibility,config]
     sections:
       - {h: "Compatibility Guide", l: 1, e: 6}
@@ -86,7 +86,7 @@ documents:
       - {h: "Strict-schema kill switch", l: 166, e: 173}
       - {h: "Known Problematic Versions", l: 174, e: 189}
       - {h: "Upgrade Guidance", l: 190, e: 191}
-      - {h: "Upgrading claude-config", l: 192, e: 211}
+      - {h: "Upgrading common_harness", l: 192, e: 211}
       - {h: "Upgrading Claude Code", l: 212, e: 221}
       - {h: "Cross-Platform Notes", l: 222, e: 229}
       - {h: "PowerShell parity status", l: 230, e: 250}
@@ -112,7 +112,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 68812
+    size: 68814
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -171,7 +171,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 6548
+    size: 6551
     tags: [config]
     sections:
       - {h: "Quick Check", l: 5, e: 16}
@@ -191,7 +191,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 8192
+    size: 8196
     tags: []
     sections:
       - {h: "Contents", l: 7, e: 23}
@@ -217,7 +217,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 10103
+    size: 10273
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
@@ -235,7 +235,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 9255
+    size: 9410
     tags: [config,readme]
     sections:
       - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
@@ -253,7 +253,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 808
+    size: 834
     tags: []
     sections:
       - {h: "revfactory/harness", l: 7, e: 15}
@@ -264,7 +264,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13095
+    size: 14594
     tags: [docs]
     sections:
       - {h: "Scope", l: 5, e: 10}
@@ -273,15 +273,15 @@ documents:
       - {h: "2. Hook Command Grammar", l: 52, e: 61}
       - {h: "3. Dual-Variant Pairing", l: 62, e: 84}
       - {h: "4. Probe Contract", l: 85, e: 96}
-      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 116}
-      - {h: "Breaking-Change Process", l: 117, e: 125}
-      - {h: "Out of Scope", l: 126, e: 133}
+      - {h: "5. CRLF Normalization Guarantee", l: 97, e: 127}
+      - {h: "Breaking-Change Process", l: 128, e: 136}
+      - {h: "Out of Scope", l: 137, e: 144}
   - path: "docs/CUSTOM_EXTENSIONS.md"
     title: "Custom Extensions vs Official Features"
     description: ""
     category: docs
     scope: docs
-    size: 32430
+    size: 32436
     tags: [docs,documentation]
     sections:
       - {h: "Custom Extensions vs Official Features", l: 1, e: 10}
@@ -322,7 +322,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 28759
+    size: 28790
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 31}
@@ -396,7 +396,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14938
+    size: 14959
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 23}
@@ -428,7 +428,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 58530
+    size: 58595
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 34}
@@ -464,12 +464,12 @@ documents:
       - {h: "Continuous integration", l: 744, e: 760}
       - {h: "8. Trust Tiers", l: 761, e: 790}
       - {h: "9. Audit", l: 791, e: 792}
-      - {h: "Weekly audit ([#528](https://github.com/kcenon/claude-config/issues/528))", l: 793, e: 812}
+      - {h: "Weekly audit ([#528](https://github.com/kcenon/common_harness/issues/528))", l: 793, e: 812}
       - {h: "Exit codes", l: 813, e: 819}
       - {h: "Idempotency", l: 820, e: 825}
       - {h: "Network and dependency tolerance", l: 826, e: 833}
       - {h: "Schedule", l: 834, e: 841}
-      - {h: "Monthly semantic review ([#530](https://github.com/kcenon/claude-config/issues/530))", l: 842, e: 861}
+      - {h: "Monthly semantic review ([#530](https://github.com/kcenon/common_harness/issues/530))", l: 842, e: 861}
       - {h: "Schedule", l: 862, e: 891}
       - {h: "Cost and opt-in note", l: 892, e: 903}
       - {h: "`/memory-review` interactive review", l: 904, e: 939}
@@ -505,7 +505,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8997
+    size: 9001
     tags: [docs,memory]
     sections:
       - {h: "1. Purpose", l: 11, e: 21}
@@ -714,7 +714,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 7080
+    size: 7085
     tags: [commit,docs,memory]
     sections:
       - {h: "Why SSH signing (not GPG)", l: 13, e: 22}
@@ -734,7 +734,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8318
+    size: 8320
     tags: [docs]
     sections:
       - {h: "Threat model in scope", l: 7, e: 20}
@@ -752,7 +752,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 36961
+    size: 36994
     tags: [docs,memory]
     sections:
       - {h: "Table of Contents", l: 11, e: 30}
@@ -821,7 +821,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 31953
+    size: 31958
     tags: [docs]
     sections:
       - {h: "Official Token Optimization Methods", l: 7, e: 10}
@@ -906,7 +906,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 7223
+    size: 7307
     tags: [docs]
     sections:
       - {h: "Overview", l: 5, e: 8}
@@ -969,7 +969,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 8799
+    size: 8800
     tags: [docs]
     sections:
       - {h: "Overview", l: 16, e: 22}
@@ -1080,7 +1080,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 150514
+    size: 150515
     tags: [audit,config,docs]
     sections:
       - {h: "Status as of 2026-07-20 — `tests-ci`", l: 13, e: 36}
@@ -1312,7 +1312,7 @@ documents:
     description: ""
     category: design
     scope: docs
-    size: 5967
+    size: 5969
     tags: [design,docs]
     sections:
       - {h: "Background", l: 15, e: 20}
@@ -1330,7 +1330,7 @@ documents:
     description: ""
     category: design
     scope: docs
-    size: 8757
+    size: 8758
     tags: [design,docs]
     sections:
       - {h: "Executive Summary", l: 15, e: 18}
@@ -1351,7 +1351,7 @@ documents:
       - {h: "Method 1: Temporary Copy", l: 194, e: 204}
       - {h: "Method 2: Explicit Reference", l: 205, e: 210}
       - {h: "Method 3: @load Directive (if supported)", l: 211, e: 216}
-      - {h: "Recommendations for claude-config Project", l: 217, e: 225}
+      - {h: "Recommendations for common_harness Project", l: 217, e: 225}
       - {h: "Backup and Restore Procedure", l: 226, e: 227}
       - {h: "Creating Backup", l: 228, e: 233}
       - {h: "Restoring from Backup", l: 234, e: 240}
@@ -1422,7 +1422,7 @@ documents:
     description: ""
     category: design
     scope: docs
-    size: 8351
+    size: 8353
     tags: [design,docs,hook,hooks]
     sections:
       - {h: "Background", l: 17, e: 39}
@@ -1464,7 +1464,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 6672
+    size: 6673
     tags: [docs,documentation]
     sections:
       - {h: "Purpose", l: 9, e: 19}
@@ -1506,7 +1506,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 32053
+    size: 32055
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1603,7 +1603,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13442
+    size: 13792
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
@@ -1612,26 +1612,26 @@ documents:
       - {h: "비대화형 설치", l: 19, e: 73}
       - {h: "Private Repository", l: 74, e: 81}
       - {h: "Git Clone 방식", l: 82, e: 95}
-      - {h: "Plugin 설치 (Beta)", l: 96, e: 116}
-      - {h: "Windows (PowerShell)", l: 117, e: 130}
-      - {h: "Docker 호환 dual-variant 설치", l: 131, e: 136}
-      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 137, e: 172}
-      - {h: "Enterprise 설정", l: 173, e: 176}
-      - {h: "메모리 계층", l: 177, e: 186}
-      - {h: "OS별 Enterprise 경로", l: 187, e: 194}
-      - {h: "Enterprise 설정 설치", l: 195, e: 206}
-      - {h: "Enterprise 템플릿 내용", l: 207, e: 218}
-      - {h: "개인 설정 (CLAUDE.local.md)", l: 219, e: 231}
-      - {h: "고급 사용법", l: 232, e: 233}
-      - {h: "GitHub Actions 자동 동기화", l: 234, e: 255}
-      - {h: "특정 파일만 백업", l: 256, e: 265}
-      - {h: "환경 변수로 커스터마이즈", l: 266, e: 286}
+      - {h: "Plugin 설치 (Beta)", l: 96, e: 120}
+      - {h: "Windows (PowerShell)", l: 121, e: 134}
+      - {h: "Docker 호환 dual-variant 설치", l: 135, e: 140}
+      - {h: "경량 Plugin (Behavioral Guardrails Only)", l: 141, e: 176}
+      - {h: "Enterprise 설정", l: 177, e: 180}
+      - {h: "메모리 계층", l: 181, e: 190}
+      - {h: "OS별 Enterprise 경로", l: 191, e: 198}
+      - {h: "Enterprise 설정 설치", l: 199, e: 210}
+      - {h: "Enterprise 템플릿 내용", l: 211, e: 222}
+      - {h: "개인 설정 (CLAUDE.local.md)", l: 223, e: 235}
+      - {h: "고급 사용법", l: 236, e: 237}
+      - {h: "GitHub Actions 자동 동기화", l: 238, e: 259}
+      - {h: "특정 파일만 백업", l: 260, e: 269}
+      - {h: "환경 변수로 커스터마이즈", l: 270, e: 290}
   - path: "docs/guides/INSTALLATION.md"
     title: "Installation Guide"
     description: ""
     category: docs
     scope: docs
-    size: 13162
+    size: 13448
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}
@@ -1642,18 +1642,18 @@ documents:
       - {h: "Git Clone Method", l: 86, e: 99}
       - {h: "Windows (PowerShell)", l: 100, e: 119}
       - {h: "Docker-compatible dual-variant install", l: 120, e: 138}
-      - {h: "Plugin Installation (Beta)", l: 139, e: 159}
-      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 160, e: 195}
-      - {h: "Enterprise Settings", l: 196, e: 199}
-      - {h: "Memory Hierarchy", l: 200, e: 209}
-      - {h: "Enterprise Paths by OS", l: 210, e: 217}
-      - {h: "Installing Enterprise Settings", l: 218, e: 229}
-      - {h: "Enterprise Template Contents", l: 230, e: 241}
-      - {h: "Personal Settings (CLAUDE.local.md)", l: 242, e: 254}
-      - {h: "Advanced Usage", l: 255, e: 256}
-      - {h: "GitHub Actions Auto-Sync", l: 257, e: 278}
-      - {h: "Backup Specific Files Only", l: 279, e: 288}
-      - {h: "Customize with Environment Variables", l: 289, e: 309}
+      - {h: "Plugin Installation (Beta)", l: 139, e: 164}
+      - {h: "Lightweight Plugin (Behavioral Guardrails Only)", l: 165, e: 200}
+      - {h: "Enterprise Settings", l: 201, e: 204}
+      - {h: "Memory Hierarchy", l: 205, e: 214}
+      - {h: "Enterprise Paths by OS", l: 215, e: 222}
+      - {h: "Installing Enterprise Settings", l: 223, e: 234}
+      - {h: "Enterprise Template Contents", l: 235, e: 246}
+      - {h: "Personal Settings (CLAUDE.local.md)", l: 247, e: 259}
+      - {h: "Advanced Usage", l: 260, e: 261}
+      - {h: "GitHub Actions Auto-Sync", l: 262, e: 283}
+      - {h: "Backup Specific Files Only", l: 284, e: 293}
+      - {h: "Customize with Environment Variables", l: 294, e: 314}
   - path: "docs/guides/STRUCTURE.ko.md"
     title: "저장소 구조"
     description: ""
@@ -1681,7 +1681,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 6648
+    size: 6661
     tags: [docs]
     sections:
       - {h: "사용 시나리오와 FAQ", l: 1, e: 4}
@@ -1702,7 +1702,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 5910
+    size: 5923
     tags: [docs]
     sections:
       - {h: "Use Cases and FAQ", l: 1, e: 4}
@@ -1733,7 +1733,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 23248
+    size: 29288
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
@@ -1748,7 +1748,8 @@ documents:
       - {h: "Tracked Files", l: 337, e: 370}
       - {h: "Machine-local settings keys", l: 371, e: 419}
       - {h: "Backup and Hook Scripts", l: 420, e: 434}
-      - {h: "Regression Test", l: 435, e: 461}
+      - {h: "Repository Rename", l: 435, e: 535}
+      - {h: "Regression Test", l: 536, e: 562}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""
@@ -1833,7 +1834,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 5610
+    size: 5611
     tags: [docs]
     sections:
       - {h: "Run Metadata", l: 14, e: 24}
@@ -1893,7 +1894,7 @@ documents:
     description: ""
     category: config
     scope: global
-    size: 2532
+    size: 2533
     tags: [config,global]
     sections:
       - {h: "Core Settings", l: 5, e: 10}
@@ -2126,7 +2127,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 15121
+    size: 15123
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 52, e: 63}
@@ -2238,7 +2239,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 13382
+    size: 13385
     tags: [global,reference,skill]
     sections:
       - {h: "Template Substitutions", l: 9, e: 32}
@@ -2343,7 +2344,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 13084
+    size: 13085
     tags: [ci,global,reference,skill]
     sections:
       - {h: "Table of Contents", l: 9, e: 22}
@@ -3197,7 +3198,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 20096
+    size: 20097
     tags: [global,release,skill]
     sections:
       - {h: "ref_docs keys:", l: 29, e: 29}
@@ -3424,7 +3425,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 18106
+    size: 18108
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 50, e: 66}
@@ -3595,7 +3596,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 21282
+    size: 21284
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 54, e: 68}
@@ -3662,7 +3663,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 13409
+    size: 13410
     tags: [global,reference,skill]
     sections:
       - {h: "Top-Level Document Layout", l: 10, e: 35}
@@ -3684,7 +3685,7 @@ documents:
     description: ""
     category: skill
     scope: global
-    size: 12559
+    size: 12560
     tags: [global,skill]
     sections:
       - {h: "Usage", l: 46, e: 56}
@@ -3729,7 +3730,7 @@ documents:
     description: ""
     category: reference
     scope: global
-    size: 6975
+    size: 6977
     tags: [global,reference,skill]
     sections:
       - {h: "Finding Taxonomy", l: 9, e: 24}
@@ -3750,7 +3751,7 @@ documents:
     description: ""
     category: root
     scope: global
-    size: 17554
+    size: 17555
     tags: [ci,global,skill]
     sections:
       - {h: "Atomic Multi-Phase Execution", l: 25, e: 36}
@@ -3780,17 +3781,17 @@ documents:
       - {h: "GitHub", l: 10, e: 15}
       - {h: "Other services", l: 16, e: 18}
   - path: "plugin-lite/README.md"
-    title: "Claude Config Lite"
+    title: "Common Harness Lite"
     description: ""
     category: plugin
     scope: plugin-lite
-    size: 1497
+    size: 1873
     tags: [config,plugin,plugin-lite,readme]
     sections:
       - {h: "What's Included", l: 5, e: 15}
-      - {h: "Installation", l: 16, e: 41}
-      - {h: "Comparison with Full Plugin", l: 42, e: 52}
-      - {h: "License", l: 53, e: 55}
+      - {h: "Installation", l: 16, e: 47}
+      - {h: "Comparison with Full Plugin", l: 48, e: 58}
+      - {h: "License", l: 59, e: 61}
   - path: "plugin-lite/skills/behavioral-guardrails/SKILL.md"
     title: "Behavioral Guardrails"
     description: ""
@@ -3804,23 +3805,23 @@ documents:
       - {h: "Surgical Edits", l: 23, e: 28}
       - {h: "Test-First Verification", l: 29, e: 33}
   - path: "plugin/README.md"
-    title: "Claude Config Plugin"
+    title: "Common Harness Plugin"
     description: ""
     category: plugin
     scope: plugin
-    size: 4450
+    size: 4813
     tags: [config,plugin,readme]
     sections:
       - {h: "Installation", l: 5, e: 6}
-      - {h: "Via Marketplace (Recommended)", l: 7, e: 30}
-      - {h: "Via Direct Loading (Development)", l: 31, e: 42}
-      - {h: "Skills Included", l: 43, e: 54}
-      - {h: "Hooks", l: 55, e: 65}
-      - {h: "Standalone-Only Behavior", l: 66, e: 82}
-      - {h: "Directory Structure", l: 83, e: 106}
-      - {h: "Plugin Manifest Compatibility", l: 107, e: 119}
-      - {h: "Requirements", l: 120, e: 123}
-      - {h: "License", l: 124, e: 126}
+      - {h: "Via Marketplace (Recommended)", l: 7, e: 36}
+      - {h: "Via Direct Loading (Development)", l: 37, e: 48}
+      - {h: "Skills Included", l: 49, e: 60}
+      - {h: "Hooks", l: 61, e: 71}
+      - {h: "Standalone-Only Behavior", l: 72, e: 88}
+      - {h: "Directory Structure", l: 89, e: 112}
+      - {h: "Plugin Manifest Compatibility", l: 113, e: 125}
+      - {h: "Requirements", l: 126, e: 129}
+      - {h: "License", l: 130, e: 132}
   - path: "plugin/agents/analyst.md"
     title: "Analyst Agent"
     description: ""
@@ -5448,7 +5449,7 @@ documents:
     description: ""
     category: reference
     scope: project
-    size: 15126
+    size: 15129
     tags: [project,reference,workflow]
     sections:
       - {h: "Decision Matrix", l: 14, e: 26}
@@ -5521,7 +5522,7 @@ documents:
     description: ""
     category: reference
     scope: project
-    size: 5329
+    size: 5330
     tags: [ci,project,reference,workflow]
     sections:
       - {h: "TLS / Sandbox Errors", l: 18, e: 25}
@@ -6805,7 +6806,7 @@ documents:
     description: ""
     category: config
     scope: project
-    size: 1461
+    size: 1462
     tags: [config,project]
     sections:
       - {h: "Reference Docs", l: 10, e: 13}

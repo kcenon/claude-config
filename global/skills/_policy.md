@@ -2,7 +2,7 @@
 
 ## Where a Skill Lives
 
-Skills are written in the claude-config repository, in one of two source trees (#1080):
+Skills are written in the common_harness repository, in one of two source trees (#1080):
 
 | Source | Holds | Installed to |
 |---|---|---|

@@ -432,6 +432,107 @@ To keep the edit across machines, make it in the source file and
 reinstall. `tests/scripts/test-backup-hooks.sh` and
 `tests/scripts/test-backup-hooks.ps1` cover this.
 
+## Repository Rename
+
+#1085, the last stage of epic #1074, renames the repository from
+`kcenon/claude-config` to `kcenon/common_harness` and the plugins from
+`claude-config` and `claude-config-lite` to `common-harness` and
+`common-harness-lite`. This section is the migration note for an install
+made under the old names.
+
+GitHub redirects the old URL after the rename: a clone, a marketplace entry,
+a `raw.githubusercontent.com` download and `gh --repo kcenon/claude-config`
+that name the old repository reach the new one. The redirect ends if a new
+repository is ever created under the old name, so an old URL should be
+replaced rather than relied on.
+
+The change went to `develop`. The bootstrap one-liner downloads
+`bootstrap.sh` from `main`, and `main` holds the old name until the next
+release.
+
+### Existing Clone
+
+A clone keeps working through the redirect. To point it at the new URL
+(not run against the renamed repository):
+
+```bash
+git -C ~/claude_config_backup remote set-url origin https://github.com/kcenon/common_harness.git
+```
+
+The clone directory keeps its name; see Kept Identifiers.
+
+### Plugin
+
+The plugin names use a hyphen where the repository name has an underscore.
+`scripts/schemas/plugin-json.schema.json` allows `^[a-z0-9][a-z0-9-]*$`, and
+`claude plugin validate` (Claude Code 2.1.336) warns that a plugin named
+`common_harness` "is not kebab-case. Claude Code accepts it, but the
+Claude.ai marketplace sync requires kebab-case". The marketplace name
+`kcenon-plugins` holds no repository name and stays.
+
+A plugin installed under the old name is not renamed in place. Remove it,
+update the marketplace, and install the new name. These commands were not
+run against the renamed marketplace:
+
+```bash
+claude plugin uninstall claude-config@kcenon-plugins      # or claude-config-lite@kcenon-plugins
+claude plugin marketplace update kcenon-plugins
+claude plugin install common-harness@kcenon-plugins       # or common-harness-lite@kcenon-plugins
+```
+
+For an install at project scope, add `--scope project` to the first and last
+command; the key in the project's `.claude/settings.json` `enabledPlugins`
+changes from `claude-config@kcenon-plugins` to
+`common-harness@kcenon-plugins`. The marketplace keeps the old repository as
+its source and reaches it through the redirect; to record the new source,
+run `claude plugin marketplace remove kcenon-plugins` and
+`claude plugin marketplace add kcenon/common_harness` instead of the update
+(not run). A plugin skill is invoked with the plugin name as its prefix, so
+`/claude-config:<skill>` becomes `/common-harness:<skill>`. No file in this
+repository names the plugin in a skill prefix, a hook or a settings key.
+
+### Kept Identifiers
+
+These hold the old name on disk or in the environment of an existing
+install. Renaming them would break the preservation of user edits, `verify`
+or a reinstall, so they keep it:
+
+| Identifier | Where | Why it stays |
+|---|---|---|
+| `<name>.claude-config` beside `hooks.json`, `AGENTS.md`, `config.toml` and `rules/default.rules` under `~/.codex` | `scripts/lib/codex-target.{sh,ps1}` | Earlier installs wrote these files, and `verify` looks for them by this name. |
+| `# --- claude-config <hook> (prepended <date>) ---` | `hooks/install-hooks.sh` | The marker is in the merged git hooks of earlier installs; `tests/hooks/test-merge-installation.sh` pins it. |
+| `~/claude_config_backup` (`INSTALL_DIR` default) | `bootstrap.sh`, `bootstrap.ps1`, `scripts/lib/safe-rm.sh` | Existing installs cloned there. The bootstrap reuses or replaces the directory it finds there, and the allow-list of `safe_rm_rf` names this directory for the clone; a new default would leave the old clone behind and clone a second one. |
+| `claude-config Codex guards ...` (the `description` in `hooks.json`) | `scripts/lib/codex-target.{sh,ps1}` | The text is part of the installed `hooks.json`. Codex trusts a hook by a hash of its definition, and whether that hash covers the description was not checked, so the text stays: a rename must not make a reinstall ask for the hook to be trusted again. |
+| `CLAUDE_CONFIG_BOOTSTRAP_TEST_MODE` | `bootstrap.sh`, `bootstrap.ps1`, `tests/scripts/` | An environment variable name the tests set. |
+| `CLAUDE_CONFIG_DIR` | `scripts/memory-sync.sh`, `tests/memory/` | Also Claude Code's own variable; it is not the repository name. |
+| `claude-config` as a clone directory | `scripts/memory-sync.sh` (`~/Development/claude-config`), `project/.claudeignore` | A clone made before the rename keeps its directory name; the new name is probed and ignored beside it. |
+| `/tmp/claude-config-*` | `tests/safe-rm-rf.sh` | A test fixture prefix, covered by the `/tmp/claude-*` allow-list entry. |
+
+Dated records (`CHANGELOG.md` releases, the audit and review reports under
+`docs/`, `scripts/memory-sync-issues/`, `.github/.issue-drafts/`) keep the
+old name where they describe the past; their links point to the new URL.
+
+### Repositories That Use This One
+
+Found with `gh search code` on 2026-12-04; a code search can miss files.
+None of them is changed by #1085.
+
+- `kcenon/claude-docker`: see
+  [CLAUDE_DOCKER_CONTRACT.md](CLAUDE_DOCKER_CONTRACT.md#repository-rename).
+- `kcenon/claude_code_agent` (AD-SDLC): the plugin name `claude-config` is a
+  literal in `src/project-initializer/AgentAssets.ts` and
+  `agent-assets.manifest.json`, and `src/ad-sdlc-orchestrator/AdsdlcOrchestratorAgent.ts`
+  looks for the plugin directory under that name; these need
+  `common-harness`, or AD-SDLC stops finding the plugin once a user installs
+  it under the new name. `src/ad-sdlc-orchestrator/types.ts`,
+  `docs/claude-config-reference.md`, `docs/agent-assets.md`,
+  `docs/architecture/v0.1-migration-guide.md` and `README.md` hold the old
+  URL or plugin name.
+- `kcenon/claude-memory`: issue links such as `kcenon/claude-config#517` in
+  `README.md`, `scripts/install-hooks.sh`, `scripts/audit.sh` and
+  `hooks/pre-commit`; they work through the redirect.
+- `kcenon/kcenon`: the project entry in `portfolio/data/projects.json`.
+
 ## Regression Test
 
 `tests/scripts/test-install-preserves-customization.sh` covers keep,

@@ -50,7 +50,7 @@ Add to `settings.json`:
 
 ### Team Limit
 
-Claude Code allows one team per session. claude-config adds no limit across
+Claude Code allows one team per session. common_harness adds no limit across
 sessions: the `TeamCreate` hook and the `MAX_TEAMS` environment key that capped
 concurrent teams were removed in #964, because creating a team is not a
 destructive operation. Shut down idle teams yourself; their state lives under
@@ -329,7 +329,7 @@ exit 0  # Allow idle
 
 ### Example: settings.json Configuration
 
-claude-config registers no `TeammateIdle` hook. To wire the quality gate above,
+common_harness registers no `TeammateIdle` hook. To wire the quality gate above,
 save it as a project script and register it synchronously (an `async` hook
 cannot block):
 
@@ -391,7 +391,7 @@ Include task-specific context in the spawn prompt since teammates start with a f
 
 - No session resumption with in-process teammates
 - Task status may lag (manual updates sometimes needed)
-- One team per session maximum; claude-config sets no cross-session limit
+- One team per session maximum; common_harness sets no cross-session limit
 - No nested teams — only the lead can create teams
 - Teammates cannot spawn their own teammates
 - Lead is fixed for lifetime of team

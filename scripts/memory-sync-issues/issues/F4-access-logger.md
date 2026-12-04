@@ -56,8 +56,8 @@ The log records **paths only**, never content, so it carries no PII risk beyond 
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/global/hooks/memory-access-logger.sh`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/global/hooks/memory-access-logger.sh`
 - **Settings update**: `global/settings.json` PostToolUse Read matcher
 - **PowerShell mirror**: `global/hooks/memory-access-logger.ps1`
 - **Log file**: `~/.claude/logs/memory-access.log`
