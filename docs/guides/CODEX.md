@@ -177,10 +177,10 @@ Like the rules, the skills are not written by `--codex-only`, which installs not
 
 | Workflow | Skill | On Codex | Why |
 |---|---|---|---|
-| SOUP register | `soup-inventory` | Planned (#TBD-soup-inventory) | Only paths to shared siblings and a `/loop` note tie it to Claude Code. |
-| Issue to pull request | `issue-work` | Solo and batch planned (#TBD-issue-work); team mode and `--auto-restart` not | Team mode uses Claude Code Agent Teams and messages to running agents, and `--auto-restart` uses the Claude Code session-resume file; neither is verified on Codex. |
-| Fix a failing pull request | `pr-work` | Solo and batch planned (#TBD-pr-work); team mode and `--auto-restart` not | As `issue-work`. |
-| Release | `release` | Solo planned (#TBD-release); team mode not | Team mode uses Agent Teams. |
+| SOUP register | `soup-inventory` | Planned (#1100) | Only paths to shared siblings and a `/loop` note tie it to Claude Code. |
+| Issue to pull request | `issue-work` | Solo and batch planned (#1101); team mode and `--auto-restart` not | Team mode uses Claude Code Agent Teams and messages to running agents, and `--auto-restart` uses the Claude Code session-resume file; neither is verified on Codex. |
+| Fix a failing pull request | `pr-work` | Solo and batch planned (#1102); team mode and `--auto-restart` not | As `issue-work`. |
+| Release | `release` | Solo planned (#1103); team mode not | Team mode uses Agent Teams. |
 | Directive across many repositories | `fleet-orchestrator` | No | It polls background subagents without blocking; nothing in this repository shows Codex can. Run the per-repository workflow (`issue-work`, once shared) in each repository instead. |
 | Agent team design | `harness` | No | It writes Claude Code agent files, agent memory and Agent Teams orchestrators. A Codex agent file holds three keys and loses the role on any other (Run Results, check 6). |
 | Memory review | `memory-review` | No | It reviews Claude Code's auto-memory in `~/.claude/memory-shared/` ([MEMORY_SYNC.md](../MEMORY_SYNC.md)). |

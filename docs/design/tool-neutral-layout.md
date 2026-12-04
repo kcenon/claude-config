@@ -335,10 +335,10 @@ Counted with `CLAUDE_ONLY_REFERENCES` of `tools/gen_skills.py` on 5ce9265; it ma
 
 | Skill | Choice | Reason in short | Follow-up |
 |---|---|---|---|
-| `soup-inventory` | 1. rewrite and move to `core/skills/` | Only F7, F9 and F17; six lines, every sibling it names is shared | #TBD-soup-inventory |
-| `issue-work` | 2. split | The solo and batch workflows need F1 at most, with `--inline` as the fallback; team mode (F3, F4) and `--auto-restart` (F11) stay Claude-only | #TBD-issue-work |
-| `pr-work` | 2. split | As `issue-work`; also F12 in one paragraph | #TBD-pr-work |
-| `release` | 2. split | The solo flow is `git` and `gh`; team mode (F3, F4) stays Claude-only | #TBD-release |
+| `soup-inventory` | 1. rewrite and move to `core/skills/` | Only F7, F9 and F17; six lines, every sibling it names is shared | #1100 |
+| `issue-work` | 2. split | The solo and batch workflows need F1 at most, with `--inline` as the fallback; team mode (F3, F4) and `--auto-restart` (F11) stay Claude-only | #1101 |
+| `pr-work` | 2. split | As `issue-work`; also F12 in one paragraph | #1102 |
+| `release` | 2. split | The solo flow is `git` and `gh`; team mode (F3, F4) stays Claude-only | #1103 |
 | `fleet-orchestrator` | 3. Claude-only | Its core is F2, which is not verified on Codex | none |
 | `harness` | 3. Claude-only | What it writes is Claude Code configuration (F14 to F16) | none |
 | `memory-review` | 3. Claude-only | What it reviews is Claude Code memory (F13) | none |
