@@ -41,7 +41,7 @@ assert_true() {
 make_fixture() {
     local fixture="$1"
     local lib
-    mkdir -p "$fixture/global/hooks/lib" "$fixture/global/scripts" "$fixture/hooks/lib" "$fixture/scripts"
+    mkdir -p "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" "$fixture/global/scripts" "$fixture/hooks/lib" "$fixture/scripts"
     cp "$REPO_ROOT/scripts/install-manifest.sh" "$fixture/scripts/install-manifest.sh"
 
     cat > "$fixture/global/settings.json" <<'JSON'
@@ -49,12 +49,12 @@ make_fixture() {
   "fixture": "bash"
 }
 JSON
-    cat > "$fixture/global/hooks/example.sh" <<'SH'
+    cat > "$fixture/adapters/claude/hooks/example.sh" <<'SH'
 #!/bin/sh
 exit 0
 SH
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        cat > "$fixture/global/hooks/lib/$lib" <<'SH'
+        cat > "$fixture/core/guards/lib/$lib" <<'SH'
 #!/bin/sh
 return 0 2>/dev/null || exit 0
 SH
@@ -149,7 +149,7 @@ assert_true "staged settings temp removed after hook deployment failure" \
 missing_lib_fixture="$WORK/missing-lib-fixture"
 missing_lib_home="$WORK/missing-lib-home"
 make_fixture "$missing_lib_fixture"
-rm -f "$missing_lib_fixture/global/hooks/lib/tokenize-shell.sh"
+rm -f "$missing_lib_fixture/core/guards/lib/tokenize-shell.sh"
 mkdir -p "$missing_lib_home/.claude"
 printf '%s\n' '{"sentinel":"missing-lib"}' > "$missing_lib_home/.claude/settings.json"
 

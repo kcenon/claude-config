@@ -20,6 +20,8 @@ on:
     branches: [main, develop]
     paths:
       - 'project/.claude/rules/**'
+      - 'core/rules/**'
+      - 'adapters/claude/rules/**'
       - 'scripts/validate-rule-frontmatter.sh'
       - '.github/workflows/validate-rule-frontmatter.yml'
 

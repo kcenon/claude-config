@@ -27,14 +27,14 @@ git pull
 ```bash
 # Project leader
 cd project_root
-git clone https://github.com/kcenon/claude-config.git .claude-config
-cd .claude-config
+git clone https://github.com/kcenon/common_harness.git .common_harness
+cd .common_harness
 ./scripts/install.sh
 # Type: 2 (Project only)
 
 # Team member
 git clone YOUR_PROJECT_REPO_URL project
-cd project/.claude-config
+cd project/.common_harness
 ./scripts/install.sh
 # Type: 2 (Project only)
 ```
@@ -45,10 +45,10 @@ cd project/.claude-config
 
 ```bash
 # One-line installation
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 
 # Or manual installation
-git clone https://github.com/kcenon/claude-config.git ~/claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~/claude_config_backup
 cd ~/claude_config_backup
 ./scripts/install.sh
 # Type: 3 (Both)
@@ -79,20 +79,20 @@ Use these wrappers when:
 
 ```bash
 # Process up to 5 open issues in a repo (default limit)
-./scripts/batch-issue-work.sh kcenon/claude-config
+./scripts/batch-issue-work.sh kcenon/common_harness
 
 # Process up to 3 open issues
-./scripts/batch-issue-work.sh kcenon/claude-config 3
+./scripts/batch-issue-work.sh kcenon/common_harness 3
 
 # Process failing PRs instead
-./scripts/batch-pr-work.sh kcenon/claude-config
+./scripts/batch-pr-work.sh kcenon/common_harness
 ```
 
 ```powershell
 # PowerShell equivalents
-.\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config
-.\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config -Limit 3
-.\scripts\batch-pr-work.ps1    -OrgProject kcenon/claude-config
+.\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness
+.\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness -Limit 3
+.\scripts\batch-pr-work.ps1    -OrgProject kcenon/common_harness
 ```
 
 Per-item logs are written to `~/.claude/batch-logs/<timestamp>/`:
@@ -106,9 +106,6 @@ underlying cause, and re-run the orchestrator — items already merged will
 be skipped because they are no longer in the open list.
 
 ---
-
-<details>
-<summary><strong>Advanced Usage</strong> (GitHub Actions, Environment Variables)</summary>
 
 ## FAQ
 
@@ -173,8 +170,8 @@ bash scripts/install.sh
    [Private Repository](INSTALLATION.md#private-repository), with the fork's owner in the URL.
    Create the token under GitHub Settings > Developer settings > Personal access tokens.
 2. Set `GITHUB_USER` to the fork's owner (and `GITHUB_REPO` if you renamed it), as in
-   *Customize with Environment Variables* under Advanced Usage. Without them bootstrap
-   clones `kcenon/claude-config`. Set `GITHUB_REF` too if the fork lacks the default release tag.
+   [Customize with Environment Variables](INSTALLATION.md#customize-with-environment-variables). Without them bootstrap
+   clones `kcenon/common_harness`. Set `GITHUB_REF` too if the fork lacks the default release tag.
 
 bootstrap clones the fork with a plain `git clone`; the token from step 1 is not passed on,
 so git needs its own credentials for the fork (for example, a credential helper).

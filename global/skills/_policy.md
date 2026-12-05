@@ -1,5 +1,27 @@
 # Global Command Policies
 
+## Where a Skill Lives
+
+Skills are written in the common_harness repository, in one of two source trees (#1080):
+
+| Source | Holds | Installed to |
+|---|---|---|
+| `core/skills/<name>/` | A skill every coding agent can use | `~/.agents/skills/<name>/` (global) or `.agents/skills/<name>/` (project), read by Codex; Claude Code gets a copy, see below |
+| `adapters/claude/skills/<name>/` | A skill that directs Claude Code features: subagents and their messages, task and team tools, hooks, memory, `settings.json` | `~/.claude/skills/_internal/<name>/` only |
+
+- **One level deep.** A shared skill is `core/skills/<name>/SKILL.md`, never in a group directory or inside another skill. Gemini CLI looks for `SKILL.md` and `*/SKILL.md` only, so the `_internal/<name>/` nesting is not used in the shared tree. `scripts/validate_skills.sh` and `tools/gen_skills.py` reject a deeper skill.
+- **Neutral wording.** The body of a shared `SKILL.md` names an action, not a tool: "delegate each partition to a subagent", not a tool call; "ask the user to choose", not a question tool; "the tool's instruction file", not `CLAUDE.md`; a sibling skill by name and by its relative path (`../ci-fix/SKILL.md`), not by a `~/.claude` path. `tools/gen_skills.py` rejects a shared body that names a Claude Code tool (`Agent(`, `SendMessage`, `AskUserQuestion`, `TodoWrite`, the task and team tools, `subagent_type`, `run_in_background`), a `.claude/` or `~/.claude/` path, `CLAUDE.md`, or `/loop`. The frontmatter is not checked: each tool ignores a key it does not know, so Claude-only keys such as `allowed-tools` stay. Files under `reference/` and `scripts/` are not checked.
+- **Claude-only skills.** A skill whose steps only make sense with Claude Code features goes to `adapters/claude/skills/`. What #1084 decided for each of the seven that were there after #1080, and why, is in the decision table of `docs/design/tool-neutral-layout.md` (Claude-Bound Skills).
+- **When a skill may stay tool-specific.** A skill stays in `adapters/claude/skills/` only when all of these hold, and the reason is recorded in that decision table:
+  1. A step the skill cannot drop needs a feature whose Codex equivalent is "no" or "not verified" in the feature table of the same section. A feature that no fact, run or document in the repository covers counts as missing.
+  2. Without that feature the workflow is no longer the skill's workflow: no fallback (asking in the conversation, a foreground wait, an `--inline` mode) keeps it usable.
+  3. Rewording would not remove the dependency: the feature is the skill's mechanism (background workers for `fleet-orchestrator`), or the skill's output or data belongs to Claude Code (agent files for `harness`, memory for `memory-review`).
+- **Split, not kept.** When only an optional mode needs such a feature (a team mode, a session restart), the workflow goes to `core/skills/` and the mode stays in a short Claude Code part. When none is needed, the skill is reworded and moved.
+- **Where the Claude Code part lives.** The Claude Code part of a split skill is `adapters/claude/skills/<name>/` with the name of the shared skill and no `SKILL.md` (an overlay, #1101). Its files, usually `reference/` files, are added to the Claude Code copy of `<name>` and to no other copy. A shared file may not be replaced: `tools/gen_skills.py` rejects an overlay that holds a `SKILL.md` or a file with the path of a file of the shared skill. The shared `SKILL.md` names the part by its relative path and says what happens where it is absent, for example "team mode is in `reference/team-mode.md`; without that file, run solo mode". `issue-work`, `pr-work` and `release` are split this way.
+- **Revisit.** A decision that rests on "not verified" is revisited when a recorded run (for example in `tests/cross-tool/`) shows the feature on the other tool.
+- **Generated copies.** `python3 tools/gen_skills.py` writes the Claude Code copies, which the installers put where Claude Code reads them, as before: the global skills of `core/skills/` with their Claude Code parts and all of `adapters/claude/skills/` to `global/skills/_internal/`, the project skills (`PROJECT_SKILLS` in the generator) to `project/.claude/skills/`. Edit the source, never a copy; CI runs the generator with `--check`.
+- **Invocation on Codex.** For a shared skill with `disable-model-invocation: true` the generator writes `agents/openai.yaml` beside it with `policy.allow_implicit_invocation: false`, the Codex setting with the same effect: Codex runs the skill only when it is named. The file stays out of the Claude Code copies.
+
 ## Atomic Multi-Phase Execution
 
 When a user specifies multiple phases — "Phase 1/2/3", "up to Phase N", "until all are created", or similar multi-step directives — treat the full plan as a single atomic unit.
@@ -199,4 +221,4 @@ Required for every `SKILL.md` (default `iso_class: none`). The validator (`scrip
 - IEC 62304 §5.3 source: `project/.claude/rules/compliance/iec-62304.md`
 - ISO 14971 risk-management context: `project/.claude/rules/compliance/iso-14971.md`
 - Validator: `scripts/validate_skills.sh`
-- Invariant: `global/skills/_internal/_shared/invariants.md`
+- Invariant: `~/.claude/skills/_internal/_shared/invariants.md`

@@ -219,6 +219,11 @@ if errors:
     for error in errors:
         print(f"FAIL: {error}", file=sys.stderr)
     print(f"validate-doc-index: {len(errors)} error(s)", file=sys.stderr)
+    print(
+        "validate-doc-index: scripts/refresh-doc-index.sh brings the size and "
+        "sections of changed documents back in line",
+        file=sys.stderr,
+    )
     sys.exit(1)
 
 print(f"validate-doc-index: OK ({len(documents)} documents)")

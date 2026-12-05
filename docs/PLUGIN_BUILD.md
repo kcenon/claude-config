@@ -50,7 +50,9 @@ the integrity check that compensates for the lack of a single filesystem inode.
 
 `skill-drift-contract.yml` declares the `SKILL.md` copies that must stay aligned
 across distribution layers. Today it covers the skills duplicated between
-`plugin/skills/` and `project/.claude/skills/`. CI runs
+`plugin/skills/` and the shared skill tree `core/skills/` (#1080), the source
+of the full suite's project skills; `project/.claude/skills/` is a copy of it
+written by `tools/gen_skills.py` and is not paired separately. CI runs
 `scripts/check_skill_drift.sh` and `scripts/check_skill_drift.ps1` from the
 `Validate Skills` workflow so unapproved drift fails before merge.
 
@@ -63,7 +65,9 @@ imports are load-bearing behavior.
 
 When updating a duplicated skill:
 
-1. Edit both layer copies when the behavior is meant to stay aligned.
+1. Edit `core/skills/<name>/` and `plugin/skills/<name>/` when the behavior is
+   meant to stay aligned, then run `python3 tools/gen_skills.py` to refresh the
+   project copy.
 2. If a layer difference is intentional, add or update an exception in
    `skill-drift-contract.yml` with a specific reason and pinned `source` and
    `target` values.

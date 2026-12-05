@@ -141,10 +141,11 @@ main ← develop ← feature/*
 |-------|---------------|
 | Pull request to `main` | Yes — full validation (skills, hooks, shellcheck) |
 | Pull request to `develop` | Yes — full validation when workflow path filters match |
-| Push to any branch | No |
+| Push to any branch | No (a push to `main` runs only `post-release-develop-reset.yml`) |
 | Tag push (`v*`) | No (releases are created manually) |
+| Schedule | `check-anthropic-installer.yml` weekly; `batch-drift-regression.yml` and `validate-memory.yml` nightly |
 
-Both workflows use **path filters** — they only trigger when relevant files change:
+The pull-request workflows use **path filters** — they only trigger when relevant files change. The two broadest:
 - `validate-skills.yml`: triggers on skill trees, settings schema inputs, doc-index metadata, and validation scripts.
 - `validate-hooks.yml`: triggers on hook trees, hook tests and fixtures, installer/bootstrap scripts, settings profiles, plugin smoke tests, workflow definitions, and every `tests/scripts/test-*` file.
 
@@ -158,6 +159,10 @@ executes it or a reviewed reason is added to the manual-only exception file.
 |----------|-------------------|-------------|
 | `validate-skills.yml` | SKILL.md frontmatter/schema, references, doc index, README parity | Skill trees, schema/reference scripts, docs index files |
 | `validate-hooks.yml` | Hook behavior, settings parity, installer regressions, `tests/scripts` CI wiring, plugin smoke tests, shellcheck | Hook trees, settings profiles, installer/bootstrap scripts, workflows, all `tests/scripts/test-*` files |
+| `validate-hooks-doc.yml` | `HOOKS.md` matches what `scripts/gen-hooks-md.sh` generates | `adapters/claude/hooks/`, `core/guards/`, `HOOKS.md` |
+| `validate-rule-frontmatter.yml` | Rule frontmatter contract of `project/.claude/rules/` | `core/rules/`, `adapters/claude/rules/`, `project/.claude/rules/` |
+| `validate-memory.yml` | Memory sync scripts and tests | `scripts/memory*`, `tests/memory/`, memory hooks |
+| `doc-audit.yml` | README evidence lint | READMEs, `docs/`, `VERSION_MAP.yml`, workflows |
 
 `validate-hooks.yml` also runs the PowerShell hook behavior suite on
 `windows-latest` so Windows-native console encoding, path, and shell behavior

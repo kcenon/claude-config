@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Project Initializer
+# Common Harness Project Initializer
 # ==========================================
 # Deploy project-level Claude Code configuration template to a target directory.
 
@@ -15,6 +15,8 @@ NC='\033[0m'
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 PROJECT_TEMPLATE="$REPO_DIR/project"
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/lib/shared-skills.sh"
 HOOKS_DIR="$REPO_DIR/hooks"
 
 info()    { echo -e "${BLUE}ℹ️  $1${NC}"; }
@@ -30,7 +32,7 @@ Deploy Claude Code project configuration to a target directory.
 
 Options:
   --profile <level>   Configuration profile (default: standard)
-                        minimal  — CLAUDE.md + core and coding rules + .claudeignore
+                        minimal  — AGENTS.md + .agents/rules + CLAUDE.md + core and coding rules + .claudeignore
                         standard — minimal + workflow rules + reference docs
                         full     — standard + api + operations + agents + skills
   --force             Overwrite existing files
@@ -82,7 +84,7 @@ fi
 
 echo -e "${BLUE}"
 echo "╔═══════════════════════════════════════════════════════════════╗"
-echo "║       Claude Code Project Initializer                       ║"
+echo "║              Common Harness Project Initializer               ║"
 echo "╚═══════════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
@@ -131,6 +133,11 @@ copy_item() {
 
 # Profile: minimal
 copy_minimal() {
+    # AGENTS.md holds the rules every coding agent reads; the template
+    # CLAUDE.md imports it (#1079).
+    copy_item "$PROJECT_TEMPLATE/AGENTS.md" "$TARGET/AGENTS.md"
+    # The rule files its routing table names, for every agent (#1082).
+    copy_item "$REPO_DIR/core/rules" "$TARGET/.agents/rules"
     copy_item "$PROJECT_TEMPLATE/CLAUDE.md" "$TARGET/CLAUDE.md"
     copy_item "$PROJECT_TEMPLATE/.claudeignore" "$TARGET/.claudeignore"
     copy_item "$PROJECT_TEMPLATE/.claude/rules/core" "$TARGET/.claude/rules/core"
@@ -155,6 +162,11 @@ copy_full() {
     copy_item "$PROJECT_TEMPLATE/.claude/rules/operations" "$TARGET/.claude/rules/operations"
     copy_item "$PROJECT_TEMPLATE/.claude/agents" "$TARGET/.claude/agents"
     copy_item "$PROJECT_TEMPLATE/.claude/skills" "$TARGET/.claude/skills"
+    # The same skills for every agent, which Codex reads there (#1080).
+    local skill
+    for skill in $(shared_skill_names "$REPO_DIR" project); do
+        copy_item "$REPO_DIR/core/skills/$skill" "$TARGET/.agents/skills/$skill"
+    done
     copy_item "$PROJECT_TEMPLATE/.mcp.json.example" "$TARGET/.mcp.json.example"
     copy_item "$PROJECT_TEMPLATE/.lsp.json.example" "$TARGET/.lsp.json.example"
     copy_item "$PROJECT_TEMPLATE/CLAUDE.local.md.template" "$TARGET/CLAUDE.local.md.template"
@@ -176,6 +188,13 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 success "$COPIED items copied, $SKIPPED skipped (already exist)."
+
+# Claude Code reads AGENTS.md by itself only when the project has no CLAUDE.md,
+# so a CLAUDE.md kept above without the import hides the shared rules (#1079).
+if [[ -f "$TARGET/CLAUDE.md" ]] && ! tr -d '\r' < "$TARGET/CLAUDE.md" | grep -qx '@AGENTS.md'; then
+    warn "CLAUDE.md does not import AGENTS.md, so Claude Code does not read the shared project rules."
+    echo "  Add this line to $TARGET/CLAUDE.md: @AGENTS.md"
+fi
 
 # Git hooks installation
 IS_GIT_REPO=false

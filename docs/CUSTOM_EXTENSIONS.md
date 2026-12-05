@@ -38,7 +38,6 @@ These features are part of the official Claude Code product and are portable:
 | **Hook events** | SessionStart, SessionEnd, UserPromptSubmit, Stop, etc. | Official feature |
 | **Hook types** | `command`, `prompt`, `agent` types for different validation strategies | Official feature |
 | **Async hooks** | `async: true` for non-blocking hook execution | Official feature |
-| **`.claudeignore`** | Exclude files from context loading | Official feature |
 | **Skills** | SKILL.md with name and description frontmatter | Official feature |
 | **Agents** | Agent configuration files | Official feature |
 | **Commands** | Custom slash commands in `.claude/commands/` | Official feature |
@@ -59,6 +58,7 @@ These features are **custom implementations** specific to this configuration and
 | **Custom settings.json fields** | `description`, `version` fields | No | Informational |
 | **5W1H issue framework** | Structured issue templates | Guidelines only | Recommended |
 | **Global commands** | `/issue-work`, `/release`, etc. | Config-specific | Functional |
+| **`.claudeignore`** | Exclude files from context loading | No | Not an official Claude Code feature; see [claudeignore-migration.md](claudeignore-migration.md) |
 
 ### ⚠️ Design Concepts (Not Implemented)
 
@@ -190,7 +190,7 @@ Reference files consumed by both rule loading and skill imports are mapped in `r
 
 The map covers workflow references, copy-derived plugin skill references, and explicitly duplicated plugin-internal references. Curated or synthesized plugin files remain outside the map.
 
-**Editing**: Modify the canonical source listed in `reference-map.yml`. Regenerate mirrors with:
+**Editing**: Modify the canonical source listed in `reference-map.yml`. Since #1082 the canonical rule and reference sources are in `core/rules/`, not in `project/.claude/`. Regenerate mirrors with:
 
 ```bash
 scripts/sync_references.sh      # macOS / Linux / WSL
@@ -244,7 +244,10 @@ Every rule file must therefore be exactly one of:
 `NO-FRONTMATTER`, `NO-PATHS-TRIGGER`, `CATCH-ALL-GLOB`, or `WRONG-KEY` per
 offending file. Reference documents under `project/.claude/reference/` are not
 checked: they sit outside the rules tree, and that placement is what defers
-them.
+them. Since #1082 `project/.claude/rules/` is generated from `core/rules/` and
+`adapters/claude/rules/` (see the next section), so the guard checks the copies
+Claude Code receives; `tools/gen_rules.py` also refuses a rule in `core/rules/`
+without `paths:` or with a catch-all pattern.
 
 **CI enforcement**: `.github/workflows/validate-rule-frontmatter.yml` runs the
 guard on every PR touching the rules tree. The job additionally seeds one
@@ -254,15 +257,53 @@ that detects nothing. Measured impact when the contract was first enforced
 (#880): the always-resident rule set went from 11 files (~6,496 est. tokens) to
 6 (~2,516). See `docs/TOKEN_OPTIMIZATION.md` for the measurement history.
 
+### Rules Read on Demand (generated Claude tree and routing table)
+
+**Type**: Repository-internal convention (#1082)
+
+A rule that applies to some files only, or a reference document, is written once in `core/rules/`, and every tool reads the same text: Claude Code through its `paths:` trigger, every other tool through the table Rules Read on Demand in `AGENTS.md`.
+
+To add a rule that every tool reads:
+
+1. Write `core/rules/<area>/<name>.md` with frontmatter `alwaysApply: false` and a `paths:` list of the files it applies to (not a catch-all), then a `# Title` line. The title and the patterns become the table row.
+2. Run `python3 tools/gen_rules.py`. It copies the rule to `project/.claude/rules/<area>/<name>.md` and writes its row into `core/instructions/project.md.tmpl`, `core/instructions/project.md` and `project/AGENTS.md`.
+3. Commit the source and the generated files together. CI runs `python3 tools/gen_rules.py --check` and fails on a hand edit of a generated file, a rule without a row, or a file in `project/.claude/rules/` that no source produces.
+
+A reference document goes to `core/rules/reference/` and is copied to `project/.claude/reference/`; add a line for it under Reference Documents in `core/instructions/project.md.tmpl` (and the two English renders) by hand, since it has no trigger. A rule that names a Claude Code feature and loads in every Claude session goes to `adapters/claude/rules/` with `alwaysApply: true`; it is copied to `project/.claude/rules/` and no other tool is pointed at it. A rule every agent follows in every session belongs in `core/instructions/`, not here.
+
+The installers copy `core/rules/` to `~/.agents/rules/` and to `.agents/rules/` of a project beside the instructions that name it; `scripts/verify.sh` compares both with the source.
+
+### Agent Role Source (generated definitions)
+
+**Type**: Repository-internal convention (#1081)
+
+Each agent role is written once, in `core/agents/<name>.md`, and `tools/gen_agents.py` generates the file each tool reads. The role file holds only what every tool shares: a frontmatter with exactly `name`, `description` and `writes` (`true` or `false`), then the instructions. Tool settings live beside it in the adapter: `adapters/claude/agents/<name>.yaml` holds the Claude Code frontmatter lines that follow `description` (`model`, `tools`, `maxTurns`, `memory`, `applies_to`, ...), copied verbatim. Codex has no settings file, because the generator writes only the three keys Codex requires; see [docs/guides/CODEX.md](guides/CODEX.md#agent-roles).
+
+| Generated file | From | Notes |
+|---|---|---|
+| `project/.claude/agents/<name>.md` | role file and Claude Code settings | Line 2 is a YAML comment naming the sources; line 1 has to stay `---` |
+| `adapters/codex/agents/<name>.toml` | role file | `name`, `description`, `developer_instructions`; a role with `writes: false` gets a first instruction line saying Codex does not enforce it |
+
+To add a role:
+
+1. Write `core/agents/<name>.md`. The name is lowercase words joined by `-` and equals the file name; the description is one unquoted line.
+2. Write `adapters/claude/agents/<name>.yaml` with at least a `tools` line. A role with `writes: false` may not list `Write`, `Edit` or `NotebookEdit`; a role with `writes: true` must list `Write` or `Edit`.
+3. Run `python3 tools/gen_agents.py` and commit the sources and the generated files together.
+4. Add the role to `plugin/agents/` and to the `AGENTS` list of `scripts/check_agents.sh` and `scripts/check_agents.ps1`, which compare the plugin bundle with the generated project files.
+
+To change a role, edit the role file or its settings and run the generator again; never edit a generated file. Deleting a role file and running the generator removes the generated files that carry its marker.
+
+**CI enforcement**: `.github/workflows/validate-skills.yml` runs `python3 tools/gen_agents.py --check`, which exits 2 when a generated file differs from what the generator writes, is missing, or has no role, and exits 1 on a source error such as a tool setting in a role file. `tests/scripts/test_gen_agents.py` covers the generator.
+
 ### Agent Definitions (drift guard)
 
 **Type**: Repository-internal convention
 
-The nine agent definitions exist in two layers — `project/.claude/agents/` and the standalone `plugin/agents/` bundle. They are near-duplicates but **not** byte-identical by design: frontmatter differs per layer (the project copy carries `color:`, except `analyst`, because the eight colors the runtime accepts are taken; neither carries the non-canonical `temperature:` field; `permissionMode: acceptEdits` is kept identical across both layers for the two write agents, documentation-writer and refactor-assistant), and the body genericizes exactly one repo-specific "language-specific rules" sentence in the plugin copy.
+The nine agent definitions exist in two layers — `project/.claude/agents/`, generated from `core/agents/` (see above), and the standalone `plugin/agents/` bundle, which is still maintained by hand. They are near-duplicates but **not** byte-identical by design: frontmatter differs per layer (the project copy carries `color:`, except `analyst`, because the eight colors the runtime accepts are taken; neither carries the non-canonical `temperature:` field; `permissionMode: acceptEdits` is kept identical across both layers for the two write agents, documentation-writer and refactor-assistant), and the body genericizes exactly one repo-specific "language-specific rules" sentence in the plugin copy.
 
 **CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/check_agents.sh` (PowerShell twin: `scripts/check_agents.ps1`). It strips frontmatter and normalizes that single sentence, then fails (exit 2) if the agent **bodies** otherwise diverge, or if the behavioral frontmatter fields `tools` or `permissionMode` differ between layers (intended per-layer fields like `color` are exempt) — so a behavioral instruction or capability edited in one layer but not the other cannot ship silently.
 
-**Advisory frontmatter (`applies_to`, `keywords`)**: every agent except `analyst` declares `applies_to` (a glob list) and `keywords`. `analyst` declares neither, so it scores zero and Top-K routing never selects it. These are **not** official Claude Code runtime path-triggers — the runtime delegates to a sub-agent only by its `description`. They are advisory inputs consumed by the `fleet-orchestrator` skill's Top-K routing score (`score = 2 * matched_applies_to_globs + 1 * matched_keywords`, see `global/skills/_internal/fleet-orchestrator/SKILL.md`). Opening a file that matches an `applies_to` glob does **not** auto-invoke the agent; keep delegation intent in `description`.
+**Advisory frontmatter (`applies_to`, `keywords`)**: every agent except `analyst` declares `applies_to` (a glob list) and `keywords`. `analyst` declares neither, so it scores zero and Top-K routing never selects it. These are **not** official Claude Code runtime path-triggers — the runtime delegates to a sub-agent only by its `description`. They are advisory inputs consumed by the `fleet-orchestrator` skill's Top-K routing score (`score = 2 * matched_applies_to_globs + 1 * matched_keywords`, see `adapters/claude/skills/fleet-orchestrator/SKILL.md`). Opening a file that matches an `applies_to` glob does **not** auto-invoke the agent; keep delegation intent in `description`.
 
 **`structure-explorer` memory scope**: `structure-explorer` is intentionally the only agent with `memory: local` and no `initialPrompt` — it performs stateless, 1-shot, breadth-first exploration with no cross-call state to persist, so the project-memory bootstrap pattern used by seven other agents does not apply. `analyst` declares neither `memory` nor `initialPrompt`, because `memory` puts up to the first 200 lines or 25KB of `MEMORY.md` into the subagent's system prompt.
 
@@ -301,15 +342,15 @@ The `/release` skill wraps this flow — pass `--target <field>` to bump one tra
 
 **Type**: Repository-internal convention
 
-The spec linter validates `SKILL.md` frontmatter, `plugin.json`, and `settings.json` against canonical Claude Code 2026 schemas. Three JSON Schema (Draft 2020-12) files under `scripts/schemas/` declare the official field set; the linter enforces them across every checked-in consumer in the repo.
+The spec linter validates `SKILL.md` frontmatter, `plugin.json`, and `settings.json` against canonical Claude Code 2026 schemas. JSON Schema (Draft 2020-12) files under `scripts/schemas/` declare the official field set; the linter enforces them across every checked-in consumer in the repo.
 
 | File | Validates | Schema |
 |------|-----------|--------|
-| `**/SKILL.md` (frontmatter) | 14 official fields, `additionalProperties: false` | `scripts/schemas/skill-md.schema.json` |
+| `**/SKILL.md` (frontmatter) | Official fields plus this repository's extension fields. Lenient (`additionalProperties: true`) by default; the strict variant (`additionalProperties: false`) applies to `global/skills/_internal/` only when `STRICT_SCHEMA` or `harness_policies.p4_strict_schema` turns it on | `scripts/schemas/skill-md.schema.lenient.json`, `scripts/schemas/skill-md.schema.strict.json` (`skill-md.schema.json` is a deprecated alias of the lenient one) |
 | `*/.claude-plugin/plugin.json` | `name`, `version` (semver), `description`, `author`, `repository`, `compatibility`, ... | `scripts/schemas/plugin-json.schema.json` |
 | `global/settings.json`, `global/settings.windows.json`, `project/.claude/settings.json` | `attribution`, `permissions`, `hooks`, `sandbox`, enums (`teammateMode`, `effortLevel`, ...) | `scripts/schemas/settings-json.schema.json` |
 
-`SKILL.md` uses `additionalProperties: false` to reject unknown fields (typos, deprecated names) — the linter prints a "did you mean" suggestion using closest-match search. `plugin.json` and `settings.json` use `additionalProperties: true` so harness-specific or forward-compat fields are tolerated, but declared fields with enums or patterns (e.g., semver, `defaultMode`) are still strictly enforced.
+The strict `SKILL.md` schema uses `additionalProperties: false` to reject unknown fields (typos, deprecated names) — the linter prints a "did you mean" suggestion using closest-match search. `plugin.json` and `settings.json` use `additionalProperties: true` so harness-specific or forward-compat fields are tolerated, but declared fields with enums or patterns (e.g., semver, `defaultMode`) are still strictly enforced.
 
 **Running locally**:
 
@@ -335,15 +376,15 @@ PowerShell twin: `pwsh scripts/spec_lint.ps1 [-WarnOnly|-Strict|-Quiet] [-Mode s
 
 1. Bump the `$id` URL version (or update `description` to record the spec source date).
 2. Add or remove fields in the `properties` block; update `required`, enums, and patterns to match the new spec.
-3. For `SKILL.md`, keep `additionalProperties: false` so new fields fail loudly until the schema catches up.
+3. For `SKILL.md`, keep `additionalProperties: false` in the strict variant so new fields fail loudly there until the schema catches up.
 4. Run `bash tests/scripts/test-spec-lint.sh` (or `pwsh tests/scripts/test-spec-lint.ps1`) to verify the regression suite still passes — case 12 lints every checked-in file in the repo.
 5. Run `scripts/spec_lint.sh --warn-only` against the working tree and address any newly surfaced violations before flipping back to strict.
 
-**CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/spec_lint.sh --strict` on every PR targeting `main`, plus the test suite in `tests/scripts/test-spec-lint.sh`. The job fails (exit 2) on any violation. Path filters trigger the workflow on changes to `scripts/spec_lint.*`, `scripts/schemas/**`, and any `SKILL.md`, `plugin.json`, or `settings.json` consumer.
+**CI enforcement**: `.github/workflows/validate-skills.yml` runs `scripts/spec_lint.sh --strict` on every PR targeting `main` or `develop`, plus the test suite in `tests/scripts/test-spec-lint.sh`. The job fails (exit 2) on any violation. Path filters trigger the workflow on changes to `scripts/spec_lint.*`, `scripts/schemas/**`, and any `SKILL.md`, `plugin.json`, or `settings.json` consumer.
 
 **Why a separate linter alongside `validate_skills.sh`**: `validate_skills.sh` enforces project-specific conventions (mirror sync, description quality, naming); the spec linter enforces the *official Claude Code spec*. Splitting them lets us upgrade the spec independently of in-repo conventions, and lets the spec linter run in advisory mode (`--warn-only` from `sync.sh` and `validate_skills.sh`) during a soft rollout while `validate_skills.sh` continues to gate the existing rules.
 
-> Tracked in issue [#334](https://github.com/kcenon/claude-config/issues/334) (parent epic [#328](https://github.com/kcenon/claude-config/issues/328)).
+> Tracked in issue [#334](https://github.com/kcenon/common_harness/issues/334) (parent epic [#328](https://github.com/kcenon/common_harness/issues/328)).
 
 ### Skill Context Isolation (`context: fork`)
 
@@ -357,7 +398,24 @@ Audit and review skills run in an isolated subagent context so their findings do
 
 The forked subagent does not see the calling conversation's history. Each skill body is self-contained and operates entirely from the supplied arguments, returning a structured report at the end. Per the official spec, `context: fork` only makes sense for skills with explicit task instructions — guideline-only skills should keep the default inline context.
 
-> Tracked in issue [#335](https://github.com/kcenon/claude-config/issues/335) (parent epic [#328](https://github.com/kcenon/claude-config/issues/328)).
+> Tracked in issue [#335](https://github.com/kcenon/common_harness/issues/335) (parent epic [#328](https://github.com/kcenon/common_harness/issues/328)).
+
+### Where a Project's Own Rule Goes
+
+**Type**: Repository-internal convention (#1079)
+
+A rule that every coding agent should follow in a project goes in the project's `AGENTS.md`. Codex CLI reads that file directly, and Claude Code reads it through the `@AGENTS.md` import in the project's `CLAUDE.md`; Claude Code reads `AGENTS.md` by itself only when the project has no `CLAUDE.md`, so keep that import line. A rule that names a Claude Code feature (a hook, `settings.json`, a slash command, a skill) goes in `CLAUDE.md` below the import, or in `.claude/rules/` when it should apply only to some paths (`paths:` frontmatter, which only Claude Code reads).
+
+| The rule | Put it in |
+|---|---|
+| Applies to every agent in every session of the project | `AGENTS.md` |
+| Applies to Claude Code only | `CLAUDE.md`, below `@AGENTS.md` |
+| Applies to some files only | `.claude/rules/<name>.md` with `paths:` for Claude Code, and the same file in `.agents/rules/` with a row in the table Rules Read on Demand of `AGENTS.md` for the other tools (#1082) |
+| Applies to every project of one person | `~/.agents/instructions.md` for every agent, `~/.claude/CLAUDE.md` for Claude Code only |
+
+Codex CLI stops adding instruction files once their combined size reaches 32 KiB (`project_doc_max_bytes`), so a long `AGENTS.md` is cut off there without a message. The installed `AGENTS.md` is a file the installer owns until you edit it: after an edit a reinstall keeps your file and asks before it replaces it.
+
+In this repository the shared text lives in `core/instructions/` (`global.md.tmpl`, `project.md.tmpl`), and the installers render it into `~/.agents/instructions.md`, `~/.codex/AGENTS.md` and the project `AGENTS.md`.
 
 ## Using This Configuration Elsewhere
 
@@ -397,7 +455,7 @@ For authoritative information on Claude Code features:
 - [Rules and Settings](https://code.claude.com/docs/en/settings)
 - [Hooks Configuration](https://code.claude.com/docs/en/hooks)
 
-> **2026 URL migration**: Claude Code documentation moved from `docs.anthropic.com/en/docs/claude-code/*` (and legacy `docs.claude.com/en/docs/claude-code/*`) to `code.claude.com/docs/en/*`. Old URLs 301-redirect but search rankings suffer; all links in this repo should use `code.claude.com`. See [issue #336](https://github.com/kcenon/claude-config/issues/336).
+> **2026 URL migration**: Claude Code documentation moved from `docs.anthropic.com/en/docs/claude-code/*` (and legacy `docs.claude.com/en/docs/claude-code/*`) to `code.claude.com/docs/en/*`. Old URLs 301-redirect but search rankings suffer; all links in this repo should use `code.claude.com`. See [issue #336](https://github.com/kcenon/common_harness/issues/336).
 
 ## ADR / Design Doc Frontmatter (#624)
 
@@ -449,7 +507,7 @@ If a feature from this configuration doesn't work:
 
 1. Check if it's an official feature or custom extension (this document)
 2. For official features: Report to [Claude Code Issues](https://github.com/anthropics/claude-code/issues)
-3. For custom extensions: Report to [this repository's issues](https://github.com/kcenon/claude-config/issues)
+3. For custom extensions: Report to [this repository's issues](https://github.com/kcenon/common_harness/issues)
 
 ---
 

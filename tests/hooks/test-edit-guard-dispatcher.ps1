@@ -26,7 +26,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'edit-guard-dispatcher.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'edit-guard-dispatcher.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()
@@ -70,8 +70,8 @@ function New-Payload {
 
 # Paths need not exist: outside memory-shared nothing touches the filesystem.
 $envName  = '.' + 'env'      # split so this file is not itself flagged by path scanners
-$ordinary = 'D:/Sources/claude-config/README.md'
-$envPath  = "D:/Sources/claude-config/$envName"
+$ordinary = 'D:/Sources/common_harness/README.md'
+$envPath  = "D:/Sources/common_harness/$envName"
 
 Write-Host '=== edit-guard-dispatcher.ps1 tests ==='
 Write-Host ''
@@ -104,7 +104,7 @@ Write-Host '[Payload reaches the routed guard (process-lifetime cache)]'
 $tmpRoot = Join-Path ([System.IO.Path]::GetTempPath()) "edit-dispatcher-$([System.Guid]::NewGuid().ToString('N').Substring(0,8))"
 $hooks   = Join-Path $tmpRoot 'hooks'
 New-Item -ItemType Directory -Path (Join-Path $hooks 'lib') -Force | Out-Null
-$srcHooks = Join-Path $script:RepoRoot 'global' 'hooks'
+$srcHooks = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks'
 Copy-Item -LiteralPath (Join-Path $srcHooks 'edit-guard-dispatcher.ps1') -Destination $hooks
 Copy-Item -LiteralPath (Join-Path $srcHooks 'lib' 'CommonHelpers.psm1') -Destination (Join-Path $hooks 'lib')
 $stub = @'

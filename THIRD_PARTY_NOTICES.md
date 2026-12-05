@@ -17,7 +17,7 @@ This project includes content adapted from the following third-party projects.
 
 The original content was:
 1. Translated from Korean to English
-2. Restructured to conform to claude-config conventions (directory naming, YAML frontmatter, file organization)
+2. Restructured to conform to common_harness (formerly claude-config) conventions (directory naming, YAML frontmatter, file organization)
 3. SKILL.md trimmed to <500 lines with detailed content moved to `reference/` subdirectory
 
 ### License Text

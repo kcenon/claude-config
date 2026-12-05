@@ -270,7 +270,7 @@ remain `doc-index`'s and `traceability`'s responsibility.
 This skill is `loop_safe: true`. The `evaluate`, `validate`, and `list` subcommands are pure
 reads (with `evaluate` also writing back recomputed `residual_risk` values when they change,
 which the idempotency contract makes safe). The `add` and `edit` subcommands are gated by
-operator input, so wrapping in `/loop` would no-op after the first prompt -- safe but
+operator input, so wrapping it in a loop that re-runs it would no-op after the first prompt -- safe but
 pointless. The skill writes byte-identical output for byte-identical input (records sorted by
 id, fields in canonical order); diffs in version control are minimal and reviewable.
 
@@ -308,7 +308,7 @@ verbatim rather than inventing new mappings.
 - Risk record schema: `reference/risk-record-schema.md`
 - Default risk matrix and per-project override format: `reference/risk-matrix.md`
 - ISO 14971 clause source: `compliance/iso-14971.md` (project root, when present)
-- Sibling matrix consumer: `global/skills/_internal/traceability/SKILL.md`
-- Sibling release-time consumer: `global/skills/_internal/evidence-pack/SKILL.md`
-- Parent epic: `kcenon/claude-config#588`
-- Originating issue: `kcenon/claude-config#596`
+- Sibling matrix consumer: the `traceability` skill (`../traceability/SKILL.md`)
+- Sibling release-time consumer: the `evidence-pack` skill (`../evidence-pack/SKILL.md`)
+- Parent epic: `kcenon/common_harness#588`
+- Originating issue: `kcenon/common_harness#596`

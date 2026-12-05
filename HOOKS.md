@@ -1,8 +1,8 @@
-# Claude Code Hook Configuration Guide
+# Hook Configuration Guide
 
-This document describes the Hook settings included in claude-config.
+This document describes the Hook settings included in common_harness.
 
-> **Authoritative inventory**: the [Auto-Generated Hook Catalog](#auto-generated-hook-catalog) at the bottom of this document is the single source of truth for the list of hooks shipped under `global/hooks/`. It is regenerated from the leading comment block of each hook script by `scripts/gen-hooks-md.sh` and verified in CI by `.github/workflows/validate-hooks-doc.yml`. The narrative sections that follow provide additional context for the most-used hooks but defer to that catalog for the canonical list.
+> **Authoritative inventory**: the [Auto-Generated Hook Catalog](#auto-generated-hook-catalog) at the bottom of this document is the single source of truth for the list of hooks shipped under `adapters/claude/hooks/`. It is regenerated from the leading comment block of each hook script by `scripts/gen-hooks-md.sh` and verified in CI by `.github/workflows/validate-hooks-doc.yml`. The narrative sections that follow provide additional context for the most-used hooks but defer to that catalog for the canonical list.
 
 ## Overview
 
@@ -10,7 +10,9 @@ Hooks are user-defined commands that automatically execute during specific Claud
 
 ## Hook Policy
 
-Since #964 claude-config registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and `global/commit-settings.md`, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
+Since #964 common_harness registers hooks only for destructive, irreversible operations and for a few functional contracts. Style, workflow and policy rules are not hooks: they are instructions in `global/CLAUDE.md` and the shared `core/instructions/global.md.tmpl` it imports, or native controls: the tool contracts, `permissions.deny`, the Bash sandbox, the git hooks and the server-side workflows.
+
+The rules for a review loop between an orchestrator, a worker and a reviewer are of that kind. The [verification contract](global/skills/_internal/harness/reference/verification-contract.md) is guidance, enforced by the templates of the `harness` skill: no hook reads its evidence ledger, counts its rounds or blocks a tool call because of it (#1057).
 
 A guard decides by this rule:
 
@@ -31,7 +33,7 @@ A guard decides by this rule:
 | PostToolUse `Read` | `memory-access-logger` | Log reads of shared-memory files (path only) |
 | SessionEnd | `prune-permission-rules` | Prune `permissions.allow` entries that can never match again |
 
-The installers register the three memory hooks only where memory sync is set up: `~/.claude/memory-shared` exists, or `CLAUDE_MEMORY_REPO_URL` is set for the install run (#1024). Without memory sync, `~/.claude/settings.json` holds the other three, so a Bash call starts one hook process, two when it contains `gh pr merge`, and an Edit, Write or Read starts none. `global/settings.windows.json` registers the same events, and its `Edit|Write` dispatcher goes with the memory hooks, because `memory-write-guard` is the only guard it routes. On Windows the `Bash` matcher goes through [`bash-guard-dispatcher.ps1`](#bash-guard-dispatcher-windows), which also runs the Windows-only `bash-sensitive-read-guard` and `shell-env-secret-guard`, because Windows has no OS sandbox.
+The installers register the three memory hooks only where memory sync is set up: `~/.claude/memory-shared` exists, or `CLAUDE_MEMORY_REPO_URL` is set for the install run (#1024). Without memory sync, `~/.claude/settings.json` holds the other three, so a Bash call starts one hook process, two when it contains `gh pr merge`, and an Edit, Write or Read starts none. `global/settings.windows.json` registers the same events, and its `Edit|Write` dispatcher goes with the memory hooks, because `memory-write-guard` is the only guard it routes. On Windows the `Bash` matcher goes through the [Bash dispatcher](#bash-guard-dispatcher-windows), which also runs the Windows-only `bash-sensitive-read-guard` and `shell-env-secret-guard`, because Windows has no OS sandbox. Its first stage answers, in the hook's own bash process, the calls no guard rule can match, and starts `pwsh` only for the rest (#1041).
 
 ### Where the removed rules live now
 
@@ -45,7 +47,7 @@ Issue #964 removed 32 registrations and #1023 four more. A reinstall prunes thei
 | `bash-sensitive-read-guard`, `shell-env-secret-guard` (`.sh`) | The Bash sandbox read-deny covers secret files under the working directory on macOS and Linux, plus the home credential files [listed in ENFORCEMENT.md](ENFORCEMENT.md#secrets-outside-the-working-directory), which also names the ones left readable on purpose. Nothing there replaces the check on printing a secret-bearing environment variable. The `.ps1` guards stay on Windows |
 | `gh-write-verb-guard`, `github-api-preflight` | The destructive `gh` arms of `dangerous-command-guard`; no `additionalContext` injection |
 | `commit-message-guard`, `attribution-guard` | The `commit-msg` git hook; `settings.json` `attribution: ""` |
-| `pr-language-guard`, `traceability-guard` | The `commit-settings.md` instruction; the `pre-push` git hook and the skills check traceability |
+| `pr-language-guard`, `traceability-guard` | The shared instruction in `~/.agents/instructions.md`; the `pre-push` git hook and the skills check traceability |
 | `conflict-guard` | git refuses most operations during a merge or rebase |
 | `pr-target-guard`, `push-target-guard` | `validate-pr-target.yml` (server-side); the protected-branch push arm moved into `dangerous-command-guard` |
 | `team-limit-guard` | Nothing; creating a team is not destructive |
@@ -57,15 +59,15 @@ Issue #964 removed 32 registrations and #1023 four more. A reinstall prunes thei
 
 ### Shared libraries and their consumers
 
-The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a consumer. Remove a library once it loses its last consumer: the install manifest then prunes the installed copy on the next reinstall (#975).
+The installers deploy these libraries to `~/.claude/hooks/lib/`; the two that the core guards source keep that installed place, and an installed core guard reads `~/.claude/hooks/lib/` when no `lib/` sits beside it (#1077). Each one has a consumer. Remove a library once it loses its last consumer: the install manifest then prunes the installed copy on the next reinstall (#975).
 
 | Library | Source | Consumer |
 |---------|--------|----------|
-| `tokenize-shell.sh` | `global/hooks/lib/` | Sourced by `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
-| `timeout-wrapper.sh` | `global/hooks/lib/` | Sourced by `merge-gate-guard.sh` |
-| `CommonHelpers.psm1` | `global/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `scripts/weekly-usage.ps1` |
-| `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.claude/commit-settings.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
-| `validate-language.sh` | `hooks/lib/` | `~/.claude/commit-settings.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
+| `tokenize-shell.sh` | `core/guards/lib/` | Sourced by the core `dangerous-command-guard.sh`; `dangerous-command-guard.ps1` carries a PowerShell port of its splitter |
+| `timeout-wrapper.sh` | `core/guards/lib/` | Sourced by the core `merge-gate-guard.sh` |
+| `CommonHelpers.psm1` | `adapters/claude/hooks/lib/` | Imported by every `.ps1` hook except `memory-integrity-check.ps1`, and by `global/scripts/weekly-usage.ps1` |
+| `validate-commit-message.sh` | `hooks/lib/` | No hook sources the deployed copy. `~/.agents/instructions.md` points readers at it for the exact attribution rules; the `commit-msg` git hook sources the copy that `hooks/install-hooks.sh` installs into `.git/hooks/lib/` |
+| `validate-language.sh` | `hooks/lib/` | `~/.agents/instructions.md` names it as the source of the `CLAUDE_CONTENT_LANGUAGE` rules |
 | `validate-traceability.sh` | `hooks/lib/` | The `pr-work` skill: `reference/traceability-impact-template.md` resolves `../../../../hooks/lib/validate-traceability.sh`, which is this copy once installed. The `pre-push` git hook uses its own copy in `.git/hooks/lib/` |
 
 `hooks/lib/installer-fetch.sh` and `hooks/lib/InstallerFetch.psm1` are used by the installers from the repository checkout and are not deployed.
@@ -77,6 +79,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a 
 | Know which hooks run and why | [Hook Policy](#hook-policy) |
 | Protect sensitive files from being read | [Sensitive File Protection](#1-sensitive-file-protection-permissionsdeny) |
 | Deny or confirm destructive commands | [Destructive Command Guard](#2-destructive-command-guard-pretooluse) |
+| Let the model resolve a confirmation instead of asking me | [Guard ask mode](#guard-ask-mode) |
 | Block gh pr merge when any check is non-passing | [Merge Gate Guard](#3-merge-gate-guard-pretooluse) |
 | Guard and observe the shared memory repository | [Memory Hooks](#4-memory-hooks) |
 | Prune dead permission rules | [Session-End Housekeeping](#5-session-end-housekeeping-sessionend) |
@@ -100,7 +103,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a 
 > matchers.** On POSIX, `global/settings.json` registers each guard as its own
 > hook, so the per-guard `Timeout:` values in the sections below are the values
 > in force. On Windows, `global/settings.windows.json` registers exactly one hook
-> on each of those matchers — [`bash-guard-dispatcher.ps1`](#bash-guard-dispatcher-windows)
+> on each of those matchers — the [Bash dispatcher](#bash-guard-dispatcher-windows)
 > and [`edit-guard-dispatcher.ps1`](#edit-guard-dispatcher-windows) — which front
 > their guards: the guards share the dispatcher's 25 s internal budget rather
 > than carrying their own. Sections 2 and 3 describe the Bash-matcher guards;
@@ -123,7 +126,7 @@ The installers deploy these libraries to `~/.claude/hooks/lib/`. Each one has a 
 
 *Stops irreversible mistakes before they happen, and asks before destructive ones.*
 
-**Files**: `global/hooks/dangerous-command-guard.sh`, `global/hooks/dangerous-command-guard.ps1`. The file name predates #964 and is kept: installed plugins read it as a probe key, and the decision log and the Windows dispatcher entry use it.
+**Files**: `adapters/claude/hooks/dangerous-command-guard.sh`, `adapters/claude/hooks/dangerous-command-guard.ps1` (Claude Code entries: payload, JSON answer, decision log); the rules are in `core/guards/dangerous-command-guard.sh`, `core/guards/dangerous-command-guard.ps1` (see [Core guards](#core-guards)). The file name predates #964 and is kept: installed plugins read it as a probe key, and the decision log and the Windows dispatcher entry use it.
 
 **Deny** (irreversible and reaching beyond the working tree or shared state):
 - recursive `rm` of `/`, a top-level directory, a home directory, `~` or `$HOME`, or of a path that reaches one of them through `..` or a symbolic link; see [Absolute paths](#absolute-paths)
@@ -175,6 +178,40 @@ A recursive `rm` of an absolute path, or of one spelled through `~/`, `$HOME/` o
 
 The path is normalized first, so `//usr/./` is `/usr` and `/tmp/claude-501/../../etc` is `/etc`. When the path exists, the path it resolves to is judged as well: `<root>/link/` where `link` points to `/usr` is denied, and an allow needs the resolved path to stay below a root too. `rm` removes a link itself, so a last component is resolved only when a `/`, `.` or `..` ends the path; `rm -rf <root>/link` is allowed. A temp root that is itself in the deny tier, such as `TMPDIR=/tmp`, is not a root. A target in a variable other than `$HOME`, such as `"$TMPDIR/venv"`, is not resolved and is skipped, as before. Until #1027 every absolute path was denied, with the reason "at root directory"; the reason now names what matched.
 
+#### Guard ask mode
+
+Off unless asked for (#1094). With `CLAUDE_GUARD_ASK_MODE=resolve` in the `env` block of `settings.json`, an ask that the model can resolve by itself is not sent to the user: the Claude Code entry answers `deny`, with the reason, a line that tells the model not to ask the user but to remove the concern and run the command again, and the steps that remove it (the remedy). After those steps the same command, or the safer form the remedy names, is allowed by the existing rules. An ask without a remedy stays an ask. Unset, `ask`, or any other value: the guard asks as before.
+
+The installer writes the switch only on request: `scripts/install.sh --guard-ask-mode <ask|resolve|auto>`, or `INSTALL_GUARD_ASK_MODE` for `install.sh`, `install.ps1`, `bootstrap.sh` and `bootstrap.ps1`. A reinstall without the option keeps the installed mode; `ask` removes it. `scripts/verify.{sh,ps1}` reports the installed mode (`guard ask mode: ...`).
+
+| Mode | What the installer writes |
+|---|---|
+| `ask` (default) | Nothing. The installed `settings.json` is byte for byte the same as before #1094. |
+| `resolve` | `env.CLAUDE_GUARD_ASK_MODE=resolve`. Auto mode stays disabled. |
+| `auto` | `resolve`, plus `env.CLAUDE_GUARD_AUTO_PROFILE=1` and the auto mode profile: `permissions.defaultMode: "auto"`, no `permissions.disableAutoMode`, and an `autoMode` block with `classifyAllShell: true` and `soft_deny` rules: `"$defaults"` and the four guard ask categories without a remedy (recursive local delete, stash discard, remote ref delete, GitHub resource delete). A user's own `autoMode` entries are kept. `disableBypassPermissionsMode` stays. |
+
+With the `auto` profile, and only when the hook input reports `permission_mode: "auto"`, the entries give no decision where they would allow, and for an ask without a remedy, so that the auto mode classifier judges the call: Claude Code skips the classifier on a hook `allow`. This holds for `dangerous-command-guard`, `merge-gate-guard` and both dispatchers; a deny stays a deny, and the Windows dispatcher merges deny > ask > no decision. The marker is needed because without `classifyAllShell` an allow rule such as `Bash(git stash:*)` runs a command that got no hook decision without the classifier (run on Claude Code 2.1.335).
+
+| Rule family | `resolve` | `auto` profile, in auto mode |
+|---|---|---|
+| `git reset --hard`, `checkout -f` / `.` / `-- <path>`, `switch -f`, `restore` on a dirty tree | deny; stash with `--include-untracked` or commit, then run it again | same |
+| the same, on a work tree that cannot be determined statically | deny; name the work tree with a literal path | same |
+| `git clean -f` | deny; list with `git clean -n`, then stash with `--include-untracked` (`--all` with `-x`) or `rm` the listed paths | same |
+| `git push --force` / `-f` / `+<ref>` | deny; use `--force-with-lease` | same |
+| `find -delete`; `rm` through `xargs`, `parallel` or `find -exec` | deny; list the matches, then `rm` them by name | same |
+| an unresolved command head that would be `rm` or a shell; a fetch into an unresolved receiver; shell text on standard input that cannot be inspected | deny; write the command name or the text literally | same |
+| input over the tokenizer budget (and the `.ps1` coarse-scan timeout) | deny; split into shorter calls, not into a script | same |
+| recursive `rm` of `.`, `..`, a glob over them, `.git`, the repository top level, a path outside the repository, or an absolute path outside the session temp roots | ask | classifier |
+| `git stash drop` / `clear` | ask | classifier |
+| `git push --delete` / `-d` / `<remote> :<ref>`, also with `--force` | ask | classifier |
+| `gh <group> delete` / `delete-asset`, `gh api -X DELETE` | ask | classifier |
+| every guard deny | unchanged | unchanged |
+| a command every guard allows | allow | classifier |
+
+A command with several asks gets the remedies only when each ask has one; otherwise it is an ask (classifier under the profile). The asks without a remedy have no step after which the same command is allowed: the guard asks about the command itself. The core guard CLI writes the remedy on stdout with exit 3 (see [Core guards](#core-guards)); the Codex entry adds it to its block reason in every mode.
+
+What the mode never changes: `permissions.deny`, every guard block, the sandbox, the secret-read rules, and an install that does not ask for the mode. No `PermissionRequest` hook approves anything ([docs/design/permission-event-hooks.md](docs/design/permission-event-hooks.md)). What it removes is a person's review of the commands in the table: see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md#appendix-b--guard-ask-mode). A refusal is logged as `deny` and a deferred ask as `defer` in the decision log.
+
 ### 3. Merge Gate Guard (PreToolUse)
 
 *Hard-blocks `gh pr merge` when any PR check is failing, pending, or cancelled — eliminates the rule drift that lets failing CI rationalizations slip through in long-running batch workflows.*
@@ -183,7 +220,7 @@ The path is normalized first, so `//usr/./` is `/usr` and `/tmp/claude-501/../..
 
 **Trigger**: on POSIX, `Bash` tool calls containing `gh pr merge`, through the handler's `if` rule `Bash(*gh pr merge*)`. The leading wildcard keeps `bash -c`, `env` and `command` forms in scope (#996). On Windows, the [dispatcher](#bash-guard-dispatcher-windows) routes any command containing `gh` to it.
 
-**Files**: `global/hooks/merge-gate-guard.sh`, `global/hooks/merge-gate-guard.ps1`
+**Files**: `adapters/claude/hooks/merge-gate-guard.sh`, `adapters/claude/hooks/merge-gate-guard.ps1` (Claude Code entries); the rule is in `core/guards/merge-gate-guard.sh`, `core/guards/merge-gate-guard.ps1` (see [Core guards](#core-guards))
 
 **Logic**:
 1. Scope gate: only process `gh pr merge` commands (all others pass through).
@@ -238,7 +275,7 @@ To turn them on after setting up `~/.claude/memory-shared` by hand, re-run the i
 
 | Hook | Event | Behavior |
 |------|-------|----------|
-| `memory-write-guard` | PreToolUse `Edit\|Write` | Validates an Edit or Write under `~/.claude/memory-shared/memories/` before it reaches disk: a structure, secret or owner-configuration failure denies, an injection finding only warns. Allows every other path. Timeout 30 s. |
+| `memory-write-guard` | PreToolUse `Edit\|Write` | Validates an Edit or Write under `~/.claude/memory-shared/memories/` before it reaches disk: a structure, secret or owner-configuration failure denies, an injection finding only warns. A validator that could not run does not count as passed: the write is allowed, as for the guard's other failures of its own (#521), with a note that names the check (#1045). Allows every other path. Timeout 30 s. |
 | `memory-integrity-check` | SessionStart | Prints a short `[memory]` health summary from local metadata, with no network call |
 | `memory-access-logger` | PostToolUse `Read` (async) | Logs the path of each read under the shared memory tree. On POSIX, the `if` rule `Read(~/.claude/**/memor*/**)` starts it only for memory directories, including a project memory symlink (#996). |
 
@@ -249,6 +286,30 @@ See [docs/MEMORY_SYNC.md](docs/MEMORY_SYNC.md) for operations and [docs/THREAT_M
 *Keeps your project permission rules clean without manual intervention.*
 
 **`prune-permission-rules`** removes `permissions.allow` entries that can never match again from the project's `settings.local.json` (#923). It fails open: any parse, classification or IO error leaves the file byte-identical.
+
+### Core guards
+
+The rules of the four command guards live in `core/guards/` (#1077): `dangerous-command-guard.{sh,ps1}`, `merge-gate-guard.{sh,ps1}`, and the Windows-only `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1`. A core guard takes a command string, not a hook payload, and gives one verdict: allow, block or ask, with a reason. The installers copy them to `~/.claude/hooks/guards/`, and for Codex CLI to `~/.codex/hooks/guards/`.
+
+The Claude Code hook of the same name in `adapters/claude/hooks/` reads the payload, sources (bash) or dot-sources (PowerShell) the core guard into its own process, and answers in Claude Code's JSON. It looks for the core guard in `guards/` beside itself (installed) and then in `../../../core/guards/` (repository). The settings files register the entries only, so the registered commands are unchanged. The decision log `dangerous-command-guard.log` is written by the Claude entry, not by the core guard.
+
+Run directly, a core guard is a CLI:
+
+```
+bash core/guards/dangerous-command-guard.sh '<command>' [<cwd>]
+bash core/guards/merge-gate-guard.sh '<command>'
+pwsh -NoProfile -File core/guards/<guard>.ps1 '<command>' [<cwd>]
+```
+
+| Exit code | Verdict | Output |
+|-----------|---------|--------|
+| 0 | allow | Nothing, or a note for the model on stdout (`shell-env-secret-guard` warning, `merge-gate-guard` pending-timeout downgrade) |
+| 2 | block | The reason on stderr, never empty |
+| 3 | ask | The reason on stderr, never empty (`dangerous-command-guard` only); the remedy on stdout when the ask has one ([Guard ask mode](#guard-ask-mode)), else nothing |
+
+A missing command argument, an error, or an end without a verdict exits 2 with a reason. `<cwd>` is used only by `dangerous-command-guard` and defaults to the current directory. The CLI writes no decision log. `tests/hooks/test-core-guards.sh` and `tests/hooks/test-core-guards.ps1` pin this contract.
+
+The Codex CLI entry `adapters/codex/hooks/pre-tool-use.{sh,ps1}` (#1078) runs the core guards as CLIs and answers Codex with exit codes only: 0 with no output to allow, 2 with the reason on stderr to block, and an ask as a block whose reason adds that the user has to run the command, because a Codex hook cannot ask. When the ask has a remedy, a line before that note gives it: "To go on without the user, remove the concern and run the command again:" and the steps (#1094), with or without `CLAUDE_GUARD_ASK_MODE`. The `.sh` entry runs `dangerous-command-guard` and `merge-gate-guard`, the `.ps1` entry all four, as the Claude Code registrations do on each platform. A note that comes with an allow is dropped, and the decision log is not written. It is installed to `~/.codex/hooks/` (or `$CODEX_HOME/hooks/`) when the installer takes Codex CLI: `--tools codex`, or by default when `codex` is found on the machine; see [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 ### Hook Response Format
 
@@ -297,8 +358,8 @@ through the `permissionDecision` field, not through the exit code.
 
 ## Project Hooks (project/.claude/settings.json)
 
-`project/.claude/settings.json` registers one hook: a SessionStart entry that
-exports `TZ=Asia/Seoul`. The formatter below is owned by the plugin
+`project/.claude/settings.json` registers no hook: it holds permission rules
+only (#1040). The formatter below is owned by the plugin
 (`plugin/hooks/hooks.json`); see [docs/hooks-ownership.md](docs/hooks-ownership.md).
 
 ### 1. Auto Formatting (PostToolUse)
@@ -362,6 +423,8 @@ The Windows profile intentionally keeps these guardrails:
 
 - `permissions.defaultMode` remains `default`.
 - `disableBypassPermissionsMode` and `disableAutoMode` remain `disable`.
+  Only an install that asks for the `auto` [guard ask mode](#guard-ask-mode)
+  changes `defaultMode` and drops `disableAutoMode`, on both profiles.
 - No broad `PowerShell(*)` rule is allowed.
 - Direct content reads such as `Get-Content`, file mutation cmdlets, remote
   execution cmdlets, and state-changing `gh` commands are not allowlisted.
@@ -428,22 +491,66 @@ Hook commands use `pwsh -NoProfile -File` for fast, profile-independent executio
 
 ### Bash Guard Dispatcher (Windows)
 
-*Single entry point for every Bash guard on Windows, in place of one hook registration per guard.*
+*Single entry point for every Bash guard on Windows, in place of one hook registration per guard, in two stages.*
 
 **Purpose**: Each registered hook is its own `pwsh -NoProfile` process. Before
 the dispatcher (#895), one Bash tool call started 15 of them, one per guard.
 Process start dominates the cost (~350 ms each, measured) while the guard logic
 itself costs ~13 ms. The dispatcher pays the process cost once, reads stdin
 once, imports `CommonHelpers` once, and invokes only the guards whose command
-family is present in the tool input. Since #964 it fronts four guards.
+family is present in the tool input. Since #964 it fronts four guards, and
+since #1041 most calls do not pay the process cost at all.
 
-**Registration**: `global/settings.windows.json` registers
-`bash-guard-dispatcher.ps1` as the only hook on the `Bash` matcher, with
-`timeout: 30`. POSIX registers its two `.sh` guards individually, because a
-`bash` process is cheap to start and there is nothing to consolidate. This is
-also why there is no `bash-guard-dispatcher.sh`: the `.sh`/`.ps1` parity audit
-in `.github/workflows/validate-hooks-doc.yml` exempts `*-dispatcher.*`, since a
-`.sh` twin would be exactly the dormant unwired file that audit exists to catch.
+**First stage** (`bash-guard-dispatcher.sh`, #1041): Claude Code runs every
+hook command in Git Bash, so the first stage is sourced into that process and
+decides there, with builtins only, whether any guard rule could match the
+call. If one could, it hands the payload to the second stage,
+`bash-guard-dispatcher.ps1`. If none can, it writes the same plain `allow` the
+second stage would have written and ends. In one print-mode session of 12 Bash
+calls on Claude Code 2.1.330, the nine calls the first stage answered took a
+median of 40 ms and the three it handed on 589 to 683 ms, while the `pwsh`
+dispatcher registered on its own took a median of 641 ms for the same twelve.
+On 7,746 recorded Bash commands the first stage answered 65% itself.
+
+The first stage is coarser than every guard behind it, on purpose: it may send
+a harmless command on, and must never keep one from the guards that a guard
+would deny, ask about or annotate. It matches the words the guards' rules name
+(`rm`, `push`, `reset`, `curl`, the shells, the secret file names and so on)
+and any `$` or backtick, since an expansion can stand for any command, after
+undoing the spellings a shell undoes: line continuations, backslashes and
+quotes inside a word. An empty or unreadable payload, one over 8 KiB, and one
+whose layout is not the compact JSON Claude Code writes all go to the second
+stage, which fails closed. The stage decides nothing a guard decides, and the
+guard suites put each of their deny and ask cases to it, so a guard rule whose
+word it does not know fails CI.
+
+It is not an `if` rule because of how `if` behaved on 2.1.330: a handler holds
+one rule, and neither `{a,b}` nor `|` joins two words in it; two handlers that
+share a command string both run when both match; and a command with an
+unresolved `$VAR`, a `$(...)` or a backtick starts every `if` handler whatever
+its pattern. One rule per guard word would have started one `pwsh` per rule at
+once, for the quarter of Bash calls that contain a `$`.
+
+**Registration**: `global/settings.windows.json` registers one hook on the
+`Bash` matcher, with `timeout: 30`. Its command,
+`. ~/.claude/hooks/bash-guard-dispatcher.sh`, sources the first stage, and the
+first stage starts `bash-guard-dispatcher.ps1`. POSIX registers its two `.sh`
+guards individually, because a `bash` process is cheap to start and there is
+nothing to consolidate. `bash-guard-dispatcher.sh` is therefore not a POSIX
+twin of the `.ps1`: the two files are the two stages of the one Windows
+dispatcher. The `.sh`/`.ps1` parity audit in
+`.github/workflows/validate-hooks-doc.yml` exempts `*-dispatcher.*`, as an
+execution strategy rather than a policy guard. A POSIX install deploys the
+file with the other `.sh` hooks and never runs it. A Linux container that
+mounts a Windows `~/.claude` does run it: it finds no `pwsh` there and runs
+the POSIX guards itself. The shell that runs the hook command need not be
+bash: sourced by another shell, such as the dash that `sh` is on Debian, the
+stage first re-executes `~/.claude/hooks/bash-guard-dispatcher.sh` under bash,
+with the payload still on standard input (#1054). Before that it stopped at a
+syntax error there and no Bash guard ran. It needs a `bash` on `PATH`; without
+one the hand-over fails and the hook gives no decision. Under bash the
+hand-over is one test of a variable and starts no process. See
+[docs/CLAUDE_DOCKER_CONTRACT.md](docs/CLAUDE_DOCKER_CONTRACT.md).
 
 **Routing table**: the prefilter is deliberately *coarser* than each guard's own
 filter. It skips a guard only when its command family is definitely absent, and
@@ -486,9 +593,12 @@ dispatcher's p50 410 ms (spread 36 ms), a 62% reduction (#920).
 
 **Registration**: `global/settings.windows.json` registers
 `edit-guard-dispatcher.ps1` as the only hook on the `Edit|Write` matcher, with
-`timeout: 30`. POSIX registers `memory-write-guard.sh` directly, and there is
-likewise no `edit-guard-dispatcher.sh`, which the `*-dispatcher.*` exemption in
-`.github/workflows/validate-hooks-doc.yml` allows. The dispatcher stays although
+`timeout: 30`. POSIX registers `memory-write-guard.sh` directly and never names
+a dispatcher. `edit-guard-dispatcher.sh` is the twin of the `.ps1`, with the
+same routing table and decisions, for one place only: claude-docker rewrites
+the Windows command to it when it mounts a Windows `~/.claude` into a Linux
+container, which has no `pwsh` (#1114). Like every dispatcher it is left out of
+the hook counts. The dispatcher stays although
 it routes a single guard since #964, so a later file-channel guard needs no new
 registration.
 
@@ -502,7 +612,11 @@ registration.
 `secret-check.sh` and `injection-check.sh`, and its own gate accepts nothing
 outside `$HOME/.claude/memory-shared/memories/*.md`. The prefilter matches the
 coarse `memory-shared` substring instead, keeping every path the guard could act
-on while skipping the subprocess cost for ordinary edits.
+on while skipping the subprocess cost for ordinary edits. The validators are
+bash scripts, and the guard runs them with the bash that ships with git, not
+the first `bash` on PATH: in a PowerShell process on Windows that one is
+usually `C:\Windows\System32\bash.exe`, the WSL launcher, which cannot open a
+Windows path (#1045).
 
 **Ordering**: the routing table also supports a `shortCircuit` flag, so that a
 deny from one guard can hide the target from the guards after it. The harness
@@ -519,7 +633,7 @@ same no-silent-truncation rule as the Bash dispatcher.
 
 **Payload delivery**: as with the Bash dispatcher, the payload reaches each guard
 through the process-lifetime cache in `Read-HookInput`
-(`global/hooks/lib/CommonHelpers.psm1`), not through a parameter — no guard
+(`adapters/claude/hooks/lib/CommonHelpers.psm1`), not through a parameter — no guard
 declares a `param()` block, so the `-HookInput` argument lands in `$args` and is
 ignored. `tests/hooks/test-edit-guard-dispatcher.ps1` asserts the deny *reason*,
 not just the decision, because a broken cache would still produce a deny.
@@ -566,7 +680,7 @@ after the change actually lands.
 
 | Hook | File | Description |
 |------|------|-------------|
-| Bash Guard Dispatcher | `bash-guard-dispatcher.ps1` | Runs the Bash guards in one process |
+| Bash Guard Dispatcher | `bash-guard-dispatcher.ps1` | Second stage of the Bash dispatcher: runs the Bash guards in one process. The first stage is `bash-guard-dispatcher.sh` |
 | Edit Guard Dispatcher | `edit-guard-dispatcher.ps1` | Runs the `Edit\|Write` guards in one process |
 | Dangerous Command Guard | `dangerous-command-guard.ps1` | Denies irreversible operations and asks before destructive ones |
 | Merge Gate Guard | `merge-gate-guard.ps1` | Blocks `gh pr merge` while any check is not green |
@@ -680,7 +794,7 @@ not its median.
 | Matcher | Registered | Timeout | Why |
 |---------|-----------|---------|-----|
 | `Edit\|Write` | `memory-write-guard` on POSIX; `edit-guard-dispatcher.ps1` on Windows | 30 s | Fail-open makes a skipped guard worse than a slow one. Measured before #964 with three guards on `Edit\|Write\|Read`: median 429 ms and p99 1,020 ms over 35,276 local runs, worst case 11,141 ms (#897). |
-| `Bash` | `dangerous-command-guard` and, for calls containing `gh pr merge`, `merge-gate-guard` on POSIX; `bash-guard-dispatcher.ps1` on Windows | 30 s | On the old 5 s budget a local `dangerous-command-guard` run was cancelled at 5,018 ms and its Bash call ran unguarded (#1023). `merge-gate-guard` makes a network call. The Windows dispatcher has a 25 s internal guard budget plus process-start slack, and names any guard it had to skip instead of truncating silently. |
+| `Bash` | `dangerous-command-guard` and, for calls containing `gh pr merge`, `merge-gate-guard` on POSIX; the Bash dispatcher (`bash-guard-dispatcher.sh`, then `bash-guard-dispatcher.ps1`) on Windows | 30 s | On the old 5 s budget a local `dangerous-command-guard` run was cancelled at 5,018 ms and its Bash call ran unguarded (#1023). `merge-gate-guard` makes a network call. The Windows dispatcher has a 25 s internal guard budget plus process-start slack, and names any guard it had to skip instead of truncating silently. The one timeout covers both of its stages. |
 
 ### Formatter not working
 
@@ -741,13 +855,13 @@ which clang-format
 <!-- This section is regenerated by scripts/gen-hooks-md.sh.
      Do not edit by hand — your changes will be overwritten.
      To update: edit the leading comment block of the
-     relevant `global/hooks/*.sh` script and re-run the
+     relevant `adapters/claude/hooks/*.sh` script and re-run the
      generator. -->
 
 ## Auto-Generated Hook Catalog
 
 The catalog below is built from the leading comment block
-of each hook script under `global/hooks/`. It is the
+of each hook script under `adapters/claude/hooks/`. It is the
 authoritative listing — the hand-written sections elsewhere
 in this document provide narrative context but defer to
 this catalog for the canonical hook inventory.
@@ -756,7 +870,9 @@ this catalog for the canonical hook inventory.
 
 | Hook | Hook Type | PowerShell |
 |---|---|---|
+| [`bash-guard-dispatcher.sh`](#bash-guard-dispatcher) | PreToolUse (Bash) | dispatcher stage |
 | [`dangerous-command-guard.sh`](#dangerous-command-guard) | PreToolUse (Bash) | yes |
+| [`edit-guard-dispatcher.sh`](#edit-guard-dispatcher) | PreToolUse (Edit|Write) | dispatcher twin |
 | [`memory-access-logger.sh`](#memory-access-logger) | PostToolUse (Read) | yes |
 | [`memory-integrity-check.sh`](#memory-integrity-check) | SessionStart (sync) | yes |
 | [`memory-write-guard.sh`](#memory-write-guard) | PreToolUse (Edit|Write) | yes |
@@ -765,7 +881,27 @@ this catalog for the canonical hook inventory.
 
 _Total: 6 bash hooks, 6 with PowerShell counterparts._
 
+_Dispatcher scripts, not counted as hooks: 2._
+
 ### Hook Details
+
+### bash-guard-dispatcher
+
+_File:_ `bash-guard-dispatcher.sh`
+
+_Anchor:_ `#bash-guard-dispatcher`
+
+Decides in the hook's own bash process whether a Bash call needs the guards, as the first stage of the Windows Bash dispatcher.
+
+| Field | Value |
+|---|---|
+| Hook Type | PreToolUse (Bash) |
+| Trigger / Matcher | Bash |
+| Exit codes | 0 (always - the decision travels in the JSON payload) |
+| Response format | hookSpecificOutput with hookEventName |
+| Fail policy | anything this stage cannot read as a Bash payload goes to bash-guard-dispatcher.ps1, which fails closed |
+| PowerShell counterpart | none: `bash-guard-dispatcher.ps1` is the next stage of the same dispatcher |
+| Source | `adapters/claude/hooks/bash-guard-dispatcher.sh` |
 
 ### dangerous-command-guard
 
@@ -782,7 +918,26 @@ Denies irreversible shell operations and asks before destructive local ones.
 | Exit codes | 0 (always — decision is in JSON) |
 | Response format | hookSpecificOutput with hookEventName |
 | PowerShell counterpart | present (`dangerous-command-guard.ps1`) |
-| Source | `global/hooks/dangerous-command-guard.sh` |
+| Source | `adapters/claude/hooks/dangerous-command-guard.sh` |
+| Core guard | `core/guards/dangerous-command-guard.sh` |
+
+### edit-guard-dispatcher
+
+_File:_ `edit-guard-dispatcher.sh`
+
+_Anchor:_ `#edit-guard-dispatcher`
+
+Runs the guards of the Edit|Write routing table on POSIX, as the twin of edit-guard-dispatcher.ps1.
+
+| Field | Value |
+|---|---|
+| Hook Type | PreToolUse (Edit|Write) |
+| Trigger / Matcher | Edit|Write |
+| Exit codes | 0 (always - the decision travels in the JSON payload) |
+| Response format | hookSpecificOutput with hookEventName |
+| Fail policy | fail-open with a diagnostic, as memory-write-guard (#521) |
+| PowerShell counterpart | twin: `edit-guard-dispatcher.ps1` is the same dispatcher for Windows |
+| Source | `adapters/claude/hooks/edit-guard-dispatcher.sh` |
 
 ### memory-access-logger
 
@@ -799,7 +954,7 @@ Logs Claude Code Read tool calls targeting memory files (path only).
 | Exit codes | 0 (always — this is a passive logger; failure must NOT affect tool flow) |
 | Response format | empty stdout (PostToolUse cannot influence the past tool call) |
 | PowerShell counterpart | present (`memory-access-logger.ps1`) |
-| Source | `global/hooks/memory-access-logger.sh` |
+| Source | `adapters/claude/hooks/memory-access-logger.sh` |
 
 ### memory-integrity-check
 
@@ -816,7 +971,7 @@ Prints a brief memory health summary at SessionStart. Reads ~/.claude/memory-sha
 | Exit codes | 0 always (SessionStart must never block the session) |
 | Response format | — |
 | PowerShell counterpart | present (`memory-integrity-check.ps1`) |
-| Source | `global/hooks/memory-integrity-check.sh` |
+| Source | `adapters/claude/hooks/memory-integrity-check.sh` |
 
 ### memory-write-guard
 
@@ -833,7 +988,7 @@ Validates Claude Code Edit/Write tool calls targeting memory files BEFORE disk w
 | Exit codes | 0 (always — decision is encoded in JSON response) |
 | Response format | hookSpecificOutput with hookEventName "PreToolUse" |
 | PowerShell counterpart | present (`memory-write-guard.ps1`) |
-| Source | `global/hooks/memory-write-guard.sh` |
+| Source | `adapters/claude/hooks/memory-write-guard.sh` |
 
 ### merge-gate-guard
 
@@ -851,7 +1006,8 @@ Blocks gh pr merge commands when any PR check is not passing.
 | Response format | hookSpecificOutput with hookEventName |
 | Fail policy | FAIL-OPEN on gh CLI errors. If gh is missing, unauthenticated, |
 | PowerShell counterpart | present (`merge-gate-guard.ps1`) |
-| Source | `global/hooks/merge-gate-guard.sh` |
+| Source | `adapters/claude/hooks/merge-gate-guard.sh` |
+| Core guard | `core/guards/merge-gate-guard.sh` |
 
 ### prune-permission-rules
 
@@ -869,6 +1025,6 @@ Prunes permissions.allow entries that can never match again from the project-sco
 | Response format | none (lifecycle event, no JSON output needed) |
 | Fail policy | fail-open - any parse, classification, or IO error leaves the file byte-identical |
 | PowerShell counterpart | present (`prune-permission-rules.ps1`) |
-| Source | `global/hooks/prune-permission-rules.sh` |
+| Source | `adapters/claude/hooks/prune-permission-rules.sh` |
 
 <!-- END AUTO-GENERATED HOOKS -->

@@ -14,7 +14,7 @@
 # such as max_runtime_ms (1 MB perf) or the "generate" marker that asks the
 # runner to synthesize a large payload at execution time.
 
-HOOK="global/hooks/dangerous-command-guard.sh"
+HOOK="adapters/claude/hooks/dangerous-command-guard.sh"
 PASS=0
 FAIL=0
 ERRORS=()

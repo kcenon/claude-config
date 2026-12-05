@@ -360,4 +360,80 @@ function Set-GitIdentitySeed {
     return [pscustomobject]@{ Name = $name; Email = $email }
 }
 
-Export-ModuleMember -Function Show-LanguageProfilePrompt, Get-PolicyPhrase, Invoke-PolicyTemplate, Invoke-PolicyTemplatesInDir, Get-AllPolicyValues, Test-LegacyContentLanguage, Read-SettingsContentLanguage, Read-SettingsAgentLanguage, Seed-LanguageFromSettings, Show-LegacySettingsWarning, Set-GitIdentitySeed
+# ── Tool selection (#1083) ───────────────────────────────────
+# PowerShell mirror of normalize_install_tools, detect_install_tools and
+# resolve_install_tools in scripts/lib/install-prompts.sh. There is no prompt:
+# the list comes from -Tools or INSTALL_TOOLS, else from the legacy
+# INSTALL_CODEX, else from detection.
+
+function ConvertTo-InstallToolList {
+    # Returns the comma list in install order (claude before codex), each tool
+    # once. Throws on a tool with no adapter, or on a list that names none.
+    [OutputType([string])]
+    param([AllowEmptyString()][string]$List)
+    $claude = $false
+    $codex = $false
+    foreach ($item in (($List.ToLowerInvariant() -replace '\s', '') -split ',')) {
+        switch -CaseSensitive ($item) {
+            '' { }
+            'claude' { $claude = $true }
+            'codex' { $codex = $true }
+            default { throw "unknown tool '$item' (known: claude, codex)" }
+        }
+    }
+    $out = @()
+    if ($claude) { $out += 'claude' }
+    if ($codex) { $out += 'codex' }
+    if ($out.Count -eq 0) { throw 'the tool list is empty (known: claude, codex)' }
+    return ($out -join ',')
+}
+
+function Test-InstallTool {
+    # True when the comma list names the tool.
+    [OutputType([bool])]
+    param([string]$List, [string]$Tool)
+    return (@($List -split ',') -ccontains $Tool)
+}
+
+function Find-InstallTools {
+    # The tools found on this machine: a tool counts when its command is on
+    # PATH or when this repository installed it before (its install manifest
+    # exists). claude when none is found.
+    [OutputType([string])]
+    param()
+    $out = @()
+    if ((Get-Command claude -ErrorAction SilentlyContinue) -or
+        (Test-Path -LiteralPath (Join-Path $HOME '.claude' '.install-manifest.json') -PathType Leaf)) {
+        $out += 'claude'
+    }
+    $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+    if ((Get-Command codex -ErrorAction SilentlyContinue) -or
+        (Test-Path -LiteralPath (Join-Path $codexHome '.install-manifest.json') -PathType Leaf)) {
+        $out += 'codex'
+    }
+    if ($out.Count -eq 0) { return 'claude' }
+    return ($out -join ',')
+}
+
+function Resolve-InstallTools {
+    # Returns @{ Tools; Source } with Source explicit or detected. The explicit
+    # list wins; then the legacy INSTALL_CODEX value (y: claude,codex; only:
+    # codex; n: claude); then detection. Throws on a bad value.
+    [OutputType([hashtable])]
+    param([string]$Explicit = '', [string]$Legacy = '')
+    if ($Explicit) {
+        return @{ Tools = (ConvertTo-InstallToolList $Explicit); Source = 'explicit' }
+    }
+    if ($Legacy) {
+        $list = switch -CaseSensitive ($Legacy) {
+            'y' { 'claude,codex' }
+            'only' { 'codex' }
+            'n' { 'claude' }
+            default { throw "INSTALL_CODEX must be y, only or n, not '$Legacy'" }
+        }
+        return @{ Tools = $list; Source = 'explicit' }
+    }
+    return @{ Tools = (Find-InstallTools); Source = 'detected' }
+}
+
+Export-ModuleMember -Function Show-LanguageProfilePrompt, Get-PolicyPhrase, Invoke-PolicyTemplate, Invoke-PolicyTemplatesInDir, Get-AllPolicyValues, Test-LegacyContentLanguage, Read-SettingsContentLanguage, Read-SettingsAgentLanguage, Seed-LanguageFromSettings, Show-LegacySettingsWarning, Set-GitIdentitySeed, ConvertTo-InstallToolList, Test-InstallTool, Find-InstallTools, Resolve-InstallTools

@@ -9,7 +9,8 @@
 > auto-injected every session despite `alwaysApply: false` and `.claudeignore` — the context
 > loader physically scans `.claude/rules/`. They now live in `project/.claude/reference/`
 > (`coding/`, `workflow/`), outside the scanned tree, which is the effective blocking
-> mechanism. Old `rules/*/reference/` paths in this document are kept as historical record.
+> mechanism. Since #1082 that directory is a copy that `tools/gen_rules.py` writes from
+> `core/rules/reference/`; edit the source there. Old `rules/*/reference/` paths in this document are kept as historical record.
 
 ## Overview
 

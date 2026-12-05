@@ -7,7 +7,11 @@ on:
       # Repo-wide: any tracked test change must be able to run the nonstandard
       # test-wiring gate (#833), which catches newly orphaned entrypoints.
       - 'tests/**'
-      - 'global/hooks/**'
+      - 'adapters/claude/hooks/**'
+      - 'adapters/codex/**'
+      - 'core/guards/**'
+      - 'core/rules/**'
+      - 'core/skills/**'
       - 'hooks/**'
       - 'tests/hooks/**'
       - 'tests/hooks/fixtures/**'
@@ -17,9 +21,12 @@ on:
       - 'tests/plugin/**'
       - 'scripts/install.sh'
       - 'scripts/install.ps1'
+      - 'scripts/clean-install.sh'
+      - 'scripts/clean-install.ps1'
       - 'scripts/install-manifest.sh'
       - 'scripts/install-manifest.ps1'
       - 'scripts/check-installer-pins.sh'
+      - 'tools/compare-codex-port.sh'
       - 'bootstrap.sh'
       - 'bootstrap.ps1'
       - '.github/workflows/*.yml'
@@ -213,7 +220,7 @@ jobs:
         # Guards the per-platform settings-source parity (PowerShell
         # installers ship settings.windows.json, bash installers ship
         # settings.json), install.sh error() being terminal, and the
-        # backup.sh/.ps1 copy-then-swap staging (silent-data-loss fix).
+        # backup.sh/.ps1 replace step deleting no stored directory (#1091).
         run: bash tests/scripts/test-installer-robustness.sh
 
       - name: Run verify sync coverage test
@@ -243,8 +250,9 @@ jobs:
         run: pwsh tests/scripts/test-bootstrap-atomic-deploy.ps1
 
       - name: Run bootstrap commit-settings render test
-        # #984: bootstrap.sh deploys commit-settings.md rendered for the resolved
-        # language policy, also on a reinstall, byte-identical to install.sh.
+        # #984: bootstrap.sh deploys the content-language rule rendered for the
+        # resolved language policy, also on a reinstall, byte-identical to
+        # install.sh. Since #1079 the rule is in ~/.agents/instructions.md.
         run: bash tests/scripts/test-bootstrap-policy-render.sh
 
       - name: Run bootstrap commit-settings render test (PowerShell)
@@ -262,6 +270,88 @@ jobs:
         # for scripts/install.ps1 using an isolated fixture and HOME.
         run: pwsh tests/scripts/test-install-atomic-deploy.ps1
 
+      - name: Run shared instructions test
+        # #1079: the always-on rules from core/instructions/ reach
+        # ~/.agents/instructions.md, a project's AGENTS.md and the Codex
+        # AGENTS.md; the text Codex loads stays under 32 KiB, and the template
+        # CLAUDE.md imports AGENTS.md. #1082: core/rules/ reaches
+        # ~/.agents/rules/ and .agents/rules/, every rule the table names is
+        # installed, and .claude/rules/ keeps the files it had.
+        run: bash tests/scripts/test-shared-instructions.sh
+
+      - name: Run Codex target installer test
+        # #1078: install.sh --codex / --codex-only and verify.sh --codex-only in
+        # a scratch HOME; ~/.claude, config.toml and a user hooks.json stay as
+        # they were.
+        run: bash tests/scripts/test-install-codex.sh
+
+      - name: Run Codex target installer test (PowerShell)
+        # Same contract for install.ps1 (INSTALL_CODEX) and verify.ps1
+        # (-CodexOnly). The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-codex.ps1
+
+      - name: Run Codex config template and rules grammar test
+        # #1078: the config.toml templates parse as TOML with documented keys
+        # only, and rules/default.rules is prefix_rule() calls whose examples
+        # match as declared. Needs Python 3.11+ (tomllib) or tomli.
+        run: python3 tests/scripts/test_codex_config.py
+
+      - name: Run Codex command rules test
+        # #1078: every command rules/default.rules forbids is blocked by the
+        # core guards through the Codex entry. The codex execpolicy cases print
+        # "codex not found: not run" here, where Codex is not installed.
+        run: bash tests/scripts/test-codex-rules.sh
+
+      - name: Run Codex command rules test (PowerShell)
+        # Same contract for the PowerShell entry. The Windows job below runs it
+        # natively.
+        run: pwsh -NoProfile -File tests/scripts/test-codex-rules.ps1
+
+      - name: Run Codex port comparison tool test
+        # #1078: tools/compare-codex-port.sh against a fake port with a
+        # difference in each direction; without a port it says the comparison
+        # was not run.
+        run: bash tests/scripts/test-compare-codex-port.sh
+
+      - name: Run tool selection installer test
+        # #1083: --tools, the default from the tools found, the shared tree
+        # once under its own manifest, verify per tool and --uninstall of one
+        # tool in scratch HOMEs.
+        run: bash tests/scripts/test-install-tools.sh
+
+      - name: Run tool selection installer test (PowerShell)
+        # Same contract for install.ps1 (-Tools, -Uninstall) and verify.ps1.
+        # The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-tools.ps1
+
+      - name: Run clean install test
+        # #1112: clean-install.sh backs up and removes what the installer wrote
+        # for each tool and in ~/.agents, edited or not, installs again and
+        # leaves every other file alone, in scratch HOMEs.
+        run: bash tests/scripts/test-clean-install.sh
+
+      - name: Run clean install test (PowerShell)
+        # Same contract for clean-install.ps1. The Windows job below runs it
+        # natively.
+        run: pwsh -NoProfile -File tests/scripts/test-clean-install.ps1
+
+      - name: Run guard ask mode installer test
+        # #1094: install.sh --guard-ask-mode, bootstrap.sh and verify.sh in a
+        # scratch HOME; nothing changes unless the mode is asked for.
+        run: bash tests/scripts/test-install-guard-ask-mode.sh
+
+      - name: Run guard ask mode installer test (PowerShell)
+        # Same contract for install.ps1 (INSTALL_GUARD_ASK_MODE) and verify.ps1.
+        # The Windows job below runs it natively.
+        run: pwsh -NoProfile -File tests/scripts/test-install-guard-ask-mode.ps1
+
+      - name: Run backup hook-script test
+        # #1089: backup.sh and backup.ps1 copy no installed hook script into
+        # the repository and say where an edited hook belongs.
+        run: |
+          bash tests/scripts/test-backup-hooks.sh
+          pwsh -NoProfile -File tests/scripts/test-backup-hooks.ps1
+
       - name: Run install_memory_sync hook installer test
         # Proves scripts/install.sh runs the memory repo's install-hooks.sh
         # and warns when the clone has none (#959).
@@ -274,7 +364,7 @@ jobs:
         run: bash tests/scripts/test-install-deploys-memory-scripts.sh
 
       - name: Run hook-wiring parity test (settings.json <-> settings.windows.json)
-        # Catches dormant guards: a .ps1 hook present in global/hooks/ but not
+        # Catches dormant guards: a .ps1 hook present in adapters/claude/hooks/ but not
         # wired into settings.windows.json (or POSIX-only drift). This is the
         # gate the 7 unwired Windows security guards (#655) would have tripped.
         run: bash tests/scripts/test-windows-hooks-parity.sh
@@ -318,6 +408,40 @@ jobs:
       - name: Run dual-variant installer test on native Windows
         shell: pwsh
         run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-dual-variant.ps1
+
+      - name: Run Codex target installer test on native Windows
+        # #1078: the registered command runs through cmd.exe /C, as Codex
+        # starts it on Windows.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-codex.ps1
+
+      - name: Run Codex command rules test on native Windows
+        # #1078: the Windows guards block every command the rules forbid.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-codex-rules.ps1
+
+      - name: Run tool selection installer test on native Windows
+        # #1083: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job that proves a -Tools claude install is in sync.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-tools.ps1
+
+      - name: Run clean install test on native Windows
+        # #1112: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job where the clean install must end with verify at 0.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-clean-install.ps1
+
+      - name: Run guard ask mode installer test on native Windows
+        # #1094: verify.ps1 compares the Windows settings profile only here, so
+        # this is the job that proves an auto install is in sync.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-guard-ask-mode.ps1
+
+      - name: Run CLAUDE.local.md installer test on native Windows
+        # #1064: a reinstall does not put a removed CLAUDE.local.md back.
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File tests/scripts/test-install-local-claude.ps1
 
       - name: Run verify sync coverage test on native Windows
         # #944: on Windows verify.ps1 must also compare the .ps1 hooks.
@@ -363,7 +487,7 @@ jobs:
             fi
           done < <(git ls-files '*.sh')
           # Strict loop: hook + benchmark scripts held to the stricter warning bar.
-          for script in global/hooks/*.sh tests/batch_drift_benchmark/*.sh; do
+          for script in adapters/claude/hooks/*.sh adapters/codex/hooks/*.sh core/guards/*.sh tests/batch_drift_benchmark/*.sh; do
             echo "Checking (warning) $script..."
             if ! shellcheck -S warning -e SC2086 "$script"; then
               failed=1

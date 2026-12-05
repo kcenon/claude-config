@@ -53,7 +53,7 @@ This is the **only manual gate** in Phase B. Skipping it means a later audit mig
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**: working copy of memory files (location depends on whether #C1 has run)
 - **Decision record**: this issue's body + the PR description
 

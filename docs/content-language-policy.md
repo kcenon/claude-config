@@ -80,7 +80,8 @@ No hook gates `gh` artifact text. Issue #964 removed the PreToolUse hook
 that validated the `--title`, `--body` and `--notes` arguments of
 `gh pr`, `gh issue` and `gh release` commands: a language rule is a
 policy, not a destructive operation. The policy reaches Claude as an
-instruction instead. `commit-settings.md` states it, and the skills that
+instruction instead. The shared global instructions state it (see
+[Which File Carries Which Rule](#which-file-carries-which-rule)), and the skills that
 write GitHub text (`issue-work`, `pr-work` and the others) resolve it from
 `CLAUDE_CONTENT_LANGUAGE` before they write.
 
@@ -187,12 +188,17 @@ Pick `korean_plus_english` instead if:
 
 ## Install-time Substitution
 
-Three rule documents ship with a `.tmpl` twin containing the
+Three rule documents ship as a `.tmpl` containing the
 `{{CONTENT_LANGUAGE_POLICY}}` placeholder:
 
-- `global/commit-settings.md.tmpl`
-- `project/.claude/rules/core/communication.md.tmpl`
-- `project/.claude/rules/workflow/git-commit-format.md.tmpl`
+- `core/instructions/global.md.tmpl`, rendered to `~/.agents/instructions.md`
+  and, when Codex is among the selected tools (`--tools codex`), `~/.codex/AGENTS.md`
+- `core/instructions/project.md.tmpl`, rendered to a project's `AGENTS.md`
+- `adapters/claude/rules/core/communication.md.tmpl`, copied to
+  `project/.claude/rules/core/` by `tools/gen_rules.py` since #1082
+
+Until #1079 the first two were `global/commit-settings.md.tmpl` and
+`project/.claude/rules/workflow/git-commit-format.md.tmpl`.
 
 `scripts/install.sh` (bash) and `scripts/install.ps1` (PowerShell) render
 the `.tmpl` files into their `.md` siblings at the install destination,
@@ -204,10 +210,34 @@ The canonical `.md` files in the repo are always pre-rendered to `english`
 so a direct clone remains coherent. `tests/scripts/test-language-policy-drift.sh`
 guards against drift between each canonical `.md` and its `.tmpl`.
 
+## Which File Carries Which Rule
+
+The artifact language and the conversation language are separate rules,
+and since #1079 they live in separate files. The artifact-language rule is
+tool-neutral and sits in the shared instructions every coding agent reads;
+the conversation-language rule names Claude Code settings and stays with
+the Claude Code adapter.
+
+| Rule | Source | Installed to | Read by |
+|---|---|---|---|
+| Artifact language of issues, PRs, commits (`CLAUDE_CONTENT_LANGUAGE` table, no attribution) | `core/instructions/global.md.tmpl` | `~/.agents/instructions.md`, `~/.codex/AGENTS.md` | Claude Code (imported by `~/.claude/CLAUDE.md`), Codex CLI |
+| Language of code, comments, documents and commit descriptions in a project | `core/instructions/project.md.tmpl` | the project's `AGENTS.md` | Claude Code (imported by the project `CLAUDE.md`), Codex CLI |
+| Conversation language (what Claude speaks and reasons in) | `global/conversation-language.md.tmpl` | `~/.claude/conversation-language.md` | Claude Code |
+| Conversation language versus prose language in a project | `adapters/claude/rules/core/communication.md.tmpl` (copied to `project/.claude/rules/core/` by `tools/gen_rules.py`) | `.claude/rules/core/communication.md` | Claude Code |
+| How the two axes relate, and the `settings.json` enforcement of attribution | `global/commit-settings.md` | `~/.claude/commit-settings.md` | Claude Code |
+
+Both language settings stay templated: the installers render
+`{{CONTENT_LANGUAGE_POLICY}}` from the chosen content policy and
+`{{AGENT_LANGUAGE_POLICY}}` from the chosen conversation language. A
+Codex-only install (`--tools codex`) asks no language question; it renders
+the shared text for `CONTENT_LANGUAGE` from the environment, else for the
+policy an earlier Claude Code install recorded in `~/.claude/settings.json`,
+else English.
+
 ## Enterprise Conflict Detection
 
 Enterprise-managed policies live at the highest precedence tier
-(`install.sh:122-124`). When the deployed enterprise `CLAUDE.md` mandates
+(`get_enterprise_dir` in `scripts/install.sh`). When the deployed enterprise `CLAUDE.md` mandates
 `english` but the operator selects a more permissive policy during
 install, the installer prints a warning and asks for confirmation before
 proceeding. The warning cites the enterprise path so the operator can
@@ -249,9 +279,10 @@ the installer to re-render them, or edit the `.md` files in place.
 |---------|------|
 | Validator dispatch (bash) | `hooks/lib/validate-language.sh` |
 | Rule 2 branching (bash) | `hooks/lib/validate-commit-message.sh` |
-| Phrase table (bash installer) | `scripts/install.sh` - `get_policy_phrase` |
-| Phrase table (PowerShell installer) | `scripts/install.ps1` - `Get-PolicyPhrase` |
-| Phrase table (drift test) | `tests/scripts/test-language-policy-drift.sh` |
+| Phrase table (bash installer) | `scripts/lib/install-prompts.sh` - `get_policy_phrase` |
+| Phrase table (PowerShell installer) | `scripts/lib/InstallPrompts.psm1` - `Get-PolicyPhrase` |
 
-Keeping the three phrase tables in sync is part of the drift-test
-invariant. Any edit to one must edit the others.
+`tests/scripts/test-language-policy-drift.sh` sources the bash table rather
+than keeping its own, and `tests/scripts/test-installer-prompt-drift.sh`
+keeps the bash and PowerShell tables in lockstep. Any edit to one table
+must edit the other.

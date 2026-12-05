@@ -314,8 +314,9 @@ recognizes a set of owner-controlled identifiers as safe.
 
 The following patterns are recognized as owner emails and do not trigger a finding:
 
-1. **Primary email**: Any address listed in the `OWNER_EMAILS` array in the tool
-   configuration (e.g., `kcenon@gmail.com`).
+1. **Primary email**: Any address listed in the `OWNER_EMAILS` environment
+   variable (space-separated, e.g., `kcenon@gmail.com`). It has no default:
+   while it is unset, `secret-check.sh` exits 2 without scanning (#618).
 
 2. **GitHub no-reply (numeric prefix)**:
    ```
@@ -384,6 +385,7 @@ to gate on any non-clean state including warnings.
 | `validate.sh` | 3 | WARN-SEMANTIC | Semantic warning (missing recommended field or structural marker) | No |
 | `secret-check.sh` | 0 | CLEAN | No findings | No |
 | `secret-check.sh` | 1 | SECRET-DETECTED | PII or token pattern found | Yes |
+| `secret-check.sh` | 2 | OWNER_EMAILS unset | No owner allowlist configured; the scan does not run (fail-closed, #618) | Yes |
 | `injection-check.sh` | 0 | CLEAN | No suspicious patterns | No |
 | `injection-check.sh` | 3 | FLAGGED | Suspicious natural-language pattern (warning only) | No |
 

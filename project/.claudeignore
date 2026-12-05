@@ -10,7 +10,10 @@
 # Excludes EVERYTHING except core essentials
 # Command-specific modules are loaded on demand (see conditional-loading.md)
 
-# Template repository (prevent double-loading when claude-config is inside project)
+# Template repository (prevent double-loading when common_harness is inside project;
+# claude-config is the directory name of a clone made before the rename, #1085)
+common_harness/project/.claude/
+common_harness/global/
 claude-config/project/.claude/
 claude-config/global/
 

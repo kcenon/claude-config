@@ -53,10 +53,10 @@ SSH signing is preferred over GPG because the user already has SSH keys configur
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**:
   - GitHub branch protection: `kcenon/claude-memory` settings
-  - Helper script: `kcenon/claude-config/scripts/memory/setup-ssh-signing.sh`
+  - Helper script: `kcenon/common_harness/scripts/memory/setup-ssh-signing.sh`
 - **Per-machine config**: `~/.gitconfig` (or `~/.gitconfig.d/memory.conf`)
 
 ## How
@@ -108,7 +108,7 @@ gh api repos/kcenon/claude-memory/branches/main/protection \
 3. Add new public key as signing key on GitHub
 4. Test signed commit
 5. (Optional) Remove old key from GitHub after grace period
-6. Document the rotation in `kcenon/claude-config/docs/MEMORY_SYNC.md`
+6. Document the rotation in `kcenon/common_harness/docs/MEMORY_SYNC.md`
 
 **Compromise procedure** (documented separately):
 1. Immediately remove compromised key from GitHub

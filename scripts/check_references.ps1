@@ -116,13 +116,13 @@ function Get-TrackedProjectReferenceSymlinks {
         return @()
     }
 
-    $lines = & git -C $RootDir ls-files -s -- 'project/.claude/skills' 2>$null
+    $lines = & git -C $RootDir ls-files -s -- 'core/skills' 'project/.claude/skills' 2>$null
     if ($LASTEXITCODE -ne 0) {
         return @()
     }
 
     foreach ($line in $lines) {
-        if ($line -match '^120000\s+\S+\s+\d+\t(project/\.claude/skills/.*/reference/.*)$') {
+        if ($line -match '^120000\s+\S+\s+\d+\t((?:core|project/\.claude)/skills/.*/reference/.*)$') {
             $matches[1]
         }
     }

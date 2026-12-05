@@ -10,7 +10,7 @@
 #   hooks/install-hooks.sh -y           # alias for --force
 #
 # Merge contract (when option 2 "병합" is chosen):
-#   The new claude-config validators are PREPENDED — they run before the
+#   The new common_harness validators are PREPENDED — they run before the
 #   existing hook content. If a validator exits non-zero, git rejects the
 #   commit/push and the existing hook never runs. Pre-#619 builds appended
 #   after, which let an existing 'exit 0' silently bypass the new validators.
@@ -101,7 +101,7 @@ install_hook() {
             info "  --force: 덮어쓰기 선택 (비대화)"
         else
             echo "  1) 덮어쓰기 (교체)"
-            echo "  2) 병합 (claude-config validators run BEFORE existing hook)"
+            echo "  2) 병합 (common_harness validators run BEFORE existing hook)"
             echo "  3) 건너뛰기"
             read -p "  선택 (1-3) [기본값: 3]: " choice
             choice=${choice:-3}
@@ -122,6 +122,8 @@ install_hook() {
                 {
                     head -n 1 "$source_file"
                     echo ""
+                    # The marker keeps the name before #1085: hooks merged
+                    # by earlier installs carry it.
                     echo "# --- claude-config $hook_name (prepended $(date +%Y-%m-%d)) ---"
                     tail -n +2 "$source_file"
                     echo ""
@@ -129,8 +131,8 @@ install_hook() {
                     echo "$existing_body"
                 } > "$target_file"
                 chmod +x "$target_file"
-                success "$hook_name hook 병합 완료 (claude-config validators run first)"
-                info "  merge order: 1) claude-config validators  2) existing hook content"
+                success "$hook_name hook 병합 완료 (common_harness validators run first)"
+                info "  merge order: 1) common_harness validators  2) existing hook content"
                 ;;
             3)
                 info "$hook_name 설치를 건너뜁니다."

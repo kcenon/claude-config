@@ -331,4 +331,4 @@ After completion, provide summary:
 
 ## Side Effects and Loop-Safety
 
-This skill is `loop_safe: false`. Each invocation opens one or more GitHub issues. Wrapping it in `/loop` would create duplicate issues. The exit contract is "one issue (or planned set) per invocation"; re-run only with a new, distinct specification.
+This skill is `loop_safe: false`. Each invocation opens one or more GitHub issues. Wrapping it in a loop that re-runs it would create duplicate issues. The exit contract is "one issue (or planned set) per invocation"; re-run only with a new, distinct specification.

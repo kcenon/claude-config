@@ -2,6 +2,8 @@
 
 Complete reference for all YAML frontmatter fields available in `.claude/agents/{name}.md` files. This supplements the minimal structure shown in `agent-design-patterns.md` with the full specification.
 
+In the common_harness repository, the bundled agents in `project/.claude/agents/` are generated and must not be edited there. A role is written once in `core/agents/{name}.md` (`name`, `description`, `writes`, instructions), and the fields in this document go in `adapters/claude/agents/{name}.yaml`; `python3 tools/gen_agents.py` writes the Claude Code file and the Codex TOML from the two. See `docs/CUSTOM_EXTENSIONS.md`, "Agent Role Source".
+
 ---
 
 ## Table of Contents
@@ -326,7 +328,7 @@ The fields in sections 1-6 are the **officially supported** subagent frontmatter
 against `code.claude.com/docs/en/sub-agents`. Some `.claude/agents/*.md` files in
 this repo carry additional keys that the Claude Code harness does **not** read. They are kept
 only as metadata for the repo's own routing/index tooling, mirroring the advisory-field pattern
-documented for skills in `global/skills/_policy.md`.
+documented for skills in `~/.claude/skills/_policy.md`.
 
 | Field | Status | Consumed by | Notes |
 |-------|--------|-------------|-------|

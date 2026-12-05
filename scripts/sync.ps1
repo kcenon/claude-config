@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Sync Tool
+# Common Harness Sync Tool
 # ===============================
 # 현재 시스템과 백업 사이의 CLAUDE.md 설정을 동기화하는 스크립트
 # Ported from sync.sh
@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Import shared module
-$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 if (-not (Test-Path $ModulePath)) {
-    $ModulePath = Join-Path $PSScriptRoot '..' 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+    $ModulePath = Join-Path $PSScriptRoot '..' 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 }
 Import-Module $ModulePath -Force -WarningAction SilentlyContinue
 
@@ -61,7 +61,7 @@ if (-not $skipLint -and (Test-Path -LiteralPath $specLintPs1)) {
     }
 }
 
-Write-Banner -Title 'Claude Configuration Sync Tool'
+Write-Banner -Title 'Common Harness Sync Tool'
 
 # ── File comparison function ─────────────────────────────────
 

@@ -24,21 +24,16 @@ Bash(command="go build ./... && go test ./...", timeout=60000)
 Bash(command="cargo check && cargo test", timeout=60000)
 ```
 
-## Background + Log Polling Strategy (long builds)
+## Background Strategy (long builds)
 
 For builds expected over 30 seconds:
 
-**Step A**: Launch build in background
+**Step A**: Launch the build in the background when the tool can, otherwise in the foreground with a timeout of up to 10 minutes
 ```
-Bash(command="cmake --build build/ --config Release 2>&1", run_in_background=true)
-# -> Returns task_id
+cmake --build build/ --config Release 2>&1
 ```
 
-**Step B**: Poll build output (non-blocking, every 10-15 seconds)
-```
-TaskOutput(task_id="<id>", block=false, timeout=10000)
-# -> Check for error patterns or completion indicators
-```
+**Step B**: Wait for the exit notice. The harness reports when the command exits, so do other work until then and read the output once it has.
 
 **Step C**: Detect outcome from output
 
@@ -48,9 +43,9 @@ TaskOutput(task_id="<id>", block=false, timeout=10000)
 | Failure | `error:`, `FAILED`, `Error` | Diagnose and fix |
 | Timeout | No output after 30s of polling | Check system resources |
 
-**Step D**: Run tests with same pattern
+**Step D**: Run tests with same pattern (in the background when the tool can, otherwise in the foreground)
 ```
-Bash(command="ctest --test-dir build/ --output-on-failure 2>&1", run_in_background=true)
+ctest --test-dir build/ --output-on-failure 2>&1
 ```
 
 ## On Build/Test Failure
@@ -66,18 +61,18 @@ Do NOT retry the same build without changes -- diagnose first.
 
 ## CI Monitoring After Push
 
-After push, wait for CI with one watch call. Follow the `gh` invariant in
-`~/.claude/CLAUDE.md`: one `gh` command per Bash call, never in a loop, never
-inside `$(...)` or a pipe, and no `sleep`.
+After push, wait for CI with one watch call. Follow the `gh` invariant of the
+tool's instruction file, where it has one: one `gh` command per Bash call,
+never in a loop, never inside `$(...)` or a pipe, and no `sleep`.
 
 **Step A**: Watch the PR's checks
 ```bash
 gh pr checks $PR_NUMBER --repo $ORG/$PROJECT --watch --interval 30 --fail-fast
 ```
 
-Run it as the only command of the call: in the background
-(`run_in_background: true`) when there is other work to do, otherwise in the
-foreground with the Bash tool's `timeout` set to 600000 ms, which enforces the
+Run it as the only command of the call: in the background when the tool can
+and there is other work to do, otherwise in the foreground with the Bash
+tool's `timeout` set to 600000 ms, which enforces the
 10-minute limit below. `--fail-fast` ends the watch at the first failed check.
 To follow a single run, `gh run watch <RUN_ID> --repo $ORG/$PROJECT --exit-status`
 is the equivalent.

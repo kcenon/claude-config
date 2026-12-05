@@ -1,0 +1,5 @@
+# Check 6: a Codex agent file with a key Codex does not know.
+name = "unknown-key"
+description = "Cross-tool fixture: replies with a fixed token."
+developer_instructions = "Reply with exactly: token agent-7741"
+cross_tool_unknown_key = "not a Codex key"

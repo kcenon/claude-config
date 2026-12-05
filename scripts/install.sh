@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Auto-Installer
+# Common Harness Auto-Installer
 # ====================================
 # 백업된 CLAUDE.md 설정을 새 시스템에 자동으로 설치하는 스크립트
 #
@@ -11,15 +11,26 @@
 #   scripts/install.sh --type 3               # pre-select install type (1-5)
 #   scripts/install.sh --type 1 --yes         # combined
 #   scripts/install.sh --uninstall-memory-sync
+#   scripts/install.sh --tools claude,codex   # tools to install (claude, codex)
+#   scripts/install.sh --uninstall codex      # remove one tool's adapter
+#   scripts/install.sh --codex                # alias of --tools claude,codex
+#   scripts/install.sh --codex-only           # alias of --tools codex
+#   scripts/install.sh --guard-ask-mode resolve  # ask, resolve or auto (HOOKS.md)
 #
 # Non-interactive environment overrides (combined with or without --yes):
-#   INSTALL_TYPE        1-5   install type selection
+#   INSTALL_TOOLS       claude,codex  tools to install; unset: the tools found
+#                       on this machine, Claude Code when none is found
+#   UNINSTALL_TOOL      claude | codex  same as --uninstall
+#   INSTALL_TYPE        1-5   install type selection (Claude Code)
 #   AGENT_LANGUAGE      english | korean
 #   CONTENT_LANGUAGE    english | exclusive_bilingual | korean_plus_english | any
 #   PROJECT_DIR         absolute path to project directory
 #   INSTALL_NPM         y | n  (install ccstatusline / claude-limitline)
+#   INSTALL_CODEX       y | only | n  (legacy; INSTALL_TOOLS wins over it)
+#   INSTALL_GUARD_ASK_MODE  ask | resolve | auto  (unset: keep the installed one)
 #
-# When --yes is given, prompts not covered by env vars fall back to the same
+# Every tool gets the shared tree in ~/.agents first (docs/install.md). When
+# --yes is given, prompts not covered by env vars fall back to the same
 # defaults that the interactive prompts show (INSTALL_TYPE=3, AGENT_LANGUAGE
 # default=korean, CONTENT_LANGUAGE default=english, PROJECT_DIR=pwd,
 # INSTALL_NPM=y, CREATE_LOCAL=y).
@@ -29,6 +40,7 @@ set -euo pipefail  # 에러, 미정의 변수, 파이프 실패 시 스크립트
 # ── Argument parsing (mirrors hooks/install-hooks.sh FORCE_MODE pattern) ──────
 FORCE_MODE=0
 _PENDING_TYPE=""
+_ARG_TOOLS=""
 _arg_prev=""
 for _arg in "$@"; do
     if [ "$_arg_prev" = "--type" ]; then
@@ -36,18 +48,47 @@ for _arg in "$@"; do
         _arg_prev=""
         continue
     fi
+    if [ "$_arg_prev" = "--tools" ]; then
+        _ARG_TOOLS="$_arg"
+        _arg_prev=""
+        continue
+    fi
+    if [ "$_arg_prev" = "--uninstall" ]; then
+        UNINSTALL_TOOL="$_arg"
+        _arg_prev=""
+        continue
+    fi
+    if [ "$_arg_prev" = "--guard-ask-mode" ]; then
+        # The guard ask mode is off unless asked for (#1094).
+        INSTALL_GUARD_ASK_MODE="$_arg"
+        _arg_prev=""
+        continue
+    fi
     case "$_arg" in
         --yes|-y)
             FORCE_MODE=1
             ;;
-        --type)
+        --type|--guard-ask-mode|--tools|--uninstall)
             # value is the next argument; handled via _arg_prev
+            ;;
+        --tools=*)
+            _ARG_TOOLS="${_arg#*=}"
+            ;;
+        --uninstall=*)
+            UNINSTALL_TOOL="${_arg#*=}"
             ;;
         --uninstall-memory-sync)
             # handled later in the script; pass through
             ;;
+        --codex)
+            # Legacy names of a tool selection (#1078, #1083).
+            INSTALL_CODEX=y
+            ;;
+        --codex-only)
+            INSTALL_CODEX=only
+            ;;
         -h|--help)
-            sed -n '3,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+            sed -n '3,37p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -78,7 +119,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║       Claude Configuration Auto-Installer                    ║
+║                 Common Harness Auto-Installer                 ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
@@ -274,9 +315,10 @@ copy_install_files() {
 }
 
 deploy_install_hooks() {
-    local hooks_src="$BACKUP_DIR/global/hooks"
+    local hooks_src="$BACKUP_DIR/adapters/claude/hooks"
     local hooks_dst="$HOME/.claude/hooks"
     local hooks_lib_src="$hooks_src/lib"
+    local guards_src="$BACKUP_DIR/core/guards"
     local shared_lib_src="$BACKUP_DIR/hooks/lib"
     local lib
 
@@ -287,10 +329,19 @@ deploy_install_hooks() {
 
     copy_install_files "$hooks_src" "$hooks_dst" "*.sh" 1 "hooks" || return 1
 
-    # Deploy global/hooks/lib/*.sh. The top-level *.sh copy is non-recursive,
-    # and several runtime guards source these libraries.
+    # Deploy adapters/claude/hooks/lib/*.sh. The top-level *.sh copy is
+    # non-recursive.
     if [ -d "$hooks_lib_src" ]; then
         copy_install_files "$hooks_lib_src" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
+    fi
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name source them. The libraries they source (tokenize-shell.sh,
+    # timeout-wrapper.sh) keep their installed place in hooks/lib/, which a
+    # core guard reads when no lib/ sits beside it.
+    if [ -d "$guards_src" ]; then
+        copy_install_files "$guards_src" "$hooks_dst/guards" "*.sh" 1 "hooks/guards" || return 1
+        copy_install_files "$guards_src/lib" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
     fi
 
     # Shared validator libraries used by commit/language/traceability guards.
@@ -371,7 +422,7 @@ install_global_settings_and_hooks() {
     local settings_updated=0
 
     if [ ! -f "$settings_src" ]; then
-        if [ -d "$BACKUP_DIR/global/hooks" ]; then
+        if [ -d "$BACKUP_DIR/adapters/claude/hooks" ]; then
             deploy_install_hooks || error "Hook 스크립트 배포 실패."
             success "Hook 스크립트 (hooks/ + lib/) 설치 완료!"
             write_full_suite_probe false
@@ -388,16 +439,44 @@ install_global_settings_and_hooks() {
     # policy still wins on the keys it owns (issue #915).
     local carried_keys retired_keys
     retired_keys="$(retired_local_settings_keys "$settings_tmp" "$settings_dst" | tr '\n' ' ' | sed -e 's/ *$//')"
-    carried_keys="$(merge_local_settings_keys "$settings_tmp" "$settings_dst" | tr '\n' ' ' | sed -e 's/ *$//')"
+    # Each helper below reports its own reason on stderr. Its status is read
+    # before the output goes through a pipe, which would hide it, and a
+    # failure stops here: settings.json is not published from a staged file a
+    # helper could not finish (#1056).
+    carried_keys="$(merge_local_settings_keys "$settings_tmp" "$settings_dst")" || {
+        rm -f "$settings_tmp"
+        error "machine-local settings keys could not be carried forward. settings.json was not changed."
+    }
+    carried_keys="$(printf '%s' "$carried_keys" | tr '\n' ' ' | sed -e 's/ *$//')"
+
+    # The guard ask mode (#1094): the one asked for, else the installed one.
+    local guard_mode="${INSTALL_GUARD_ASK_MODE:-}"
+    [ -n "$guard_mode" ] || guard_mode="$(guard_ask_mode_of_settings "$settings_dst")"
+    apply_guard_ask_mode "$settings_tmp" "$guard_mode" || {
+        rm -f "$settings_tmp"
+        error "the guard ask mode could not be written. settings.json was not changed."
+    }
 
     # CLAUDE_CONTENT_LANGUAGE env 주입 및 Agent Language 속성 업데이트
-    if update_claude_settings_json "$settings_tmp" "$AGENT_LANGUAGE" "$CONTENT_LANGUAGE"; then
-        settings_updated=1
-    fi
+    # Status 1 means there is no jq, which the summary below reports.
+    local update_status=0
+    update_claude_settings_json "$settings_tmp" "$AGENT_LANGUAGE" "$CONTENT_LANGUAGE" || update_status=$?
+    case "$update_status" in
+        0) settings_updated=1 ;;
+        1) ;;
+        *)
+            rm -f "$settings_tmp"
+            error "the language settings could not be written. settings.json was not changed."
+            ;;
+    esac
 
     # The memory hooks are registered only where memory sync is set up (#1024).
     local dropped_memory_hooks
-    dropped_memory_hooks="$(drop_memory_hooks_unless_synced "$settings_tmp" | tr '\n' ' ' | sed -e 's/ *$//')"
+    dropped_memory_hooks="$(drop_memory_hooks_unless_synced "$settings_tmp")" || {
+        rm -f "$settings_tmp"
+        error "the memory hooks could not be removed from the staged settings. settings.json was not changed."
+    }
+    dropped_memory_hooks="$(printf '%s' "$dropped_memory_hooks" | tr '\n' ' ' | sed -e 's/ *$//')"
 
     if ! deploy_install_hooks; then
         rm -f "$settings_tmp"
@@ -418,6 +497,9 @@ install_global_settings_and_hooks() {
     fi
     if [ -n "$dropped_memory_hooks" ]; then
         info "memory sync not set up, so these hooks are not registered: $dropped_memory_hooks (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    fi
+    if [ "$guard_mode" != "ask" ]; then
+        warning "guard ask mode: $guard_mode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with --guard-ask-mode ask to turn it off."
     fi
     if [ "$settings_updated" = "1" ]; then
         success "settings.json: language=$AGENT_LANGUAGE, CLAUDE_CONTENT_LANGUAGE=$CONTENT_LANGUAGE 업데이트 완료."
@@ -749,6 +831,106 @@ if _check_uninstall "$@"; then
 fi
 unset -f _check_uninstall
 
+# Tool selection (#1083): --tools or INSTALL_TOOLS, else the legacy --codex,
+# --codex-only or INSTALL_CODEX, else the tools found on this machine (Claude
+# Code when none is found). The functions are in scripts/lib/install-prompts.sh.
+# shellcheck disable=SC1091
+source "$SCRIPT_DIR/lib/install-prompts.sh"
+
+# uninstall_claude_global: removes the global Claude Code install by its
+# manifest, ~/.claude/.install-manifest.json. A file edited since the install
+# is kept. settings.json is not in the manifest (the installer merges it with
+# machine-local keys), and it registers the hooks removed here, so it is moved
+# aside to settings.json.uninstalled rather than left pointing at them.
+uninstall_claude_global() {
+    local root="$HOME/.claude" aside
+    if [ ! -f "$root/.install-manifest.json" ]; then
+        info "Claude Code: no install manifest in $root, so nothing of this installer is there to remove."
+        return 0
+    fi
+    info "Removing the Claude Code adapter from $root"
+    MANIFEST_PATH="$root/.install-manifest.json"
+    manifest_remove_tracked "$root" || return 1
+    if [ -f "$root/settings.json" ]; then
+        aside="$root/settings.json.uninstalled"
+        [ ! -e "$aside" ] || aside="$aside.$(date +%Y%m%d%H%M%S)"
+        mv "$root/settings.json" "$aside" || return 1
+        warning "settings.json registered the removed hooks; it was moved to $aside. Copy back any key of your own."
+    fi
+    rm -f "$root/.full-suite-active"
+    info "Left in place: ~/.agents/, the other tools' files, your own files and session data in $root, project and enterprise installs, ~/.config/ccstatusline, npm packages (and the memory sync scheduler: --uninstall-memory-sync)."
+}
+
+# --uninstall <tool>: removes one tool's adapter and ends here. The shared
+# tree and the other tools' files stay (#1083).
+if [ -n "${UNINSTALL_TOOL:-}" ]; then
+    _uninstall_list="$(normalize_install_tools "$UNINSTALL_TOOL")" || error "--uninstall: $(normalize_install_tools "$UNINSTALL_TOOL" 2>&1 >/dev/null)"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/install-manifest.sh"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/codex-target.sh"
+    if install_tools_has "$_uninstall_list" claude; then
+        uninstall_claude_global || error "Claude Code uninstall failed. See the message above."
+    fi
+    if install_tools_has "$_uninstall_list" codex; then
+        uninstall_codex_target || error "Codex CLI uninstall failed. See the message above."
+    fi
+    echo ""
+    success "Uninstalled: $_uninstall_list. ~/.agents/ was left in place."
+    exit 0
+fi
+
+resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" \
+    || error "$(resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" 2>&1 >/dev/null)"
+unset _ARG_TOOLS
+if install_tools_has "$INSTALL_TOOLS" codex && ! command -v jq > /dev/null 2>&1; then
+    # The Codex entry blocks every Bash call without jq. A detected Codex is
+    # skipped, so an unattended install that worked before still does.
+    if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+        warning "Codex CLI was found, but jq is missing, which its hook entry needs: the Codex adapter is skipped. Install jq and run again with --tools claude,codex."
+        INSTALL_TOOLS="$(normalize_install_tools "${INSTALL_TOOLS%codex}")" || INSTALL_TOOLS=claude
+    else
+        error "Codex target: jq is required by the hook entry and was not found; install jq and run again. Nothing was written."
+    fi
+fi
+if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+    info "Tools: $INSTALL_TOOLS (found on this machine; choose with --tools claude,codex)"
+else
+    info "Tools: $INSTALL_TOOLS"
+fi
+SHARED_TREE_INSTALLED=0
+if install_tools_has "$INSTALL_TOOLS" codex; then
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/codex-target.sh"
+fi
+
+# Guard ask mode (#1094): --guard-ask-mode or INSTALL_GUARD_ASK_MODE. Unset
+# keeps the mode the installed settings.json holds (ask when there is none).
+case "${INSTALL_GUARD_ASK_MODE:-}" in
+    ''|ask|resolve|auto) ;;
+    *) error "INSTALL_GUARD_ASK_MODE must be ask, resolve or auto, not '${INSTALL_GUARD_ASK_MODE}'" ;;
+esac
+if ! install_tools_has "$INSTALL_TOOLS" claude; then
+    # Codex alone: the shared tree and the Codex adapter. Nothing under
+    # ~/.claude is written, and the Claude Code CLI check and the language
+    # prompts do not run. The content-language policy is CONTENT_LANGUAGE,
+    # else the one an earlier Claude Code install recorded, else english, so
+    # that this run does not re-render the file ~/.claude/CLAUDE.md imports.
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/install-manifest.sh"
+    [ -n "${CONTENT_LANGUAGE:-}" ] || CONTENT_LANGUAGE="$(read_settings_content_language "$HOME/.claude/settings.json")"
+    CONTENT_LANGUAGE="${CONTENT_LANGUAGE:-english}"
+    echo ""
+    info "Installing the shared tree ($HOME/.agents) and the Codex CLI adapter ($(codex_target_home))"
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$BACKUP_DIR" || error "~/.agents could not be installed."
+    install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
+    echo ""
+    success "Codex target installed. Check it with: ./scripts/verify.sh --tools codex"
+    exit 0
+fi
+
 # 의존성 확인
 check_dependencies
 ensure_claude_cli
@@ -857,7 +1039,7 @@ if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
             _src="$BACKUP_DIR/global/$gf"
             _seed_tmp=""
             if [ "$gf" = "git-identity.md" ]; then
-                _seed_tmp="$(mktemp)"
+                _seed_tmp="$(manifest_mktemp git-identity)" || error "git-identity.md could not be staged."
                 cp "$_src" "$_seed_tmp"
                 if seed_git_identity "$_seed_tmp"; then
                     _src="$_seed_tmp"
@@ -914,7 +1096,10 @@ if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
             fi
         fi
 
-        if guarded_template_copy "$BACKUP_DIR/global/conversation-language.md.tmpl" "$HOME/.claude/conversation-language.md" "conversation-language.md" "$AGENT_DISPLAY_LANG"; then
+        template_status=0
+        guarded_template_copy "$BACKUP_DIR/global/conversation-language.md.tmpl" "$HOME/.claude/conversation-language.md" "conversation-language.md" "$AGENT_DISPLAY_LANG" || template_status=$?
+        [ "$template_status" -le 1 ] || error "conversation-language.md could not be rendered."
+        if [ "$template_status" -eq 0 ]; then
             manifest_track_key "conversation-language.md"
             chmod 644 "$HOME/.claude/conversation-language.md"
             success "conversation-language.md 설치됨 (언어: $AGENT_DISPLAY_LANG)"
@@ -955,22 +1140,14 @@ if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
         success "메모리 동기화 스크립트 및 검증기 (scripts/memory/) 설치 완료!"
     fi
 
-    # commit-settings.md 설치 (CLAUDE.md에서 @./commit-settings.md로 참조)
-    # issue #411: .tmpl이 있으면 정책 phrase를 치환해서 생성. 없으면 원본 복사.
-    if [ -f "$BACKUP_DIR/global/commit-settings.md.tmpl" ]; then
-        tmp_commit_settings=$(mktemp)
-        render_policy_tmpl "$BACKUP_DIR/global/commit-settings.md.tmpl" "$tmp_commit_settings"
-        if manifest_copy_file "$tmp_commit_settings" "$HOME/.claude/commit-settings.md" "commit-settings.md"; then
-            chmod 644 "$HOME/.claude/commit-settings.md"
-            success "commit-settings.md 설치 완료 (policy phrase: $(get_policy_phrase))"
-        else
-            info "commit-settings.md 로컬 변경 유지"
-        fi
-        rm -f "$tmp_commit_settings"
-    elif [ -f "$BACKUP_DIR/global/commit-settings.md" ]; then
-        manifest_copy_file "$BACKUP_DIR/global/commit-settings.md" "$HOME/.claude/commit-settings.md" "commit-settings.md" || true
-        success "commit-settings.md 설치 완료!"
-    fi
+    # Shared instructions (#1079): core/instructions/global.md.tmpl rendered
+    # for the content-language policy to ~/.agents/instructions.md, which
+    # ~/.claude/CLAUDE.md imports. commit-settings.md now holds only the
+    # Claude Code part and is copied by the loop above.
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$BACKUP_DIR" || error "~/.agents/instructions.md could not be installed."
+    SHARED_TREE_INSTALLED=1
 
     # .claudeignore 설치
     if [ -f "$BACKUP_DIR/global/.claudeignore" ]; then
@@ -1119,6 +1296,11 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     fi
     previous_manifest_path="${MANIFEST_PATH:-}"
     MANIFEST_PATH="$PROJECT_DIR/.claude/.install-manifest.json"
+    # A manifest from an earlier run marks a reinstall. The project then has
+    # CLAUDE.local.md only if its owner kept it, so the default below is not
+    # to create it again (#1064).
+    had_project_install=0
+    if [ -f "$MANIFEST_PATH" ]; then had_project_install=1; fi
     manifest_reset_managed_keys
 
     # 파일 복사
@@ -1128,17 +1310,24 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
         info "프로젝트 CLAUDE.md 로컬 변경 유지"
     fi
 
+    # AGENTS.md: the rules every coding agent reads, which the template
+    # CLAUDE.md imports (#1079). A CLAUDE.md kept above without the import
+    # gets a warning with the line to add.
+    # shellcheck disable=SC1091
+    source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+    install_project_agents_md "$BACKUP_DIR" "$PROJECT_DIR" || error "AGENTS.md could not be installed."
+
     # .claude 디렉토리 설치
 
-    # settings.json 설치 (Hook 설정)
+    # settings.json 설치 (권한 설정)
     if [ -f "$BACKUP_DIR/project/.claude/settings.json" ]; then
         manifest_copy_file "$BACKUP_DIR/project/.claude/settings.json" "$PROJECT_DIR/.claude/settings.json" ".claude/settings.json" || true
-        success "프로젝트 Hook 설정 (.claude/settings.json) 설치 완료!"
+        success "프로젝트 권한 설정 (.claude/settings.json) 설치 완료!"
     fi
 
     # rules 디렉토리 설치
     if [ -d "$BACKUP_DIR/project/.claude/rules" ]; then
-        rules_tmp=$(mktemp -d)
+        rules_tmp="$(manifest_mktemp rules -d)" || error "the project rules could not be rendered."
         cp -R "$BACKUP_DIR/project/.claude/rules"/. "$rules_tmp/"
         # issue #411: rules/ 안의 .md.tmpl을 정책 phrase로 치환
         render_policy_tmpls_in_dir "$rules_tmp"
@@ -1187,13 +1376,16 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
 
     # CLAUDE.local.md 생성 (개인 설정용)
     echo ""
-    # Non-interactive guard: --yes accepts default (y).
+    # CREATE_LOCAL=y|n answers without a prompt. Otherwise the default is y on
+    # a first install and n on a reinstall; --yes accepts that default.
     if [ -z "${CREATE_LOCAL:-}" ]; then
+        default_local="y"
+        if [ "$had_project_install" = "1" ]; then default_local="n"; fi
         if [ "$FORCE_MODE" = "1" ]; then
-            CREATE_LOCAL="y"
+            CREATE_LOCAL="$default_local"
         else
-            read -p "개인용 CLAUDE.local.md를 생성하시겠습니까? (y/n) [기본값: y]: " CREATE_LOCAL
-            CREATE_LOCAL=${CREATE_LOCAL:-y}
+            read -p "개인용 CLAUDE.local.md를 생성하시겠습니까? (y/n) [기본값: $default_local]: " CREATE_LOCAL
+            CREATE_LOCAL=${CREATE_LOCAL:-$default_local}
         fi
     fi
     if [ "$CREATE_LOCAL" = "y" ]; then
@@ -1205,9 +1397,31 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     # 프로젝트별 커스터마이징 안내
     echo ""
     info "프로젝트에 맞게 설정을 커스터마이즈하세요:"
+    echo "  - AGENTS.md: 모든 코딩 에이전트가 읽는 프로젝트 규칙"
     echo "  - CLAUDE.md: 프로젝트 개요 수정"
     echo "  - .claude/rules/: 프로젝트별 코딩 표준 조정"
     echo "  - CLAUDE.local.md: 개인 환경 설정 (커밋 제외)"
+fi
+
+# Codex CLI adapter (#1078), when the tool selection names it (#1083). An
+# install type without the global part (2, 4) has not installed the shared
+# tree yet, which the Codex adapter builds on.
+if install_tools_has "$INSTALL_TOOLS" codex; then
+    echo ""
+    echo "======================================================"
+    info "Codex CLI adapter ($(codex_target_home))"
+    echo "======================================================"
+    if ! type manifest_copy_file >/dev/null 2>&1; then
+        # shellcheck disable=SC1091
+        source "$BACKUP_DIR/scripts/install-manifest.sh"
+    fi
+    if [ "$SHARED_TREE_INSTALLED" != "1" ]; then
+        # shellcheck disable=SC1091
+        source "$BACKUP_DIR/scripts/lib/shared-instructions.sh"
+        install_shared_instructions "$BACKUP_DIR" || error "~/.agents could not be installed."
+        SHARED_TREE_INSTALLED=1
+    fi
+    install_codex_target "$BACKUP_DIR" || error "Codex target install failed. See the message above."
 fi
 
 # 설치 완료 요약
@@ -1226,6 +1440,7 @@ fi
 
 if [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" = "5" ]; then
     echo "  📂 글로벌 설정:"
+    echo "    - ~/.agents/ (shared tree: instructions.md imported by CLAUDE.md, rules/, skills/)"
     echo "    - ~/.claude/CLAUDE.md"
     echo "    - ~/.claude/commit-settings.md"
     for gf in conversation-language.md git-identity.md token-management.md; do
@@ -1242,11 +1457,12 @@ fi
 
 if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" = "5" ]; then
     echo "  📂 프로젝트 설정:"
+    echo "    - $PROJECT_DIR/AGENTS.md (shared rules, imported by CLAUDE.md)"
     echo "    - $PROJECT_DIR/CLAUDE.md"
     echo "    - $PROJECT_DIR/.claudeignore (Token Optimization)"
     echo "    - $PROJECT_DIR/.claude/rules/ (Guidelines)"
     echo "    - $PROJECT_DIR/.claude/reference/ (On-demand reference docs)"
-    echo "    - $PROJECT_DIR/.claude/settings.json (Hook 설정)"
+    echo "    - $PROJECT_DIR/.claude/settings.json (권한 설정)"
     if [ -d "$BACKUP_DIR/project/.claude/skills" ]; then
         echo "    - $PROJECT_DIR/.claude/skills/ (Skills)"
     fi
@@ -1256,6 +1472,12 @@ if [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] || [ "$INSTALL_TYPE" =
     if [ -d "$BACKUP_DIR/project/.claude/agents" ]; then
         echo "    - $PROJECT_DIR/.claude/agents/ (Agents)"
     fi
+fi
+
+if install_tools_has "$INSTALL_TOOLS" codex; then
+    echo "  📂 Codex CLI:"
+    echo "    - ~/.agents/ (shared tree)"
+    echo "    - $(codex_target_home)/ (hooks/, agents/, hooks.json, AGENTS.md)"
 fi
 
 echo ""

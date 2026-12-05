@@ -20,7 +20,6 @@ that could be registered from multiple surfaces.
 | `PreToolUse` | `Bash` | `shell-env-secret-guard.ps1` (Windows-only, #964) | `global/settings.windows.json` |
 | `PreToolUse` | `Bash` | `merge-gate-guard.{sh,ps1}` | `global/settings.json` + `global/settings.windows.json` |
 | `SessionStart` | — | `memory-integrity-check.{sh,ps1}` | `global/settings.json` + `global/settings.windows.json` |
-| `SessionStart` | — | `export TZ=Asia/Seoul` | `project/.claude/settings.json` |
 | `SessionEnd` | — | `prune-permission-rules.{sh,ps1}` | `global/settings.json` + `global/settings.windows.json` |
 | `PostToolUse` | `Edit\|Write` | inline formatter (black/isort/prettier/clang-format/ktlint/gofmt/rustfmt) | **`plugin/hooks/hooks.json`** (canonical; do not duplicate in settings files) |
 | `PostToolUse` | `Read` | `memory-access-logger.{sh,ps1}` | `global/settings.json` + `global/settings.windows.json` |
@@ -33,9 +32,12 @@ duplicate execution.
 Ownership is per guard even where Windows does not register the guard
 directly. Two matchers are routed through a dispatcher that runs their
 guards in a single process instead of one process per guard:
-`PreToolUse: Bash` through `global/hooks/bash-guard-dispatcher.ps1`
-(issue #895) and `PreToolUse: Edit|Write` through
-`global/hooks/edit-guard-dispatcher.ps1` (issue #920). On those matchers
+`PreToolUse: Bash` through `adapters/claude/hooks/bash-guard-dispatcher.sh` and
+`bash-guard-dispatcher.ps1`, the two stages of one dispatcher (issues #895
+and #1041), and `PreToolUse: Edit|Write` through
+`adapters/claude/hooks/edit-guard-dispatcher.ps1` (issue #920), whose twin
+`edit-guard-dispatcher.sh` serves a container on a Windows `~/.claude`
+(issue #1114). On those matchers
 `global/settings.windows.json` names only the dispatcher, and the guard
 list lives in the dispatcher's routing table;
 `tests/scripts/test-windows-hooks-parity.sh` expands that table so a
@@ -50,6 +52,26 @@ working directory and the home credential files with their own rule; see
 but Windows has no OS sandbox, so the Windows Bash dispatcher keeps both
 guards. The parity
 test lists them in `WIN_ONLY_ALLOW`.
+
+Each script named in the table is a Claude Code entry in
+`adapters/claude/hooks/`, installed to `~/.claude/hooks/`. For the four
+command guards (`dangerous-command-guard`, `merge-gate-guard`,
+`bash-sensitive-read-guard`, `shell-env-secret-guard`) the entry only
+reads the hook payload and answers in Claude Code's JSON; the rules live
+in the core guard of the same name in `core/guards/`, installed to
+`~/.claude/hooks/guards/`, which the entry sources or dot-sources into
+its own process (#1077). Ownership stays with the entry: a core guard
+is never registered in a settings file. The Codex adapter
+(`adapters/codex/hooks/pre-tool-use.{sh,ps1}`, #1078) runs its own copy
+of the core guards from a `hooks.json` in `$CODEX_HOME`; Codex does not
+read Claude Code settings, so that registration is not a second owner.
+
+`scripts/backup.sh` and `scripts/backup.ps1` do not copy installed hook
+scripts back into the repository (#1089). The hooks are repository
+sources, not user data, and no `global/hooks/` directory is read. To keep
+an edit made to an installed hook, put it into the source file in
+`adapters/claude/hooks/` or `core/guards/`; `verify` reports an installed
+hook that differs from its source.
 
 The plugin bundle (`plugin/hooks/hooks.json`) also registers simplified
 inline `PreToolUse: Edit|Write|Read` and `PreToolUse: Bash` guards. These

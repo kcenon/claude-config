@@ -7,7 +7,7 @@
 # never call real GitHub. Cases below match the issue #479 acceptance
 # criteria.
 
-HOOK="global/hooks/merge-gate-guard.sh"
+HOOK="adapters/claude/hooks/merge-gate-guard.sh"
 PASS=0
 FAIL=0
 ERRORS=()

@@ -25,7 +25,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 
-REPOSITORY = "kcenon/claude-config"
+REPOSITORY = "kcenon/common_harness"
 SEP = r"[\s\-\u2010-\u2015]+"
 QUALIFIER = re.compile(
     rf"\b(?:production{SEP}ready|enterprise{SEP}grade|battle{SEP}tested|"

@@ -5,7 +5,7 @@
 # hooks in group 1 of the JSON-escape conversion sweep. #964 removed the six
 # Bash-channel policy hooks of this group; the one that remains is:
 #
-#   1. global/hooks/memory-write-guard.sh      (emit_deny, emit_allow)
+#   1. adapters/claude/hooks/memory-write-guard.sh      (emit_deny, emit_allow)
 #
 # Each hook MUST escape user-controlled `reason` / `feedback` / `context`
 # strings via `jq -nc --arg ... ...` so that adversarial characters
@@ -243,7 +243,7 @@ echo "=== hook-json-escape group 1 (issue #578) ==="
 # 1. memory-write-guard.sh — emit_deny(reason), emit_allow(feedback?)
 test_deny_allow_pair \
     "memory-write-guard" \
-    "$REPO_ROOT/global/hooks/memory-write-guard.sh" \
+    "$REPO_ROOT/adapters/claude/hooks/memory-write-guard.sh" \
     "emit_deny" "emit_allow" "yes"
 
 # Additional: emit_allow with an exploit feedback string must put the
@@ -264,7 +264,7 @@ assert_context_roundtrip "$out" "$NASTY_REASON" "emit_allow roundtrips nasty"
 # ---- Acceptance: no remaining heredoc with bare `$reason` interpolation ----
 echo
 echo "=== Acceptance: no remaining heredoc with bare \$reason ==="
-HOOK_GLOBS="$REPO_ROOT/global/hooks/memory-write-guard.sh"
+HOOK_GLOBS="$REPO_ROOT/adapters/claude/hooks/memory-write-guard.sh"
 # shellcheck disable=SC2086
 hits=$(grep -nE 'permissionDecisionReason":"\$' $HOOK_GLOBS 2>/dev/null || true)
 if [ -z "$hits" ]; then

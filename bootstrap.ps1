@@ -1,14 +1,17 @@
 #Requires -Version 7.0
 
-# Claude Configuration Bootstrap Script
+# Common Harness Bootstrap Script
 # ======================================
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
 # 사용법:
-#   irm https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.ps1 | iex
+#   irm https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.ps1 | iex
 #
 # 또는 (직접 실행):
 #   pwsh -File bootstrap.ps1
+#
+# Tools (#1083): $env:INSTALL_TOOLS = 'claude,codex'; unset, the tools found
+# on this machine, Claude Code when none is found.
 # Ported from bootstrap.sh
 
 $ErrorActionPreference = 'Stop'
@@ -16,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 
 # GitHub repository settings
 $GitHubUser   = if ($env:GITHUB_USER)   { $env:GITHUB_USER }   else { 'kcenon' }
-$GitHubRepo   = if ($env:GITHUB_REPO)   { $env:GITHUB_REPO }   else { 'claude-config' }
+$GitHubRepo   = if ($env:GITHUB_REPO)   { $env:GITHUB_REPO }   else { 'common_harness' }
 
 # Pin install source to a release tag for SLSA-aligned supply-chain hardening
 # (#620). Floating refs (e.g. 'main') ship whatever HEAD is at install time,
@@ -27,7 +30,7 @@ if ($env:GITHUB_BRANCH) {
 }
 $GitHubRef = if ($env:GITHUB_REF) { $env:GITHUB_REF }
              elseif ($env:GITHUB_BRANCH) { $env:GITHUB_BRANCH }
-             else { 'v1.17.0' }
+             else { 'v1.18.0' }
 
 # Anthropic Claude Code installer pin (#620 — supply-chain parity with bash).
 # The Anthropic-hosted PowerShell installer is pinned by sha256 to prevent
@@ -74,7 +77,7 @@ function Write-Fail    { param([string]$M) Write-Host "  $M" -ForegroundColor Re
 Write-Host ""
 Write-Host "`u{2554}$('=' * 63)`u{2557}" -ForegroundColor Cyan
 Write-Host "`u{2551}                                                               `u{2551}" -ForegroundColor Cyan
-Write-Host "`u{2551}       Claude Configuration Bootstrap Installer               `u{2551}" -ForegroundColor Cyan
+Write-Host "`u{2551}              Common Harness Bootstrap Installer               `u{2551}" -ForegroundColor Cyan
 Write-Host "`u{2551}                                                               `u{2551}" -ForegroundColor Cyan
 Write-Host "`u{255A}$('=' * 63)`u{255D}" -ForegroundColor Cyan
 Write-Host ""
@@ -250,7 +253,7 @@ function Copy-BootstrapHookFiles {
 }
 
 function Deploy-BootstrapHooks {
-    $hooksSrc = Join-Path $InstallDir 'global' 'hooks'
+    $hooksSrc = Join-Path $InstallDir 'adapters' 'claude' 'hooks'
     if (-not (Test-Path -LiteralPath $hooksSrc -PathType Container)) {
         throw "hook source directory missing: $hooksSrc"
     }
@@ -259,12 +262,22 @@ function Deploy-BootstrapHooks {
     # Windows 훅은 `pwsh -File ...ps1`; .sh/.json은 WSL/parity 목적으로 함께 복사.
     Copy-BootstrapHookFiles -SourceDir $hooksSrc -DestinationDir $hooksDst -Filters @('*.ps1', '*.sh', '*.json') -KeyPrefix 'hooks'
 
-    # global/hooks/lib/* 배포 (issue #586): 공유 라이브러리는 top-level glob에
-    # 잡히지 않으므로 별도 복사한다. 없으면 4개 Bash 가드가 약화된다.
+    # adapters/claude/hooks/lib/* (issue #586): the top-level glob does not
+    # reach lib/, so it gets its own copy.
     $hooksLibSrc = Join-Path $hooksSrc 'lib'
     if (Test-Path -LiteralPath $hooksLibSrc -PathType Container) {
         $hooksLibDst = Join-Path $hooksDst 'lib'
         Copy-BootstrapHookFiles -SourceDir $hooksLibSrc -DestinationDir $hooksLibDst -Filters @('*.ps1', '*.psm1', '*.sh') -KeyPrefix 'hooks/lib'
+    }
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name dot-source or source them; without them the Bash-channel
+    # guards deny. The libraries the bash guards source keep their installed
+    # place in hooks/lib/, which a core guard reads when no lib/ sits beside it.
+    $guardsSrc = Join-Path $InstallDir 'core' 'guards'
+    if (Test-Path -LiteralPath $guardsSrc -PathType Container) {
+        Copy-BootstrapHookFiles -SourceDir $guardsSrc -DestinationDir (Join-Path $hooksDst 'guards') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/guards'
+        Copy-BootstrapHookFiles -SourceDir (Join-Path $guardsSrc 'lib') -DestinationDir (Join-Path $hooksDst 'lib') -Filters @('*.ps1', '*.sh') -KeyPrefix 'hooks/lib'
     }
 
     # Shared bash validator libraries used by the deployed Bash hook variants.
@@ -336,6 +349,11 @@ function Install-BootstrapSettingsAndHooks {
         $retiredKeys = Get-RetiredLocalSettingsKeys -StagedPath $settingsTmp -LivePath $settingsDst
         $carriedKeys = Merge-LocalSettingsKeys -StagedPath $settingsTmp -LivePath $settingsDst
 
+        # The guard ask mode (#1094): INSTALL_GUARD_ASK_MODE (ask, resolve or
+        # auto), else the installed one.
+        $guardMode = if ($env:INSTALL_GUARD_ASK_MODE) { $env:INSTALL_GUARD_ASK_MODE } else { Get-GuardAskModeOfSettings -Path $settingsDst }
+        Set-GuardAskMode -SettingsPath $settingsTmp -Mode $guardMode
+
         $settingsUpdated = Update-ClaudeSettingsJson -SettingsPath $settingsTmp -AgentLang $agentLanguage -ContentLang $contentLanguage
 
         # The memory hooks are registered only where memory sync is set up (#1024).
@@ -359,6 +377,9 @@ function Install-BootstrapSettingsAndHooks {
     }
     if ($droppedMemoryHooks -and $droppedMemoryHooks.Count -gt 0) {
         Write-Info "memory sync not set up, so these hooks are not registered: $($droppedMemoryHooks -join ', ') (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    }
+    if ($guardMode -and $guardMode -ne 'ask') {
+        Write-Info "guard ask mode: $guardMode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with INSTALL_GUARD_ASK_MODE=ask to turn it off."
     }
     if ($settingsUpdated) {
         Write-Ok "settings.json (에이전트: $agentLanguage, 컨텐츠: $contentLanguage) 설치 완료"
@@ -458,20 +479,11 @@ function Install-GlobalSettings {
     $displayLang = $script:displayLang
     $contentLanguage = $script:contentLanguage
 
-    # commit-settings.md: the same rendered file scripts/install.ps1 deploys.
-    $commitSettingsTmpl = Join-Path $InstallDir 'global' 'commit-settings.md.tmpl'
-    if (Test-Path -LiteralPath $commitSettingsTmpl) {
-        $tmpFile = Join-Path ([System.IO.Path]::GetTempPath()) "policy_$([guid]::NewGuid()).md"
-        Invoke-PolicyTemplate -Source $commitSettingsTmpl -Destination $tmpFile `
-            -ContentLanguage $script:contentLanguage -AgentDisplay $script:displayLang -AgentLanguage $script:agentLanguage
-        if (Invoke-ManifestTrackedCopy -Src $tmpFile -Dest (Join-Path $ClaudeDir 'commit-settings.md') -Key 'commit-settings.md') {
-            Write-Ok "commit-settings.md 설치됨 (policy phrase: $(Get-PolicyPhrase -Policy $script:contentLanguage))"
-        }
-        else {
-            Write-Info "commit-settings.md 로컬 변경 유지"
-        }
-        Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue
-    }
+    # Shared instructions (#1079): the same rendered ~/.agents/instructions.md
+    # scripts/install.ps1 deploys, imported by ~/.claude/CLAUDE.md.
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-SharedInstructions -RepoDir $InstallDir -ContentLanguage $script:contentLanguage
+    $script:BootstrapSharedInstalled = $true
 
     # conversation-language.md 템플릿 처리
     $tmplPath = Join-Path $InstallDir 'global' 'conversation-language.md.tmpl'
@@ -718,6 +730,10 @@ function Install-ProjectSettings {
     # Copy files
     $null = Invoke-ManifestTrackedCopy -Src (Join-Path $InstallDir 'project' 'CLAUDE.md') -Dest (Join-Path $projDir 'CLAUDE.md') -Key 'CLAUDE.md'
 
+    # AGENTS.md, which the template CLAUDE.md imports (#1079).
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    Install-ProjectAgentsMd -RepoDir $InstallDir -ProjectDir $projDir -ContentLanguage $script:contentLanguage
+
     $rulesDir = Join-Path $InstallDir 'project' '.claude' 'rules'
     if (Test-Path $rulesDir) {
         $rulesTmp = Join-Path ([System.IO.Path]::GetTempPath()) "claude-rules-$([guid]::NewGuid())"
@@ -779,6 +795,44 @@ function Install-ProjectSettings {
     $script:ProjectDir = $projDir
 }
 
+# ── Tool selection (#1083) ───────────────────────────────────
+
+# The tool selection of scripts/install.ps1, from the cloned
+# scripts/lib/InstallPrompts.psm1: INSTALL_TOOLS, else the legacy
+# INSTALL_CODEX, else the tools found on this machine.
+function Resolve-BootstrapTools {
+    Import-Module (Join-Path $InstallDir 'scripts' 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking -Global
+    try {
+        $choice = Resolve-InstallTools -Explicit $env:INSTALL_TOOLS -Legacy $env:INSTALL_CODEX
+    } catch {
+        Write-Fail "$_"
+    }
+    if ($choice.Source -eq 'detected') {
+        Write-Info "Tools: $($choice.Tools) (found on this machine; choose with `$env:INSTALL_TOOLS = 'claude,codex')"
+    } else {
+        Write-Info "Tools: $($choice.Tools)"
+    }
+    return $choice.Tools
+}
+
+# The shared tree, unless the global install wrote it in this run, and the
+# Codex CLI adapter (scripts/lib/codex-target.ps1).
+function Install-BootstrapCodex {
+    Write-Info "Codex CLI adapter 설치 중..."
+    . (Join-Path $InstallDir 'scripts' 'install-manifest.ps1')
+    . (Join-Path $InstallDir 'scripts' 'lib' 'shared-instructions.ps1')
+    . (Join-Path $InstallDir 'scripts' 'lib' 'codex-target.ps1')
+    $language = $script:contentLanguage
+    if (-not $language) { $language = $env:CONTENT_LANGUAGE }
+    if (-not $language) { $language = Read-SettingsContentLanguage -Path (Join-Path $ClaudeDir 'settings.json') }
+    if (-not $language) { $language = 'english' }
+    if (-not $script:BootstrapSharedInstalled) {
+        Install-SharedInstructions -RepoDir $InstallDir -ContentLanguage $language
+        $script:BootstrapSharedInstalled = $true
+    }
+    Install-CodexTarget -RepoDir $InstallDir -ContentLanguage $language
+}
+
 # ── Main ─────────────────────────────────────────────────────
 
 function Invoke-Main {
@@ -787,6 +841,15 @@ function Invoke-Main {
     # imports hooks/lib/InstallerFetch.psm1 from the just-cloned tag (#620).
     # Trust root: GITHUB_REF tag → cloned hooks/lib/* → pinned sha256 verify.
     Invoke-CloneRepository
+    $tools = Resolve-BootstrapTools
+    if (-not (Test-InstallTool $tools 'claude')) {
+        # Codex alone: no Claude Code CLI check, no install type, no ~/.claude.
+        Install-BootstrapCodex
+        Write-Host ""
+        Write-Ok "설치 완료! (shared tree: ~/.agents, Codex CLI: $(if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }))"
+        Write-Info "확인: cd $InstallDir; ./scripts/verify.ps1 -Tools codex"
+        return
+    }
     Confirm-ClaudeCli
 
     $installType = Select-InstallType
@@ -811,6 +874,9 @@ function Invoke-Main {
         default {
             Write-Fail "잘못된 선택입니다."
         }
+    }
+    if ((Test-InstallTool $tools 'codex') -and $installType -ne '4') {
+        Install-BootstrapCodex
     }
 
     Write-Host ""

@@ -3,6 +3,11 @@
 > **Measured**: 2026-03-21 KST
 > **Method**: Byte count / 4 = estimated tokens (conservative)
 > **Scope**: All user-invocable skills + runtime overhead
+> **Predates #1080**: measured before the skills moved to `core/skills/` and
+> `adapters/claude/skills/`. The move left the installed Claude Code copies in
+> place and changed 20 lines in 10 `SKILL.md` bodies to tool-neutral wording,
+> so the figures were not remeasured; the paths named below are the ones of
+> that time.
 
 ## Executive Summary
 

@@ -54,9 +54,9 @@ Without an automated test set, every change to the three validators risks silent
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/tests/` after #C1
-- **Work tree** (interim): `kcenon/claude-config/tests/memory/`
+- **Work tree** (interim): `kcenon/common_harness/tests/memory/`
 - **Test runner**: `tests/run-validation-tests.sh`
 - **Fixtures**: `tests/fixtures/{valid,invalid,secret-positive,injection-positive}/`
 

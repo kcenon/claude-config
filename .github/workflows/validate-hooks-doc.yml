@@ -1,7 +1,7 @@
 name: Validate HOOKS.md Drift
 
 # Re-runs scripts/gen-hooks-md.sh and fails the PR if HOOKS.md and the
-# filesystem (global/hooks/*.sh comment headers) have drifted. The
+# filesystem (adapters/claude/hooks/*.sh comment headers) have drifted. The
 # generator is idempotent: a second run after the first must produce no
 # diff.
 #
@@ -13,7 +13,8 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - 'global/hooks/**'
+      - 'adapters/claude/hooks/**'
+      - 'core/guards/**'
       - 'HOOKS.md'
       - 'COMPATIBILITY.md'
       - 'scripts/gen-hooks-md.sh'
@@ -42,7 +43,7 @@ jobs:
           fi
 
   parity:
-    # Parity audit per #489: every bash hook in global/hooks/*.sh must have a
+    # Parity audit per #489: every bash hook in adapters/claude/hooks/*.sh must have a
     # PowerShell counterpart of the same basename, and vice versa. Fails the
     # PR if counts diverge so the COMPATIBILITY.md ratio cannot drift silently.
     runs-on: ubuntu-latest
@@ -54,11 +55,14 @@ jobs:
         run: |
           # Guards ship as a .sh/.ps1 pair so neither platform silently lacks a
           # protection. Dispatchers are exempt: a dispatcher is a per-platform
-          # execution strategy, not policy. bash-guard-dispatcher.ps1 exists
+          # execution strategy, not policy. The Windows Bash dispatcher exists
           # because 15 pwsh cold starts per Bash call dominated hook latency;
-          # POSIX spawns a cheap bash per guard and has nothing to consolidate,
-          # so a .sh twin would be a dormant unwired file - precisely what this
-          # audit exists to catch. Windows guard COVERAGE is not weakened: it is
+          # POSIX spawns a cheap bash per guard and has nothing to consolidate.
+          # Its .sh and .ps1 are the two stages of that one dispatcher, not a
+          # pair (#1041). The Edit|Write dispatcher's .sh is the twin of its
+          # .ps1, for the claude-docker rewrite of the Windows command (#1114);
+          # it is a dispatcher all the same and stays out of the counts.
+          # Windows guard COVERAGE is not weakened: it is
           # enforced by tests/scripts/test-windows-hooks-parity.sh, which diffs
           # the dispatcher's routing table against the POSIX registrations, so a
           # guard dropped from the routing table still fails CI.
@@ -72,22 +76,22 @@ jobs:
           missing=0
           sh_count=0
           ps_count=0
-          for sh in global/hooks/*.sh; do
+          for sh in adapters/claude/hooks/*.sh; do
             case "$sh" in */*-dispatcher.sh) continue ;; esac
             sh_count=$((sh_count + 1))
             base=$(basename "$sh" .sh)
-            ps="global/hooks/${base}.ps1"
+            ps="adapters/claude/hooks/${base}.ps1"
             if [ ! -f "$ps" ]; then
               echo "MISSING PowerShell counterpart for $sh -> $ps" >&2
               missing=$((missing + 1))
             fi
           done
-          for ps in global/hooks/*.ps1; do
+          for ps in adapters/claude/hooks/*.ps1; do
             case "$ps" in */*-dispatcher.ps1) continue ;; esac
             base=$(basename "$ps" .ps1)
             case " $windows_only " in *" $base "*) continue ;; esac
             ps_count=$((ps_count + 1))
-            sh="global/hooks/${base}.sh"
+            sh="adapters/claude/hooks/${base}.sh"
             if [ ! -f "$sh" ]; then
               echo "MISSING bash counterpart for $ps -> $sh" >&2
               missing=$((missing + 1))
@@ -106,12 +110,35 @@ jobs:
           # same reasons as the audit above: the row states paired-guard
           # parity, and neither a dispatcher nor a Windows-only guard has a
           # bash twin. Keep the names in sync with windows_only above.
-          sh_count=$(find global/hooks -maxdepth 1 -type f -name '*.sh' ! -name '*-dispatcher.sh' | wc -l | tr -d ' ')
-          ps_count=$(find global/hooks -maxdepth 1 -type f -name '*.ps1' ! -name '*-dispatcher.ps1' ! -name 'bash-sensitive-read-guard.ps1' ! -name 'shell-env-secret-guard.ps1' | wc -l | tr -d ' ')
-          expected="| \`global/hooks/*.sh\` | ${sh_count} | ${ps_count} | ${ps_count}/${sh_count} (100%) |"
+          sh_count=$(find adapters/claude/hooks -maxdepth 1 -type f -name '*.sh' ! -name '*-dispatcher.sh' | wc -l | tr -d ' ')
+          ps_count=$(find adapters/claude/hooks -maxdepth 1 -type f -name '*.ps1' ! -name '*-dispatcher.ps1' ! -name 'bash-sensitive-read-guard.ps1' ! -name 'shell-env-secret-guard.ps1' | wc -l | tr -d ' ')
+          expected="| \`adapters/claude/hooks/*.sh\` | ${sh_count} | ${ps_count} | ${ps_count}/${sh_count} (100%) |"
           if ! grep -Fqx "$expected" COMPATIBILITY.md; then
             echo "COMPATIBILITY.md hook parity row is stale." >&2
             echo "Expected row:" >&2
+            echo "$expected" >&2
+            exit 1
+          fi
+
+      - name: Verify the HOOKS.md catalog total
+        run: |
+          # The generated catalog counts what the audit above counts: a
+          # dispatcher is left out of its total as well (#1048). The drift job
+          # pins HOOKS.md to the generator; this pins the generator's total to
+          # the audit, so the catalog and COMPATIBILITY.md cannot disagree.
+          sh_count=0
+          paired=0
+          for sh in adapters/claude/hooks/*.sh; do
+            case "$sh" in */*-dispatcher.sh) continue ;; esac
+            sh_count=$((sh_count + 1))
+            if [ -f "${sh%.sh}.ps1" ]; then
+              paired=$((paired + 1))
+            fi
+          done
+          expected="_Total: ${sh_count} bash hooks, ${paired} with PowerShell counterparts._"
+          if ! grep -Fqx "$expected" HOOKS.md; then
+            echo "HOOKS.md catalog total does not match the parity audit." >&2
+            echo "Expected line:" >&2
             echo "$expected" >&2
             exit 1
           fi

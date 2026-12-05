@@ -77,7 +77,7 @@ function Test-ReadmeRelease {
     }
     $content = Get-Content -LiteralPath $path -Raw
     $links = [regex]::Matches($content,
-        '\[v(\d+\.\d+\.\d+)\]\(https://github\.com/kcenon/claude-config/releases/tag/v(\d+\.\d+\.\d+)\)')
+        '\[v(\d+\.\d+\.\d+)\]\(https://github\.com/kcenon/common_harness/releases/tag/v(\d+\.\d+\.\d+)\)')
     if ($links.Count -eq 0) {
         Write-Host "FAIL: $File has no release link" -ForegroundColor Red
         $script:drift = 1

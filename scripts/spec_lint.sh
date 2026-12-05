@@ -1,5 +1,5 @@
 #!/bin/bash
-# Claude Configuration Official-Spec Linter (bash entrypoint)
+# Common Harness Official-Spec Linter (bash entrypoint)
 # ==========================================================
 # Validates SKILL.md frontmatter, plugin.json, and settings.json against
 # canonical Claude Code 2026 schemas under scripts/schemas/.

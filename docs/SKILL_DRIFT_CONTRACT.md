@@ -6,12 +6,18 @@ mutation authority by accident.
 
 ## Compared Layers
 
-- Compare `project/.claude/skills/<name>/SKILL.md` with
+- Compare `core/skills/<name>/SKILL.md` with
   `plugin/skills/<name>/SKILL.md` for skill names present in both layers.
+  Since #1080 the shared tree `core/skills/` is the source of the project
+  skills; `project/.claude/skills/` is a byte-for-byte copy written by
+  `tools/gen_skills.py`, which CI checks with `--check`, so the contract pairs
+  the plugin copy with the source and not with that copy.
 - Compare `plugin/skills/<name>/SKILL.md` with
   `plugin-lite/skills/<name>/SKILL.md` only for explicitly paired skill names.
-- Treat `global/skills/_internal/**/SKILL.md` as independent keyword or slash
-  skills unless `skill-drift-contract.yml` declares a paired copy.
+- Treat the global skills (`core/skills/` without the project skills, and
+  `adapters/claude/skills/`, both copied to `global/skills/_internal/`) as
+  independent keyword or slash skills unless `skill-drift-contract.yml`
+  declares a paired copy.
 - Project-only skills are not drift failures by themselves. Retire, migrate, or
   prune them through the installer and skill ownership policies.
 

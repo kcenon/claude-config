@@ -237,4 +237,4 @@ Before finalizing documentation, verify:
 
 ---
 
-*This guide is part of the claude-config documentation optimization initiative.*
+*This guide is part of the common_harness documentation optimization initiative.*

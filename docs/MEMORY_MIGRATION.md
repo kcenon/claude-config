@@ -3,8 +3,8 @@
 **Version**: 1.0.0
 **Last updated**: 2026-05-01
 **Status**: Active
-**Issue**: [#525](https://github.com/kcenon/claude-config/issues/525)
-**Epic**: [#505](https://github.com/kcenon/claude-config/issues/505)
+**Issue**: [#525](https://github.com/kcenon/common_harness/issues/525)
+**Epic**: [#505](https://github.com/kcenon/common_harness/issues/505)
 
 ---
 
@@ -36,9 +36,9 @@ local memory only to local memory **plus** sync against the
 [`kcenon/claude-memory`](https://github.com/kcenon/claude-memory) repository.
 
 It is the canonical procedure that
-[#526](https://github.com/kcenon/claude-config/issues/526) executes during the
+[#526](https://github.com/kcenon/common_harness/issues/526) executes during the
 seven-day observation window and that
-[#532](https://github.com/kcenon/claude-config/issues/532) extends for
+[#532](https://github.com/kcenon/common_harness/issues/532) extends for
 second-machine onboarding.
 
 ### In scope
@@ -48,18 +48,18 @@ second-machine onboarding.
 - Per-phase verification commands that prove the step succeeded.
 - A rollback procedure that restores the original layout in under one minute.
 - A post-migration validation checklist exercising every validator.
-- Pointers to scheduled-sync installation ([#527](https://github.com/kcenon/claude-config/issues/527))
-  and to operational troubleshooting ([#534](https://github.com/kcenon/claude-config/issues/534)).
+- Pointers to scheduled-sync installation ([#527](https://github.com/kcenon/common_harness/issues/527))
+  and to operational troubleshooting ([#534](https://github.com/kcenon/common_harness/issues/534)).
 
 ### Out of scope
 
-- Multi-machine onboarding ([#532](https://github.com/kcenon/claude-config/issues/532)).
+- Multi-machine onboarding ([#532](https://github.com/kcenon/common_harness/issues/532)).
 - Audit and review documentation
-  ([#528](https://github.com/kcenon/claude-config/issues/528),
-  [#529](https://github.com/kcenon/claude-config/issues/529)).
+  ([#528](https://github.com/kcenon/common_harness/issues/528),
+  [#529](https://github.com/kcenon/common_harness/issues/529)).
 - Post-migration troubleshooting beyond the pitfalls listed in
   [Section 15](#15-common-pitfalls)
-  ([#534](https://github.com/kcenon/claude-config/issues/534)).
+  ([#534](https://github.com/kcenon/common_harness/issues/534)).
 - Implementation work on any tool — every script invoked here already exists
   on `develop`.
 
@@ -68,7 +68,7 @@ second-machine onboarding.
 - macOS 14 (Sonoma) — primary author environment.
 - Ubuntu 22.04 LTS — Linux validation target.
 - Windows / WSL — out of scope; track in
-  [#534](https://github.com/kcenon/claude-config/issues/534).
+  [#534](https://github.com/kcenon/common_harness/issues/534).
 
 ### Conventions
 
@@ -91,27 +91,27 @@ second-machine onboarding.
 Confirm every box before running [Phase 1](#3-phase-1--backup). The checklist
 maps to the upstream Phase A–D deliverables.
 
-- [ ] **claude-memory repo exists** ([#515](https://github.com/kcenon/claude-config/issues/515))
+- [ ] **claude-memory repo exists** ([#515](https://github.com/kcenon/common_harness/issues/515))
   — `gh repo view kcenon/claude-memory` returns a description and default branch `main`.
-- [ ] **SSH commit signing configured** ([#518](https://github.com/kcenon/claude-config/issues/518))
+- [ ] **SSH commit signing configured** ([#518](https://github.com/kcenon/common_harness/issues/518))
   — `git config --global gpg.format` returns `ssh`, and your signing key is listed at
   GitHub → Settings → SSH and GPG keys → Signing Keys.
   See [`docs/SSH_COMMIT_SIGNING.md`](./SSH_COMMIT_SIGNING.md).
 - [ ] **`gh` authenticated for SSH** —
   `gh auth status` reports a logged-in user, and
   `ssh -T git@github.com` returns "Hi `<handle>`! You've successfully authenticated."
-- [ ] **`scripts/memory-sync.sh` present** ([#520](https://github.com/kcenon/claude-config/issues/520),
-  PR [#547](https://github.com/kcenon/claude-config/pull/547))
+- [ ] **`scripts/memory-sync.sh` present** ([#520](https://github.com/kcenon/common_harness/issues/520),
+  PR [#547](https://github.com/kcenon/common_harness/pull/547))
   — `~/.claude/scripts/memory-sync.sh --help` prints the usage block.
-- [ ] **`memory-write-guard.sh` registered** ([#521](https://github.com/kcenon/claude-config/issues/521))
+- [ ] **`memory-write-guard.sh` registered** ([#521](https://github.com/kcenon/common_harness/issues/521))
   — `grep memory-write-guard ~/.claude/settings.json` returns at least one match
-  inside the `PreToolUse` block (matcher `Edit|Write|Read`).
-- [ ] **SessionStart integrity hook registered** ([#522](https://github.com/kcenon/claude-config/issues/522))
+  inside the `PreToolUse` block (matcher `Edit|Write`).
+- [ ] **SessionStart integrity hook registered** ([#522](https://github.com/kcenon/common_harness/issues/522))
   — `grep memory-integrity-check ~/.claude/settings.json` returns one match inside
   the `SessionStart` block.
-- [ ] **`scripts/memory-status.sh` present** ([#523](https://github.com/kcenon/claude-config/issues/523))
+- [ ] **`scripts/memory-status.sh` present** ([#523](https://github.com/kcenon/common_harness/issues/523))
   — `~/.claude/scripts/memory-status.sh --help` prints the usage block.
-- [ ] **`scripts/memory-notify.sh` present** ([#524](https://github.com/kcenon/claude-config/issues/524))
+- [ ] **`scripts/memory-notify.sh` present** ([#524](https://github.com/kcenon/common_harness/issues/524))
   — `~/.claude/scripts/memory-notify.sh --help` prints the usage block.
 - [ ] **At least 1 GB free disk space** —
   `df -h ~/.claude` shows ≥ 1 GB Available.
@@ -206,7 +206,7 @@ and that any changes you want to make are applied before [Phase 7](#9-phase-7--f
 
 ### Read the decision record
 
-    less ~/.claude/docs/MEMORY_TRUST_BASELINE.md
+    less docs/MEMORY_TRUST_BASELINE.md    # from your common_harness clone; the installer does not deploy docs/
 
 Pay particular attention to Section 3 (Per-File Decision Table) and
 Section 4 (any quarantine candidates).
@@ -277,13 +277,15 @@ SSH-signed commits per
 ### Tracker-side PreToolUse hook (already registered)
 
 `memory-write-guard.sh` was registered in `global/settings.json` under
-[#521](https://github.com/kcenon/claude-config/issues/521). Re-confirm:
+[#521](https://github.com/kcenon/common_harness/issues/521). Re-confirm:
 
     grep memory-write-guard ~/.claude/settings.json
 
-If the grep returns nothing, copy the registration from
-`~/.claude/global/settings.json` (the canonical source) into your
-local `settings.json` before continuing.
+If the grep returns nothing, re-run `scripts/install.sh` from your
+common_harness clone now that `~/.claude/memory-shared` exists: the
+installer registers the memory hooks from `global/settings.json` (the
+canonical source) only when memory sync is set up
+([#1024](https://github.com/kcenon/common_harness/issues/1024)).
 
 ### If this fails
 
@@ -294,7 +296,7 @@ local `settings.json` before continuing.
   it (`brew install shellcheck` / `apt install shellcheck`); the hook
   invokes it during pre-commit on its own scripts.
 - The seed commit count differs from your expectation — confirm against
-  the latest [`#515` PR comment](https://github.com/kcenon/claude-config/issues/515)
+  the latest [`#515` PR comment](https://github.com/kcenon/common_harness/issues/515)
   rather than this runbook.
 
 ---
@@ -426,10 +428,11 @@ file never lands.)
       grep -A2 memory-write-guard ~/.claude/settings.json
 
   The hook command must be `~/.claude/hooks/memory-write-guard.sh` with
-  matcher `Edit|Write|Read`.
+  matcher `Edit|Write`.
 - The hook fires but "denies" only with a warning → confirm the hook
-  exits non-zero on detection (`bash -x ~/.claude/hooks/memory-write-guard.sh`
-  with a sample stdin payload).
+  prints `permissionDecision: "deny"` on detection
+  (`bash -x ~/.claude/hooks/memory-write-guard.sh` with a sample stdin
+  payload); it exits 0 and reports the decision in its JSON output.
 
 ---
 
@@ -491,7 +494,7 @@ minutes, and `pending: push=0 pull=0`. Exit code `0` confirms healthy.
 - Exit `3` (merge conflict) → the rebase aborted cleanly. Investigate
   with `git log --oneline origin/main` and either `git rebase
   origin/main` manually or open an issue per
-  [#534](https://github.com/kcenon/claude-config/issues/534).
+  [#534](https://github.com/kcenon/common_harness/issues/534).
 - Exit `5` (lock contention) → another sync is in progress; wait or
   inspect `~/.claude/.memory-sync.lock`.
 
@@ -545,7 +548,7 @@ emitted by `memory-integrity-check.sh`. A healthy clone is **silent** —
 the hook prints nothing when last-sync is < 24 h, no quarantined files
 appear, and there are no unread alerts. If you see any `[memory]` line,
 read it: a stale-sync warning means schedule
-[#527](https://github.com/kcenon/claude-config/issues/527) hasn't taken
+[#527](https://github.com/kcenon/common_harness/issues/527) hasn't taken
 over yet (expected at this stage).
 
 ### `memory-status.sh`
@@ -584,8 +587,11 @@ A healthy migration produces no `WARN` or `ERROR` lines.
 
 Manual `memory-sync.sh` runs cover the migration window itself. Background
 syncing on a fixed cadence is delivered separately by
-[#527](https://github.com/kcenon/claude-config/issues/527) (launchd plist
-on macOS, systemd timer on Linux). Until #527 lands, run the script
+[#527](https://github.com/kcenon/common_harness/issues/527) (launchd plist
+on macOS, systemd timer on Linux), which `scripts/install.sh` stages when
+`CLAUDE_MEMORY_REPO_URL` is set (see
+[`MEMORY_SYNC.md` Section 3](./MEMORY_SYNC.md#3-installation)). Until the
+scheduler is installed, run the script
 manually before and after long sessions, and watch for the SessionStart
 stale-sync warning described in
 [Phase 9](#11-phase-9--post-flight-session-health).
@@ -595,9 +601,9 @@ adds the scheduling layer on top.
 
 After completing this runbook, follow the
 [seven-day stabilization checklist](./MEMORY_STABILIZATION_CHECKLIST.md)
-([#526](https://github.com/kcenon/claude-config/issues/526)) before treating
+([#526](https://github.com/kcenon/common_harness/issues/526)) before treating
 the system as production-stable or onboarding a second machine
-([#532](https://github.com/kcenon/claude-config/issues/532)).
+([#532](https://github.com/kcenon/common_harness/issues/532)).
 
 ---
 
@@ -646,7 +652,7 @@ Total rollback time on a healthy filesystem: well under 60 seconds.
 ## 14. Cleanup (After Observation Period)
 
 **Goal**: Reclaim disk space after the seven-day observation window in
-[#526](https://github.com/kcenon/claude-config/issues/526) closes
+[#526](https://github.com/kcenon/common_harness/issues/526) closes
 without incident.
 
 ### After 7 days of stable operation
@@ -666,7 +672,7 @@ The Phase 1 backup at `$BACKUP` may also be deleted:
 
 The backfill script in [Phase 2](#4-phase-2--backfill-local-frontmatter)
 created `<file>.bak.<UTCstamp>` per modified file. After
-[#526](https://github.com/kcenon/claude-config/issues/526) closes:
+[#526](https://github.com/kcenon/common_harness/issues/526) closes:
 
     find ~/.claude/memory-shared/memories -name '*.bak.*' -delete
 
@@ -682,12 +688,12 @@ created `<file>.bak.<UTCstamp>` per modified file. After
 | Symptom | Likely cause | Resolution |
 |---|---|---|
 | `Phase 5` `mv` fails: "Operation not permitted" | macOS Spotlight is indexing | `mdutil -i off ~/.claude`, retry, then re-enable |
-| `Phase 6` write-guard does not fire | `memory-write-guard.sh` not in `PreToolUse` `Edit\|Write\|Read` matcher | Compare `~/.claude/settings.json` against `~/.claude/global/settings.json` and copy the registration |
+| `Phase 6` write-guard does not fire | `memory-write-guard.sh` not in `PreToolUse` `Edit\|Write` matcher | Re-run `scripts/install.sh` once `~/.claude/memory-shared` exists; it registers the memory hooks from the repository's `global/settings.json` only when memory sync is set up |
 | `Phase 7` exits `5` (lock contention) | Another sync is running, or stale lock from a crash | `lsof ~/.claude/.memory-sync.lock`; if no process, remove the lock file and retry |
 | `Phase 7` exits `1` (pre-push validate) | Local files violate schema or contain a secret | Run `validate.sh --all` and `secret-check.sh --all` to find the file; fix or quarantine |
 | `Phase 8` `validate.sh` reports `WARN-SEMANTIC` only | `inferred`-tier files lack `last-verified`, which is correct | No action; this is by design per [`docs/MEMORY_TRUST_MODEL.md`](./MEMORY_TRUST_MODEL.md) Section 9 |
 | First sync hangs indefinitely | SSH key not registered with `gh` | `gh auth status`; `ssh -T git@github.com`; re-run `gh auth login` and choose SSH if needed |
-| `Phase 9` SessionStart prints `stale: last sync > 24h` | [#527](https://github.com/kcenon/claude-config/issues/527) scheduling not yet installed | Expected during migration; manual `memory-sync.sh` runs clear it. Once #527 lands, the warning self-clears |
+| `Phase 9` SessionStart prints `stale: last sync > 24h` | [#527](https://github.com/kcenon/common_harness/issues/527) scheduling not yet installed | Expected during migration; manual `memory-sync.sh` runs clear it. Once the scheduler is installed, the warning self-clears |
 | `memory-status.sh` returns `clone_missing` JSON | Symlink or clone in wrong location | Re-verify `readlink memory` points at `~/.claude/memory-shared/memories` and that `~/.claude/memory-shared/.git` exists |
 
 ---
@@ -715,6 +721,6 @@ The companion documents are versioned separately:
 Future companion documents (out of scope here):
 
 - `docs/MEMORY_SYNC.md` — operational reference and troubleshooting
-  ([#534](https://github.com/kcenon/claude-config/issues/534)).
+  ([#534](https://github.com/kcenon/common_harness/issues/534)).
 - `docs/THREAT_MODEL.md` — five-layer threat model
-  ([#534](https://github.com/kcenon/claude-config/issues/534)).
+  ([#534](https://github.com/kcenon/common_harness/issues/534)).

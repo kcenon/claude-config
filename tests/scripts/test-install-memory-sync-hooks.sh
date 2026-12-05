@@ -56,20 +56,26 @@ make_fixture() {
         "$fixture/scripts/lib" \
         "$fixture/scripts/launchd" \
         "$fixture/scripts/systemd" \
-        "$fixture/global/hooks/lib" \
+        "$fixture/global" "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" \
         "$fixture/hooks/lib"
 
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
     cp "$REPO_ROOT/scripts/install-manifest.sh" "$fixture/scripts/install-manifest.sh"
     cp "$REPO_ROOT/scripts/lib/install-prompts.sh" "$fixture/scripts/lib/install-prompts.sh"
+    # The shared instructions install.sh renders (#1079).
+    cp "$REPO_ROOT/scripts/lib/shared-instructions.sh" "$fixture/scripts/lib/shared-instructions.sh"
+    cp "$REPO_ROOT/scripts/lib/shared-rules.sh" "$fixture/scripts/lib/shared-rules.sh"
+    cp "$REPO_ROOT/scripts/lib/shared-skills.sh" "$fixture/scripts/lib/shared-skills.sh"
+    mkdir -p "$fixture/core/instructions"
+    cp "$REPO_ROOT"/core/instructions/*.md.tmpl "$fixture/core/instructions/"
     cp "$REPO_ROOT/scripts/launchd/com.kcenon.claude-memory-sync.plist" "$fixture/scripts/launchd/"
     cp "$REPO_ROOT/scripts/systemd/memory-sync.service" "$REPO_ROOT/scripts/systemd/memory-sync.timer" \
         "$fixture/scripts/systemd/"
 
     printf '%s\n' '{"fixture": "memory-sync"}' > "$fixture/global/settings.json"
-    printf '%s\n' '#!/bin/sh' 'exit 0' > "$fixture/global/hooks/example.sh"
+    printf '%s\n' '#!/bin/sh' 'exit 0' > "$fixture/adapters/claude/hooks/example.sh"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/hooks/lib/$lib"
@@ -109,6 +115,7 @@ run_install() {
         CLAUDE_MEMORY_REPO_URL="$repo_url" \
         LAUNCHD_TARGET_DIR="$home_dir/launchd-staging" \
         SYSTEMD_USER_DIR="$home_dir/systemd-staging" \
+        INSTALL_TOOLS=claude \
         bash "$fixture/scripts/install.sh" --type 1 --yes >"$OUTPUT" 2>&1
 }
 

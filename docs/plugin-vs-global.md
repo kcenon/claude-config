@@ -1,7 +1,7 @@
 # Plugin vs. Global Suite
 
-The Claude Config plugin (`plugin/`) ships a reduced standalone subset of
-the security guards in the full global suite (`global/hooks/`). Its
+The `common-harness` plugin (`plugin/`) ships a reduced standalone subset of
+the security guards in the full global suite (`adapters/claude/hooks/`). Its
 sensitive-file guard matches the same filename pattern set as the
 global suite's `permissions.deny` rules (the canonical
 `sensitive-file-guard.sh` until #964), but the plugin's guards
@@ -24,7 +24,8 @@ two surfaces still differ.
 | Development / testing | Load both deliberately | `claude --plugin-dir ./plugin` on a machine with the full suite | Yes — plugin guards stand down |
 
 The rule of thumb: if `scripts/install.sh` (or its PowerShell sibling)
-ran for install type 1 / 3 / 5, the global suite is active and the
+ran for install type 1 / 3 / 5 with Claude Code among the selected tools
+(a `--tools codex` run writes nothing under `~/.claude`), the global suite is active and the
 plugin's inline guards must stay out of the way. Otherwise the plugin is
 the standalone defense.
 
@@ -55,7 +56,7 @@ Schema:
 - `schema` is an integer. Only `1` is recognised today; other values
   are treated as unknown and fall back to the safe default.
 - `hooks` is a flat map from canonical hook name (matching the script
-  filename in `global/hooks/`, without extension) to a boolean. `true`
+  filename in `adapters/claude/hooks/`, without extension) to a boolean. `true`
   means "the global suite owns this hook on this machine." `false` or a
   missing key means "the plugin should keep its inline fallback active
   for this hook."
@@ -138,6 +139,17 @@ baseline, not a substitute for `scripts/install.sh`.
 - **No `python3` on POSIX install.** The installer warns and skips the
   probe write; the plugin's guards stay active. The user has the same
   coverage as a standalone plugin install.
+
+## Where the Plugin Skills Come From
+
+The skills of `plugin/skills/` are copies of skills of the shared tree
+`core/skills/` (#1080), which is also the source of the full suite's project
+skills: `tools/gen_skills.py` writes `project/.claude/skills/` from it byte
+for byte. `skill-drift-contract.yml` pairs each plugin copy with its
+`core/skills/` source, and `reference-map.yml` names `core/skills/` as the
+canonical side of the reference files the two share. Edit the source and the
+plugin copy together; the drift check fails when they differ outside a
+recorded exception. `plugin-lite/skills/` has no source in `core/skills/`.
 
 ## Spec Compliance
 

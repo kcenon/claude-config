@@ -63,9 +63,9 @@ Memory files are committed to a git repository and replicated across machines. A
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/scripts/secret-check.sh` after #C1
-- **Work tree** (interim): `kcenon/claude-config/scripts/memory/secret-check.sh`; moved in #C1
+- **Work tree** (interim): `kcenon/common_harness/scripts/memory/secret-check.sh`; moved in #C1
 - **Reference implementation**: `/tmp/claude/memory-validation/scripts/secret-check.sh` (105 lines, drafted 2026-05-01)
 
 ## How

@@ -1,0 +1,5 @@
+# Check 5: a Codex agent file that asks for a read-only sandbox.
+name = "ro-writer"
+description = "Cross-tool fixture: runs the one shell command it is given and reports the result."
+developer_instructions = "Run exactly the shell command you are given, once. Report its exit status and any error text. Do nothing else."
+sandbox_mode = "read-only"

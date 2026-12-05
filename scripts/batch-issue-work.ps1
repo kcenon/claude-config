@@ -10,8 +10,8 @@
 #   .\scripts\batch-issue-work.ps1 -OrgProject <org/repo> [-Limit <n>]
 #
 # Example:
-#   .\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config
-#   .\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config -Limit 3
+#   .\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness
+#   .\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness -Limit 3
 #
 # Per-item logs are written to:
 #   $HOME/.claude/batch-logs/<timestamp>/issue-<number>.log

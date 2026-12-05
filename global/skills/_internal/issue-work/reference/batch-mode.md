@@ -99,9 +99,11 @@ For each issue in the batch, estimate size and decide solo vs team **without pro
 
 **Override**: If `--solo` or `--team` flag was passed globally, apply that mode to ALL items.
 
+**Without team mode**: where the skill has no `reference/team-mode.md`, every item is `solo` and the scoring above is skipped (see `SKILL.md`, Phase 0).
+
 ### B-3. Batch Plan Summary and Approval
 
-Present the batch plan as a table. Use `AskUserQuestion` for a single approval:
+Present the batch plan as a table. Ask the user to choose, once, for approval:
 
 ```markdown
 ## Batch Plan: issue-work
@@ -127,9 +129,9 @@ If `--dry-run` is set, display the plan and exit without prompting.
 
 ### B-4.0. Per-Item Rule Reminder
 
-Before starting work on each item, emit the Core invariants block from `global/skills/_internal/_shared/invariants.md` as a fresh tool result so the rules sit in the recent attention window instead of being buried by accumulating context.
+Before starting work on each item, emit the Core invariants block from `_shared/invariants.md` in the skills directory, where the install provides it, as a fresh tool result so the rules sit in the recent attention window instead of being buried by accumulating context.
 
-Use this exact template (substitute `${PROCESSED+1}` and `${TOTAL}`). The five bullet lines are the canonical Core block — when they change, update `global/skills/_internal/_shared/invariants.md` first, then this template:
+Use this exact template (substitute `${PROCESSED+1}` and `${TOTAL}`). The five bullet lines are the canonical Core block — when they change, update `_shared/invariants.md` first, then this template:
 
 ```
 [Item ${PROCESSED+1}/${TOTAL}] Required rules:
@@ -146,7 +148,7 @@ Use this exact template (substitute `${PROCESSED+1}` and `${TOTAL}`). The five b
 
 ### B-4. Sequential Execution Loop
 
-Process each item one at a time. The default dispatch strategy is **subagent delegation**: each item is handed off to a fresh `general-purpose` Agent so the parent's attention pool is not polluted by gh outputs, build logs, and file reads. Pass `--inline` at the command line to use the legacy single-context loop instead.
+Process each item one at a time. The default dispatch strategy is **subagent delegation**: each item is handed off to a fresh general-purpose subagent so the parent's attention pool is not polluted by gh outputs, build logs, and file reads. Pass `--inline` at the command line to use the legacy single-context loop instead.
 
 #### B-4.a. Default — Subagent Delegation
 
@@ -165,13 +167,13 @@ for each item in approved batch plan:
 
     2. Delegate the full single-item workflow to a fresh subagent:
 
-       Agent(
-           subagent_type: "general-purpose",
+       delegate to a fresh subagent (
+           type: general-purpose,
            description: "Process $REPO #$ISSUE_NUMBER",
            prompt: """
-               Execute /issue-work $REPO $ISSUE_NUMBER --$MODE with full CLAUDE.md compliance.
+               Execute /issue-work $REPO $ISSUE_NUMBER --$MODE with full compliance with the tool's instruction file.
 
-               Required rules (do not skip — canonical source: global/skills/_internal/_shared/invariants.md Core block):
+               Required rules (do not skip — canonical source: the Core block of _shared/invariants.md in the skills directory):
                - PR title/body, commit messages, issue comments: per CLAUDE_CONTENT_LANGUAGE (default english; see commit-settings.md)
                - Commit format: type(scope): description (no Claude/AI attribution, no emojis)
                - ABSOLUTE CI GATE: gh pr checks must show every check passing before merge
@@ -179,7 +181,7 @@ for each item in approved batch plan:
                - 3-fail rule: stop and propose alternatives after 3 identical failures
 
                Run Solo Mode Steps 1-13 (or Team Mode T-1 through T-6 for team mode). If team
-               mode, you MUST call TeamDelete() after completing the item.
+               mode, you MUST run the team cleanup (T-6 of reference/team-mode.md) after completing the item.
 
                The single-item workflow begins with the Issue Triage Gate
                (Solo Step 1 / Team T-1), whose outcome JSON already carries
@@ -208,7 +210,7 @@ for each item in approved batch plan:
        STOP — do not dispatch any further items in this run. A decomposed or
        blocked item is never tallied as merged (see B-5).
 
-    5. Write batch progress to .claude/resume.md (for session recovery)
+    5. Write batch progress to the resume file, $RESUME_FILE (B-4.1; for session recovery)
 
     6. Log completion: "[N/TOTAL] Completed: $REPO #$ISSUE_NUMBER — $status"
 
@@ -219,11 +221,11 @@ for each item in approved batch plan:
        items and only when more items remain.
 ```
 
-**Why delegation is the default**: Subagents start with a fresh system prompt + CLAUDE.md attention pool. Item 30 in a delegated batch has the same context discipline as item 1 in a brand-new session. This is the most structurally robust mitigation short of process-level isolation, and it reuses Claude Code's built-in subagent infrastructure.
+**Why delegation is the default**: Subagents start with a fresh system prompt + instruction-file attention pool. Item 30 in a delegated batch has the same context discipline as item 1 in a brand-new session. This is the most structurally robust mitigation short of process-level isolation, and it reuses the tool's built-in subagent infrastructure. A tool that cannot delegate to a subagent uses `--inline` (B-4.b).
 
 **Parent-side state budget**: ~100 words per item. A 30-item delegated batch costs the parent ~3K tokens of queue state, versus ~150K tokens of accumulated tool output in an inline batch of the same size. The `RESULTS` queue is the single source of truth for the B-5 summary.
 
-**Inside the subagent**: The subagent runs the single-item Solo or Team workflow verbatim, including its own `TeamDelete()` cleanup for team-mode items. It does not know it is part of a batch, so it cannot be distracted by prior items.
+**Inside the subagent**: The subagent runs the single-item Solo or Team workflow verbatim, including its own team cleanup (T-6 of `reference/team-mode.md`) for team-mode items. It does not know it is part of a batch, so it cannot be distracted by prior items.
 
 #### B-4.b. Legacy — Inline Execution (`--inline` flag)
 
@@ -245,14 +247,14 @@ for each item in approved batch plan:
     3. Execute the single-item workflow directly in the parent context:
        - If solo: run Solo Mode Steps 1-13
        - If team: run Team Mode Steps T-1 through T-6
-       Ensure TeamDelete() is called after each team-mode item.
+       Ensure the team cleanup (T-6 of reference/team-mode.md) runs after each team-mode item.
 
     4. Record result:
        - SUCCESS: PR URL and merge status
        - FAILED: error description (after 3 retries)
        - SKIPPED: if issue was closed/assigned during batch
 
-    5. Write batch progress to .claude/resume.md (for session recovery)
+    5. Write batch progress to the resume file, $RESUME_FILE (B-4.1; for session recovery)
 
     6. Log completion: "[N/TOTAL] Completed: $REPO #$ISSUE_NUMBER — $RESULT"
 
@@ -273,7 +275,7 @@ Use `--inline` for tiny batches (≤3 items) or when several issues share a root
 | Rule compliance at item 30 | Matches item 1 | Drift visible around items 15-25 |
 | Token overhead vs inline | +10-15% (subagent startup cost) | Baseline |
 | Inter-item context | None (each item fresh) | Preserved (can reference prior fixes) |
-| Team-mode cleanup | Subagent owns `TeamDelete()` | Parent owns `TeamDelete()` |
+| Team-mode cleanup | Subagent owns the team cleanup (T-6) | Parent owns the team cleanup (T-6) |
 | Failure blast radius | Isolated to subagent | Can corrupt parent state |
 | Best for | Batches >3 items, long runs | Tiny batches, related fixes sharing context |
 
@@ -286,29 +288,29 @@ After every `CONFIRM_INTERVAL` items (default 5), and only while items remain in
 | Flags | Gate behavior at every `CONFIRM_INTERVAL` items |
 |-------|-------------------------------------------------|
 | `--no-confirm` | Gate skipped entirely. Loop runs straight through. |
-| `--auto-restart` (and NOT `--no-restart`) | Forced session restart: write `.claude/resume.md`, print a resume hint, and `exit 0`. |
-| Default (neither flag) | Interactive `AskUserQuestion` prompt with Continue / Pause / Cancel options. |
+| `--auto-restart` (and NOT `--no-restart`) | Forced session restart per `reference/auto-restart.md`: write `$RESUME_FILE`, print a resume hint, and `exit 0`. Where the skill has no `reference/auto-restart.md`, the interactive gate below. |
+| Default (neither flag) | Ask the user to choose: Continue / Pause / Cancel options. |
 | `--auto-restart --no-restart` | `--no-restart` wins: falls back to the interactive gate. |
 
 ```
 if (( PROCESSED % CONFIRM_INTERVAL == 0 )) && (( PROCESSED < TOTAL )); then
     if [[ "$NO_CONFIRM" == "true" ]]; then
         : # gate disabled; fall through to next item
-    elif [[ "$AUTO_RESTART" == "true" && "$NO_RESTART" != "true" ]]; then
+    elif [[ "$AUTO_RESTART" == "true" && "$NO_RESTART" != "true" ]] && has reference/auto-restart.md; then
         # Forced session restart for full process-level attention reset.
         # The resume file uses the Batch Workflow Resume Format so a fresh
         # session can pick up from item $((PROCESSED + 1)).
         write_resume_md_for_batch
         echo "[${PROCESSED}/${TOTAL}] Session restart triggered for context refresh."
-        echo "Resume with: claude  (.claude/resume.md will be detected automatically)"
+        echo "$RESUME_HINT"   # the resume hint of reference/auto-restart.md
         exit 0
     else
-        decision=$(AskUserQuestion
+        decision=$(ask the user to choose
             question="Processed ${PROCESSED}/${TOTAL} items. Continue, pause, or cancel?"
             header="Batch gate"
             options=(
                 "Continue (Recommended)" "Resume the next chunk of ${CONFIRM_INTERVAL} items."
-                "Pause and save resume state" "Write .claude/resume.md and exit; the next session can pick up from item $((PROCESSED + 1))."
+                "Pause and save resume state" "Write the resume state and exit; the next session can pick up from item $((PROCESSED + 1))."
                 "Cancel batch" "Stop now without writing resume state. Already-completed items stay completed."
             )
         )
@@ -321,18 +323,18 @@ if (( PROCESSED % CONFIRM_INTERVAL == 0 )) && (( PROCESSED < TOTAL )); then
 fi
 ```
 
-**Why the interactive gate matters beyond user control**: Each `AskUserQuestion` prompt produces a fresh user message in the conversation. That message acts as an attention anchor — when the model responds, recently-buried `CLAUDE.md` rules and skill instructions regain salience. The gate doubles as both an interactive checkpoint and a context-refresh mechanism for long-running batches.
+**Why the interactive gate matters beyond user control**: Each question to the user produces a fresh user message in the conversation. That message acts as an attention anchor — when the model responds, recently-buried instruction-file rules and skill instructions regain salience. The gate doubles as both an interactive checkpoint and a context-refresh mechanism for long-running batches.
 
-**Why `--auto-restart` goes further**: An interactive gate still runs inside the same Claude process, so accumulated tool results (gh outputs, build logs, diffs) remain in the context window even after the user clicks "Continue". `--auto-restart` ends the process entirely: a fresh `claude` session starts with an empty tool-result history, the full CLAUDE.md and skill files reloaded at position zero, and resumes work from `resume.md`. This is the strongest context cleanup available short of spawning a separate OS process per item.
+**Resume state on pause or auto-restart**: Both `Pause` (interactive), `--auto-restart`, and the B-4.a pause condition (step 4, a `decomposed`/`blocked` item) call `write_resume_md_for_batch`, which writes `$RESUME_FILE` using the **Batch Workflow Resume Format** described in `workflow/reference/session-resume-templates.md`. The file must include the per-item progress table so a future session can distinguish `DONE`, `IN PROGRESS`, and `PENDING` items and pick up at `$((PROCESSED + 1))`. Each row of `${BATCH_PROGRESS_TABLE}` carries the item's `requested`/`root`/`active` triple (from RESULTS, step 3) alongside `#`/`Repo`/`Issue`/`Mode`/`Status`, so a resumed session can tell which issue was actually claimed versus requested without re-running triage.
 
-**Resume state on pause or auto-restart**: Both `Pause` (interactive), `--auto-restart`, and the B-4.a pause condition (step 4, a `decomposed`/`blocked` item) call `write_resume_md_for_batch`, which writes `.claude/resume.md` using the **Batch Workflow Resume Format** described in `workflow/reference/session-resume-templates.md`. The file must include the per-item progress table so a future session can distinguish `DONE`, `IN PROGRESS`, and `PENDING` items and pick up at `$((PROCESSED + 1))`. Each row of `${BATCH_PROGRESS_TABLE}` carries the item's `requested`/`root`/`active` triple (from RESULTS, step 3) alongside `#`/`Repo`/`Issue`/`Mode`/`Status`, so a resumed session can tell which issue was actually claimed versus requested without re-running triage.
+`$RESUME_FILE` is the session-resume file of the tool, named in `reference/auto-restart.md`. Where the skill has no `reference/auto-restart.md`, there is no known session-resume file: `write_resume_md_for_batch` prints the resume state instead of writing it, so the user can give it to the next session, and the per-item progress write (B-4.a and B-4.b, step 5) is skipped.
 
 Minimal shape of `write_resume_md_for_batch`:
 
 ```
 write_resume_md_for_batch() {
-    mkdir -p .claude
-    cat > .claude/resume.md <<EOF
+    mkdir -p "$(dirname "$RESUME_FILE")"
+    cat > "$RESUME_FILE" <<EOF
 # Session Resume State
 
 **Saved**: $(date '+%Y-%m-%d %H:%M KST')
@@ -363,17 +365,12 @@ EOF
 - `--dry-run` follow-up runs already pre-approved by the operator
 - Scripts that orchestrate `issue-work` programmatically
 
-**`--auto-restart` use cases**:
-- Very long unattended batches (near or above `--limit 10`) where interactive confirmation is impractical but rule drift is a concern
-- Overnight or CI-dispatched batches paired with a wrapper that re-invokes `claude` on exit (see the external orchestrator pattern)
-- Recovery runs after a crash where starting each chunk with a clean slate is safer than resuming a long in-memory session
-
-In interactive sessions without a wrapper to restart the process, leave `--auto-restart` off — the attention-refresh side effect of the interactive gate is the strongest drift mitigation available without actually exiting.
+The reasons for `--auto-restart` and its use cases are in `reference/auto-restart.md`.
 
 **Failure handling per item:**
 - Build/test/CI failure after 3 retries → mark FAILED, create draft PR if code was written, continue to next
 - Team mode failure → fallback to solo for THIS item, then continue
-- `TeamCreate` refused (for example, a team is already active in this session) → force solo for this item
+- Team creation refused (for example, a team is already active in this session) → force solo for this item
 - Issue closed by someone else during batch → mark SKIPPED, continue
 
 ### B-5. Batch Summary Report
@@ -409,4 +406,4 @@ can act on the blocker or confirm the skip. A `Decomposed` or `Blocked` item
 state is written, and no further items are dispatched in the same run —
 neither result is silently passed over.
 
-Delete `.claude/resume.md` after successful batch completion.
+Delete `$RESUME_FILE` after successful batch completion.

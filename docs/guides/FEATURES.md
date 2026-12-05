@@ -25,7 +25,7 @@ For advanced customization, see [docs/TOKEN_OPTIMIZATION.md](../../docs/TOKEN_OP
 These behaviors activate immediately after installation — no configuration needed.
 
 ### When you edit code
-- Files are auto-formatted in your language (Python, TypeScript, Go, Rust, C++, Kotlin)
+- With the plugin installed (`plugin/hooks/hooks.json`), files are auto-formatted in your language (Python, TypeScript, Go, Rust, C++, Kotlin); the global and project settings register no formatter
 - Supported formatters: `black`, `prettier`, `gofmt`, `rustfmt`, `clang-format`, `ktlint`
 
 ### When you commit
@@ -39,7 +39,6 @@ These behaviors activate immediately after installation — no configuration nee
 - Other destructive commands ask for confirmation: `git reset --hard` on a dirty tree, `git clean -f`, `git push --force`, `rm -r .`, `find -delete`, `gh release delete`
 
 ### When a session runs
-- Old temporary files are cleaned up on session end
 - `permissions.allow` entries that can never match again are pruned from the project's `settings.local.json` on session end
 - With memory sync set up, a short memory health summary is shown at session start
 
@@ -49,7 +48,7 @@ These behaviors activate immediately after installation — no configuration nee
 - Release PRs (`develop` → `main`) are allowed through the `/release` skill
 
 ### When using Agent Teams
-- Worktree creation and cleanup is managed automatically
+- Worktrees are created and removed by Claude Code itself; no hook takes part (`settings.json` sets `worktree.baseRef` to `head`)
 
 > For full hook configuration details and customization, see [HOOKS.md](../../HOOKS.md).
 
@@ -69,7 +68,7 @@ The validator additionally accepts two legacy values that are **not surfaced in 
 | `korean_plus_english` | Pre-issue-#447 installs that rely on inline mixing | ASCII + Hangul Syllables / Jamo / Compat Jamo |
 | `any` | OSS repositories accepting any language | Skip language validation entirely |
 
-The installer substitutes the chosen phrase into three rule-document templates (`global/commit-settings.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`, `project/.claude/rules/workflow/git-commit-format.md.tmpl`) so the documented rule matches the validator behavior.
+The installer substitutes the chosen phrase into three rule-document templates (`core/instructions/global.md.tmpl`, `core/instructions/project.md.tmpl`, `project/.claude/rules/core/communication.md.tmpl`) so the documented rule matches the validator behavior.
 
 On reinstall, the prompt defaults are seeded from the existing `settings.json` so the prior `.language` and `CLAUDE_CONTENT_LANGUAGE` choices are preserved. Explicit `AGENT_LANGUAGE` and `CONTENT_LANGUAGE` environment overrides still win.
 
@@ -87,10 +86,9 @@ Rules are modular configuration files in `.claude/rules/` that are conditionally
 
 | Rule | Auto-loaded for | Description |
 |------|-----------------|-------------|
-| `coding.md` | `**/*.ts`, `**/*.py`, `**/*.go`, etc. | General coding standards |
-| `testing.md` | `**/*.test.ts`, `**/test_*.py`, etc. | Testing conventions |
-| `security.md` | All code files | Security best practices |
-| `documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | Documentation standards |
+| `coding/essentials.md` | `**/*.ts`, `**/*.py`, `**/*.go`, `**/auth/**`, `**/security/**`, etc. | Coding standards, including the short form of the security rules |
+| `project-management/testing.md` | `**/*.test.ts`, `**/test_*.py`, etc. | Testing conventions |
+| `project-management/documentation.md` | `**/docs/**`, `**/README*`, `**/CHANGELOG*` | Documentation standards |
 | `api/rest-api.md` | `**/api/**`, `**/routes/**` | REST API design patterns |
 
 ### How Rules Work
@@ -117,6 +115,8 @@ Skills come in two invocation modes:
 2. **Keyword-aliased skills** (`/issue-work`, `/pr-work`, `/release`, `/issue-create`, `/branch-cleanup`, `/harness`, `/doc-index`, `/doc-review`, `/implement-all-levels`) are intentionally hidden under `~/.claude/skills/_internal/` with `disable-model-invocation: true`. They are **not** in Claude Code's `/`-autocomplete. The model resolves them via the **Skill Aliases** keyword list in `global/CLAUDE.md` when you start your message with the keyword (the leading `/` is optional). Both `issue-work` and `/issue-work` work; tab-completion will not suggest them.
 
 The tables below mark each command's mode.
+
+Other coding agents get the skills that do not depend on Claude Code features (#1080, #1100, #1101, #1102, #1103): the project skills and sixteen of the keyword-aliased ones (`branch-cleanup`, `ci-fix`, `doc-index`, `doc-review`, `evidence-pack`, `implement-all-levels`, `issue-create`, `issue-work`, `pr-work`, `preflight`, `release`, `research`, `risk-control`, `sonar-fix`, `soup-inventory`, `traceability`) are installed to `.agents/skills/` and `~/.agents/skills/` as well, where Codex CLI reads them. Other agents get `issue-work` and `pr-work` without team mode and `--auto-restart`, and `release` without team mode, which only the Claude Code copy has. `harness`, `fleet-orchestrator` and `memory-review` stay with Claude Code. In Claude Code nothing changes: the same skills, at the same paths. See [STRUCTURE.md](STRUCTURE.md#skills) and [CODEX.md](CODEX.md#skills).
 
 ### Workflow Automation
 
@@ -171,16 +171,26 @@ Specialized agents in `.claude/agents/` provide focused assistance for specific 
 
 ### Agent Configuration
 
-Agents use YAML frontmatter to define behavior:
+Each role is written once, in `core/agents/<name>.md`, and the files each tool reads are generated from it (#1081). Edit the role, never a generated file:
+
+| File | Holds | Edited by hand |
+|------|-------|----------------|
+| `core/agents/<name>.md` | `name`, `description`, `writes` (`true` or `false`) and the instructions | yes |
+| `adapters/claude/agents/<name>.yaml` | The Claude Code frontmatter after `description`: `model`, `tools`, `maxTurns` and the rest | yes |
+| `project/.claude/agents/<name>.md` | The Claude Code subagent | no, generated |
+| `adapters/codex/agents/<name>.toml` | The Codex custom agent: `name`, `description`, `developer_instructions` | no, generated |
 
 ```yaml
 ---
 name: agent-name
 description: What the agent does
-model: sonnet
-tools: Read, Edit
+writes: false
 ---
+
+# Agent instructions
 ```
+
+After an edit, run `python3 tools/gen_agents.py`. CI runs `python3 tools/gen_agents.py --check`, which fails when a generated file differs from what the script writes. A role with `writes: false` may not list `Write`, `Edit` or `NotebookEdit` in its Claude Code `tools`; Codex does not enforce it, see [CODEX.md](CODEX.md#agent-roles).
 
 ## Agent Teams
 

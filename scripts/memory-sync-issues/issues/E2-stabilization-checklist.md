@@ -61,7 +61,7 @@ If observation fails, the system is rolled back without expanding to other machi
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Observed system**: primary machine (`hostname -s`)
 - **Tools**:
   - `memory-status.sh` (#D4) for daily snapshot

@@ -55,12 +55,12 @@ Integrating with `install.sh` ensures any machine that picks up claude-config fr
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree**:
-  - `kcenon/claude-config/scripts/launchd/com.kcenon.claude-memory-sync.plist`
-  - `kcenon/claude-config/scripts/systemd/memory-sync.service`
-  - `kcenon/claude-config/scripts/systemd/memory-sync.timer`
-  - `kcenon/claude-config/scripts/install.sh` (+= `install_memory_sync()`)
+  - `kcenon/common_harness/scripts/launchd/com.kcenon.claude-memory-sync.plist`
+  - `kcenon/common_harness/scripts/systemd/memory-sync.service`
+  - `kcenon/common_harness/scripts/systemd/memory-sync.timer`
+  - `kcenon/common_harness/scripts/install.sh` (+= `install_memory_sync()`)
 
 ## How
 

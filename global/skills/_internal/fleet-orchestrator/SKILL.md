@@ -345,6 +345,8 @@ Once all workers have terminated:
 4. Render the final aggregated report (see **Final Report** below).
 5. Do NOT delete `_workspace/fleet/` — keep it for the audit trail.
 
+**Verification of worker results** follows `harness/reference/verification-contract.md`. A worker's terminal status and the CI result of its PR are the evidence for that repo: the supervisor reads them from the manifest and from `gh pr checks`, and does not check the repo out to run the worker's build or tests again. It looks at a repo again only when the PR head changed after the recorded result, and it reports a `code-review-needed` worker to the user instead of opening a review loop of its own.
+
 ### Phase 6: Cleanup
 
 - Cancel any still-running background tasks (should be none, but defensive).
@@ -468,6 +470,7 @@ Expected outcome: final report lists the 2 pre-excluded repos separately from th
 - **`issue-work`**: the per-repo workflow each worker executes. The worker template
   is a thin wrapper that adds manifest updates around `issue-work`'s Solo mode.
 - **`pr-work`**: the retry path when a worker's initial PR fails CI.
+- **Verification contract** (`harness/reference/verification-contract.md`): what the supervisor may verify again in Phase 5.
 
 ## References
 
@@ -488,7 +491,7 @@ After a fleet run, confirm:
 
 ## Reanchoring Loop Invariants
 
-`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `global/skills/_internal/_shared/invariants.md` is emitted during the supervisor's status-polling loop.
+`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `~/.claude/skills/_internal/_shared/invariants.md` is emitted during the supervisor's status-polling loop.
 
 Loop bind point: every N manifest-poll cycles. A fleet run covering 20+ repos produces enough accumulated worker outputs that the supervisor's attention drifts from the canonical rules; re-anchoring keeps the English-only, squash-merge, and CI-gate invariants in the recent context when aggregating results and deciding per-repo terminal state.
 

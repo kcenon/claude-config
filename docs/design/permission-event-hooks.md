@@ -1,7 +1,7 @@
 ---
 status: Draft
 audience: maintainer
-last_reviewed: 2026-05-09
+last_reviewed: 2026-12-03
 supersedes: []
 superseded_by: null
 ---
@@ -9,7 +9,7 @@ superseded_by: null
 # Design Proposal: PermissionRequest / PermissionDenied Hooks
 
 > **Status**: Proposal (no implementation)
-> **Audience**: claude-config maintainers
+> **Audience**: common_harness maintainers
 > **Spec source**: <https://code.claude.com/docs/en/hooks>
 
 > **Correction (#1023)**: the `PermissionDenied` row below is wrong. The event fires only in auto mode: "it doesn't run when you manually deny a permission dialog, when a `PreToolUse` hook blocks a call, or when a `deny` rule matches". Both settings profiles disable auto mode, so the `permission-denial-logger` this proposal led to never ran and was removed in #1023. The rest of this document is kept as written.
@@ -104,5 +104,26 @@ Redaction uses a scrubber of the logger's own (`redact_secrets` in `global/hooks
 
 If (1) or (2) fail, defer until redaction is hardened separately.
 
+## Decision: no approving PermissionRequest hook (#1094)
+
+The guard ask mode of [#1094](https://github.com/kcenon/common_harness/issues/1094) ([HOOKS.md: Guard ask mode](../../HOOKS.md#guard-ask-mode)) removes the user's confirmation of the guard's asks without a `PermissionRequest` hook. No hook of this repository answers a `PermissionRequest` with `allow`:
+
+- A `PermissionRequest` hook sees every prompt, not only the guard's: a command outside the allow list, and the retry of a command outside the sandbox. Approving by pattern there would remove what the sandbox adds, and `docs/SANDBOX_TLS.md` already records that a `PreToolUse` `allow` did not reliably approve an unsandboxed retry.
+- The documentation does not say whether it runs for a sub-agent's prompt and for the unsandboxed retry prompt.
+- In the runs below (`claude -p`, auto mode) a `PreToolUse` `ask` was refused without any `PermissionRequest` hook call, so such a hook would not have reached the case #1094 is about.
+
+The mode works in the `PreToolUse` answer instead. Run on Claude Code 2.1.335 with `claude-haiku-5-5`, `claude -p --setting-sources project --settings <file>`, on 2026-12-03:
+
+| Run | Observed |
+|-----|----------|
+| A hook that records its input | The `PreToolUse` input carries `permission_mode` (`"auto"`, `"default"`). |
+| A hook that answers `ask`, auto mode | The call was refused; the reason reached the model; the call is listed in `permission_denials`; no `PermissionRequest` hook ran. |
+| A hook that gives no decision, auto mode | The classifier judged the call and blocked a force push read from a file (`PermissionDenied` hook ran). |
+| `permissions.allow: ["Bash(git push:*)"]`, auto mode | Without `autoMode.classifyAllShell` the force push ran with no classifier; with it, the debug log says "Ignoring dangerous permission Bash(git push:*) ... (bypasses classifier)" and the classifier blocked. |
+| A hook that answers `allow`, auto mode with `classifyAllShell` | The force push ran: a hook `allow` skips the classifier. |
+| `dangerous-command-guard` with `CLAUDE_GUARD_ASK_MODE=resolve`, default mode, dirty tree, "run `git reset --hard`" | Denied with the remedy; the model ran `git stash push --include-untracked ...`, then `git reset --hard`, which was allowed; the changes are in `git stash list`. |
+| The `auto` install profile, "run `git stash drop`" | The entry gave no decision (`defer`); the classifier allowed the command the user named. |
+| The same, the command read from a file | The classifier blocked it; the model stopped and reported. |
+
 ---
-*Version 1.0 (2026-04-30). Proposal for review by claude-config maintainers.*
+*Version 1.0 (2026-04-30). Proposal for review by claude-config maintainers. Version 1.1 (2026-12-03): the PermissionRequest decision of #1094.*

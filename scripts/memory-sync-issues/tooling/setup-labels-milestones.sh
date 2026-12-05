@@ -1,12 +1,12 @@
 #!/bin/bash
-# setup-labels-milestones.sh — Create labels and milestones in claude-config repo
+# setup-labels-milestones.sh — Create labels and milestones in common_harness repo
 # Idempotent: re-running is safe (label create errors on dup are caught)
 #
 # Usage: ./setup-labels-milestones.sh [--repo OWNER/NAME] [--dry-run]
 
 set -u
 
-REPO="kcenon/claude-config"
+REPO="kcenon/common_harness"
 DRY_RUN=0
 
 while [[ $# -gt 0 ]]; do
@@ -19,7 +19,7 @@ Usage: $0 [--repo OWNER/NAME] [--dry-run]
 
 Creates labels and milestones for the memory sync EPIC tracking.
 
-  --repo       Target repository (default: kcenon/claude-config)
+  --repo       Target repository (default: kcenon/common_harness)
   --dry-run    Print actions without executing
 EOF
       exit 0 ;;

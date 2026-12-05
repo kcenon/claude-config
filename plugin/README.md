@@ -1,4 +1,4 @@
-# Claude Config Plugin
+# Common Harness Plugin
 
 A Claude Code Plugin providing comprehensive development guidelines and best practices.
 
@@ -12,21 +12,27 @@ once, then install:
 
 ```bash
 # Add this repo as a marketplace (GitHub owner/repo shorthand)
-claude plugin marketplace add kcenon/claude-config
+claude plugin marketplace add kcenon/common_harness
 
 # Install the plugin
-claude plugin install claude-config@kcenon-plugins
+claude plugin install common-harness@kcenon-plugins
 
 # Or install at project scope (shared with the team via .claude/settings.json)
-claude plugin install claude-config@kcenon-plugins --scope project
+claude plugin install common-harness@kcenon-plugins --scope project
 ```
 
 Inside an interactive Claude Code session, use the slash-command equivalents:
 
 ```
-/plugin marketplace add kcenon/claude-config
-/plugin install claude-config@kcenon-plugins
+/plugin marketplace add kcenon/common_harness
+/plugin install common-harness@kcenon-plugins
 ```
+
+Installed under the old name `claude-config` (before #1085)? A plugin is not renamed in
+place: uninstall `claude-config@kcenon-plugins`, run
+`claude plugin marketplace update kcenon-plugins`, and install
+`common-harness@kcenon-plugins`. The steps were not run against the renamed marketplace;
+[docs/install.md](../docs/install.md#plugin) has the details.
 
 ### Via Direct Loading (Development)
 
@@ -65,7 +71,7 @@ The plugin includes security hooks that:
 
 ### Standalone-Only Behavior
 
-When the full claude-config suite is installed (via `scripts/install.sh`
+When the full common_harness suite is installed (via `scripts/install.sh`
 or `scripts/install.ps1`), the plugin's security guards detect this via
 `~/.claude/.full-suite-active` and exit early — the canonical hooks from
 the global suite perform the actual checks. When the plugin is installed

@@ -4,8 +4,10 @@
 #
 # bootstrap.sh deployed the raw global/commit-settings.md for every content
 # language policy, so an install under any other policy told Claude the English
-# rule. It must deploy global/commit-settings.md.tmpl rendered for the resolved
-# policy, as scripts/install.sh does.
+# rule. It must deploy the template rendered for the resolved policy, as
+# scripts/install.sh does. Since #1079 the content-language rule lives in the
+# shared instructions: core/instructions/global.md.tmpl, rendered to
+# ~/.agents/instructions.md, which ~/.claude/CLAUDE.md imports.
 #
 # The policy is resolved only after the copy loop in install_global, from the
 # environment, from settings.json on a reinstall, or from a prompt. The reinstall
@@ -23,8 +25,8 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 BOOTSTRAP="$REPO_ROOT/bootstrap.sh"
-TMPL="$REPO_ROOT/global/commit-settings.md.tmpl"
-RAW="$REPO_ROOT/global/commit-settings.md"
+TMPL="$REPO_ROOT/core/instructions/global.md.tmpl"
+RAW="$REPO_ROOT/core/instructions/global.md"
 
 PASS=0
 FAIL=0
@@ -111,7 +113,7 @@ verify_ok() {
 BILINGUAL="$WORK/expected-bilingual.md"
 rendered exclusive_bilingual "$BILINGUAL"
 
-echo "=== Bootstrap commit-settings render test (bash, #984) ==="
+echo "=== Bootstrap shared-instructions render test (bash, #984, #1079) ==="
 echo ""
 
 # The rendered text must differ from the raw file, or the checks below prove
@@ -121,7 +123,7 @@ assert_false "the bilingual render differs from the raw file" same_bytes "$BILIN
 echo ""
 echo "[Fresh install, exclusive_bilingual]"
 HOME_A="$WORK/home-a"
-INSTALLED_A="$HOME_A/.claude/commit-settings.md"
+INSTALLED_A="$HOME_A/.agents/instructions.md"
 mkdir -p "$HOME_A"
 if run_bootstrap "$HOME_A" AGENT_LANGUAGE=korean CONTENT_LANGUAGE=exclusive_bilingual </dev/null; then
     pass "install exits 0"
@@ -129,11 +131,11 @@ else
     fail "install exits 0"
     tail -n 20 "$OUT" | sed 's/^/    /'
 fi
-assert_true "commit-settings.md is the render for the policy" same_bytes "$INSTALLED_A" "$BILINGUAL"
+assert_true "instructions.md is the render for the policy" same_bytes "$INSTALLED_A" "$BILINGUAL"
 assert_true "it states the chosen policy" has_line "$INSTALLED_A" "English or Korean (document-exclusive) by default"
 assert_false "the tmpl-contract line does not leak" has_line "$INSTALLED_A" "tmpl-contract"
 assert_true "it is world-readable, not the 0600 of a mktemp file" is_mode_644 "$INSTALLED_A"
-assert_true "the manifest tracks it" has_line "$HOME_A/.claude/.install-manifest.json" '"commit-settings.md"'
+assert_true "the manifest tracks it" has_line "$HOME_A/.agents/.install-manifest.json" '"instructions.md"'
 if verify_ok "$HOME_A"; then
     pass "verify.sh reports 0 failures"
 else
@@ -157,10 +159,10 @@ echo ""
 echo "[Upgrade from a raw copy an older bootstrap left]"
 cp "$RAW" "$INSTALLED_A"
 (
-    export MANIFEST_PATH="$HOME_A/.claude/.install-manifest.json"
+    export MANIFEST_PATH="$HOME_A/.agents/.install-manifest.json"
     # shellcheck disable=SC1091
     . "$REPO_ROOT/scripts/install-manifest.sh"
-    _manifest_write "commit-settings.md" "$(_manifest_hash "$RAW")"
+    _manifest_write "instructions.md" "$(_manifest_hash "$RAW")"
 )
 if run_bootstrap "$HOME_A" </dev/null; then
     pass "upgrade exits 0"
@@ -177,7 +179,7 @@ printf 'local note\n' >>"$INSTALLED_A"
 cp "$INSTALLED_A" "$WORK/edited.md"
 run_bootstrap "$HOME_A" <<<"k"
 assert_true "exactly one prompt" [ "$(prompt_count)" = "1" ]
-assert_true "the prompt names commit-settings.md" has_line "$OUT" "Local changes detected in: $INSTALLED_A"
+assert_true "the prompt names instructions.md" has_line "$OUT" "Local changes detected in: $INSTALLED_A"
 assert_true "the edit stays" same_bytes "$INSTALLED_A" "$WORK/edited.md"
 
 echo ""
@@ -185,7 +187,7 @@ echo "[Default policy]"
 HOME_B="$WORK/home-b"
 mkdir -p "$HOME_B"
 run_bootstrap "$HOME_B" AGENT_LANGUAGE=korean CONTENT_LANGUAGE=english </dev/null
-assert_true "english equals the committed commit-settings.md" same_bytes "$HOME_B/.claude/commit-settings.md" "$RAW"
+assert_true "english equals the committed core/instructions/global.md" same_bytes "$HOME_B/.agents/instructions.md" "$RAW"
 
 echo ""
 echo "[The other installer produces the same bytes]"
@@ -198,7 +200,7 @@ if has_line "$WORK/install.out" "english로 재설정"; then
     # An enterprise CLAUDE.md on this machine forces english under --yes.
     echo "  SKIP: an enterprise policy on this machine overrides the language"
 else
-    assert_true "scripts/install.sh deploys the same file" same_bytes "$HOME_C/.claude/commit-settings.md" "$BILINGUAL"
+    assert_true "scripts/install.sh deploys the same file" same_bytes "$HOME_C/.agents/instructions.md" "$BILINGUAL"
 fi
 
 echo ""

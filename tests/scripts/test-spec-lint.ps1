@@ -508,7 +508,7 @@ Write-Host ""
 Write-Host "[case 14: sync.ps1 (no flag) aborts when spec_lint detects violations]"
 $Sandbox = Join-Path $Work 'sync-abort-sandbox'
 $SandboxScripts = Join-Path $Sandbox 'scripts'
-$SandboxLib     = Join-Path $Sandbox 'global' 'hooks' 'lib'
+$SandboxLib     = Join-Path $Sandbox 'adapters' 'claude' 'hooks' 'lib'
 New-Item -ItemType Directory -Path $SandboxScripts -Force | Out-Null
 New-Item -ItemType Directory -Path $SandboxLib     -Force | Out-Null
 @'
@@ -544,7 +544,7 @@ if ($bypassOut -like '*spec_lint detected schema violations*') {
     $script:PASS++
     Write-Host '  PASS: --skip-lint suppresses abort message'
 }
-Assert-Contains 'Claude Configuration Sync Tool' $bypassOut 'banner displayed (pre-flight bypassed)'
+Assert-Contains 'Common Harness Sync Tool' $bypassOut 'banner displayed (pre-flight bypassed)'
 
 # -- Summary -----------------------------------------------------------------
 Write-Host ""

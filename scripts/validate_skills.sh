@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Skills Validation Tool
+# Common Harness Skills Validation Tool
 # ===========================================
 # SKILL.md 파일의 형식과 무결성을 검증하는 스크립트
 
@@ -21,7 +21,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║        Claude Configuration Skills Validation Tool            ║
+║             Common Harness Skills Validation Tool             ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
@@ -300,6 +300,7 @@ validate_claude_md() {
         if [[ "$line" =~ ^[[:space:]]*[-*+][[:space:]] ]] || \
            [[ "$line" =~ ^\| ]] || \
            [[ "$line" =~ ^[[:space:]]*@\./ ]] || \
+           [[ "$line" =~ ^@AGENTS\.md$ ]] || \
            [[ "$line" =~ ^\> ]]; then
             routing=$((routing + 1))
         else
@@ -372,6 +373,39 @@ for skill_file in "${SKILL_FILES[@]}"; do
     validate_skill "$skill_file"
     TOTAL_SKILL_ERRORS=$((TOTAL_SKILL_ERRORS + $?))
 done
+
+# Shared skill tree (#1080): every skill is core/skills/<name>/SKILL.md, one
+# level deep. Gemini CLI looks for SKILL.md and */SKILL.md only, so a skill in
+# a group directory (the old _internal/<name>/ form) or inside another skill
+# is never found there.
+echo ""
+echo "======================================================"
+info "공유 스킬 트리 깊이 검증 (core/skills/<name>/SKILL.md)"
+echo "======================================================"
+
+SHARED_SKILL_DIR="$BACKUP_DIR/core/skills"
+if [ -d "$SHARED_SKILL_DIR" ]; then
+    while IFS= read -r -d '' skill_file; do
+        rel="${skill_file#$SHARED_SKILL_DIR/}"
+        case "$rel" in
+            */*/*|SKILL.md)
+                error "core/skills/$rel: 공유 스킬은 core/skills/<name>/SKILL.md 한 단계 깊이여야 함"
+                record_fail
+                ;;
+            *)
+                record_pass
+                ;;
+        esac
+    done < <(find "$SHARED_SKILL_DIR" -name "SKILL.md" -print0)
+    for entry in "$SHARED_SKILL_DIR"/*; do
+        [ -e "$entry" ] || continue
+        if [ ! -f "$entry/SKILL.md" ]; then
+            error "core/skills/$(basename "$entry"): SKILL.md 없음 (core/skills/에는 스킬 디렉토리만 둠)"
+            record_fail
+        fi
+    done
+    success "core/skills 깊이 검증 완료"
+fi
 
 # CLAUDE.md 라우팅 감사
 echo ""

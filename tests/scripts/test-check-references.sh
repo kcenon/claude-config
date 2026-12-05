@@ -107,6 +107,13 @@ git -C "$REPO_GIT" update-index --add --cacheinfo "120000,$link_blob,project/.cl
 out=$(bash "$CHECK" "$REPO_GIT" "$REPO_GIT/reference-map.yml" 2>&1); rc=$?
 assert_exit 2 "$rc" "tracked project reference symlink exits 2"
 
+# Since #1080 core/skills/ is the canonical tree the project copies come from;
+# a link there is the same defect one step earlier.
+git -C "$REPO_GIT" rm -q --cached "project/.claude/skills/demo/reference/link.md"
+git -C "$REPO_GIT" update-index --add --cacheinfo "120000,$link_blob,core/skills/demo/reference/link.md"
+out=$(bash "$CHECK" "$REPO_GIT" "$REPO_GIT/reference-map.yml" 2>&1); rc=$?
+assert_exit 2 "$rc" "tracked shared skill reference symlink exits 2"
+
 echo ""
 echo "=== Summary ==="
 echo "  $PASS passed, $FAIL failed"

@@ -55,8 +55,8 @@ The SessionStart hook (#D3) shows a brief health summary, but only when triggere
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/scripts/memory-status.sh`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/scripts/memory-status.sh`
 
 ## How
 

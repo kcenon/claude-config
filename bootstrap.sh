@@ -1,15 +1,18 @@
 #!/bin/bash
 
-# Claude Configuration Bootstrap Script
+# Common Harness Bootstrap Script
 # ======================================
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
 # 사용법:
-#   curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+#   curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 #
 # 또는 (Private repo의 경우):
 #   curl -sSL -H "Authorization: token YOUR_GITHUB_TOKEN" \
-#     https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+#     https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
+#
+# Tools (#1083): --tools claude,codex or INSTALL_TOOLS; unset, the tools found
+# on this machine, Claude Code when none is found. --yes accepts every default.
 
 set -euo pipefail
 
@@ -22,7 +25,7 @@ NC='\033[0m'
 
 # GitHub 저장소 설정
 GITHUB_USER="${GITHUB_USER:-kcenon}"
-GITHUB_REPO="${GITHUB_REPO:-claude-config}"
+GITHUB_REPO="${GITHUB_REPO:-common_harness}"
 
 # Pin install source to a release tag for SLSA-aligned supply-chain hardening.
 # Floating refs (e.g. `main`) ship whatever HEAD is at install time, leaving no
@@ -31,7 +34,7 @@ if [ -n "${GITHUB_BRANCH:-}" ]; then
     echo "warning: GITHUB_BRANCH is deprecated, use GITHUB_REF" >&2
     GITHUB_REF="${GITHUB_REF:-$GITHUB_BRANCH}"
 fi
-GITHUB_REF="${GITHUB_REF:-v1.17.0}"
+GITHUB_REF="${GITHUB_REF:-v1.18.0}"
 
 # Anthropic Claude Code installer pin (M1.2b — supply-chain hardening, see #565).
 # The Anthropic-hosted install script is pinned by sha256 to prevent MITM
@@ -51,16 +54,21 @@ INSTALL_DIR="${INSTALL_DIR:-$HOME/claude_config_backup}"
 # stdin is the piped script body rather than a keyboard.
 FORCE_MODE="${FORCE_MODE:-0}"
 _PENDING_TYPE=""
+_ARG_TOOLS=""
 _arg_prev=""
 for _arg in "$@"; do
     if [ "$_arg_prev" = "--type" ]; then
         _PENDING_TYPE="$_arg"; _arg_prev=""; continue
     fi
+    if [ "$_arg_prev" = "--tools" ]; then
+        _ARG_TOOLS="$_arg"; _arg_prev=""; continue
+    fi
     case "$_arg" in
         --yes|-y) FORCE_MODE=1 ;;
-        --type)   ;;  # value consumed on the next iteration via _arg_prev
+        --type|--tools) ;;  # value consumed on the next iteration via _arg_prev
+        --tools=*) _ARG_TOOLS="${_arg#*=}" ;;
         -h|--help)
-            sed -n '3,12p' "${BASH_SOURCE[0]}" 2>/dev/null | sed 's/^# \{0,1\}//'
+            sed -n '3,15p' "${BASH_SOURCE[0]}" 2>/dev/null | sed 's/^# \{0,1\}//'
             exit 0 ;;
         *)
             echo "bootstrap.sh: unknown argument '$_arg'" >&2
@@ -117,7 +125,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║       Claude Configuration Bootstrap Installer               ║
+║              Common Harness Bootstrap Installer               ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
@@ -181,7 +189,7 @@ safe_rm_rf() {
 check_dependencies() {
     info "의존성 확인 중..."
 
-    # Required tools enforced by claude-config hooks (see PREREQUISITES.md).
+    # Required tools enforced by common_harness hooks (see PREREQUISITES.md).
     # `gh` and `perl` are checked in addition to git/curl because the
     # merge-gate-guard PreToolUse guard and the `lib/timeout-wrapper.sh`
     # fallback rely on them.
@@ -327,9 +335,10 @@ copy_bootstrap_files() {
 }
 
 deploy_bootstrap_hooks() {
-    local hooks_src="$INSTALL_DIR/global/hooks"
+    local hooks_src="$INSTALL_DIR/adapters/claude/hooks"
     local hooks_dst="$CLAUDE_DIR/hooks"
     local hooks_lib_src="$hooks_src/lib"
+    local guards_src="$INSTALL_DIR/core/guards"
     local shared_lib_src="$INSTALL_DIR/hooks/lib"
     local lib
 
@@ -340,11 +349,20 @@ deploy_bootstrap_hooks() {
 
     copy_bootstrap_files "$hooks_src" "$hooks_dst" "*.sh" 1 "hooks" || return 1
 
-    # global/hooks/lib/*.sh 배포 (issue #586). 위 *.sh glob은 비재귀적이라
-    # tokenize-shell.sh 등 공유 라이브러리는 별도 복사 없이는 누락된다.
-    # dangerous-command-guard 등 4개 Bash 가드가 런타임에 이를 source한다.
+    # adapters/claude/hooks/lib/*.sh (issue #586). The *.sh glob above does not
+    # recurse, so libraries under lib/ need their own copy.
     if [ -d "$hooks_lib_src" ]; then
         copy_bootstrap_files "$hooks_lib_src" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
+    fi
+
+    # The core guards (#1077) go to hooks/guards/, where the Claude entries of
+    # the same name source them. tokenize-shell.sh and timeout-wrapper.sh,
+    # which dangerous-command-guard and merge-gate-guard source at run time,
+    # keep their installed place in hooks/lib/; a core guard reads it when no
+    # lib/ sits beside it.
+    if [ -d "$guards_src" ]; then
+        copy_bootstrap_files "$guards_src" "$hooks_dst/guards" "*.sh" 1 "hooks/guards" || return 1
+        copy_bootstrap_files "$guards_src/lib" "$hooks_dst/lib" "*.sh" 1 "hooks/lib" || return 1
     fi
 
     # 공유 검증 라이브러리 설치. 이를 쓰던 PreToolUse 가드는 #964에서 제거되었지만
@@ -417,15 +435,44 @@ install_bootstrap_settings_and_hooks() {
     # policy still wins on the keys it owns (issue #915).
     local carried_keys retired_keys
     retired_keys="$(retired_local_settings_keys "$settings_tmp" "$settings_dst" | tr '\n' ' ' | sed -e 's/ *$//')"
-    carried_keys="$(merge_local_settings_keys "$settings_tmp" "$settings_dst" | tr '\n' ' ' | sed -e 's/ *$//')"
+    # Each helper below reports its own reason on stderr. Its status is read
+    # before the output goes through a pipe, which would hide it, and a
+    # failure stops here: settings.json is not published from a staged file a
+    # helper could not finish (#1056).
+    carried_keys="$(merge_local_settings_keys "$settings_tmp" "$settings_dst")" || {
+        rm -f "$settings_tmp"
+        error "machine-local settings keys could not be carried forward. settings.json was not changed."
+    }
+    carried_keys="$(printf '%s' "$carried_keys" | tr '\n' ' ' | sed -e 's/ *$//')"
 
-    if update_claude_settings_json "$settings_tmp" "$agent_language" "$content_language"; then
-        settings_updated=1
-    fi
+    # The guard ask mode (#1094): INSTALL_GUARD_ASK_MODE (ask, resolve or
+    # auto), else the installed one.
+    local guard_mode="${INSTALL_GUARD_ASK_MODE:-}"
+    [ -n "$guard_mode" ] || guard_mode="$(guard_ask_mode_of_settings "$settings_dst")"
+    apply_guard_ask_mode "$settings_tmp" "$guard_mode" || {
+        rm -f "$settings_tmp"
+        error "the guard ask mode could not be written. settings.json was not changed."
+    }
+
+    # Status 1 means there is no jq, which the summary below reports.
+    local update_status=0
+    update_claude_settings_json "$settings_tmp" "$agent_language" "$content_language" || update_status=$?
+    case "$update_status" in
+        0) settings_updated=1 ;;
+        1) ;;
+        *)
+            rm -f "$settings_tmp"
+            error "the language settings could not be written. settings.json was not changed."
+            ;;
+    esac
 
     # The memory hooks are registered only where memory sync is set up (#1024).
     local dropped_memory_hooks
-    dropped_memory_hooks="$(drop_memory_hooks_unless_synced "$settings_tmp" | tr '\n' ' ' | sed -e 's/ *$//')"
+    dropped_memory_hooks="$(drop_memory_hooks_unless_synced "$settings_tmp")" || {
+        rm -f "$settings_tmp"
+        error "the memory hooks could not be removed from the staged settings. settings.json was not changed."
+    }
+    dropped_memory_hooks="$(printf '%s' "$dropped_memory_hooks" | tr '\n' ' ' | sed -e 's/ *$//')"
 
     if ! deploy_bootstrap_hooks; then
         rm -f "$settings_tmp"
@@ -450,6 +497,9 @@ install_bootstrap_settings_and_hooks() {
     fi
     if [ -n "$dropped_memory_hooks" ]; then
         info "memory sync not set up, so these hooks are not registered: $dropped_memory_hooks (rerun the installer after setting it up; see docs/MEMORY_SYNC.md)"
+    fi
+    if [ "$guard_mode" != "ask" ]; then
+        warning "guard ask mode: $guard_mode -- confirmation prompts of the guards are not sent to you (HOOKS.md, Guard ask mode). Reinstall with INSTALL_GUARD_ASK_MODE=ask to turn it off."
     fi
     if [ "$settings_updated" = "1" ]; then
         success "settings.json (에이전트: $agent_language, 컨텐츠: $content_language) 설치 완료"
@@ -491,7 +541,7 @@ install_global() {
         [ -f "$src" ] || continue
         seed_tmp=""
         if [ "$gf" = "git-identity.md" ]; then
-            seed_tmp="$(mktemp)"
+            seed_tmp="$(manifest_mktemp git-identity)" || error "git-identity.md could not be staged."
             cp "$src" "$seed_tmp"
             if seed_git_identity "$seed_tmp"; then
                 src="$seed_tmp"
@@ -516,23 +566,19 @@ install_global() {
     # Language policy selection (Unified Language Profile)
     prompt_language_profile
 
-    # commit-settings.md: the same rendered file scripts/install.sh deploys.
-    if [ -f "$INSTALL_DIR/global/commit-settings.md.tmpl" ]; then
-        local tmp_commit_settings
-        tmp_commit_settings="$(mktemp)"
-        render_policy_tmpl "$INSTALL_DIR/global/commit-settings.md.tmpl" "$tmp_commit_settings"
-        if manifest_copy_file "$tmp_commit_settings" "$CLAUDE_DIR/commit-settings.md" "commit-settings.md"; then
-            chmod 644 "$CLAUDE_DIR/commit-settings.md"
-            success "commit-settings.md 설치됨 (policy phrase: $(get_policy_phrase))"
-        else
-            info "commit-settings.md 로컬 변경 유지"
-        fi
-        rm -f "$tmp_commit_settings"
-    fi
+    # Shared instructions (#1079): the same rendered ~/.agents/instructions.md
+    # scripts/install.sh deploys, imported by ~/.claude/CLAUDE.md.
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+    install_shared_instructions "$INSTALL_DIR" || error "~/.agents/instructions.md could not be installed."
+    BOOTSTRAP_SHARED_INSTALLED=1
 
     # conversation-language.md 템플릿 처리
     if [ -f "$INSTALL_DIR/global/conversation-language.md.tmpl" ]; then
-        if guarded_template_copy "$INSTALL_DIR/global/conversation-language.md.tmpl" "$CLAUDE_DIR/conversation-language.md" "conversation-language.md" "$AGENT_DISPLAY_LANG"; then
+        local template_status=0
+        guarded_template_copy "$INSTALL_DIR/global/conversation-language.md.tmpl" "$CLAUDE_DIR/conversation-language.md" "conversation-language.md" "$AGENT_DISPLAY_LANG" || template_status=$?
+        [ "$template_status" -le 1 ] || error "conversation-language.md could not be rendered."
+        if [ "$template_status" -eq 0 ]; then
             manifest_track_key "conversation-language.md"
             success "conversation-language.md 설치됨 (언어: $AGENT_DISPLAY_LANG)"
         else
@@ -714,10 +760,15 @@ install_project() {
         info "프로젝트 CLAUDE.md 로컬 변경 유지"
     fi
 
+    # AGENTS.md, which the template CLAUDE.md imports (#1079).
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+    install_project_agents_md "$INSTALL_DIR" "$PROJECT_DIR" || error "AGENTS.md could not be installed."
+
     # .claude 디렉토리 설치
     if [ -d "$INSTALL_DIR/project/.claude/rules" ]; then
         local rules_tmp
-        rules_tmp=$(mktemp -d)
+        rules_tmp="$(manifest_mktemp rules -d)" || error "the project rules could not be rendered."
         cp -R "$INSTALL_DIR/project/.claude/rules"/. "$rules_tmp/"
         # issue #760: 복사된 rules/ 안의 .md.tmpl을 정책 phrase로 치환
         # (install.sh와 동일한 single-source 렌더 함수)
@@ -743,6 +794,50 @@ install_project() {
     success "프로젝트 설정 설치 완료"
 }
 
+# resolve_bootstrap_tools: the tool selection of scripts/install.sh (#1083),
+# from the cloned scripts/lib/install-prompts.sh. A Codex found on this
+# machine without jq, which its hook entry needs, is skipped.
+resolve_bootstrap_tools() {
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/install-prompts.sh"
+    resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" \
+        || error "$(resolve_install_tools "${_ARG_TOOLS:-${INSTALL_TOOLS:-}}" "${INSTALL_CODEX:-}" "${INSTALL_TYPE:-}" 2>&1 >/dev/null)"
+    if install_tools_has "$INSTALL_TOOLS" codex && ! command -v jq > /dev/null 2>&1; then
+        if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+            warning "Codex CLI was found, but jq is missing, which its hook entry needs: the Codex adapter is skipped."
+            INSTALL_TOOLS="$(normalize_install_tools "${INSTALL_TOOLS%codex}")" || INSTALL_TOOLS=claude
+        else
+            error "Codex target: jq is required by the hook entry and was not found; install jq and run again."
+        fi
+    fi
+    if [ "$INSTALL_TOOLS_SOURCE" = "detected" ]; then
+        info "Tools: $INSTALL_TOOLS (found on this machine; choose with --tools claude,codex)"
+    else
+        info "Tools: $INSTALL_TOOLS"
+    fi
+}
+
+# install_bootstrap_codex: the shared tree, unless the global install wrote it
+# in this run, and the Codex CLI adapter (scripts/lib/codex-target.sh).
+install_bootstrap_codex() {
+    info "Codex CLI adapter 설치 중..."
+    if ! type manifest_copy_file >/dev/null 2>&1; then
+        # shellcheck disable=SC1091
+        source "$INSTALL_DIR/scripts/install-manifest.sh"
+    fi
+    if [ "${BOOTSTRAP_SHARED_INSTALLED:-0}" != "1" ]; then
+        [ -n "${CONTENT_LANGUAGE:-}" ] || CONTENT_LANGUAGE="$(read_settings_content_language "$HOME/.claude/settings.json")"
+        CONTENT_LANGUAGE="${CONTENT_LANGUAGE:-english}"
+        # shellcheck disable=SC1091
+        source "$INSTALL_DIR/scripts/lib/shared-instructions.sh"
+        install_shared_instructions "$INSTALL_DIR" || error "~/.agents could not be installed."
+        BOOTSTRAP_SHARED_INSTALLED=1
+    fi
+    # shellcheck disable=SC1091
+    source "$INSTALL_DIR/scripts/lib/codex-target.sh"
+    install_codex_target "$INSTALL_DIR" || error "Codex target install failed. See the message above."
+}
+
 # 메인 실행
 main() {
     check_dependencies
@@ -750,6 +845,15 @@ main() {
     # hooks/lib/installer-fetch.sh from the just-cloned tag (#620). Trust
     # root: GITHUB_REF tag → cloned hooks/lib/* → pinned sha256 verification.
     clone_repository
+    resolve_bootstrap_tools
+    if ! install_tools_has "$INSTALL_TOOLS" claude; then
+        # Codex alone: no Claude Code CLI check, no install type, no ~/.claude.
+        install_bootstrap_codex
+        echo ""
+        success "설치 완료! (shared tree: ~/.agents, Codex CLI: ${CODEX_HOME:-$HOME/.codex})"
+        info "확인: cd $INSTALL_DIR && ./scripts/verify.sh --tools codex"
+        return 0
+    fi
     ensure_claude_cli
     select_install_type
 
@@ -774,6 +878,9 @@ main() {
             error "잘못된 선택입니다."
             ;;
     esac
+    if install_tools_has "$INSTALL_TOOLS" codex && [ "$INSTALL_TYPE" != "4" ]; then
+        install_bootstrap_codex
+    fi
 
     echo ""
     echo "======================================================"
@@ -785,6 +892,9 @@ main() {
     echo "  📂 백업 저장소: $INSTALL_DIR"
     [ "$INSTALL_TYPE" = "1" ] || [ "$INSTALL_TYPE" = "3" ] && echo "  📂 글로벌 설정: $CLAUDE_DIR"
     [ "$INSTALL_TYPE" = "2" ] || [ "$INSTALL_TYPE" = "3" ] && echo "  📂 프로젝트 설정: $PROJECT_DIR"
+    if install_tools_has "$INSTALL_TOOLS" codex && [ "$INSTALL_TYPE" != "4" ]; then
+        echo "  📂 Codex CLI: ${CODEX_HOME:-$HOME/.codex} (shared tree: ~/.agents)"
+    fi
 
     echo ""
     info "다음 단계:"

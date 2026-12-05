@@ -1,12 +1,12 @@
 # Compatibility Guide
 
-This document maps claude-config versions to their minimum Claude Code requirements, lists feature dependencies, and documents known issues.
+This document maps common_harness versions to their minimum Claude Code requirements, lists feature dependencies, and documents known issues.
 
 ---
 
 ## Minimum Requirements
 
-| claude-config | Min Claude Code | Key Features Introduced |
+| common_harness | Min Claude Code | Key Features Introduced |
 |:---:|:---:|---|
 | **1.6.0** | **2.2.0+** | Agent Teams (TeamCreate guard), batch processing, version-check hook, `/harness` skill |
 | **1.5.0** | **2.1.0+** | Skills format (`.claude/skills/`), Agent Teams env var, 8 new hook types, worktree hooks, `teammateMode` |
@@ -63,9 +63,7 @@ Each hook event type requires a Claude Code version that supports it. If your Cl
 | `/harness` skill | Skills system, Agent Teams, TeamCreate tool |
 | `/release` skill | Skills system, `gh` CLI, Bash tool |
 | Agent definitions (`.claude/agents/`) | Agent/subagent system |
-| Team limit guard | TeamCreate PreToolUse matcher |
-| Version check hook | SessionStart hook event, `claude --version` |
-| Auto-formatting hooks | PostToolUse hook event (project settings) |
+| Auto-formatting hooks | PostToolUse hook event (`plugin/hooks/hooks.json`) |
 | Memory sync scheduler | Unix scheduler only: `launchd` on macOS or `systemd` user timer on Linux/WSL |
 
 ---
@@ -98,7 +96,7 @@ PowerShell read-only discovery allowlist.
 |---|---|---:|---|
 | `$schema` | Stable | 2.0.0+ | Points to JSON Schema Store; enables editor validation. |
 | `description` | Undocumented | — | Self-descriptor string; not read by Claude Code. Advisory only. |
-| `version` | Undocumented | — | claude-config's own version string; not a Claude Code field. |
+| `version` | Undocumented | — | common_harness's own version string; not a Claude Code field. |
 | `respectGitignore` | Stable | 2.0.0+ | Controls `@` file picker. Default `true`. |
 | `cleanupPeriodDays` | Stable | 2.0.0+ | Session file retention. Minimum 1, rejected at 0. |
 | `minimumVersion` | Stable | 2.1.199+ | **Deliberately not set** (#902). An *update floor*, not a startup guard: the CLI still launches, but `claude update` refuses every release below the value and stays put. Observed pinning 2.1.199 while 2.1.201 was current. Any value here must be a version that has already shipped. |
@@ -117,9 +115,10 @@ PowerShell read-only discovery allowlist.
 | `sandbox.network.allowedDomains` / `allowLocalBinding` | Stable | 2.0.0+ | Sandbox network policy. |
 | `spinnerVerbs` | Stable | 2.1.0+ | Customize spinner action verbs. |
 | `alwaysThinkingEnabled` | Stable | 2.0.0+ | Enable extended thinking by default. |
-| `effortLevel` | Stable | 2.0.0+ | Valid: `low`, `medium`, `high`, `xhigh`. **Note:** `max` is NOT officially supported despite our local schema permitting it ([tracked](https://github.com/kcenon/claude-config/issues/336)). |
+| `effortLevel` | Stable | 2.0.0+ | Valid: `low`, `medium`, `high`, `xhigh`. **Note:** `max` is NOT officially supported despite our local schema permitting it ([tracked](https://github.com/kcenon/common_harness/issues/336)). |
 | `autoUpdatesChannel` | Stable | 2.1.0+ | `"stable"` or `"latest"`. |
 | `skipDangerousModePermissionPrompt` | Stable | 2.0.0+ | Ignored in project settings (security). |
+| `autoMode.classifyAllShell` / `soft_deny` | Documented | 2.1.335 (run) | Written only by the `auto` [guard ask mode](HOOKS.md#guard-ask-mode) (#1094), with `permissions.defaultMode: "auto"` and without `disableAutoMode`. Read from user, managed and `--settings` settings, not from project settings. Run on 2.1.335: with `classifyAllShell` a Bash allow rule no longer passes a command without the classifier; a hook `allow` still skips it, so the entries give no decision instead. |
 | `includeGitInstructions` | Stable | 2.0.0+ | Disables extra generated Git workflow guidance so repo rules remain authoritative. |
 | `skillListingBudgetFraction` | Stable | 2.1.0+ | Caps skill listing token budget. |
 | `disableSkillShellExecution` | Stable | 2.1.0+ | Prevents skill frontmatter shell execution. |
@@ -137,6 +136,8 @@ PowerShell read-only discovery allowlist.
 | `env.MAX_MCP_OUTPUT_TOKENS` | Undocumented | 2.0.0+ | MCP output token cap. Not on env-vars reference page. |
 | `env.SSL_CERT_FILE` | POSIX-only | — | CA bundle path for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
 | `env.SSL_CERT_DIR` | POSIX-only | — | CA directory for POSIX HTTP/TLS tooling. Intentionally absent from the Windows profile. |
+| `env.CLAUDE_GUARD_ASK_MODE` | common_harness | 2.1.335 (run) | Not a Claude Code field: read by the guard entries. `resolve` turns on the [guard ask mode](HOOKS.md#guard-ask-mode); absent by default. Relies on the `permission_mode` field of the `PreToolUse` input (run on 2.1.335). |
+| `env.CLAUDE_GUARD_AUTO_PROFILE` | common_harness | 2.1.335 (run) | Not a Claude Code field: `1` marks the `auto` profile of the guard ask mode; without it the entries never leave a call to the auto mode classifier. |
 
 ### Operational guidance
 
@@ -152,7 +153,7 @@ No hook checks the Claude Code version: #964 removed the SessionStart version wa
 
 ## Skill Directory Layout (P4)
 
-EPIC #454 P4 introduced a strict/lenient schema split. claude-config-owned skills are nested under `global/skills/_internal/` so `scripts/spec_lint.py` dispatches them through the strict schema; plugin-distributed skills stay at `plugin/skills/` and `plugin-lite/skills/` and validate against the lenient schema.
+EPIC #454 P4 introduced a strict/lenient schema split. common_harness-owned skills are nested under `global/skills/_internal/` so `scripts/spec_lint.py` dispatches them through the strict schema; plugin-distributed skills stay at `plugin/skills/` and `plugin-lite/skills/` and validate against the lenient schema.
 
 | Layer | Path | Schema mode |
 |---|---|---|
@@ -186,9 +187,9 @@ The following Claude Code versions have confirmed bugs. No hook warns about them
 
 ## Upgrade Guidance
 
-### Upgrading claude-config
+### Upgrading common_harness
 
-When upgrading claude-config to a new version:
+When upgrading common_harness to a new version:
 
 1. **Check minimum Claude Code version** in the table above. If your Claude Code is older than the minimum, unsupported features will be silently ignored.
 
@@ -226,26 +227,26 @@ When upgrading Claude Code itself:
 
 ### PowerShell parity status
 
-The README v1.7.0 changelog originally claimed "All 42 bash scripts now have PowerShell counterparts". That wording was inaccurate and has been retracted. The current authoritative coverage for `global/hooks/`:
+The README v1.7.0 changelog originally claimed "All 42 bash scripts now have PowerShell counterparts". That wording was inaccurate and has been retracted. The current authoritative coverage for the Claude Code hook entries in `adapters/claude/hooks/` (the core guards they call, in `core/guards/`, ship as the same pairs):
 
 | Surface | Bash count | PowerShell count | Coverage |
 |---|---:|---:|---:|
-| `global/hooks/*.sh` | 6 | 6 | 6/6 (100%) |
+| `adapters/claude/hooks/*.sh` | 6 | 6 | 6/6 (100%) |
 
 The counts cover paired guards only: `bash-sensitive-read-guard.ps1` and `shell-env-secret-guard.ps1` are Windows-only (#964), because macOS and Linux cover secret reads through the shell with the Bash sandbox read-deny (for files under the working directory, plus the home-anchored rules; see [ENFORCEMENT.md](ENFORCEMENT.md#secrets-outside-the-working-directory) for the list and the files left readable on purpose) while Windows has no OS sandbox, so both are excluded from the counts and from the parity audit.
 
 The `*.sh` ↔ `*.ps1` mapping is 1:1 for guards; the parity audit job in `.github/workflows/validate-hooks-doc.yml` fails the PR if the counts diverge. The same job also compares this hardcoded table against the live hook count so the documented coverage cannot drift silently.
 
-Dispatchers (`global/hooks/*-dispatcher.*`) are excluded from both counts. A dispatcher is a per-platform execution strategy rather than a policy guard: `bash-guard-dispatcher.ps1` exists because one `pwsh` cold start per guard on every Bash tool call dominated hook latency (15 guards before #964, 4 since), whereas POSIX spawns a cheap `bash` per guard and has nothing to consolidate. A `.sh` twin would therefore be a dormant unwired file — the exact condition this audit exists to catch. Windows guard coverage is enforced separately by `tests/scripts/test-windows-hooks-parity.sh`, which diffs the dispatcher's routing table against the POSIX registrations.
+Dispatchers (`adapters/claude/hooks/*-dispatcher.*`) are excluded from both counts. A dispatcher is a per-platform execution strategy rather than a policy guard: the Windows Bash dispatcher exists because one `pwsh` cold start per guard on every Bash tool call dominated hook latency (15 guards before #964, 4 since), whereas POSIX spawns a cheap `bash` per guard and has nothing to consolidate. Its two files are two stages, not a pair: `bash-guard-dispatcher.sh` runs in the hook's own bash process and starts `bash-guard-dispatcher.ps1` only for a call a guard rule could match (#1041). Windows guard coverage is enforced separately by `tests/scripts/test-windows-hooks-parity.sh`, which diffs the dispatcher's routing table against the POSIX registrations.
 
 Behavioral PowerShell hook coverage runs twice: the Linux/macOS hook workflow
 executes `tests/hooks/test-runner.ps1` under `pwsh`, and the native Windows job
 executes the same runner on `windows-latest` to catch Windows console encoding,
 path, and shell behavior differences.
 
-The script that produces the live count: `bash -c 'b=$(find global/hooks -maxdepth 1 -type f -name "*.sh" ! -name "*-dispatcher.sh" | wc -l); p=$(find global/hooks -maxdepth 1 -type f -name "*.ps1" ! -name "*-dispatcher.ps1" | wc -l); echo "$p/$b"'`.
+The script that produces the live count: `bash -c 'b=$(find adapters/claude/hooks -maxdepth 1 -type f -name "*.sh" ! -name "*-dispatcher.sh" | wc -l); p=$(find adapters/claude/hooks -maxdepth 1 -type f -name "*.ps1" ! -name "*-dispatcher.ps1" | wc -l); echo "$p/$b"'`.
 
-#### Cross-platform `timeout` fallback (`global/hooks/lib/timeout-wrapper.sh`)
+#### Cross-platform `timeout` fallback (`core/guards/lib/timeout-wrapper.sh`)
 
 `merge-gate-guard.sh` bounds its `gh pr checks` call via `_run_with_timeout`. The
 wrapper resolves to the first available implementation, in this order:
@@ -259,4 +260,21 @@ All branches normalize to GNU-timeout exit semantics (exit 124 on budget exceede
 
 ---
 
-*Last updated: 2026-05-29 | claude-config v1.10.0*
+## Codex CLI
+
+The Codex target of the installers (`--tools codex`, `INSTALL_TOOLS`, or Codex CLI found on the machine; the older `--codex`, `--codex-only` and `INSTALL_CODEX` still work; see [docs/guides/CODEX.md](docs/guides/CODEX.md)) was run against **`codex-cli 0.172.0`** on macOS on 2026-12-02: the POSIX entry registered as a session-flag `PreToolUse` hook allowed, blocked and turned an ask into a block as designed. The installed `hooks.json`, the `/hooks` trust step and the Windows entry were not run against Codex.
+
+What the target relies on, read in the `rust-v0.172.0` source:
+
+- Hooks are a stable feature, on by default (`codex features list`).
+- A user `hooks.json` accepts only the top-level keys `description` and `hooks`; a `command` handler takes `command`, `commandWindows`, `timeout`, `async` and `statusMessage`.
+- Codex starts a hook command with the user's shell (`$SHELL -lc`) on POSIX and with `cmd.exe /C` on Windows, and sends `tool_name` `Bash` for every shell tool.
+- Trust is stored as `trusted_hash` under `[hooks.state."<hooks.json path>:pre_tool_use:<group>:<handler>"]` in the user's `config.toml`, and the hash covers the hook definition, not the script it runs.
+
+The `config.toml` templates and `rules/default.rules` of the target were checked against **`codex-cli 0.172.0`** on macOS on 2026-12-04, in a temporary `CODEX_HOME`: each template loads under `codex --strict-config doctor --json` with no startup warning, and `codex execpolicy check` loads the rules and gives each of their examples the declared decision. `tests/scripts/test-codex-rules.{sh,ps1}` repeat the rules check wherever `codex` is installed. Neither file was used in a Codex session, and nothing was run on Windows.
+
+Codex `0.173.0` changed how a failing hook is handled (`onFailure`); it was not run. A Codex upgrade repeats `tests/cross-tool/run-codex.sh` and the three checks of the guide.
+
+---
+
+*Last updated: 2026-12-05 | common_harness v1.17.0*

@@ -27,14 +27,14 @@ git pull
 ```bash
 # 프로젝트 리더
 cd project_root
-git clone https://github.com/kcenon/claude-config.git .claude-config
-cd .claude-config
+git clone https://github.com/kcenon/common_harness.git .common_harness
+cd .common_harness
 ./scripts/install.sh
 # 타입: 2 (프로젝트만)
 
 # 팀 멤버
 git clone YOUR_PROJECT_REPO_URL project
-cd project/.claude-config
+cd project/.common_harness
 ./scripts/install.sh
 # 타입: 2 (프로젝트만)
 ```
@@ -45,10 +45,10 @@ cd project/.claude-config
 
 ```bash
 # 원라인 설치
-curl -sSL https://raw.githubusercontent.com/kcenon/claude-config/main/bootstrap.sh | bash
+curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh | bash
 
 # 또는 수동 설치
-git clone https://github.com/kcenon/claude-config.git ~/claude_config_backup
+git clone https://github.com/kcenon/common_harness.git ~/claude_config_backup
 cd ~/claude_config_backup
 ./scripts/install.sh
 # 타입: 3 (둘 다)
@@ -71,20 +71,20 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 
 ```bash
 # 저장소에서 최대 5개의 열린 이슈 처리 (기본 limit)
-./scripts/batch-issue-work.sh kcenon/claude-config
+./scripts/batch-issue-work.sh kcenon/common_harness
 
 # 최대 3개 이슈 처리
-./scripts/batch-issue-work.sh kcenon/claude-config 3
+./scripts/batch-issue-work.sh kcenon/common_harness 3
 
 # 실패한 PR을 대신 처리
-./scripts/batch-pr-work.sh kcenon/claude-config
+./scripts/batch-pr-work.sh kcenon/common_harness
 ```
 
 ```powershell
 # PowerShell 동등 명령
-.\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config
-.\scripts\batch-issue-work.ps1 -OrgProject kcenon/claude-config -Limit 3
-.\scripts\batch-pr-work.ps1    -OrgProject kcenon/claude-config
+.\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness
+.\scripts\batch-issue-work.ps1 -OrgProject kcenon/common_harness -Limit 3
+.\scripts\batch-pr-work.ps1    -OrgProject kcenon/common_harness
 ```
 
 항목별 로그는 `~/.claude/batch-logs/<timestamp>/`에 기록됩니다:
@@ -95,9 +95,6 @@ grep -E "^(name|email):" ~/.claude/git-identity.md
 항목 실패 시 배치는 **일시 중지하고 비-0 코드로 종료**합니다. 성공한 항목은 롤백되지 않습니다. 실패한 항목의 로그를 확인해 근본 원인을 수정한 뒤 오케스트레이터를 다시 실행하세요 — 이미 머지된 항목은 더 이상 열린 목록에 없으므로 자동으로 건너뜁니다.
 
 ---
-
-<details>
-<summary><strong>고급 사용법</strong> (GitHub Actions, 환경 변수)</summary>
 
 ## FAQ
 
@@ -160,8 +157,8 @@ bash scripts/install.sh
 
 1. [Private Repository](INSTALLATION.ko.md#private-repository)처럼 Personal Access Token으로 포크의 `bootstrap.sh`를 받습니다.
    URL에는 포크 소유자를 넣습니다. Token은 GitHub Settings > Developer settings > Personal access tokens에서 만듭니다.
-2. 고급 사용법의 *환경 변수로 커스터마이즈*처럼 `GITHUB_USER`를 포크 소유자로 지정합니다(이름을 바꿨다면 `GITHUB_REPO`도).
-   지정하지 않으면 bootstrap은 `kcenon/claude-config`를 클론합니다. 포크에 기본 릴리스 태그가 없으면 `GITHUB_REF`도 지정합니다.
+2. [환경 변수로 커스터마이즈](INSTALLATION.ko.md#환경-변수로-커스터마이즈)처럼 `GITHUB_USER`를 포크 소유자로 지정합니다(이름을 바꿨다면 `GITHUB_REPO`도).
+   지정하지 않으면 bootstrap은 `kcenon/common_harness`를 클론합니다. 포크에 기본 릴리스 태그가 없으면 `GITHUB_REF`도 지정합니다.
 
 bootstrap은 포크를 일반 `git clone`으로 클론합니다. 1단계의 token은 넘어가지 않으므로,
 git이 포크에 접근할 자격 증명을 따로 갖고 있어야 합니다(예: credential helper).

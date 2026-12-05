@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Sync Tool
+# Common Harness Sync Tool
 # ===============================
 # 현재 시스템과 백업 사이의 CLAUDE.md 설정을 동기화하는 스크립트
 
@@ -19,7 +19,7 @@ SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 BACKUP_DIR="$(dirname "$SCRIPT_DIR")"
 
 # Fast path: regenerate shared workflow reference mirrors from canonical.
-# Canonical lives in project/.claude/rules/workflow/; see docs/CUSTOM_EXTENSIONS.md.
+# Canonical lives in core/rules/ since #1082; see docs/CUSTOM_EXTENSIONS.md.
 if [[ "${1:-}" == "--references-only" ]]; then
     exec "$SCRIPT_DIR/sync_references.sh"
 fi
@@ -60,7 +60,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║         Claude Configuration Sync Tool                       ║
+║                   Common Harness Sync Tool                    ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

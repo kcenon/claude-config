@@ -18,7 +18,7 @@
 $ErrorActionPreference = 'Stop'
 
 $script:RepoRoot = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
-$script:HookPath = Join-Path $script:RepoRoot 'global' 'hooks' 'bash-guard-dispatcher.ps1'
+$script:HookPath = Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.ps1'
 $script:Passed = 0
 $script:Failed = 0
 $script:Errors = [System.Collections.Generic.List[string]]::new()
@@ -101,6 +101,17 @@ Write-Host '[Routing: Windows-only sensitive-read guard (#964)]'
 Assert-Decision -InputJson $readEnv -Expected 'deny' -Label 'cat .env -> deny'
 
 Write-Host ''
+Write-Host '[Routing: Windows-only env-secret guard (#964)]'
+# A printed secret-bearing variable is denied; a bare environment dump is
+# allowed with a warning. Both leave a log line, checked further down (#1040).
+$echoSecret = '{"tool_name":"Bash","tool_input":{"command":"echo $API_KEY"}}'
+$envDump    = '{"tool_name":"Bash","tool_input":{"command":"env"}}'
+Assert-Decision      -InputJson $echoSecret -Expected 'deny'  -Label 'echo $API_KEY -> deny'
+Assert-ReasonMatches -InputJson $echoSecret -Pattern '\[shell-env-secret-guard\]' `
+    -Label 'env-secret deny is attributed to shell-env-secret-guard'
+Assert-Decision      -InputJson $envDump    -Expected 'allow' -Label 'env -> allow (warning only)'
+
+Write-Host ''
 Write-Host '[Routing: gh family]'
 # merge-gate-guard no longer restricts the merge method (#964). Without a PR
 # number it never calls gh, so the --merge decision is deterministic: allow.
@@ -136,15 +147,111 @@ Assert-ReasonMatches -InputJson $askDeny -Pattern '\[bash-sensitive-read-guard\]
 Assert-Decision      -InputJson $benign  -Expected 'allow' -Label 'allow only -> allow'
 
 Write-Host ''
+Write-Host '[Both stages, as settings.windows.json runs them (#1041)]'
+# The registered command sources bash-guard-dispatcher.sh into the Git Bash
+# process of the hook. That stage answers a call no guard rule can match and
+# hands every other payload to this dispatcher. The decisions must be the ones
+# the dispatcher gives on its own.
+function Get-HookBash {
+    # A bare `bash` on Windows can be the WSL launcher; take the one that ships
+    # with git, which is the one Claude Code uses.
+    if ($IsWindows) {
+        $git = Get-Command git -ErrorAction SilentlyContinue
+        if ($git) {
+            $dir = Split-Path -Parent $git.Source
+            foreach ($up in 1..3) {
+                $dir = Split-Path -Parent $dir
+                if (-not $dir) { break }
+                foreach ($rel in 'bin\bash.exe', 'usr\bin\bash.exe') {
+                    $candidate = Join-Path $dir $rel
+                    if (Test-Path -LiteralPath $candidate) { return $candidate }
+                }
+            }
+        }
+    }
+    $found = Get-Command bash -ErrorAction SilentlyContinue
+    if ($found) { return $found.Source }
+    return $null
+}
+
+function Invoke-BothStages {
+    param([string]$InputJson, [string]$FirstStage)
+    $raw = $InputJson | & $script:HookBash -c ". '$FirstStage'" 2>$null
+    $line = ($raw | Where-Object { $_ -match '"hookSpecificOutput"' } | Select-Object -Last 1)
+    if (-not $line) { return $null }
+    try { return ($line | ConvertFrom-Json).hookSpecificOutput } catch { return $null }
+}
+
+$script:HookBash = Get-HookBash
+if (-not $script:HookBash) {
+    Write-Host '  SKIP: no bash found; the Bash tool does not run on such a machine either'
+} else {
+    $firstStage = (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.sh') -replace '\\', '/'
+    $chainCases = @(
+        @($benign,        'allow', 'git status --short -> allow (first stage alone)'),
+        @($dangerous,     'deny',  'rm -rf / -> deny'),
+        @($readEnv,       'deny',  'cat .env -> deny'),
+        @($echoSecret,    'deny',  'echo $API_KEY -> deny'),
+        @($askOnly,       'ask',   'git stash clear -> ask'),
+        @($ghMerge,       'allow', 'gh pr merge --merge -> allow (through the guards)'),
+        @('',             'deny',  'Empty input -> deny'),
+        @('INVALID_JSON', 'deny',  'Malformed JSON -> deny')
+    )
+    foreach ($c in $chainCases) {
+        $r = Invoke-BothStages -InputJson $c[0] -FirstStage $firstStage
+        $got = if ($r) { $r.permissionDecision } else { '(no parseable response)' }
+        if ($got -eq $c[1]) {
+            $script:Passed++
+            Write-Host "  PASS: both stages: $($c[2])" -ForegroundColor Green
+        } else {
+            $script:Failed++
+            $script:Errors.Add("FAIL: both stages: $($c[2]) - expected $($c[1]), got: $got")
+            Write-Host "  FAIL: both stages: $($c[2])" -ForegroundColor Red
+        }
+    }
+
+    # The fast path must not need the second stage at all. Run the first stage
+    # from a directory that holds nothing else: a call it answers itself is
+    # still allowed, and one it hands on has nobody to answer it.
+    $aloneRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("bgd-first-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $aloneRoot -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'bash-guard-dispatcher.sh') -Destination $aloneRoot
+    $aloneStage = (Join-Path $aloneRoot 'bash-guard-dispatcher.sh') -replace '\\', '/'
+    $alone = Invoke-BothStages -InputJson $benign -FirstStage $aloneStage
+    $handed = Invoke-BothStages -InputJson $dangerous -FirstStage $aloneStage
+    Remove-Item -LiteralPath $aloneRoot -Recurse -Force -ErrorAction SilentlyContinue
+    $aloneChecks = @(
+        @('first stage answers git status --short without the second stage', ($alone -and $alone.permissionDecision -eq 'allow')),
+        @('first stage does not answer rm -rf / itself', (-not $handed -or $handed.permissionDecision -ne 'allow'))
+    )
+    foreach ($c in $aloneChecks) {
+        if ($c[1]) {
+            $script:Passed++
+            Write-Host "  PASS: $($c[0])" -ForegroundColor Green
+        } else {
+            $script:Failed++
+            $script:Errors.Add("FAIL: $($c[0])")
+            Write-Host "  FAIL: $($c[0])" -ForegroundColor Red
+        }
+    }
+}
+
+Write-Host ''
 Write-Host '[Decision logs go to CLAUDE_LOG_DIR (#1030)]'
 # The guards above wrote their lines here and nowhere else: each one logs to
 # a single directory, CLAUDE_LOG_DIR when it is set.
 $dcgLog = Join-Path $script:LogRoot 'dangerous-command-guard.log'
 $secretLog = Join-Path $script:LogRoot 'shell-env-secret-guard.log'
 $dcgText = if (Test-Path -LiteralPath $dcgLog) { Get-Content -LiteralPath $dcgLog -Raw } else { '' }
+$secretText = if (Test-Path -LiteralPath $secretLog) { Get-Content -LiteralPath $secretLog -Raw } else { '' }
+# Every command above that shell-env-secret-guard allowed plainly must have
+# left no line: only deny and allow-warn are logged (#1040). The closing quote
+# keeps "allow" from matching "allow-warn".
 $logChecks = @(
     @('dangerous-command-guard logged the rm -rf / deny in the scratch directory', ($dcgText -match '"decision":"deny"[^\n]*"command":"rm -rf /"')),
-    @('shell-env-secret-guard logged in the scratch directory', (Test-Path -LiteralPath $secretLog))
+    @('shell-env-secret-guard logged the echo $API_KEY deny in the scratch directory', ($secretText -match '"decision":"deny"[^\n]*"command":"echo \$API_KEY"')),
+    @('shell-env-secret-guard logged the env dump as allow-warn', ($secretText -match '"decision":"allow-warn"[^\n]*"command":"env"')),
+    @('shell-env-secret-guard logged no plain allow', ($secretText -notmatch '"decision":"allow"'))
 )
 foreach ($c in $logChecks) {
     if ($c[1]) {
@@ -163,7 +270,7 @@ foreach ($c in $logChecks) {
 $stubRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("bgd-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path (Join-Path $stubRoot 'lib') -Force | Out-Null
 Copy-Item -LiteralPath $script:HookPath -Destination $stubRoot
-Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'global' 'hooks' 'lib' 'CommonHelpers.psm1') -Destination (Join-Path $stubRoot 'lib')
+Copy-Item -LiteralPath (Join-Path $script:RepoRoot 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1') -Destination (Join-Path $stubRoot 'lib')
 $stub = @'
 param($HookInput)
 $name = [System.IO.Path]::GetFileNameWithoutExtension($PSCommandPath)

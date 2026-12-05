@@ -10,6 +10,12 @@ on:
       - 'plugin/skills/**'
       - 'plugin-lite/skills/**'
       - 'global/skills/**'
+      - 'core/skills/**'
+      - 'adapters/claude/skills/**'
+      - 'tools/gen_skills.py'
+      - 'tests/scripts/test_gen_skills.py'
+      - 'scripts/validate_skills.ps1'
+      - 'tests/scripts/test-validate-skills-shared-tree.sh'
       - 'global/CLAUDE.md'
       - 'project/CLAUDE.md'
       - 'enterprise/CLAUDE.md'
@@ -24,6 +30,7 @@ on:
       - 'reference-map.yml'
       - 'skill-drift-contract.yml'
       - 'scripts/validate-doc-index.sh'
+      - 'scripts/refresh-doc-index.sh'
       - 'scripts/check_agents.sh'
       - 'scripts/check_agents.ps1'
       - 'tests/scripts/test-check-agents.sh'
@@ -31,9 +38,22 @@ on:
       - 'tests/scripts/test-check-references.ps1'
       - 'tests/scripts/test-check-skill-drift.sh'
       - 'tests/scripts/test-check-skill-drift.ps1'
+      - 'tests/scripts/test-verification-contract.sh'
       - 'tests/scripts/test-ci-wait-guidance.sh'
       - 'plugin/agents/**'
       - 'project/.claude/agents/**'
+      - 'core/agents/**'
+      - 'adapters/claude/agents/**'
+      - 'adapters/codex/agents/**'
+      - 'tools/gen_agents.py'
+      - 'tests/scripts/test_gen_agents.py'
+      - 'core/rules/**'
+      - 'adapters/claude/rules/**'
+      - 'project/.claude/reference/**'
+      - 'core/instructions/**'
+      - 'project/AGENTS.md'
+      - 'tools/gen_rules.py'
+      - 'tests/scripts/test_gen_rules.py'
       - 'scripts/spec_lint.sh'
       - 'scripts/spec_lint.ps1'
       - 'scripts/spec_lint.py'
@@ -102,6 +122,22 @@ jobs:
       - name: Validate SKILL.md files
         run: ./scripts/validate_skills.sh
 
+      - name: Check the one-level rule of the shared skill tree (#1080)
+        # validate_skills.sh and validate_skills.ps1 must reject a skill under
+        # core/skills/ that is deeper than core/skills/<name>/SKILL.md.
+        run: bash tests/scripts/test-validate-skills-shared-tree.sh
+
+      - name: Check the Claude skill copies and Codex policies match the skill sources (#1080)
+        # global/skills/_internal/, project/.claude/skills/ and
+        # core/skills/*/agents/openai.yaml are written by tools/gen_skills.py
+        # from core/skills/ and adapters/claude/skills/; a hand edit, a missed
+        # regeneration, or a shared SKILL.md body naming a Claude-only tool,
+        # path or command fails.
+        run: python3 tools/gen_skills.py --check
+
+      - name: Run skill generator test suite
+        run: python3 tests/scripts/test_gen_skills.py
+
       - name: Lint against canonical Claude Code 2026 schemas
         run: ./scripts/spec_lint.sh --strict
 
@@ -125,6 +161,9 @@ jobs:
       - name: Run skill drift guard test suite
         run: bash tests/scripts/test-check-skill-drift.sh
 
+      - name: Check that review loops link to the verification contract
+        run: bash tests/scripts/test-verification-contract.sh
+
       - name: Check cross-layer SKILL.md drift contracts (PowerShell)
         run: pwsh -NoProfile -File scripts/check_skill_drift.ps1
 
@@ -139,6 +178,29 @@ jobs:
 
       - name: Run agent drift guard test suite
         run: bash tests/scripts/test-check-agents.sh
+
+      - name: Check generated agent definitions match their role files (#1081)
+        # project/.claude/agents/*.md and adapters/codex/agents/*.toml are
+        # written by tools/gen_agents.py from core/agents/ and
+        # adapters/claude/agents/; a hand edit or a missed regeneration fails.
+        run: python3 tools/gen_agents.py --check
+
+      - name: Run agent generator test suite
+        # The Codex cases parse the TOML with tomllib; fail instead of
+        # skipping them if the runner's Python lacks it.
+        env:
+          GEN_AGENTS_REQUIRE_TOML: '1'
+        run: python3 tests/scripts/test_gen_agents.py
+
+      - name: Check the Claude rule tree and the routing table match core/rules (#1082)
+        # project/.claude/rules/, project/.claude/reference/ and the section
+        # Rules Read on Demand of the project instructions are written by
+        # tools/gen_rules.py from core/rules/ and adapters/claude/rules/; a
+        # hand edit, a missed regeneration or a rule without a table row fails.
+        run: python3 tools/gen_rules.py --check
+
+      - name: Run rule generator test suite
+        run: python3 tests/scripts/test_gen_rules.py
 
       - name: Check VERSION_MAP consumers match declared values
         run: ./scripts/check_versions.sh
@@ -249,6 +311,12 @@ jobs:
 
       - name: Run doc-index manifest validator tests
         run: bash tests/doc-index/test-validate-doc-index.sh
+
+      - name: Run doc-index manifest refresh tests
+        # Pins what refresh-doc-index.sh may change: the size and sections
+        # of entries whose document changed, and nothing when an indexed
+        # heading is gone.
+        run: bash tests/doc-index/test-refresh-doc-index.sh
 
       - name: Validate generated doc index manifest
         run: bash scripts/validate-doc-index.sh

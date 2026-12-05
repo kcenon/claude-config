@@ -65,8 +65,8 @@ The trust model adds a third state and a temporal dimension.
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness`
 - **File**: `docs/MEMORY_TRUST_MODEL.md` (new)
 
 ## How

@@ -1,6 +1,6 @@
 # Prerequisites
 
-This document lists the tools required to install and run claude-config and its hooks. Verify each tool before running `bootstrap.sh` or `scripts/install.sh`; the bootstrap script will refuse to continue if a required tool is missing.
+This document lists the tools required to install and run common_harness and its hooks. Verify each tool before running `bootstrap.sh` or `scripts/install.sh`; the bootstrap script will refuse to continue if a required tool is missing.
 
 ## Quick Check
 
@@ -16,28 +16,29 @@ done
 
 ## Required Tools
 
-| Tool | Min version | Why claude-config needs it |
+| Tool | Min version | Why common_harness needs it |
 |------|------------:|----------------------------|
 | `git` | 2.30+ | Repository operations, hook installation, worktrees |
-| `jq` | 1.6+ | JSON parsing in `dangerous-command-guard`, `merge-gate-guard`, `memory-write-guard`, and `prune-permission-rules` |
+| `jq` | 1.6+ | JSON parsing in `dangerous-command-guard`, `merge-gate-guard`, `memory-write-guard`, and `prune-permission-rules`; on POSIX the installer also needs it to register the Codex CLI hook entry, so a Codex found without `jq` is skipped with a warning and `--tools codex` stops before writing anything |
 | `gh` | 2.40+ | `merge-gate-guard` calls `gh pr checks`; the `/issue-work`, `/pr-work`, and `/release` skills shell out to `gh` for PR/issue lifecycle |
-| `perl` | 5.20+ | `validate-hooks.yml` uses Perl regex; `lib/timeout-wrapper.sh` falls back to `perl alarm` when `timeout`/`gtimeout` are unavailable |
+| `perl` | 5.20+ | `validate-hooks.yml` uses Perl regex; `core/guards/lib/timeout-wrapper.sh` falls back to `perl alarm` when `timeout`/`gtimeout` are unavailable |
 | `bash` | 4.0+ | Repository scripts such as `scripts/validate-rule-frontmatter.sh` use `mapfile`; macOS ships bash 3.2, so install GNU bash via Homebrew or use the Linux runner |
 
 ## Optional Tools
 
 | Tool | Min version | Used by |
 |------|------------:|---------|
-| `pwsh` (PowerShell) | 7.0+ | Windows hook scripts (`global/hooks/*.ps1`); not needed on macOS/Linux unless you maintain the `.ps1` counterparts |
+| `pwsh` (PowerShell) | 7.0+ | Windows hook scripts (`adapters/claude/hooks/*.ps1`, `core/guards/*.ps1`); not needed on macOS/Linux unless you maintain the `.ps1` counterparts |
 | `python3` | 3.8+ | Path-resolution fallback in `memory-write-guard.sh` and `memory-access-logger.sh`; `tests/scripts/*.py`; `scripts/spec_lint.py` |
-| `shellcheck` | 0.7+ | Optional lint for `global/hooks/*.sh`; required only if running `validate-hooks.yml` locally |
-| `coreutils` (`gtimeout`) | — | Faster `merge-gate-guard` timeout; the perl-alarm fallback in `lib/timeout-wrapper.sh` works without it |
+| `shellcheck` | 0.7+ | Optional lint for `adapters/claude/hooks/*.sh` and `core/guards/*.sh`; required only if running `validate-hooks.yml` locally |
+| `coreutils` (`gtimeout`) | — | Faster `merge-gate-guard` timeout; the perl-alarm fallback in `core/guards/lib/timeout-wrapper.sh` works without it |
+| `codex` (Codex CLI) | — | The Codex target (`scripts/install.sh --tools codex`); a `codex` found on the machine gets it by default. On POSIX it needs `jq` (see above) |
 
 ## Auto-installed by bootstrap
 
 `bootstrap.sh` and `bootstrap.ps1` detect a missing Claude Code CLI and offer to run the official Anthropic native installer (`https://claude.ai/install.sh` or `claude.ai/install.ps1`) on user consent. This places `claude` under `~/.local/bin/` (POSIX) or the equivalent user path (Windows) and supports background auto-update. If you decline at the prompt, install manually before running hook-dependent skills.
 
-| Tool | How it is installed | Why claude-config needs it |
+| Tool | How it is installed | Why common_harness needs it |
 |------|---------------------|----------------------------|
 | `claude` (Claude Code CLI) | Native installer via `bootstrap.{sh,ps1}` (consent prompt) or manual `curl -fsSL https://claude.ai/install.sh \| bash` | Batch scripts (`/issue-work`, `/pr-work`, `/release`) and the `claude --version` probe rely on the binary being on `PATH` |
 
@@ -127,7 +128,7 @@ After installing the prerequisites, run the installer for your platform:
 
 ```bash
 bash bootstrap.sh         # refuses to continue if any required tool is missing
-bash scripts/install.sh   # installs hooks; verifies via `scripts/check_versions.sh`
+bash scripts/install.sh   # installs hooks; check the result with `scripts/verify.sh`
 ```
 
 ```powershell

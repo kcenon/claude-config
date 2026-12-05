@@ -217,19 +217,20 @@ assert_not_contains "hash-refresh: no prompt" "Local changes detected" "$refresh
 if command -v jq > /dev/null 2>&1; then
     INSTALL_FIXTURE="$WORK/install-fixture"
     FAKE_BIN="$WORK/fake-bin"
-    mkdir -p "$INSTALL_FIXTURE/scripts/lib" "$INSTALL_FIXTURE/global/hooks/lib" \
-        "$INSTALL_FIXTURE/hooks/lib" "$FAKE_BIN"
+    mkdir -p "$INSTALL_FIXTURE/scripts/lib" "$INSTALL_FIXTURE/global" "$INSTALL_FIXTURE/adapters/claude/hooks" "$INSTALL_FIXTURE/core/guards/lib" \
+        "$INSTALL_FIXTURE/core/instructions" "$INSTALL_FIXTURE/hooks/lib" "$FAKE_BIN"
     printf '%s\n' '#!/bin/sh' 'echo "claude test"' > "$FAKE_BIN/claude"
     chmod +x "$FAKE_BIN/claude"
     cp scripts/install.sh scripts/install-manifest.sh "$INSTALL_FIXTURE/scripts/"
-    cp scripts/lib/install-prompts.sh "$INSTALL_FIXTURE/scripts/lib/"
-    cp global/commit-settings.md global/commit-settings.md.tmpl "$INSTALL_FIXTURE/global/"
+    cp scripts/lib/install-prompts.sh scripts/lib/shared-instructions.sh scripts/lib/shared-rules.sh scripts/lib/shared-skills.sh "$INSTALL_FIXTURE/scripts/lib/"
+    cp global/commit-settings.md "$INSTALL_FIXTURE/global/"
+    cp core/instructions/global.md.tmpl "$INSTALL_FIXTURE/core/instructions/"
     printf 'CLAUDE.md v1\n' > "$INSTALL_FIXTURE/global/CLAUDE.md"
     printf '%s\n' '{"fixture": "974", "env": {"ENABLE_TOOL_SEARCH": "auto:10"}}' \
         > "$INSTALL_FIXTURE/global/settings.json"
-    printf '%s\n' '#!/bin/sh' 'exit 0' > "$INSTALL_FIXTURE/global/hooks/example.sh"
+    printf '%s\n' '#!/bin/sh' 'exit 0' > "$INSTALL_FIXTURE/adapters/claude/hooks/example.sh"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$INSTALL_FIXTURE/hooks/lib/$lib"
@@ -243,7 +244,7 @@ if command -v jq > /dev/null 2>&1; then
             HOME="$INSTALL_HOME" USERPROFILE="$INSTALL_HOME" PATH="$FAKE_BIN:$PATH" \
             AGENT_LANGUAGE=korean CONTENT_LANGUAGE=exclusive_bilingual INSTALL_NPM=n \
             LAUNCHD_TARGET_DIR="$INSTALL_HOME/launchd-staging" \
-            SYSTEMD_USER_DIR="$INSTALL_HOME/systemd-staging" \
+            SYSTEMD_USER_DIR="$INSTALL_HOME/systemd-staging" INSTALL_TOOLS=claude \
             bash "$INSTALL_FIXTURE/scripts/install.sh" --type 1 --yes > "$1" 2>&1
     }
     installed="$INSTALL_HOME/.claude"

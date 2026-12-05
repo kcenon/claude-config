@@ -59,9 +59,9 @@ Reusing the same validators ensures consistency: anything pre-commit blocks, wri
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
-- **Work tree**: `kcenon/claude-config/global/hooks/memory-write-guard.sh`
-- **Settings update**: `kcenon/claude-config/global/settings.json` (add to PreToolUse Edit | Write matcher list)
+- **Issue tracker**: `kcenon/common_harness`
+- **Work tree**: `kcenon/common_harness/global/hooks/memory-write-guard.sh`
+- **Settings update**: `kcenon/common_harness/global/settings.json` (add to PreToolUse Edit | Write matcher list)
 - **PowerShell parallel**: `global/hooks/memory-write-guard.ps1` (Windows / claude-docker compatibility)
 
 ## How

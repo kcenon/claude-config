@@ -1,4 +1,4 @@
-# Claude Configuration Project Initializer
+# Common Harness Project Initializer
 # ==========================================
 # Deploy project-level Claude Code configuration template to a target directory.
 
@@ -21,6 +21,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepoDir = Split-Path -Parent $ScriptDir
 $ProjectTemplate = Join-Path $RepoDir "project"
+. (Join-Path $ScriptDir 'lib' 'shared-skills.ps1')
 $HooksDir = Join-Path $RepoDir "hooks"
 
 function Show-Usage {
@@ -31,7 +32,7 @@ Deploy Claude Code project configuration to a target directory.
 
 Parameters:
   -Profile <level>    Configuration profile (default: standard)
-                        minimal  - CLAUDE.md + core and coding rules + .claudeignore
+                        minimal  - AGENTS.md + .agents/rules + CLAUDE.md + core and coding rules + .claudeignore
                         standard - minimal + workflow rules + reference docs
                         full     - standard + api + operations + agents + skills
   -Force              Overwrite existing files
@@ -61,7 +62,7 @@ if (-not $Target -or -not (Test-Path $Target -PathType Container)) {
 }
 
 Write-Host ""
-Write-Host "  Claude Code Project Initializer" -ForegroundColor Blue
+Write-Host "  Common Harness Project Initializer" -ForegroundColor Blue
 Write-Host "  Target:  $Target" -ForegroundColor Blue
 Write-Host "  Profile: $Profile" -ForegroundColor Blue
 Write-Host ""
@@ -100,6 +101,11 @@ function Copy-Item-Safe {
 }
 
 function Copy-Minimal {
+    # AGENTS.md holds the rules every coding agent reads; the template
+    # CLAUDE.md imports it (#1079).
+    Copy-Item-Safe "$ProjectTemplate\AGENTS.md" "$Target\AGENTS.md"
+    # The rule files its routing table names, for every agent (#1082).
+    Copy-Item-Safe (Join-Path $RepoDir 'core' 'rules') "$Target\.agents\rules"
     Copy-Item-Safe "$ProjectTemplate\CLAUDE.md" "$Target\CLAUDE.md"
     Copy-Item-Safe "$ProjectTemplate\.claudeignore" "$Target\.claudeignore"
     Copy-Item-Safe "$ProjectTemplate\.claude\rules\core" "$Target\.claude\rules\core"
@@ -122,6 +128,10 @@ function Copy-Full {
     Copy-Item-Safe "$ProjectTemplate\.claude\rules\operations" "$Target\.claude\rules\operations"
     Copy-Item-Safe "$ProjectTemplate\.claude\agents" "$Target\.claude\agents"
     Copy-Item-Safe "$ProjectTemplate\.claude\skills" "$Target\.claude\skills"
+    # The same skills for every agent, which Codex reads there (#1080).
+    foreach ($skill in (Get-SharedSkillNames -RepoDir $RepoDir -Scope project)) {
+        Copy-Item-Safe (Join-Path $RepoDir 'core' 'skills' $skill) "$Target\.agents\skills\$skill"
+    }
     Copy-Item-Safe "$ProjectTemplate\.mcp.json.example" "$Target\.mcp.json.example"
     Copy-Item-Safe "$ProjectTemplate\.lsp.json.example" "$Target\.lsp.json.example"
     Copy-Item-Safe "$ProjectTemplate\CLAUDE.local.md.template" "$Target\CLAUDE.local.md.template"
@@ -141,6 +151,11 @@ if ($DryRun) {
 }
 
 Write-Host "  $($Script:Copied) items copied, $($Script:Skipped) skipped." -ForegroundColor Green
+
+# Claude Code reads AGENTS.md by itself only when the project has no CLAUDE.md,
+# so a CLAUDE.md kept above without the import hides the shared rules (#1079).
+. (Join-Path $PSScriptRoot 'lib' 'shared-instructions.ps1')
+Write-SharedInstructionsImportWarning -ProjectDir $Target
 
 # Git hooks
 $isGitRepo = $false

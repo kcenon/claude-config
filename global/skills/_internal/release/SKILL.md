@@ -62,12 +62,13 @@ Create a release with automated changelog generation from commits since last rel
 - **--prerelease**: Mark as pre-release
 - **--solo**: Force solo mode — single agent handles all steps sequentially
 - **--team**: Force team mode — dev + reviewer + doc-writer in parallel
+  - Team mode is described in `reference/team-mode.md`, which this skill has only on a tool with a team feature. Without that file the release runs in solo mode, and `--team` prints a one-line notice that it fell back to solo.
 - If neither provided: auto-recommend based on commit count since last release
 - **--org**: GitHub organization or user (optional, auto-detected if not provided)
 
 ## Version Source
 
-When this skill runs in the claude-config repository (or any repo that declares a
+When this skill runs in the common_harness repository (or any repo that declares a
 `VERSION_MAP.yml` at the root), versions are tracked as **independent SemVer fields**:
 
 | Field             | Consumers                                                  |
@@ -131,6 +132,8 @@ fi
 
 ### Phase 0: Execution Mode Selection
 
+Team mode exists only where this skill has `reference/team-mode.md`. Without it, set `$EXEC_MODE` to `solo` and skip 0-1 and 0-2; if `--team` was given, print `[Mode: solo — team mode is not available on this tool]`.
+
 #### 0-1. If `--solo` or `--team` flag was provided
 
 Extract the flag from `$ARGUMENTS`. Use `$EXEC_MODE` directly.
@@ -156,7 +159,7 @@ fi
 
 **Decisive signals → apply silently.** When the signals are unambiguous (all point the same direction — e.g. a patch release with < 20 commits and no breaking changes → solo, a major/minor release with 20+ commits or breaking changes → team), set `$EXEC_MODE` to the recommended mode WITHOUT asking and print a one-line notice, e.g. `[Mode: solo — patch release, $COMMIT_COUNT commits; pass --team to override]` (or `[Mode: team — major release; pass --solo to override]`). The user can still override with the `--solo`/`--team` flags handled in 0-1.
 
-**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. a patch version bump but 20+ commits, or a minor release with very few commits) use `AskUserQuestion` to present the choice:
+**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. a patch version bump but 20+ commits, or a minor release with very few commits) ask the user to choose:
 
 - **Question**: "Release v$VERSION with $COMMIT_COUNT commits (mixed signals). Which execution mode?"
 - **Header**: "Mode"
@@ -369,7 +372,7 @@ echo "Created release PR #$PR_NUMBER: $PR_URL"
 ### 6. Monitor CI and Merge
 
 Wait for CI to pass on the release PR, then squash merge. Run each command as
-its own call (see the `gh` invariant in `~/.claude/CLAUDE.md`):
+its own call (see the `gh` invariant of the tool's instruction file, where it has one):
 
 ```bash
 # Wait for every check (in the background, or in the foreground with a 10-minute timeout)
@@ -381,7 +384,7 @@ gh pr checks $PR_NUMBER --repo $ORG/$PROJECT
 gh pr merge $PR_NUMBER --repo $ORG/$PROJECT --squash
 ```
 
-The full wait protocol is in `~/.claude/skills/_internal/pr-work/reference/build-verification.md`.
+The full wait protocol is in `../pr-work/reference/build-verification.md`.
 If CI fails, diagnose and fix on `develop`, push, and watch again. Max 3 attempts.
 
 #### Sonar Gate on Release PR
@@ -394,7 +397,7 @@ Procedure: identical to `pr-work` Step 10a (fetch the `sonarcloud[bot]`
 summary comment, parse the Quality Gate verdict, invoke `sonar-fix` on
 FAIL, re-poll, halt if `sonar-fix` exhausts its `max_iterations`).
 
-See: `~/.claude/skills/_internal/pr-work/SKILL.md` Step 10a.
+See: `../pr-work/SKILL.md` Step 10a.
 
 ### 7. Create Git Tag on main
 
@@ -497,7 +500,7 @@ Commits are categorized based on conventional commit prefixes:
 
 ## Team Mode Instructions
 
-See `reference/team-mode.md` for the complete team mode workflow with changelog and release coordination.
+See `reference/team-mode.md` for the complete team mode workflow with changelog and release coordination. Only a tool with a team feature has that file; without it, team mode is not available and Phase 0 runs solo mode.
 
 ## Policies
 
@@ -542,7 +545,7 @@ After completion, provide summary:
 
 ## Reanchoring Loop Invariants
 
-`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `global/skills/_internal/_shared/invariants.md` is emitted during the release workflow.
+`--reanchor-interval N` (default 5, `0` disables) controls how often the Core invariants block from `_shared/invariants.md` in the skills directory, where the install provides it, is emitted during the release workflow.
 
 Loop bind point: between each CI retry and each merge-gate verification. For a typical release flow this fires once or twice — the interval primarily protects prolonged retry storms where attention would otherwise drift from the English-only / squash-merge / CI-gate rules.
 
@@ -552,4 +555,4 @@ See `reference/error-handling.md` for prerequisite checks and runtime error hand
 
 ## Side Effects and Loop-Safety
 
-This skill is `loop_safe: false`. It bumps versions, creates git tags, and publishes GitHub releases. Repeated invocation would create duplicate or conflicting tags/releases for the same version. The idempotency contract is "one release per version bump"; never wrap it in `/loop`.
+This skill is `loop_safe: false`. It bumps versions, creates git tags, and publishes GitHub releases. Repeated invocation would create duplicate or conflicting tags/releases for the same version. The idempotency contract is "one release per version bump"; never wrap it in a loop that re-runs it.

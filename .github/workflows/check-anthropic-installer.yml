@@ -20,7 +20,7 @@ name: Anthropic installer drift check
 # Who acts: the repository maintainer. For 1, review the new installer and
 # rotate the pin (see "Rotating the pin" in docs/SUPPLY_CHAIN.md); for 2, fix
 # the pin line or the script; for 3, re-run the workflow
-# (kcenon/claude-config#929, #936).
+# (kcenon/common_harness#929, #936).
 
 on:
   schedule:

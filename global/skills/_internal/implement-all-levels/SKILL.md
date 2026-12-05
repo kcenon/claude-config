@@ -52,7 +52,7 @@ Auto-recommend based on tier count and complexity:
 
 **Decisive signals → apply silently.** When the signals are unambiguous (all point the same direction — e.g. 2 low-complexity tiers with minimal cross-tier dependencies → solo, 3+ high-complexity tiers with significant dependencies → team), set `$EXEC_MODE` to the recommended mode WITHOUT asking and print a one-line notice, e.g. `[Mode: solo — 2 simple tiers; pass --team to override]` (or `[Mode: team — 3 complex tiers; pass --solo to override]`). The user can still override with the `--solo`/`--team` flags handled in 0-1.
 
-**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. only 2 tiers but each is high-complexity with significant cross-tier dependencies) use `AskUserQuestion` to present the choice:
+**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. only 2 tiers but each is high-complexity with significant cross-tier dependencies) ask the user to choose:
 
 - **Question**: "Implement <feature> with N tiers (mixed signals). Which execution mode?"
 - **Header**: "Mode"
@@ -263,8 +263,8 @@ If implementation is interrupted:
 
 ## Related Rules
 
-- [implementation-standards.md](../project/.claude/reference/coding/implementation-standards.md) - Reference for implementation completeness
-- [quality.md](../project/.claude/rules/coding/quality.md) - Code quality standards
+- `rules/reference/coding/implementation-standards.md` under `.agents/` in the project, or under `~/.agents/` - Reference for implementation completeness
+- `rules/coding/essentials.md` under the same directory, section Code Quality - Code quality standards
 
 ---
 

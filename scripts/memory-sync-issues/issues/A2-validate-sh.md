@@ -57,9 +57,9 @@ The validator is the foundation of every defense layer (write-guard at #D2, pre-
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/scripts/validate.sh` after #C1 lands
-- **Work tree** (interim, before #C1): `kcenon/claude-config/scripts/memory/validate.sh`; will be moved to claude-memory in #C1
+- **Work tree** (interim, before #C1): `kcenon/common_harness/scripts/memory/validate.sh`; will be moved to claude-memory in #C1
 - **Reference implementation**: `/tmp/claude/memory-validation/scripts/validate.sh` (197 lines, drafted during 2026-05-01 baseline session, already passes corrected-spec verdicts)
 
 ## How

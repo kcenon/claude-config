@@ -214,7 +214,7 @@ Can you review .claude/rules_BACKUP_20260127_210858/security.md and apply those 
 @load: security, performance
 ```
 
-## Recommendations for claude-config Project
+## Recommendations for common_harness Project
 
 1. **Update documentation**: Reflect the discovery that directory scanning is automatic
 2. **Provide restructuring script**: Help users easily create minimal structure

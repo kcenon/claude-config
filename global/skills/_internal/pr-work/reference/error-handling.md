@@ -70,7 +70,7 @@ warning: variable name should be camelCase
 | Network timeout | Report "Cannot reach GitHub - check connection" | Verify internet connection |
 | Team mode: teammate failure | Fallback to Solo Mode from current attempt | Automatic recovery |
 | Team mode: coordination timeout | Shutdown team, report partial progress | Continue manually or re-run |
-| Agent Teams not enabled | Fall back to Solo Mode with warning | Enable `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` |
+| Team mode not available (no `reference/team-mode.md`, or its requirement not met) | Fall back to Solo Mode with warning | Meet the requirement named in `reference/team-mode.md` |
 
 ### Batch Mode Errors
 
@@ -80,5 +80,5 @@ warning: variable name should be camelCase
 | No failing PRs found | Report "No open PRs with failed CI found" | All PRs are passing or no open PRs |
 | GitHub API rate limit during discovery | Pause until reset, then resume | Wait or reduce `--limit` |
 | Single item failure in batch | Mark FAILED, add escalation comment, continue | Review failed items in batch summary |
-| Session interrupted during batch | Write progress to `.claude/resume.md` | Resume with next session start |
+| Session interrupted during batch | Write progress to the session-resume file (`reference/batch-mode.md`, B-4.1) | Resume with next session start |
 | All items in batch fail | Report batch summary with all failures | Review individual failure reasons |

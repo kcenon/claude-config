@@ -7,8 +7,8 @@
 # whose cwd points at it. HOME is redirected too, so the hook's best-effort log
 # never touches the real one.
 
-HOOK="global/hooks/prune-permission-rules.sh"
-PS_HOOK="global/hooks/prune-permission-rules.ps1"
+HOOK="adapters/claude/hooks/prune-permission-rules.sh"
+PS_HOOK="adapters/claude/hooks/prune-permission-rules.ps1"
 PASS=0
 FAIL=0
 ERRORS=()

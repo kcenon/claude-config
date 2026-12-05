@@ -65,7 +65,7 @@ if [ "${CLAUDE_PREFLIGHT:-0}" = "1" ]; then
     else
         echo "pre-push: WARNING — CLAUDE_PREFLIGHT=1 but the preflight runner is missing:" >&2
         echo "  $PREFLIGHT" >&2
-        echo "  Preflight is NOT running for this push. Verify your claude-config install" >&2
+        echo "  Preflight is NOT running for this push. Verify your common_harness install" >&2
         echo "  (the runner lives under global/skills/_internal/preflight/). CI still runs." >&2
     fi
 fi

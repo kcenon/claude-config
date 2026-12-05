@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "claude-config-lite",
-  "version": "1.1.0",
+  "name": "common-harness-lite",
+  "version": "1.2.0",
   "description": "Core behavioral guardrails for LLM coding, derived from Andrej Karpathy's observations. Minimal footprint, maximum impact.",
   "author": {
     "name": "kcenon",
     "url": "https://github.com/kcenon"
   },
-  "homepage": "https://github.com/kcenon/claude-config",
-  "repository": "https://github.com/kcenon/claude-config",
+  "homepage": "https://github.com/kcenon/common_harness",
+  "repository": "https://github.com/kcenon/common_harness",
   "license": "BSD-3-Clause",
   "keywords": [
     "behavioral-guardrails",

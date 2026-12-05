@@ -65,6 +65,7 @@ Automate GitHub issue workflow with project name as argument.
 - `[--solo|--team]`: Execution mode override (optional)
   - `--solo` — Force solo mode for all items (single agent, sequential workflow)
   - `--team` — Force team mode for all items (implementer + tester agents in parallel)
+  - Team mode is described in `reference/team-mode.md`, which this skill has only on a tool with a team feature. Without that file every item runs in solo mode, and `--team` prints a one-line notice that it fell back to solo.
   - If omitted in single-item mode: auto-recommend based on issue size, then ask user
   - If omitted in batch mode: auto-decide per item using weighted scoring (no per-item prompt)
 
@@ -75,15 +76,15 @@ Automate GitHub issue workflow with project name as argument.
 
 - `[--no-confirm]`: Skip the chunked confirmation gate fired every 5 items in batch mode. Intended for CI-driven or fully unattended batches; interactive sessions should leave it off so the gate can serve as both a user-control checkpoint and an attention refresh for accumulated context.
 
-- `[--auto-restart]`: Force a session restart every `CONFIRM_INTERVAL` items instead of showing the interactive chunked gate. The batch writes `.claude/resume.md` using the Batch Workflow Resume Format and exits cleanly; a fresh `claude` session picks up the next item from the resume file. Use for long unattended batches where a full process-level attention reset per chunk matters more than human confirmation. Ignored in single-item mode.
+- `[--auto-restart]`: Force a session restart every `CONFIRM_INTERVAL` items instead of showing the interactive chunked gate. The batch writes the tool's session-resume file using the Batch Workflow Resume Format and exits cleanly; a fresh session picks up the next item from the resume file. Use for long unattended batches where a full process-level attention reset per chunk matters more than human confirmation. Ignored in single-item mode. The restart is described in `reference/auto-restart.md`, which this skill has only on a tool with a session-resume file; without that file the flag is ignored with a one-line notice and the interactive chunked gate runs.
 
 - `[--no-restart]`: Suppress the forced restart. When combined with `--auto-restart`, the batch falls back to the interactive chunked gate. Meaningful primarily as a defensive flag in scripts that want to guarantee no session exit even if `--auto-restart` is set elsewhere (aliases, wrappers, or a future default change).
 
 - `[--dry-run]`: Show batch plan only, do not execute
 
 - `[--inline]`: Process each batch item in the parent conversation context instead of delegating to a fresh subagent.
-  - **Default (omitted)**: Each batch item is handled by a fresh `general-purpose` Agent. The parent keeps only the queue state and a short per-item summary; gh outputs, build logs, and file reads live inside the subagent and are discarded on completion. This is the preferred mode for batches >3 items because rule compliance at item 30 looks like item 1.
-  - **With `--inline`**: The parent executes Solo/Team workflow directly for every item. Lower token overhead (~10-15% savings) but accumulated tool results cause rule drift around items 15-25. Use for tiny batches (≤3 items) or when inter-item context is actually useful (e.g., fixing related regressions).
+  - **Default (omitted)**: Each batch item is handled by a fresh general-purpose subagent. The parent keeps only the queue state and a short per-item summary; gh outputs, build logs, and file reads live inside the subagent and are discarded on completion. This is the preferred mode for batches >3 items because rule compliance at item 30 looks like item 1.
+  - **With `--inline`**: The parent executes Solo/Team workflow directly for every item. Lower token overhead (~10-15% savings) but accumulated tool results cause rule drift around items 15-25. Use for tiny batches (≤3 items) or when inter-item context is actually useful (e.g., fixing related regressions), or on a tool that cannot delegate to a subagent.
   - Ignored in single-item mode.
 
 - `[--priority <level>]`: Filter batch to this priority level and above
@@ -188,16 +189,18 @@ checks run — they never disable these three gates.
 See `reference/batch-mode.md` for the complete batch mode workflow including discovery, priority sorting, plan approval, and sequential execution.
 
 **Batch-only behaviors** (do not apply in single-item mode):
-- **Subagent delegation by default** (B-4): each item is dispatched to a fresh `general-purpose` Agent so it starts with an unpolluted attention pool. The parent retains only `{item_id, status, requested, root, active, pr_url, ci_conclusion}` per item. Pass `--inline` to fall back to the legacy single-context loop.
+- **Subagent delegation by default** (B-4): each item is dispatched to a fresh general-purpose subagent so it starts with an unpolluted attention pool. The parent retains only `{item_id, status, requested, root, active, pr_url, ci_conclusion}` per item. Pass `--inline` to fall back to the legacy single-context loop.
 - **Per-item rule reminder** (B-4.0): a 5-line invariant block is emitted as a fresh tool result before each item so language/CI/attribution rules stay in the recent attention window. In delegated mode this reminder is embedded in the subagent prompt; in `--inline` mode it is emitted directly in the parent context.
 - **No `@load: reference/...` inside the per-item loop**: keep the inline reminder as the most recent context anchor.
-- **Chunked confirmation gate** (B-4.1): user confirmation prompt every 5 items, bypassable with `--no-confirm`. When `--auto-restart` is set (and `--no-restart` is not), the gate is replaced by a forced session restart that writes `.claude/resume.md` and exits; a fresh `claude` session resumes from the next item.
+- **Chunked confirmation gate** (B-4.1): user confirmation prompt every 5 items, bypassable with `--no-confirm`. When `--auto-restart` is set (and `--no-restart` is not) and the skill has `reference/auto-restart.md`, the gate is replaced by a forced session restart that writes the session-resume file and exits; a fresh session resumes from the next item.
 
 ---
 
 ### Phase 0: Execution Mode Selection (Single-Item Mode)
 
 Determine whether to run in Solo mode (single agent, sequential) or Team mode (implementer + tester agents in parallel).
+
+Team mode exists only where this skill has `reference/team-mode.md`. Without it, set `$EXEC_MODE` to `solo` and skip 0-1 and 0-2; if `--team` was given, print `[Mode: solo — team mode is not available on this tool]`.
 
 #### 0-1. If `--solo` or `--team` flag was provided
 
@@ -224,7 +227,7 @@ Auto-recommend based on issue size:
 
 **Decisive signals → apply silently.** When the signals are unambiguous (all point the same direction — e.g. `size/XS`/`size/S` → solo, `size/L`/`size/XL` → team), set `$EXEC_MODE` to the recommended mode WITHOUT asking and print a one-line notice, e.g. `[Mode: solo — XS issue; pass --team to override]` (or `[Mode: team — L issue; pass --solo to override]`). The user can still override with the `--solo`/`--team` flags handled in 0-1.
 
-**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. `size/S` label but 4+ acceptance criteria and "Part of" references) use `AskUserQuestion` to present the choice:
+**Conflicting signals → ask.** Only when signals genuinely point in different directions (e.g. `size/S` label but 4+ acceptance criteria and "Part of" references) ask the user to choose:
 
 - **Question**: "Issue #$ISSUE_NUMBER — <title> (<estimated-size>, mixed signals). Which execution mode?"
 - **Header**: "Mode"
@@ -245,7 +248,9 @@ Store the result in `$EXEC_MODE` (solo | team).
 
 ## Solo Mode Instructions
 
-Execute the following workflow for the specified project:
+Execute the following workflow for the specified project. `$SKILL_DIR` below is
+the directory of this skill, the one that holds this `SKILL.md`; the scripts are
+in its `scripts/` directory.
 
 ### 1. Issue Triage Gate (state machine)
 
@@ -259,7 +264,7 @@ implementation is `scripts/triage.sh`.
 Run the gate, then branch on its structured outcome:
 
 ```bash
-TRIAGE_JSON=$(bash ~/.claude/skills/_internal/issue-work/scripts/triage.sh \
+TRIAGE_JSON=$(bash "$SKILL_DIR/scripts/triage.sh" \
   --repo "$ORG/$PROJECT" ${ISSUE_NUMBER:+--issue "$ISSUE_NUMBER"} ${PLAN_FILE:+--plan-file "$PLAN_FILE"})
 
 OUTCOME=$(printf '%s' "$TRIAGE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["outcome"])')
@@ -305,7 +310,7 @@ identity-verified clone rather than mutating a shared working copy. See
 manifest schema, identity-verification rule); this step only invokes it.
 
 ```bash
-WORKSPACE_JSON=$(bash ~/.claude/skills/_internal/issue-work/scripts/workspace.sh \
+WORKSPACE_JSON=$(bash "$SKILL_DIR/scripts/workspace.sh" \
   --repo "$ORG/$PROJECT" --base "${TMPDIR:-/tmp}" --issue "$ISSUE_NUMBER")
 
 WS_STATE=$(printf '%s' "$WORKSPACE_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["state"])')
@@ -421,14 +426,14 @@ Bash(command="go build ./...", timeout=60000)
 Bash(command="cargo check", timeout=60000)
 ```
 
-#### Background + Log Polling Strategy (long builds)
+#### Background Strategy (long builds)
 
 For builds expected over 30 seconds:
 
-1. Launch in background: `Bash(command="cmake --build build/ ...", run_in_background=true)`
-2. Poll output every 10-15s: `TaskOutput(task_id="<id>", block=false, timeout=10000)`
+1. Launch in background: run `cmake --build build/ ...` as a background command of the tool (where it has none, run it in the foreground with a timeout of up to 10 minutes)
+2. Wait for the exit notice: the harness reports when the command exits, so do other work until then and read the output once it has
 3. Detect outcome: `Built target`/`Finished` = success, `error:`/`FAILED` = fix needed
-4. Run tests with same pattern: `Bash(command="ctest --test-dir build/ ...", run_in_background=true)`
+4. Run tests with same pattern: run `ctest --test-dir build/ ...` as a background command
 
 #### On Build/Test Failure
 
@@ -467,7 +472,7 @@ Run the git-state gate from the feature-branch checkout (the `$PROJECT` director
 entered in Step 3), then branch on its structured outcome:
 
 ```bash
-PREPR_JSON=$(bash ~/.claude/skills/_internal/issue-work/scripts/pre-pr-gate.sh \
+PREPR_JSON=$(bash "$SKILL_DIR/scripts/pre-pr-gate.sh" \
   --repo "$ORG/$PROJECT" --base develop --branch "$BRANCH_NAME")
 
 OUTCOME=$(printf '%s' "$PREPR_JSON" | python3 -c 'import json,sys;print(json.load(sys.stdin)["outcome"])')
@@ -529,14 +534,14 @@ After PR creation, capture the PR URL from `gh pr create` output for the summary
 ### 9. Monitor CI
 
 After PR creation, wait for **all** PR checks with one watch call. Follow the
-`gh` invariant in `~/.claude/CLAUDE.md`: one `gh` command per Bash call, no
+`gh` invariant of the tool's instruction file, where it has one: one `gh` command per Bash call, no
 loop, no `sleep`.
 
 ```bash
 gh pr checks $PR_NUMBER --repo $ORG/$PROJECT --watch --interval 30 --fail-fast
 ```
 
-Run it in the background (`run_in_background: true`), or in the foreground
+Run it as a background command where the tool has them, or in the foreground
 with the Bash tool's `timeout` set to 600000 ms (10 minutes). When it ends,
 read the result with one plain call:
 
@@ -546,7 +551,7 @@ gh pr checks $PR_NUMBER --repo $ORG/$PROJECT
 
 Exit 8 means checks are still pending. Right after the push they may not be
 registered yet, so the watch can return at once: watch again. The full
-protocol is in `~/.claude/skills/_internal/pr-work/reference/build-verification.md`.
+protocol is in `reference/build-verification.md` of the `pr-work` skill (`../pr-work/reference/build-verification.md`), where it is installed.
 
 **Decision table — evaluate ALL checks:**
 
@@ -642,10 +647,10 @@ gh issue comment <NUMBER> --repo $ORG/$PROJECT \
 rule, 3-fail preservation policy).
 
 ```bash
-bash ~/.claude/skills/_internal/issue-work/scripts/cleanup-workspace.sh \
+bash "$SKILL_DIR/scripts/cleanup-workspace.sh" \
   --phase reconcile --repo-dir "$REPO_DIR" --manifest "$MANIFEST" --pr "$PR_NUMBER"
 
-bash ~/.claude/skills/_internal/issue-work/scripts/cleanup-workspace.sh \
+bash "$SKILL_DIR/scripts/cleanup-workspace.sh" \
   --phase cleanup --run-root "$(dirname "$REPO_DIR")" --repo-dir "$REPO_DIR" \
   --manifest "$MANIFEST" --base "${TMPDIR:-/tmp}" --issue "$ISSUE_NUMBER" \
   --pr "$PR_NUMBER" ${MERGE_COMMIT:+--merge-commit "$MERGE_COMMIT"}
@@ -660,7 +665,7 @@ unmerged PR, or a still-held agent lease) is not a failure — report the
 
 ## Team Mode Instructions
 
-See `reference/team-mode.md` for the complete team mode workflow with 3-team architecture (dev, reviewer, doc-writer), feedback loops, and cleanup.
+See `reference/team-mode.md` for the complete team mode workflow with 3-team architecture (dev, reviewer, doc-writer), feedback loops, and cleanup. Only a tool with a team feature has that file; without it, team mode is not available and Phase 0 runs solo mode.
 
 ## Policies
 
@@ -748,7 +753,7 @@ If CI failed or the PR was not merged, use this format instead:
 ISSUE_WORK_RESULT: {"status":"failed","requested":"$REQUESTED_ISSUE","root":"$ROOT_ISSUE","active":"$ISSUE_NUMBER","pr_url":"<url-or-null>","reason":"<short reason>"}
 ```
 
-**IMPORTANT**: Always include the full PR URL in the output (e.g., `https://github.com/org/repo/pull/123`).
+Include the full PR URL in the output (e.g., `https://github.com/org/repo/pull/123`).
 
 ### Batch Mode Output
 
@@ -760,4 +765,4 @@ See `reference/error-handling.md` for prerequisite checks, runtime errors, and b
 
 ## Side Effects and Loop-Safety
 
-This skill is `loop_safe: false`. Each invocation creates branches, opens or advances pull requests, and posts comments against live GitHub issues. Wrapping it in `/loop` would re-trigger work on already-handled issues and create duplicate branches/PRs. The exit contract is "one resolved issue (or batch) per invocation," not a no-side-effect retry — resume an interrupted run from the documented session-resume state rather than re-running blindly.
+This skill is `loop_safe: false`. Each invocation creates branches, opens or advances pull requests, and posts comments against live GitHub issues. Wrapping it in a loop that re-runs it would re-trigger work on already-handled issues and create duplicate branches/PRs. The exit contract is "one resolved issue (or batch) per invocation," not a no-side-effect retry — resume an interrupted run from the documented session-resume state rather than re-running blindly.

@@ -71,12 +71,18 @@ make_fixture() {
 
     mkdir -p \
         "$fixture/scripts/lib" \
-        "$fixture/global/hooks/lib" \
+        "$fixture/global" "$fixture/adapters/claude/hooks" "$fixture/core/guards/lib" \
         "$fixture/hooks/lib"
 
     cp "$REPO_ROOT/scripts/install.sh" "$fixture/scripts/install.sh"
     cp "$REPO_ROOT/scripts/install-manifest.sh" "$fixture/scripts/install-manifest.sh"
     cp "$REPO_ROOT/scripts/lib/install-prompts.sh" "$fixture/scripts/lib/install-prompts.sh"
+    # The shared instructions install.sh renders (#1079).
+    cp "$REPO_ROOT/scripts/lib/shared-instructions.sh" "$fixture/scripts/lib/shared-instructions.sh"
+    cp "$REPO_ROOT/scripts/lib/shared-rules.sh" "$fixture/scripts/lib/shared-rules.sh"
+    cp "$REPO_ROOT/scripts/lib/shared-skills.sh" "$fixture/scripts/lib/shared-skills.sh"
+    mkdir -p "$fixture/core/instructions"
+    cp "$REPO_ROOT"/core/instructions/*.md.tmpl "$fixture/core/instructions/"
     cp "$REPO_ROOT"/scripts/memory-sync.sh "$REPO_ROOT"/scripts/memory-status.sh \
         "$REPO_ROOT"/scripts/memory-notify.sh "$fixture/scripts/"
     cp -R "$REPO_ROOT/scripts/memory" "$fixture/scripts/memory"
@@ -84,9 +90,14 @@ make_fixture() {
     # The real profile, so the memory-hook registration (#1024) is checked
     # against the handlers it actually ships.
     cp "$REPO_ROOT/global/settings.json" "$fixture/global/settings.json"
-    cp "$REPO_ROOT/global/hooks/memory-write-guard.sh" "$fixture/global/hooks/"
+    cp "$REPO_ROOT/adapters/claude/hooks/memory-write-guard.sh" "$fixture/adapters/claude/hooks/"
+    # The template the project install copies to CLAUDE.local.md, and one
+    # tracked project file, so that the install writes a project manifest
+    # (#1064).
+    mkdir -p "$fixture/project"
+    cp "$REPO_ROOT/project/CLAUDE.local.md.template" "$REPO_ROOT/project/.claudeignore" "$fixture/project/"
     for lib in tokenize-shell.sh timeout-wrapper.sh; do
-        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/global/hooks/lib/$lib"
+        printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/core/guards/lib/$lib"
     done
     for lib in validate-commit-message.sh validate-language.sh validate-traceability.sh; do
         printf '%s\n' '#!/bin/sh' 'return 0 2>/dev/null || exit 0' > "$fixture/hooks/lib/$lib"
@@ -106,6 +117,7 @@ run_install() {
         INSTALL_NPM=n \
         LAUNCHD_TARGET_DIR="$home_dir/launchd-staging" \
         SYSTEMD_USER_DIR="$home_dir/systemd-staging" \
+        INSTALL_TOOLS=claude \
         "$@" \
         bash "$FIXTURE/scripts/install.sh" --type "$type" --yes >"$out" 2>&1 </dev/null
 }
@@ -302,6 +314,38 @@ else
 fi
 assert_true "HOME/.claude/scripts/memory not created" "[ ! -e '$home_p/.claude/scripts/memory' ]"
 assert_true "HOME/.claude/scripts/memory-sync.sh not created" "[ ! -e '$home_p/.claude/scripts/memory-sync.sh' ]"
+assert_true "CREATE_LOCAL=n: CLAUDE.local.md not created" "[ ! -e '$project/CLAUDE.local.md' ]"
+
+echo ""
+echo "[CLAUDE.local.md: created on a first install, not put back by a reinstall (#1064)]"
+project_l="$WORK/project-local"
+mkdir -p "$project_l"
+out7="$WORK/install-local-first.out"
+if run_install "$home_p" 2 "$out7" PROJECT_DIR="$project_l"; then
+    pass "first project install exits 0"
+else
+    fail "first project install exits 0"
+    sed 's/^/    /' "$out7"
+fi
+assert_true "first install creates CLAUDE.local.md" "[ -f '$project_l/CLAUDE.local.md' ]"
+assert_true "first install writes a project manifest" "[ -f '$project_l/.claude/.install-manifest.json' ]"
+rm -f "$project_l/CLAUDE.local.md"
+out8="$WORK/install-local-again.out"
+if run_install "$home_p" 2 "$out8" PROJECT_DIR="$project_l"; then
+    pass "reinstall exits 0"
+else
+    fail "reinstall exits 0"
+    sed 's/^/    /' "$out8"
+fi
+assert_true "reinstall leaves a removed CLAUDE.local.md removed" "[ ! -e '$project_l/CLAUDE.local.md' ]"
+out9="$WORK/install-local-asked.out"
+if run_install "$home_p" 2 "$out9" PROJECT_DIR="$project_l" CREATE_LOCAL=y; then
+    pass "reinstall with CREATE_LOCAL=y exits 0"
+else
+    fail "reinstall with CREATE_LOCAL=y exits 0"
+    sed 's/^/    /' "$out9"
+fi
+assert_true "CREATE_LOCAL=y creates it on a reinstall" "[ -f '$project_l/CLAUDE.local.md' ]"
 
 echo ""
 echo "=== Results: ${PASS} passed, ${FAIL} failed ==="

@@ -56,9 +56,9 @@ Without a quarantine layer, the only options for suspicious memory are "keep it 
 
 ## Where
 
-- **Issue tracker**: `kcenon/claude-config`
+- **Issue tracker**: `kcenon/common_harness`
 - **Work tree** (final): `kcenon/claude-memory/{quarantine/, scripts/quarantine-{move,restore}.sh}` after #C1
-- **Work tree** (interim): `kcenon/claude-config/scripts/memory/`
+- **Work tree** (interim): `kcenon/common_harness/scripts/memory/`
 
 ## How
 

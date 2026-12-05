@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Backup Tool
+# Common Harness Backup Tool
 # =================================
 # 현재 시스템의 CLAUDE.md 설정을 백업하는 스크립트
 # Ported from backup.sh
@@ -9,9 +9,9 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Import shared module
-$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+$ModulePath = Join-Path (Split-Path $PSScriptRoot) 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 if (-not (Test-Path $ModulePath)) {
-    $ModulePath = Join-Path $PSScriptRoot '..' 'global' 'hooks' 'lib' 'CommonHelpers.psm1'
+    $ModulePath = Join-Path $PSScriptRoot '..' 'adapters' 'claude' 'hooks' 'lib' 'CommonHelpers.psm1'
 }
 Import-Module $ModulePath -Force
 
@@ -19,7 +19,7 @@ Import-Module $ModulePath -Force
 $ScriptDir = $PSScriptRoot
 $BackupDir = Split-Path -Parent $ScriptDir
 
-Write-Banner -Title 'Claude Configuration Backup Tool'
+Write-Banner -Title 'Common Harness Backup Tool'
 
 # ── Backup type selection ────────────────────────────────────
 
@@ -108,20 +108,14 @@ if ($backupType -eq '1' -or $backupType -eq '3' -or $backupType -eq '5') {
         }
     }
 
-    # hooks directory backup
+    # Hook scripts are not backed up (#1089). They are repository sources
+    # (adapters/claude/hooks, core/guards) that the installer copies; nothing
+    # reads a global/hooks directory any more.
     $hooksDir = Join-Path $claudeHome 'hooks'
     if (Test-Path -LiteralPath $hooksDir -PathType Container) {
-        $hooksBackup = Join-Path $tempBackup 'global' 'hooks'
-        Ensure-Directory $hooksBackup | Out-Null
-        $items = Get-ChildItem -Path $hooksDir -Filter '*.sh'
-        if ($items.Count -gt 0) {
-            try {
-                Copy-Item -Path (Join-Path $hooksDir '*.sh') -Destination $hooksBackup -Force -ErrorAction Stop
-                Write-SuccessMessage "hooks 디렉토리 백업됨"
-            } catch {
-                Write-ErrorMessage "hooks 디렉토리 백업 실패: $_"
-            }
-        }
+        Write-InfoMessage "Hook scripts are not backed up: they are installed from this repository."
+        Write-Host "  An edited installed hook is reported by .\scripts\verify.ps1; put the edit into"
+        Write-Host "  adapters/claude/hooks/ or core/guards/ to keep it."
     }
 }
 
@@ -212,69 +206,34 @@ $replace = Read-Host "기존 백업을 이 백업으로 대체하시겠습니까
 if ([string]::IsNullOrEmpty($replace)) { $replace = 'y' }
 
 if ($replace -eq 'y') {
-    # Update enterprise directory
-    $entTemp = Join-Path $tempBackup 'enterprise'
-    $entItems = Get-ChildItem -LiteralPath $entTemp -ErrorAction SilentlyContinue
-    if ($entItems.Count -gt 0) {
-        # copy-then-swap: 복사 실패 시 기존 백업을 파괴하지 않음
-        $entDest = Join-Path $BackupDir 'enterprise'
-        $entStaging = "$entDest.new"
-        if (Test-Path $entStaging) { Remove-Item -LiteralPath $entStaging -Recurse -Force }
-        Ensure-Directory $entStaging | Out-Null
-        Ensure-Directory (Join-Path $entStaging 'rules') | Out-Null
+    # 저장된 백업 갱신 (#1091): 이번 백업이 담은 파일만 같은 경로에 덮어쓰고,
+    # 백업에 없는 저장소 파일(global/skills, project/AGENTS.md 같은 소스)은
+    # 지우지 않는다. 저장소 디렉토리를 지우지 않으므로 복사가 실패해도
+    # 기존 파일은 남는다(덮어쓴 파일만 새 백업으로 바뀐다).
+    function Update-StoredBackup {
+        param([string]$Name, [string]$Label)
+        $src = Join-Path $tempBackup $Name
+        # 복사된 파일이 없으면(미리 만든 빈 rules/ 디렉토리뿐이면) 건너뜀
+        $files = @(Get-ChildItem -LiteralPath $src -Recurse -File -Force -ErrorAction SilentlyContinue)
+        if ($files.Count -eq 0) { return }
+
+        $dest = Join-Path $BackupDir $Name
         try {
-            Copy-Item -Path (Join-Path $entTemp '*') -Destination $entStaging -Recurse -Force -ErrorAction Stop
+            Ensure-Directory $dest | Out-Null
+            # -Force 는 .claude/ 같은 숨김 항목도 복사한다
+            foreach ($item in Get-ChildItem -LiteralPath $src -Force) {
+                Copy-Item -LiteralPath $item.FullName -Destination $dest -Recurse -Force -ErrorAction Stop
+            }
         } catch {
-            Write-ErrorMessage "Enterprise 백업 업데이트 실패: $_"
-            Remove-Item -LiteralPath $entStaging -Recurse -Force -ErrorAction SilentlyContinue
+            Write-ErrorMessage "$Label 백업 업데이트 실패 (임시 백업 유지: $tempBackup): $_"
             exit 1
         }
-        if (Test-Path $entDest) { Remove-Item -LiteralPath $entDest -Recurse -Force }
-        Rename-Item -LiteralPath $entStaging -NewName 'enterprise'
-        Write-SuccessMessage "Enterprise 백업 업데이트됨"
+        Write-SuccessMessage "$Label 백업 업데이트됨"
     }
 
-    # Update global directory
-    $globalTemp = Join-Path $tempBackup 'global'
-    $globalItems = Get-ChildItem -LiteralPath $globalTemp -ErrorAction SilentlyContinue
-    if ($globalItems.Count -gt 0) {
-        # copy-then-swap: 복사 실패 시 기존 백업을 파괴하지 않음
-        $globalDest = Join-Path $BackupDir 'global'
-        $globalStaging = "$globalDest.new"
-        if (Test-Path $globalStaging) { Remove-Item -LiteralPath $globalStaging -Recurse -Force }
-        Ensure-Directory $globalStaging | Out-Null
-        try {
-            Copy-Item -Path (Join-Path $globalTemp '*') -Destination $globalStaging -Recurse -Force -ErrorAction Stop
-        } catch {
-            Write-ErrorMessage "글로벌 백업 업데이트 실패: $_"
-            Remove-Item -LiteralPath $globalStaging -Recurse -Force -ErrorAction SilentlyContinue
-            exit 1
-        }
-        if (Test-Path $globalDest) { Remove-Item -LiteralPath $globalDest -Recurse -Force }
-        Rename-Item -LiteralPath $globalStaging -NewName 'global'
-        Write-SuccessMessage "글로벌 백업 업데이트됨"
-    }
-
-    # Update project directory
-    $projTemp = Join-Path $tempBackup 'project'
-    $projItems = Get-ChildItem -LiteralPath $projTemp -ErrorAction SilentlyContinue
-    if ($projItems.Count -gt 0) {
-        # copy-then-swap: 복사 실패 시 기존 백업을 파괴하지 않음
-        $projDest = Join-Path $BackupDir 'project'
-        $projStaging = "$projDest.new"
-        if (Test-Path $projStaging) { Remove-Item -LiteralPath $projStaging -Recurse -Force }
-        Ensure-Directory $projStaging | Out-Null
-        try {
-            Copy-Item -Path (Join-Path $projTemp '*') -Destination $projStaging -Recurse -Force -ErrorAction Stop
-        } catch {
-            Write-ErrorMessage "프로젝트 백업 업데이트 실패: $_"
-            Remove-Item -LiteralPath $projStaging -Recurse -Force -ErrorAction SilentlyContinue
-            exit 1
-        }
-        if (Test-Path $projDest) { Remove-Item -LiteralPath $projDest -Recurse -Force }
-        Rename-Item -LiteralPath $projStaging -NewName 'project'
-        Write-SuccessMessage "프로젝트 백업 업데이트됨"
-    }
+    Update-StoredBackup 'enterprise' 'Enterprise'
+    Update-StoredBackup 'global' '글로벌'
+    Update-StoredBackup 'project' '프로젝트'
 
     # Remove temporary backup
     Remove-Item -LiteralPath $tempBackup -Recurse -Force
@@ -316,10 +275,6 @@ if (Test-Path $globalDir) {
         Where-Object { $_.Name -ne 'hooks' }
     foreach ($f in $globalFiles) {
         Write-Host "    - $($f.Name)"
-    }
-    $hooksDir = Join-Path $globalDir 'hooks'
-    if ((Test-Path $hooksDir) -and (Get-ChildItem $hooksDir -ErrorAction SilentlyContinue).Count -gt 0) {
-        Write-Host "    - hooks/"
     }
 }
 else {

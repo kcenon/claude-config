@@ -18,8 +18,8 @@ lint = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = lint
 spec.loader.exec_module(lint)
 
-RELEASE = "https://github.com/kcenon/claude-config/releases/tag/v0.2.0"
-WORKFLOW = "https://github.com/kcenon/claude-config/actions/workflows/"
+RELEASE = "https://github.com/kcenon/common_harness/releases/tag/v0.2.0"
+WORKFLOW = "https://github.com/kcenon/common_harness/actions/workflows/"
 INTRO = f"# Example\n\n**Status: active** | **Release:** [v0.2.0]({RELEASE})\n\n"
 MARKER = "<!-- source: docs/BENCHMARKS.md#recorded-run (2026-09-12, Ubuntu / GCC) -->"
 
@@ -222,9 +222,9 @@ auto sample = ok(100);
                              (WORKFLOW.replace("kcenon/", "external/") + "ci.yml/badge.svg", WORKFLOW + "ci.yml"),
                              (WORKFLOW + "ci.yml/badge.svg", WORKFLOW.replace("kcenon/", "external/") + "ci.yml"),
                              ("https://img.shields.io/badge/quality-A-green", "https://example.com"),
-                             ("https://img.shields.io/github/license/kcenon/claude-config", "LICENSE"),
-                             ("https://img.shields.io/badge/version-0.2.0-blue.svg", "https://github.com/kcenon/claude-config/releases"),
-                             ("https://codecov.io/gh/kcenon/claude-config/branch/main/graph/badge.svg", "https://codecov.io")):
+                             ("https://img.shields.io/github/license/kcenon/common_harness", "LICENSE"),
+                             ("https://img.shields.io/badge/version-0.2.0-blue.svg", "https://github.com/kcenon/common_harness/releases"),
+                             ("https://codecov.io/gh/kcenon/common_harness/branch/main/graph/badge.svg", "https://codecov.io")):
             with self.subTest(image=image, click=click):
                 self.assertIn("badge", self.rules(self.check(f"[![CI]({image})]({click})")))
         self.assertIn("badge", self.rules(self.check(f"![CI]({WORKFLOW}ci.yml/badge.svg)")))

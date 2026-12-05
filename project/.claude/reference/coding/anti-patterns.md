@@ -4,7 +4,7 @@ alwaysApply: false
 
 # Anti-Patterns Reference
 
-Concrete before/after examples of common LLM coding mistakes. Each example maps to a principle in `core/principles.md`.
+Concrete before/after examples of common LLM coding mistakes. Each example maps to a principle in the Core Principles section of `AGENTS.md`.
 
 > **Loading**: Lives in `.claude/reference/`, outside the auto-loaded `.claude/rules/` tree, so it is never injected automatically. Load with `@load: reference/anti-patterns`.
 >
@@ -15,7 +15,7 @@ Concrete before/after examples of common LLM coding mistakes. Each example maps 
 
 ## 1. Challenge the Request
 
-> Maps to: `core/principles.md` > **Think Before Acting**
+> Maps to: `AGENTS.md` > Core Principles > **Think Before Acting**
 > - Push back if a simpler approach exists
 > - Present alternatives — don't pick silently
 
@@ -102,7 +102,7 @@ Which aspect matters most for your use case?
 
 ## 2. Minimize Code
 
-> Maps to: `core/principles.md` > **Minimize & Focus**
+> Maps to: `AGENTS.md` > Core Principles > **Minimize & Focus**
 > - No premature abstraction: three similar lines beat an unnecessary helper
 > - Rewrite if bloated: if 200 lines could be 50, rewrite it
 > - Self-check: "Would a senior engineer say this is overcomplicated?"
@@ -232,7 +232,7 @@ Add caching when performance demands it, validation when bad data appears, mergi
 
 ## 3. Surgical Edits
 
-> Maps to: `core/principles.md` > **Surgical Precision**
+> Maps to: `AGENTS.md` > Core Principles > **Surgical Precision**
 > - Don't touch adjacent code
 > - Clean up only your own mess — not pre-existing dead code
 > - Self-check: "Does every changed line trace directly to the user's request?"
@@ -374,7 +374,7 @@ Matched the existing code style: single quotes, no type hints, same boolean patt
 
 ## 4. Test-First Verification
 
-> Maps to: `core/principles.md` > **Verify & Iterate**
+> Maps to: `AGENTS.md` > Core Principles > **Verify & Iterate**
 > - Reproduce before fixing: "fix the bug" → "write a test that reproduces it, then make it pass"
 > - Define done: state what "done" looks like at each step before coding
 
@@ -484,4 +484,4 @@ The "overcomplicated" examples aren't obviously wrong — they follow design pat
 Good code solves today's problem simply. Refactor when complexity is actually needed.
 
 ---
-*Reference document for core/principles.md. Version 1.0.0*
+*Reference document for the Core Principles of AGENTS.md. Version 1.0.0*

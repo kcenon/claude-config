@@ -125,7 +125,7 @@ This project has migrated security-related exclusions to `settings.json`:
 
 ## Overview
 
-This guide explains how `claude-config` optimizes token usage through `.claudeignore` files (deprecated) and `permissions.deny` (official), reducing initial session costs from ~50,000 tokens to ~15,000-20,000 tokens.
+This guide explains how `common_harness` optimizes token usage through `.claudeignore` files (deprecated) and `permissions.deny` (official), reducing initial session costs from ~50,000 tokens to ~15,000-20,000 tokens.
 
 ## Problem Statement
 
@@ -311,9 +311,22 @@ loads unconditionally:
 `scripts/validate-rule-frontmatter.sh` enforces this contract in CI
 (`.github/workflows/validate-rule-frontmatter.yml`).
 
+### On-Demand Rules Across Tools (#1082)
+
+Loading a rule when a matching file is touched is a Claude Code feature; Codex CLI has no equivalent. Since #1082 a rule reaches a session in one of two ways, and both come from the same file in `core/rules/`:
+
+| | Automatic trigger | Routing table |
+|---|---|---|
+| Read by | Claude Code | every tool that reads `AGENTS.md`, Codex CLI among them |
+| Where | `.claude/rules/<area>/<name>.md` in the project | the section Rules Read on Demand of `AGENTS.md`, which names `rules/<area>/<name>.md` under `.agents/` (or `~/.agents/`) |
+| When the rule enters the context | when Claude works with a file that matches the rule's `paths:` | when the model sees that the work matches a row and reads the file; nothing forces it |
+| Cost while the rule is unused | nothing | its table row, loaded with `AGENTS.md` in every session |
+
+`tools/gen_rules.py` builds the table from the `paths:` of each rule, so the two cannot disagree. Measured on the template at #1082: the table is about 5.2 KB and the list of reference documents moved from `project/CLAUDE.md` about 1.2 KB, so the project `AGENTS.md` grew from about 5.0 KB to 11.4 KB and `project/CLAUDE.md` shrank from 2.2 KB to 1.5 KB. Claude Code loads `AGENTS.md` through `@AGENTS.md`, so a Claude Code session also loads the table, about 1,300 more tokens at the usual four bytes per token. `tests/scripts/test-shared-instructions.sh` keeps the global and the project text under the 32 KiB Codex reads. `project/CLAUDE.md` tells Claude Code that a rule it has loaded by its trigger need not be read again from `.agents/rules/`.
+
 ## Using Reference Documents
 
-Reference documents are excluded by default but easily accessible when needed.
+Reference documents are excluded by default but easily accessible when needed. Claude Code has them in `.claude/reference/`; every tool has the same files in `.agents/rules/reference/` (or `~/.agents/rules/reference/`), listed under Reference Documents in `AGENTS.md` (#1082).
 
 ### Method 1: Explicit File Path
 
@@ -520,6 +533,10 @@ values fall back to `default_tier` with a warning.
 - `fleet-orchestrator`
 - `harness`
 - `release`
+- `evidence-pack`
+- `risk-control`
+- `soup-inventory`
+- `traceability`
 
 Additional skills will adopt the schema as their bodies cross the 5 KB
 threshold or as workflow demand justifies differentiated loading.
@@ -527,7 +544,7 @@ threshold or as workflow demand justifies differentiated loading.
 ### Follow-up
 
 A/B measurement is scheduled post-rollout (tracked in
-[issue #401](https://github.com/kcenon/claude-config/issues/401)):
+[issue #401](https://github.com/kcenon/common_harness/issues/401)):
 
 - 20 test runs before/after to validate the −39% weighted projection
 - Dedicated light-tier PR review test case to verify the target token budget
@@ -580,7 +597,7 @@ Current measurements (post-harness-diet):
 ### Intent
 
 - **Keep** short always-on invariants inside an `## Always-on Invariants` heading — they count as routing regardless of shape, because the block's purpose is guardrails.
-- **Move** procedural prose (how-to, workflow detail) into `docs/**`, `global/skills/**/SKILL.md`, or project-level `rules/**/*.md`.
+- **Move** procedural prose (how-to, workflow detail) into `docs/**`, a skill source (`core/skills/**/SKILL.md`, or `adapters/claude/skills/**/SKILL.md` for a Claude-only skill), or a rule source in `core/rules/**/*.md`.
 - **Prefer** a routing bullet that points to the existing file over a prose paragraph that duplicates it.
 
 ### Related frontmatter drift checks
@@ -663,7 +680,7 @@ Track token consumption:
 
 ## Implementation Checklist
 
-When installing `claude-config`:
+When installing `common_harness`:
 
 - [ ] Run `./bootstrap.sh` to install `.claudeignore` files
 - [ ] Verify `.claudeignore` files exist in global/, project/, plugin/
@@ -733,6 +750,21 @@ What it reports, separately for main, subagent and workflow transcripts:
   result characters times the number of later requests in the same transcript
   before the next compaction.
 - Path-triggered rules: injections, characters and residency per rule file.
+- Requests by last tool call: each request is classed as `wait`,
+  `coordinate`, `work` or `reply` by the last tool call it makes, with its
+  context tokens (cache read, cache write and uncached input), uncached input
+  and output. `wait` is `ScheduleWakeup`, `Monitor`, `TaskOutput`,
+  `BashOutput`, `McpTaskCheck`, or a `Bash` or `PowerShell` command that
+  starts with `sleep`, `Start-Sleep`, `gh pr checks`, `gh run watch` or
+  `gh run list`; `coordinate` is `Agent`, `Task`, `SendMessage`,
+  `ListAgents`, `TaskStop` or `Workflow`; `reply` is a request with no tool
+  call; `work` is every other call. Each request reads its whole context
+  again, so a request that only waits costs a full context. Only the start
+  of a shell command is matched, so a wait behind `cd` or `&&` counts as
+  `work`, and one `gh pr checks --watch` call counts the same as one poll.
+  Waits are also listed by tool or command prefix. On the measuring machine,
+  from 2026-11-23 to 2026-12-02 KST, `wait` took 0.9% of the context tokens
+  of 15,837 requests and `coordinate` 3.7%.
 - Reads by subagents: characters, the share that the parent session also read,
   and the extra characters when sibling subagents read the same file.
 - Compactions by trigger, and by cause with the median context before each:
@@ -862,8 +894,8 @@ claude --resume <id> --autocompact 500k
 
 For issues or questions:
 
-- **GitHub Issues**: https://github.com/kcenon/claude-config/issues
-- **Documentation**: https://github.com/kcenon/claude-config
+- **GitHub Issues**: https://github.com/kcenon/common_harness/issues
+- **Documentation**: https://github.com/kcenon/common_harness
 - **Discussion**: GitHub Discussions
 
 ---

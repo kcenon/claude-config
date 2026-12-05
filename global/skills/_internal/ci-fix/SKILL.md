@@ -76,7 +76,7 @@ Follow this deterministic sequence. Stop at the first match.
    ```
 
 5. **Push and monitor**
-   Reuse the `pr-work` CI monitor loop. Budget: 20 minutes total (4 × 5-minute retries).
+   Wait as `pr-work` does: one `gh pr checks --watch --interval 30 --fail-fast` call, never a loop or `sleep`. Budget: 20 minutes total (4 × 5-minute retries).
 
 ## Escalation
 
@@ -106,4 +106,4 @@ If total elapsed exceeds 20 minutes, stop, report status, and hand off.
 - Pattern catalogue and diffs: `reference/known-fixes.md`
 - CMake FetchContent macro expansion: `reference/cmake-fetchcontent.md`
 - MSVC C4996 migration guidance: `reference/msvc-c4996.md`
-- Invoked from: `global/skills/_internal/pr-work/SKILL.md` on failing-CI escalation
+- Invoked from: the `pr-work` skill on failing-CI escalation
