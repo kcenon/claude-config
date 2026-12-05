@@ -10,59 +10,61 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 192300
+    size: 194251
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
-      - {h: "1.18.0 - 2026-12-05", l: 8, e: 14}
-      - {h: "Added", l: 15, e: 36}
-      - {h: "Changed", l: 37, e: 68}
-      - {h: "Removed", l: 69, e: 72}
-      - {h: "Fixed", l: 73, e: 98}
-      - {h: "1.17.0 - 2026-11-17", l: 99, e: 105}
-      - {h: "Added", l: 106, e: 112}
-      - {h: "Changed", l: 113, e: 125}
-      - {h: "Removed", l: 126, e: 129}
-      - {h: "Fixed", l: 130, e: 147}
-      - {h: "1.16.0 - 2026-10-30", l: 148, e: 168}
-      - {h: "Removed", l: 169, e: 202}
-      - {h: "Changed", l: 203, e: 241}
-      - {h: "Fixed", l: 242, e: 303}
-      - {h: "1.15.0 - 2026-10-23", l: 304, e: 305}
-      - {h: "Added", l: 306, e: 317}
-      - {h: "Changed", l: 318, e: 348}
-      - {h: "Fixed", l: 349, e: 355}
-      - {h: "1.14.0 - 2026-09-29", l: 356, e: 357}
-      - {h: "Added", l: 358, e: 366}
-      - {h: "Changed", l: 367, e: 389}
-      - {h: "Removed", l: 390, e: 421}
-      - {h: "Fixed", l: 422, e: 463}
-      - {h: "Security", l: 464, e: 500}
-      - {h: "1.13.0 - 2026-09-13", l: 501, e: 502}
-      - {h: "Added", l: 503, e: 688}
-      - {h: "Changed", l: 689, e: 741}
-      - {h: "Fixed", l: 742, e: 875}
-      - {h: "Security", l: 876, e: 894}
-      - {h: "Known limitation", l: 895, e: 902}
-      - {h: "1.12.0 - 2026-08-01", l: 903, e: 904}
-      - {h: "Added", l: 905, e: 1036}
-      - {h: "Fixed", l: 1037, e: 1279}
-      - {h: "1.11.0 - 2026-07-03", l: 1280, e: 1281}
-      - {h: "Fixed", l: 1282, e: 1295}
-      - {h: "Security", l: 1296, e: 1373}
-      - {h: "Added", l: 1374, e: 1402}
-      - {h: "Changed", l: 1403, e: 1449}
-      - {h: "1.10.0 - 2026-04-20", l: 1450, e: 1458}
-      - {h: "1.9.0 - 2026-04-13", l: 1459, e: 1468}
-      - {h: "1.8.0 - 2026-04-13", l: 1469, e: 1474}
-      - {h: "1.7.0 - 2026-04-06", l: 1475, e: 1489}
-      - {h: "1.6.0 - 2026-04-03", l: 1490, e: 1502}
-      - {h: "1.5.0 - 2026-03-21", l: 1503, e: 1521}
-      - {h: "1.4.0 - 2026-01-22", l: 1522, e: 1527}
-      - {h: "1.3.0 - 2026-01-15", l: 1528, e: 1536}
-      - {h: "1.2.0 - 2026-01-15", l: 1537, e: 1545}
-      - {h: "1.1.0 - 2025-01-15", l: 1546, e: 1556}
-      - {h: "1.0.0 - 2025-12-03", l: 1557, e: 1563}
+      - {h: "Unreleased", l: 8, e: 9}
+      - {h: "Fixed", l: 10, e: 13}
+      - {h: "1.18.0 - 2026-12-05", l: 14, e: 20}
+      - {h: "Added", l: 21, e: 42}
+      - {h: "Changed", l: 43, e: 74}
+      - {h: "Removed", l: 75, e: 78}
+      - {h: "Fixed", l: 79, e: 104}
+      - {h: "1.17.0 - 2026-11-17", l: 105, e: 111}
+      - {h: "Added", l: 112, e: 118}
+      - {h: "Changed", l: 119, e: 131}
+      - {h: "Removed", l: 132, e: 135}
+      - {h: "Fixed", l: 136, e: 153}
+      - {h: "1.16.0 - 2026-10-30", l: 154, e: 174}
+      - {h: "Removed", l: 175, e: 208}
+      - {h: "Changed", l: 209, e: 247}
+      - {h: "Fixed", l: 248, e: 309}
+      - {h: "1.15.0 - 2026-10-23", l: 310, e: 311}
+      - {h: "Added", l: 312, e: 323}
+      - {h: "Changed", l: 324, e: 354}
+      - {h: "Fixed", l: 355, e: 361}
+      - {h: "1.14.0 - 2026-09-29", l: 362, e: 363}
+      - {h: "Added", l: 364, e: 372}
+      - {h: "Changed", l: 373, e: 395}
+      - {h: "Removed", l: 396, e: 427}
+      - {h: "Fixed", l: 428, e: 469}
+      - {h: "Security", l: 470, e: 506}
+      - {h: "1.13.0 - 2026-09-13", l: 507, e: 508}
+      - {h: "Added", l: 509, e: 694}
+      - {h: "Changed", l: 695, e: 747}
+      - {h: "Fixed", l: 748, e: 881}
+      - {h: "Security", l: 882, e: 900}
+      - {h: "Known limitation", l: 901, e: 908}
+      - {h: "1.12.0 - 2026-08-01", l: 909, e: 910}
+      - {h: "Added", l: 911, e: 1042}
+      - {h: "Fixed", l: 1043, e: 1285}
+      - {h: "1.11.0 - 2026-07-03", l: 1286, e: 1287}
+      - {h: "Fixed", l: 1288, e: 1301}
+      - {h: "Security", l: 1302, e: 1379}
+      - {h: "Added", l: 1380, e: 1408}
+      - {h: "Changed", l: 1409, e: 1455}
+      - {h: "1.10.0 - 2026-04-20", l: 1456, e: 1464}
+      - {h: "1.9.0 - 2026-04-13", l: 1465, e: 1474}
+      - {h: "1.8.0 - 2026-04-13", l: 1475, e: 1480}
+      - {h: "1.7.0 - 2026-04-06", l: 1481, e: 1495}
+      - {h: "1.6.0 - 2026-04-03", l: 1496, e: 1508}
+      - {h: "1.5.0 - 2026-03-21", l: 1509, e: 1527}
+      - {h: "1.4.0 - 2026-01-22", l: 1528, e: 1533}
+      - {h: "1.3.0 - 2026-01-15", l: 1534, e: 1542}
+      - {h: "1.2.0 - 2026-01-15", l: 1543, e: 1551}
+      - {h: "1.1.0 - 2025-01-15", l: 1552, e: 1562}
+      - {h: "1.0.0 - 2025-12-03", l: 1563, e: 1569}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -1506,7 +1508,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 32739
+    size: 32983
     tags: [docs]
     sections:
       - {h: "Codex CLI Guards", l: 1, e: 4}
@@ -1733,24 +1735,24 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 35169
+    size: 35698
     tags: [docs]
     sections:
       - {h: "Install Behavior", l: 1, e: 6}
       - {h: "Tool Selection", l: 7, e: 66}
       - {h: "Uninstall One Tool", l: 67, e: 93}
-      - {h: "Clean Install", l: 94, e: 181}
-      - {h: "Manifest", l: 182, e: 243}
-      - {h: "Copy Decision", l: 244, e: 277}
-      - {h: "Prune Decision", l: 278, e: 301}
-      - {h: "Non-Interactive Override", l: 302, e: 351}
-      - {h: "Toolchain Fallback", l: 352, e: 362}
-      - {h: "Template Files", l: 363, e: 437}
-      - {h: "Tracked Files", l: 438, e: 471}
-      - {h: "Machine-local settings keys", l: 472, e: 520}
-      - {h: "Backup and Hook Scripts", l: 521, e: 535}
-      - {h: "Repository Rename", l: 536, e: 636}
-      - {h: "Regression Test", l: 637, e: 664}
+      - {h: "Clean Install", l: 94, e: 188}
+      - {h: "Manifest", l: 189, e: 250}
+      - {h: "Copy Decision", l: 251, e: 284}
+      - {h: "Prune Decision", l: 285, e: 308}
+      - {h: "Non-Interactive Override", l: 309, e: 358}
+      - {h: "Toolchain Fallback", l: 359, e: 369}
+      - {h: "Template Files", l: 370, e: 444}
+      - {h: "Tracked Files", l: 445, e: 478}
+      - {h: "Machine-local settings keys", l: 479, e: 527}
+      - {h: "Backup and Hook Scripts", l: 528, e: 542}
+      - {h: "Repository Rename", l: 543, e: 643}
+      - {h: "Regression Test", l: 644, e: 671}
   - path: "docs/loop-patterns.md"
     title: "Loop-Safety Patterns for Skills"
     description: ""

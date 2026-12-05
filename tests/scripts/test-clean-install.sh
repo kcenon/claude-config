@@ -265,6 +265,42 @@ check "the Claude Code install files are gone" \
 check "Codex is installed again" "[ -f '$HD/.codex/.install-manifest.json' ] && [ -f '$HD/.codex/hooks.json' ]"
 
 echo ""
+echo "=== Codex settings of the user's, never installed here, --tools claude ==="
+HF="$(new_home codex-own)"
+mkdir -p "$HF/.codex/rules" "$HF/.codex/agents"
+printf 'model = "mine"\n' > "$HF/.codex/config.toml"
+printf '# my Codex rules\n' > "$HF/.codex/AGENTS.md"
+printf 'prefix_rule(pattern = ["ls"], decision = "allow")\n' > "$HF/.codex/rules/default.rules"
+printf 'name = "code-reviewer"\n' > "$HF/.codex/agents/code-reviewer.toml"
+digest "$HF/.codex" > "$WORK/codex-own-before"
+run_clean "$HF" --yes --tools claude --type 1
+check "the clean install exits 0 (verify passes)" "[ '$RC' = 0 ]" || show_out
+# Defect (#1120): a file of the tool's own at an installer path counts the
+# tool as installed, so files this repository never wrote are removed and
+# nothing is installed in their place.
+check "Codex, never installed here, is reported as left alone" \
+    "grep -q 'Codex CLI .* installed: no  -> nothing installed, left alone' '$OUT' && ! grep -q 'WARNING: Codex CLI' '$OUT'"
+check "every file under ~/.codex is byte-identical" "digest '$HF/.codex' | cmp -s - '$WORK/codex-own-before'"
+check "nothing of Codex is in the backup" "[ -z \"\$(find '$HF/.agents/backups' -path '*/codex/*' 2> /dev/null)\" ]"
+
+echo ""
+echo "=== Codex installed over a config.toml of the user's, --tools claude ==="
+HG="$(new_home drop-codex)"
+mkdir -p "$HG/.codex"
+printf 'model = "mine"\n' > "$HG/.codex/config.toml"
+run_install "$HG" --tools claude,codex --type 1 --yes
+cp "$HG/.codex/config.toml" "$WORK/config-drop-codex"
+run_clean "$HG" --yes --tools claude --type 1 --backup-dir "$WORK/backup-drop-codex"
+check "the clean install exits 0 (verify passes)" "[ '$RC' = 0 ]" || show_out
+# Defect (#1120): a tool left out of --tools loses the file of the user's that
+# the installer kept at its path, and nothing replaces it.
+check "the user's config.toml is byte-identical and listed as left in place" \
+    "cmp -s '$HG/.codex/config.toml' '$WORK/config-drop-codex' && grep -q 'config.toml (not installed by this repository' '$OUT'"
+check "the files this repository installed for Codex are removed, into the backup" \
+    "[ ! -e '$HG/.codex/.install-manifest.json' ] && [ ! -e '$HG/.codex/hooks.json' ] && [ ! -e '$HG/.codex/config.toml.claude-config' ] && [ -f '$WORK/backup-drop-codex/codex/config.toml.claude-config' ]"
+check "... and the user's config.toml is not in the backup" "[ ! -e '$WORK/backup-drop-codex/codex/config.toml' ]"
+
+echo ""
 echo "=== A home with no install ==="
 TPATH="$WORK/claude-bin:$WORK/sys"
 HE="$(new_home empty)"

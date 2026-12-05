@@ -267,6 +267,45 @@ try {
     $null = Check ((Test-Path -LiteralPath (Join-Path $hd '.codex' '.install-manifest.json')) -and (Test-Path -LiteralPath (Join-Path $hd '.codex' 'hooks.json'))) 'Codex is installed again'
 
     Write-Host ''
+    Write-Host '=== Codex settings of the user''s, never installed here, -Tools claude ==='
+    $hf = New-Home 'codex-own'
+    $codexOwn = @{
+        'config.toml'                = "model = `"mine`"`n"
+        'AGENTS.md'                  = "# my Codex rules`n"
+        'rules/default.rules'        = "prefix_rule(pattern = [`"ls`"], decision = `"allow`")`n"
+        'agents/code-reviewer.toml'  = "name = `"code-reviewer`"`n"
+    }
+    foreach ($f in $codexOwn.Keys) {
+        $p = Join-Path $hf '.codex' $f
+        New-Item -ItemType Directory -Path (Split-Path -Parent $p) -Force | Out-Null
+        [System.IO.File]::WriteAllText($p, $codexOwn[$f])
+    }
+    $codexBefore = Get-TreeDigest (Join-Path $hf '.codex')
+    $r = Invoke-Child $hf $Cleaner @('-Yes', '-Tools', 'claude') -Stdin $answers
+    if (-not (Check (Test-Verified $r) 'the clean install runs verify, which passes')) { $r.Out | Write-Host }
+    # Defect (#1120): a file of the tool's own at an installer path counts the
+    # tool as installed, so files this repository never wrote are removed and
+    # nothing is installed in their place.
+    $null = Check ($r.Out -match 'Codex CLI .* installed: no  -> nothing installed, left alone' -and $r.Out -notmatch 'WARNING: Codex CLI') 'Codex, never installed here, is reported as left alone'
+    $null = Check ((Get-TreeDigest (Join-Path $hf '.codex')) -ceq $codexBefore) 'every file under ~/.codex is byte-identical'
+    $null = Check (@(Get-ChildItem -LiteralPath (Join-Path $hf '.agents' 'backups') -Recurse -Directory -Filter 'codex' -ErrorAction SilentlyContinue).Count -eq 0) 'nothing of Codex is in the backup'
+
+    Write-Host ''
+    Write-Host '=== Codex installed over a config.toml of the user''s, -Tools claude ==='
+    $hg = New-Home 'drop-codex'
+    New-Item -ItemType Directory -Path (Join-Path $hg '.codex') -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $hg '.codex' 'config.toml'), "model = `"mine`"`n")
+    $r = Invoke-Child $hg $Installer @('-Tools', 'claude,codex') -Stdin $answers
+    $bkg = Join-Path $scratch 'backup-drop-codex'
+    $r = Invoke-Child $hg $Cleaner @('-Yes', '-Tools', 'claude', '-BackupDir', $bkg) -Stdin $answers
+    if (-not (Check (Test-Verified $r) 'the clean install runs verify, which passes')) { $r.Out | Write-Host }
+    # Defect (#1120): a tool left out of -Tools loses the file of the user's
+    # that the installer kept at its path, and nothing replaces it.
+    $null = Check (((& $read (Join-Path $hg '.codex' 'config.toml')) -ceq "model = `"mine`"`n") -and $r.Out.Contains('config.toml (not installed by this repository')) 'the user''s config.toml is byte-identical and listed as left in place'
+    $null = Check (-not (Test-Path -LiteralPath (Join-Path $hg '.codex' '.install-manifest.json')) -and -not (Test-Path -LiteralPath (Join-Path $hg '.codex' 'hooks.json')) -and -not (Test-Path -LiteralPath (Join-Path $hg '.codex' 'config.toml.claude-config')) -and (Test-Path -LiteralPath (Join-Path $bkg 'codex' 'config.toml.claude-config'))) 'the files this repository installed for Codex are removed, into the backup'
+    $null = Check (-not (Test-Path -LiteralPath (Join-Path $bkg 'codex' 'config.toml'))) '... and the user''s config.toml is not in the backup'
+
+    Write-Host ''
     Write-Host '=== A home with no install ==='
     $env:PATH = "$claudeBin$sep$sysPath"
     $he = New-Home 'empty'

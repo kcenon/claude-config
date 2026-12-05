@@ -24,14 +24,19 @@
 #                     (INSTALL_TYPE, AGENT_LANGUAGE, CONTENT_LANGUAGE, ...)
 #                     reach it as well.
 #
-# What is removed, for each target that is cleaned (every target found
-# installed, plus the ones the install selects; the shared tree always):
+# What is removed, for each target that is cleaned (every target whose install
+# manifest exists, plus the ones the install selects; the shared tree always):
 #   - every file its install manifest tracks, edited or not, and the manifest;
-#   - every file at a path the installer writes (the path set below), tracked
-#     or not;
+#   - when the target is installed again, every file at a path the installer
+#     writes (the path set below), tracked or not;
 #   - <path>.claude-config beside any of those paths, .full-suite-active and
 #     settings.json.uninstalled[.<timestamp>] of Claude Code;
 #   - the directories this leaves empty, never the target's root.
+# A target counts as installed only when its install manifest exists, and one
+# that is not installed again keeps the files at installer paths that its
+# manifest does not track: a tool keeps its own settings at some of those paths
+# (Codex CLI: config.toml, AGENTS.md, rules/default.rules), and nothing would
+# take their place (#1120).
 # ~/.claude/settings.json is backed up and left for the installer, which
 # carries your own keys over; --reset-settings removes it too. Each file is
 # copied to the backup directory first, under claude/, codex/ or agents/ with
@@ -222,7 +227,7 @@ probe_path_set() {
     fi
 }
 
-# list_target <target> <root> <probe root> [<extra name>...]
+# list_target <target> <root> <probe root> <installed again 0|1> [<extra name>...]
 #   Prints FOUND <0|1>, then REMOVE <path>, SETTINGS <path> and KEEP <path>
 #   <reason> lines (tab-separated), or ERROR <reason>. A path is relative to
 #   the root. Only the manifest's keys, the probe's keys, <key>.claude-config
@@ -232,8 +237,8 @@ list_target() {
     "$_manifest_json_tool" - "$@" << 'PY'
 import json, os, re, sys
 
-target, root, probe_root = sys.argv[1:4]
-extra = sys.argv[4:]
+target, root, probe_root, again = sys.argv[1:5]
+extra = sys.argv[5:]
 MANIFEST = ".install-manifest.json"
 
 
@@ -263,8 +268,13 @@ if target == "claude" and os.path.isdir(root):
         if re.fullmatch(r"settings\.json\.uninstalled(\.[0-9]{14})?", entry):
             names.add(entry)
 
-found = os.path.isfile(manifest) or any(os.path.isfile(os.path.join(root, k)) for k in pathset)
-print("FOUND\t{}".format(1 if found else 0))
+# Only the manifest says this repository installed the target: a tool keeps
+# its own settings at some of the installer's paths (#1120).
+print("FOUND\t{}".format(1 if os.path.isfile(manifest) else 0))
+# A target installed again loses every file at an installer path, since the
+# installer's version takes its place. One that is not installed again keeps
+# a file there that the manifest does not track: nothing would replace it.
+untracked = set() if again == "1" else set(pathset) - set(tracked)
 
 
 def check(name):
@@ -293,6 +303,8 @@ for name in sorted(names):
         continue
     if why:
         print("KEEP\t{}\t{}".format(norm if norm else "-", why))
+    elif name in untracked:
+        print("KEEP\t{}\tnot installed by this repository, and the tool is not installed again".format(norm))
     else:
         print("REMOVE\t" + norm)
 if target == "claude":
@@ -317,19 +329,19 @@ SETTINGS_FILE=""
 SETTINGS_DROPPED=0
 for t in claude codex agents; do
     root="$(target_root "$t")"
-    extra=()
-    [ "$t" != claude ] || extra=(.full-suite-active)
-    list_target "$t" "$root" "$WORK/probe/home/.$t" ${extra[@]+"${extra[@]}"} > "$WORK/$t.out" \
-        || die "the files of $(target_label "$t") could not be listed; nothing was changed."
-    if grep -q '^ERROR' "$WORK/$t.out"; then
-        die "$(grep '^ERROR' "$WORK/$t.out" | cut -f2-); nothing was changed."
-    fi
-    found="$(awk -F'\t' '$1 == "FOUND" { print $2 }' "$WORK/$t.out")"
     selected=0
     case "$t" in
         claude | codex) install_tools_has "$INSTALL_TOOLS" "$t" && selected=1 ;;
         agents) selected=1 ;;
     esac
+    extra=()
+    [ "$t" != claude ] || extra=(.full-suite-active)
+    list_target "$t" "$root" "$WORK/probe/home/.$t" "$selected" ${extra[@]+"${extra[@]}"} > "$WORK/$t.out" \
+        || die "the files of $(target_label "$t") could not be listed; nothing was changed."
+    if grep -q '^ERROR' "$WORK/$t.out"; then
+        die "$(grep '^ERROR' "$WORK/$t.out" | cut -f2-); nothing was changed."
+    fi
+    found="$(awk -F'\t' '$1 == "FOUND" { print $2 }' "$WORK/$t.out")"
     eval "FOUND_$t=\"\$found\" SELECTED_$t=\$selected"
     if [ "$found" = 1 ] || [ "$selected" = 1 ]; then
         CLEANED="${CLEANED:+$CLEANED }$t"
@@ -414,8 +426,8 @@ for t in claude codex; do
     eval "found=\$FOUND_$t selected=\$SELECTED_$t"
     if [ "$found" = 1 ] && [ "$selected" = 0 ]; then
         echo ""
-        echo "WARNING: $(target_label "$t") is installed but not in the tool selection: its files are removed and"
-        echo "  not installed again. Add $t to --tools to keep it."
+        echo "WARNING: $(target_label "$t") is installed but not in the tool selection: the files this repository"
+        echo "  installed for it are removed and not installed again. Add $t to --tools to keep it."
     fi
 done
 echo ""
