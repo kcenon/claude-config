@@ -23,7 +23,9 @@
 # CONTENT_LANGUAGE, INSTALL_GUARD_ASK_MODE, ...) reach it as well.
 #
 # What is removed, the path set and the exit status are as in
-# clean-install.sh; see its header. The path set comes from install.ps1 run
+# clean-install.sh; see its header. A target counts as installed only when its
+# install manifest exists, and one that is not installed again keeps the files
+# at installer paths that its manifest does not track (#1120). The path set comes from install.ps1 run
 # once into a scratch HOME (and CODEX_HOME) under the temp directory, with a
 # stub claude command on PATH and the answers "1" (global only) and "n" (no
 # npm packages), so the run writes nowhere else and downloads nothing.
@@ -150,12 +152,13 @@ function Test-TargetPath {
     return @{ Rel = $rel; Why = '' }
 }
 
-# Get-TargetList <target> <root> <probe root>: @{ Found; Remove; Keep; Settings }.
-# Only the manifest's keys, the probe's keys, <key>.claude-config beside each
-# and the fixed names are looked at: no directory is listed, apart from the
-# root's own entries for settings.json.uninstalled.
+# Get-TargetList <target> <root> <probe root> <installed again>:
+# @{ Found; Remove; Keep; Settings }. Only the manifest's keys, the probe's
+# keys, <key>.claude-config beside each and the fixed names are looked at: no
+# directory is listed, apart from the root's own entries for
+# settings.json.uninstalled.
 function Get-TargetList {
-    param([string]$Target, [string]$Root, [string]$ProbeRoot)
+    param([string]$Target, [string]$Root, [string]$ProbeRoot, [bool]$Again)
     $manifest = Join-Path $Root '.install-manifest.json'
     $tracked = @()
     if (Test-Path -LiteralPath $manifest -PathType Leaf) {
@@ -176,14 +179,25 @@ function Get-TargetList {
                 ForEach-Object { $null = $names.Add($_.Name) }
         }
     }
-    $found = (Test-Path -LiteralPath $manifest -PathType Leaf) -or
-        [bool](@($pathSet | Where-Object { Test-Path -LiteralPath (Join-Path $Root $_) -PathType Leaf }).Count)
+    # Only the manifest says this repository installed the target: a tool keeps
+    # its own settings at some of the installer's paths (#1120).
+    $found = Test-Path -LiteralPath $manifest -PathType Leaf
+    # A target installed again loses every file at an installer path, since the
+    # installer's version takes its place. One that is not installed again keeps
+    # a file there that the manifest does not track: nothing would replace it.
+    $untracked = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    if (-not $Again) {
+        foreach ($n in @($pathSet)) { $null = $untracked.Add($n) }
+        foreach ($n in @($tracked)) { $null = $untracked.Remove($n) }
+    }
     $remove = [System.Collections.Generic.List[string]]::new()
     $keep = [System.Collections.Generic.List[string]]::new()
     foreach ($n in ($names | Sort-Object -CaseSensitive -Culture '')) {
         $r = Test-TargetPath $Root $n
         if ($null -eq $r.Why) { continue }
-        if ($r.Why) { $keep.Add("$($r.Rel)`t$($r.Why)") } else { $remove.Add($r.Rel) }
+        if ($r.Why) { $keep.Add("$($r.Rel)`t$($r.Why)") }
+        elseif ($untracked.Contains($n)) { $keep.Add("$($r.Rel)`tnot installed by this repository, and the tool is not installed again") }
+        else { $remove.Add($r.Rel) }
     }
     $settings = $false
     if ($Target -eq 'claude') {
@@ -208,8 +222,8 @@ try {
     $settingsFile = $null
     $settingsDropped = $false
     foreach ($t in $roots.Keys) {
-        $list = Get-TargetList $t $roots[$t] (Join-Path $probeHome ".$t")
         $selected = if ($t -eq 'agents') { $true } else { Test-InstallTool $installTools $t }
+        $list = Get-TargetList $t $roots[$t] (Join-Path $probeHome ".$t") $selected
         $cleaned = $list.Found -or $selected
         $state[$t] = @{ Found = $list.Found; Selected = $selected; Cleaned = $cleaned }
         if (-not $cleaned) { continue }
@@ -275,8 +289,8 @@ try {
     foreach ($t in 'claude', 'codex') {
         if ($state[$t].Found -and -not $state[$t].Selected) {
             Write-Host ''
-            Write-Host "WARNING: $($labels[$t]) is installed but not in the tool selection: its files are removed and"
-            Write-Host "  not installed again. Add $t to -Tools to keep it."
+            Write-Host "WARNING: $($labels[$t]) is installed but not in the tool selection: the files this repository"
+            Write-Host "  installed for it are removed and not installed again. Add $t to -Tools to keep it."
         }
     }
     Write-Host ''

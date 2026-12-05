@@ -121,10 +121,13 @@ scripts/clean-install.sh --yes --tools claude --type 1 --reset-settings
 The run:
 
 1. Finds what is installed. A target counts as installed when its install
-   manifest exists or a file sits at a path the installer writes. The targets
-   cleaned are every one found installed and every one the install selects;
-   the shared tree always. A tool found installed but left out of `--tools`
-   is removed and not installed again; the list says so.
+   manifest exists. The targets cleaned are every one found installed and
+   every one the install selects; the shared tree always. A tool found
+   installed but left out of `--tools` loses what this repository installed
+   for it and is not installed again; the list says so. A tool this
+   repository never installed is left alone unless the install selects it,
+   even when files of its own sit at paths the installer writes (Codex CLI
+   keeps `config.toml`, `AGENTS.md` and `rules/default.rules` there).
 2. Prints the list and asks. `--dry-run` stops after the list. Without
    `--yes` and without a terminal it stops before any change and says why.
 3. Copies each file it will remove, and `settings.json`, to the backup
@@ -133,10 +136,14 @@ The run:
    relative to `~/.claude`, the Codex home or `~/.agents`. If one copy fails,
    nothing is removed.
 4. Removes, for each target cleaned: every file its manifest tracks, edited
-   or not, and the manifest; every file at a path the installer writes,
-   tracked or not; `<path>.claude-config` beside any of them,
+   or not, and the manifest; when the target is installed again, every file
+   at a path the installer writes, tracked or not, since the installer's
+   version takes its place; `<path>.claude-config` beside any of them,
    `.full-suite-active` and `settings.json.uninstalled[.<timestamp>]`; the
-   directories this leaves empty, never the target's root.
+   directories this leaves empty, never the target's root. A target that is
+   not installed again keeps a file at an installer path that its manifest
+   does not track, such as a `config.toml` of yours that the Codex installer
+   kept, and the list names it under Left in place.
 5. Runs the installer with the remaining options, then `verify`, and exits
    with the status of `verify`.
 
