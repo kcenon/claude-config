@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "common-harness",
-  "version": "2.4.0",
-  "description": "Comprehensive Claude Code configuration with coding guidelines, security, and performance skills for software development best practices",
+  "version": "2.5.0",
+  "description": "General-purpose coding-agent configuration with coding guidelines, security, and performance skills for software development best practices",
   "author": {
     "name": "kcenon",
     "url": "https://github.com/kcenon"

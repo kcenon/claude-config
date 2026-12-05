@@ -1,13 +1,13 @@
-# Claude Configuration Backup & Deployment System
+# Common Harness: General-Purpose Agent Configuration
 
-Status: active · Release: [v1.17.0](https://github.com/kcenon/common_harness/releases/tag/v1.17.0) · [Korean](README.ko.md)
+Status: active · Release: [v1.18.0](https://github.com/kcenon/common_harness/releases/tag/v1.18.0) · [Korean](README.ko.md)
 
 <p align="center">
   <a href="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml"><img src="https://github.com/kcenon/common_harness/actions/workflows/validate-skills.yml/badge.svg" alt="CI"></a>
 </p>
 
 <p align="center">
-  <strong>Easily share and sync CLAUDE.md settings across multiple systems</strong>
+  <strong>Easily share and sync coding-agent settings (Claude Code, Codex) across multiple systems</strong>
 </p>
 
 Claude Code documentation moved to `code.claude.com/docs/en/*`; the links here use the new hosts. [COMPATIBILITY.md](COMPATIBILITY.md#settings-field-inventory-and-stability) classifies the stability of each settings field.
@@ -46,7 +46,7 @@ For detailed scenarios, see [Use Cases and FAQ](docs/guides/USE_CASES.md).
 
 ## What You Get
 
-Install common_harness and Claude Code immediately gains these capabilities:
+Install common_harness and your coding agent gains these capabilities. Claude Code gets all of them; what Codex CLI gets is in [docs/guides/CODEX.md](docs/guides/CODEX.md).
 
 **Security** — `.env`, `.pem`, and credentials are automatically blocked from being read or written. Irreversible commands like `rm -rf /` are denied, and destructive ones like `git reset --hard` or `git push --force` ask for confirmation first.
 

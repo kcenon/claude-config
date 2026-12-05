@@ -1,4 +1,4 @@
-# Claude Configuration Project Initializer
+# Common Harness Project Initializer
 # ==========================================
 # Deploy project-level Claude Code configuration template to a target directory.
 
@@ -62,7 +62,7 @@ if (-not $Target -or -not (Test-Path $Target -PathType Container)) {
 }
 
 Write-Host ""
-Write-Host "  Claude Code Project Initializer" -ForegroundColor Blue
+Write-Host "  Common Harness Project Initializer" -ForegroundColor Blue
 Write-Host "  Target:  $Target" -ForegroundColor Blue
 Write-Host "  Profile: $Profile" -ForegroundColor Blue
 Write-Host ""

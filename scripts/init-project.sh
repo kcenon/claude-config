@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Project Initializer
+# Common Harness Project Initializer
 # ==========================================
 # Deploy project-level Claude Code configuration template to a target directory.
 
@@ -84,7 +84,7 @@ fi
 
 echo -e "${BLUE}"
 echo "╔═══════════════════════════════════════════════════════════════╗"
-echo "║       Claude Code Project Initializer                       ║"
+echo "║              Common Harness Project Initializer               ║"
 echo "╚═══════════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 

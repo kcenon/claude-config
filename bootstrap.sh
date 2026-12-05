@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Bootstrap Script
+# Common Harness Bootstrap Script
 # ======================================
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
@@ -34,7 +34,7 @@ if [ -n "${GITHUB_BRANCH:-}" ]; then
     echo "warning: GITHUB_BRANCH is deprecated, use GITHUB_REF" >&2
     GITHUB_REF="${GITHUB_REF:-$GITHUB_BRANCH}"
 fi
-GITHUB_REF="${GITHUB_REF:-v1.17.0}"
+GITHUB_REF="${GITHUB_REF:-v1.18.0}"
 
 # Anthropic Claude Code installer pin (M1.2b — supply-chain hardening, see #565).
 # The Anthropic-hosted install script is pinned by sha256 to prevent MITM
@@ -125,7 +125,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║       Claude Configuration Bootstrap Installer               ║
+║              Common Harness Bootstrap Installer               ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

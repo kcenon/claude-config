@@ -267,7 +267,7 @@ This file is gitignored and has the lowest priority in Claude Code's memory hier
 Create `.github/workflows/sync.yml` file:
 
 ```yaml
-name: Sync Claude Config
+name: Sync Common Harness
 
 on:
   push:
@@ -300,7 +300,7 @@ cp -r ~/project/.claude ~/claude_config_backup/project/
 # When using bootstrap.sh
 GITHUB_USER=your-username \
 GITHUB_REPO=your-repo \
-GITHUB_REF=v1.17.0 \
+GITHUB_REF=v1.18.0 \
 INSTALL_DIR=~/my-common_harness \
 bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/main/bootstrap.sh)"
 ```
@@ -309,7 +309,7 @@ bash -c "$(curl -sSL https://raw.githubusercontent.com/kcenon/common_harness/mai
 |----------|---------|---------|
 | `GITHUB_USER` | `kcenon` | GitHub user/org owning the repo |
 | `GITHUB_REPO` | `common_harness` | Repository name |
-| `GITHUB_REF` | latest release tag (e.g. `v1.17.0`) | Tag, branch, or commit to clone. Pinning to a tag is SLSA-aligned supply-chain hardening — the install is reproducible and resistant to a transient compromise of `main`. Override with `develop` only for development testing. |
+| `GITHUB_REF` | latest release tag (e.g. `v1.18.0`) | Tag, branch, or commit to clone. Pinning to a tag is SLSA-aligned supply-chain hardening — the install is reproducible and resistant to a transient compromise of `main`. Override with `develop` only for development testing. |
 | `INSTALL_DIR` | `~/claude_config_backup` | Where to clone the repo |
 
 > **Deprecated**: `GITHUB_BRANCH` is preserved as a one-release alias for `GITHUB_REF` and emits a stderr deprecation warning when set. Migrate to `GITHUB_REF` before the next major release.

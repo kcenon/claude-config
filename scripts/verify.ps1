@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Verification Tool
+# Common Harness Verification Tool
 # =======================================
 # Ported from verify.sh
 
@@ -37,7 +37,7 @@ Import-Module $ModulePath -Force
 $ScriptDir = $PSScriptRoot
 $BackupDir = Split-Path -Parent $ScriptDir
 
-Write-Banner -Title 'Claude Configuration Verification Tool'
+Write-Banner -Title 'Common Harness Verification Tool'
 
 # Which tools to check (#1083); the functions are in InstallPrompts.psm1.
 Import-Module (Join-Path $ScriptDir 'lib' 'InstallPrompts.psm1') -Force -DisableNameChecking

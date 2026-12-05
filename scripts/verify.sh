@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Verification Tool
+# Common Harness Verification Tool
 # =======================================
 # 백업의 무결성과 완전성을 확인하는 스크립트
 
@@ -72,7 +72,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║       Claude Configuration Verification Tool                 ║
+║               Common Harness Verification Tool                ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

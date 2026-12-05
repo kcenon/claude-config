@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Bootstrap Script
+# Common Harness Bootstrap Script
 # ======================================
 # 원라인 설치 스크립트 - GitHub에서 직접 실행 가능
 #
@@ -30,7 +30,7 @@ if ($env:GITHUB_BRANCH) {
 }
 $GitHubRef = if ($env:GITHUB_REF) { $env:GITHUB_REF }
              elseif ($env:GITHUB_BRANCH) { $env:GITHUB_BRANCH }
-             else { 'v1.17.0' }
+             else { 'v1.18.0' }
 
 # Anthropic Claude Code installer pin (#620 — supply-chain parity with bash).
 # The Anthropic-hosted PowerShell installer is pinned by sha256 to prevent
@@ -77,7 +77,7 @@ function Write-Fail    { param([string]$M) Write-Host "  $M" -ForegroundColor Re
 Write-Host ""
 Write-Host "`u{2554}$('=' * 63)`u{2557}" -ForegroundColor Cyan
 Write-Host "`u{2551}                                                               `u{2551}" -ForegroundColor Cyan
-Write-Host "`u{2551}       Claude Configuration Bootstrap Installer               `u{2551}" -ForegroundColor Cyan
+Write-Host "`u{2551}              Common Harness Bootstrap Installer               `u{2551}" -ForegroundColor Cyan
 Write-Host "`u{2551}                                                               `u{2551}" -ForegroundColor Cyan
 Write-Host "`u{255A}$('=' * 63)`u{255D}" -ForegroundColor Cyan
 Write-Host ""

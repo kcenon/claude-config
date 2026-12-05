@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Skills Validation Tool
+# Common Harness Skills Validation Tool
 # ===========================================
 # SKILL.md 파일의 형식과 무결성을 검증하는 스크립트
 
@@ -21,7 +21,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║        Claude Configuration Skills Validation Tool            ║
+║             Common Harness Skills Validation Tool             ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF
