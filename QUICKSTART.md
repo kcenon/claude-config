@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-A 3-minute guide to easily deploy CLAUDE.md settings to another system.
+A 3-minute guide to deploy the common_harness coding-agent settings (Claude Code, Codex) to another system.
 
 ---
 

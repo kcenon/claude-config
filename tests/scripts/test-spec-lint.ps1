@@ -544,7 +544,7 @@ if ($bypassOut -like '*spec_lint detected schema violations*') {
     $script:PASS++
     Write-Host '  PASS: --skip-lint suppresses abort message'
 }
-Assert-Contains 'Claude Configuration Sync Tool' $bypassOut 'banner displayed (pre-flight bypassed)'
+Assert-Contains 'Common Harness Sync Tool' $bypassOut 'banner displayed (pre-flight bypassed)'
 
 # -- Summary -----------------------------------------------------------------
 Write-Host ""

@@ -1,4 +1,4 @@
-# Claude Code Hook Configuration Guide
+# Hook Configuration Guide
 
 This document describes the Hook settings included in common_harness.
 

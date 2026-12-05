@@ -503,7 +503,7 @@ echo "[case 15: sync.sh --skip-lint bypasses pre-flight even when linter fails]"
 # so set -e will trip later inside compare_files). The contract under test
 # is: bypass is honored. Banner output proves the pre-flight did not abort.
 out=$(printf '3\nn\nn\n' | bash "$SANDBOX/scripts/sync.sh" --skip-lint 2>&1 || true)
-assert_output_contains "Claude Configuration Sync Tool" "$out" "banner displayed (pre-flight bypassed)"
+assert_output_contains "Common Harness Sync Tool" "$out" "banner displayed (pre-flight bypassed)"
 # Negative assertion: the abort message must NOT appear when --skip-lint is set.
 if echo "$out" | grep -Fq "Sync aborted to prevent deploying drift"; then
     FAIL=$((FAIL + 1))

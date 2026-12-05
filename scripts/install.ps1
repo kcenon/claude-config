@@ -1,4 +1,4 @@
-# Claude Configuration Auto-Installer (PowerShell)
+# Common Harness Auto-Installer (PowerShell)
 # =================================================
 # Installs backed up CLAUDE.md settings to a new Windows system
 # Requires: PowerShell 7+ (pwsh). Not optional -- this script uses the
@@ -595,7 +595,7 @@ function Install-Enterprise {
 Write-Host ""
 Write-Host "==================================================" -ForegroundColor Blue
 Write-Host "                                                    " -ForegroundColor Blue
-Write-Host "    Claude Configuration Auto-Installer             " -ForegroundColor Blue
+Write-Host "    Common Harness Auto-Installer                   " -ForegroundColor Blue
 Write-Host "    (PowerShell Edition)                            " -ForegroundColor Blue
 Write-Host "                                                    " -ForegroundColor Blue
 Write-Host "==================================================" -ForegroundColor Blue

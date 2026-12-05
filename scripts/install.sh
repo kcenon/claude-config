@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Auto-Installer
+# Common Harness Auto-Installer
 # ====================================
 # 백업된 CLAUDE.md 설정을 새 시스템에 자동으로 설치하는 스크립트
 #
@@ -119,7 +119,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║       Claude Configuration Auto-Installer                    ║
+║                 Common Harness Auto-Installer                 ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

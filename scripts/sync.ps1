@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Sync Tool
+# Common Harness Sync Tool
 # ===============================
 # 현재 시스템과 백업 사이의 CLAUDE.md 설정을 동기화하는 스크립트
 # Ported from sync.sh
@@ -61,7 +61,7 @@ if (-not $skipLint -and (Test-Path -LiteralPath $specLintPs1)) {
     }
 }
 
-Write-Banner -Title 'Claude Configuration Sync Tool'
+Write-Banner -Title 'Common Harness Sync Tool'
 
 # ── File comparison function ─────────────────────────────────
 

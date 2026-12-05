@@ -10,59 +10,59 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 190277
+    size: 192300
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
-      - {h: "Unreleased", l: 8, e: 9}
-      - {h: "Added", l: 10, e: 31}
-      - {h: "Changed", l: 32, e: 59}
-      - {h: "Removed", l: 60, e: 63}
-      - {h: "Fixed", l: 64, e: 89}
-      - {h: "1.17.0 - 2026-11-17", l: 90, e: 96}
-      - {h: "Added", l: 97, e: 103}
-      - {h: "Changed", l: 104, e: 116}
-      - {h: "Removed", l: 117, e: 120}
-      - {h: "Fixed", l: 121, e: 138}
-      - {h: "1.16.0 - 2026-10-30", l: 139, e: 159}
-      - {h: "Removed", l: 160, e: 193}
-      - {h: "Changed", l: 194, e: 232}
-      - {h: "Fixed", l: 233, e: 294}
-      - {h: "1.15.0 - 2026-10-23", l: 295, e: 296}
-      - {h: "Added", l: 297, e: 308}
-      - {h: "Changed", l: 309, e: 339}
-      - {h: "Fixed", l: 340, e: 346}
-      - {h: "1.14.0 - 2026-09-29", l: 347, e: 348}
-      - {h: "Added", l: 349, e: 357}
-      - {h: "Changed", l: 358, e: 380}
-      - {h: "Removed", l: 381, e: 412}
-      - {h: "Fixed", l: 413, e: 454}
-      - {h: "Security", l: 455, e: 491}
-      - {h: "1.13.0 - 2026-09-13", l: 492, e: 493}
-      - {h: "Added", l: 494, e: 679}
-      - {h: "Changed", l: 680, e: 732}
-      - {h: "Fixed", l: 733, e: 866}
-      - {h: "Security", l: 867, e: 885}
-      - {h: "Known limitation", l: 886, e: 893}
-      - {h: "1.12.0 - 2026-08-01", l: 894, e: 895}
-      - {h: "Added", l: 896, e: 1027}
-      - {h: "Fixed", l: 1028, e: 1270}
-      - {h: "1.11.0 - 2026-07-03", l: 1271, e: 1272}
-      - {h: "Fixed", l: 1273, e: 1286}
-      - {h: "Security", l: 1287, e: 1364}
-      - {h: "Added", l: 1365, e: 1393}
-      - {h: "Changed", l: 1394, e: 1440}
-      - {h: "1.10.0 - 2026-04-20", l: 1441, e: 1449}
-      - {h: "1.9.0 - 2026-04-13", l: 1450, e: 1459}
-      - {h: "1.8.0 - 2026-04-13", l: 1460, e: 1465}
-      - {h: "1.7.0 - 2026-04-06", l: 1466, e: 1480}
-      - {h: "1.6.0 - 2026-04-03", l: 1481, e: 1493}
-      - {h: "1.5.0 - 2026-03-21", l: 1494, e: 1512}
-      - {h: "1.4.0 - 2026-01-22", l: 1513, e: 1518}
-      - {h: "1.3.0 - 2026-01-15", l: 1519, e: 1527}
-      - {h: "1.2.0 - 2026-01-15", l: 1528, e: 1536}
-      - {h: "1.1.0 - 2025-01-15", l: 1537, e: 1547}
-      - {h: "1.0.0 - 2025-12-03", l: 1548, e: 1554}
+      - {h: "1.18.0 - 2026-12-05", l: 8, e: 14}
+      - {h: "Added", l: 15, e: 36}
+      - {h: "Changed", l: 37, e: 68}
+      - {h: "Removed", l: 69, e: 72}
+      - {h: "Fixed", l: 73, e: 98}
+      - {h: "1.17.0 - 2026-11-17", l: 99, e: 105}
+      - {h: "Added", l: 106, e: 112}
+      - {h: "Changed", l: 113, e: 125}
+      - {h: "Removed", l: 126, e: 129}
+      - {h: "Fixed", l: 130, e: 147}
+      - {h: "1.16.0 - 2026-10-30", l: 148, e: 168}
+      - {h: "Removed", l: 169, e: 202}
+      - {h: "Changed", l: 203, e: 241}
+      - {h: "Fixed", l: 242, e: 303}
+      - {h: "1.15.0 - 2026-10-23", l: 304, e: 305}
+      - {h: "Added", l: 306, e: 317}
+      - {h: "Changed", l: 318, e: 348}
+      - {h: "Fixed", l: 349, e: 355}
+      - {h: "1.14.0 - 2026-09-29", l: 356, e: 357}
+      - {h: "Added", l: 358, e: 366}
+      - {h: "Changed", l: 367, e: 389}
+      - {h: "Removed", l: 390, e: 421}
+      - {h: "Fixed", l: 422, e: 463}
+      - {h: "Security", l: 464, e: 500}
+      - {h: "1.13.0 - 2026-09-13", l: 501, e: 502}
+      - {h: "Added", l: 503, e: 688}
+      - {h: "Changed", l: 689, e: 741}
+      - {h: "Fixed", l: 742, e: 875}
+      - {h: "Security", l: 876, e: 894}
+      - {h: "Known limitation", l: 895, e: 902}
+      - {h: "1.12.0 - 2026-08-01", l: 903, e: 904}
+      - {h: "Added", l: 905, e: 1036}
+      - {h: "Fixed", l: 1037, e: 1279}
+      - {h: "1.11.0 - 2026-07-03", l: 1280, e: 1281}
+      - {h: "Fixed", l: 1282, e: 1295}
+      - {h: "Security", l: 1296, e: 1373}
+      - {h: "Added", l: 1374, e: 1402}
+      - {h: "Changed", l: 1403, e: 1449}
+      - {h: "1.10.0 - 2026-04-20", l: 1450, e: 1458}
+      - {h: "1.9.0 - 2026-04-13", l: 1459, e: 1468}
+      - {h: "1.8.0 - 2026-04-13", l: 1469, e: 1474}
+      - {h: "1.7.0 - 2026-04-06", l: 1475, e: 1489}
+      - {h: "1.6.0 - 2026-04-03", l: 1490, e: 1502}
+      - {h: "1.5.0 - 2026-03-21", l: 1503, e: 1521}
+      - {h: "1.4.0 - 2026-01-22", l: 1522, e: 1527}
+      - {h: "1.3.0 - 2026-01-15", l: 1528, e: 1536}
+      - {h: "1.2.0 - 2026-01-15", l: 1537, e: 1545}
+      - {h: "1.1.0 - 2025-01-15", l: 1546, e: 1556}
+      - {h: "1.0.0 - 2025-12-03", l: 1557, e: 1563}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -108,11 +108,11 @@ documents:
       - {h: "Bypass", l: 94, e: 99}
       - {h: "See also", l: 100, e: 105}
   - path: "HOOKS.md"
-    title: "Claude Code Hook Configuration Guide"
+    title: "Hook Configuration Guide"
     description: ""
     category: config
     scope: root
-    size: 69952
+    size: 69940
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -191,7 +191,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 8354
+    size: 8390
     tags: []
     sections:
       - {h: "Contents", l: 7, e: 25}
@@ -213,14 +213,14 @@ documents:
       - {h: "Try a skill", l: 222, e: 235}
       - {h: "Choose your path", l: 236, e: 249}
   - path: "README.ko.md"
-    title: "Claude Configuration Backup & Deployment System"
+    title: "Common Harness: 범용 에이전트 설정"
     description: ""
     category: root
     scope: root
-    size: 10542
+    size: 10705
     tags: [config,readme]
     sections:
-      - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
+      - {h: "Common Harness: 범용 에이전트 설정", l: 1, e: 18}
       - {h: "빠른 시작", l: 19, e: 46}
       - {h: "설치하면 무엇이 달라지나요", l: 47, e: 70}
       - {h: "설치", l: 71, e: 96}
@@ -231,14 +231,14 @@ documents:
       - {h: "AD-SDLC (Agent-Driven Software Development Lifecycle)", l: 146, e: 154}
       - {h: "License", l: 155, e: 159}
   - path: "README.md"
-    title: "Claude Configuration Backup & Deployment System"
+    title: "Common Harness: General-Purpose Agent Configuration"
     description: ""
     category: root
     scope: root
-    size: 9668
+    size: 9792
     tags: [config,readme]
     sections:
-      - {h: "Claude Configuration Backup & Deployment System", l: 1, e: 18}
+      - {h: "Common Harness: General-Purpose Agent Configuration", l: 1, e: 18}
       - {h: "Quick Start", l: 19, e: 46}
       - {h: "What You Get", l: 47, e: 70}
       - {h: "Installation", l: 71, e: 96}
@@ -1603,7 +1603,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14052
+    size: 14053
     tags: [docs]
     sections:
       - {h: "설치 안내", l: 1, e: 4}
@@ -1631,7 +1631,7 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 13689
+    size: 13690
     tags: [docs]
     sections:
       - {h: "Installation Guide", l: 1, e: 4}

@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Backup Tool
+# Common Harness Backup Tool
 # =================================
 # 현재 시스템의 CLAUDE.md 설정을 백업하는 스크립트
 # Ported from backup.sh
@@ -19,7 +19,7 @@ Import-Module $ModulePath -Force
 $ScriptDir = $PSScriptRoot
 $BackupDir = Split-Path -Parent $ScriptDir
 
-Write-Banner -Title 'Claude Configuration Backup Tool'
+Write-Banner -Title 'Common Harness Backup Tool'
 
 # ── Backup type selection ────────────────────────────────────
 

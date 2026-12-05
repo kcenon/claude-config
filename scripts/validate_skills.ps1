@@ -1,6 +1,6 @@
 #Requires -Version 7.0
 
-# Claude Configuration Skills Validation Tool
+# Common Harness Skills Validation Tool
 # ===========================================
 # SKILL.md 파일의 형식과 무결성을 검증하는 스크립트
 # Ported from validate_skills.sh
@@ -19,7 +19,7 @@ Import-Module $ModulePath -Force
 $ScriptDir = $PSScriptRoot
 $BackupDir = Split-Path -Parent $ScriptDir
 
-Write-Banner -Title 'Claude Configuration Skills Validation Tool'
+Write-Banner -Title 'Common Harness Skills Validation Tool'
 
 # Counters
 $script:TOTAL_CHECKS   = 0

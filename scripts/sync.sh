@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Sync Tool
+# Common Harness Sync Tool
 # ===============================
 # 현재 시스템과 백업 사이의 CLAUDE.md 설정을 동기화하는 스크립트
 
@@ -60,7 +60,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║         Claude Configuration Sync Tool                       ║
+║                   Common Harness Sync Tool                    ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

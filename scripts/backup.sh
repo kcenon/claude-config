@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Claude Configuration Backup Tool
+# Common Harness Backup Tool
 # =================================
 # 현재 시스템의 CLAUDE.md 설정을 백업하는 스크립트
 
@@ -27,7 +27,7 @@ echo -e "${BLUE}"
 cat << 'EOF'
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║         Claude Configuration Backup Tool                     ║
+║                  Common Harness Backup Tool                   ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
 EOF

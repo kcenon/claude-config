@@ -3,12 +3,12 @@
   "owner": {
     "name": "kcenon"
   },
-  "description": "Claude Code development-guidelines plugins: the full coding/security/performance suite and a lite behavioral-guardrails plugin.",
+  "description": "Development-guidelines plugins from common_harness, the general-purpose coding-agent configuration: the full coding/security/performance suite and a lite behavioral-guardrails plugin.",
   "plugins": [
     {
       "name": "common-harness",
       "source": "./plugin",
-      "description": "Comprehensive Claude Code configuration with coding guidelines, security, and performance skills for software development best practices"
+      "description": "General-purpose coding-agent configuration with coding guidelines, security, and performance skills for software development best practices"
     },
     {
       "name": "common-harness-lite",
