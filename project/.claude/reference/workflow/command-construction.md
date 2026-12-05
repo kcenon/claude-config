@@ -65,3 +65,16 @@ Prompt-free rewrites (generalized):
 
 See `HOOKS.md` (Windows permission profile) for why the allow-list is not
 widened to auto-approve arbitrary `pwsh -File` invocations.
+
+## Calls no allow rule covers
+
+Three kinds of call prompt in the default profile whatever the allow list
+holds. Under the `auto` guard ask mode the auto mode classifier judges them
+instead (`HOOKS.md`, Guard ask mode); in every other mode, prefer the form
+that does not need them.
+
+| Call | Why it prompts | Prefer |
+|------|----------------|--------|
+| A loop in the Monitor tool (`until <cmd>; do sleep 5; done`) | A Monitor command uses the Bash rules, a loop matches none of them, and the sandbox does not approve Monitor commands automatically. | A command that waits by itself: `gh pr checks <n> --watch`, `gh run watch <id>`. Otherwise one polling command per call, or the loop in a script invoked by path. |
+| `Start-Job` and other background jobs in PowerShell | A script block cannot be matched against a `PowerShell(...)` rule, and a command Claude Code cannot check fully is approved automatically in no mode. | The tool's own background option where it has one (`run_in_background` on Bash), or the script in a `.ps1` file invoked by path. |
+| An edit of `.claude/settings.json`, `.claude/hooks` or `.claude/skills` | These paths are protected: the check runs before the allow rules. | The installer for a key it writes (`scripts/install.sh --guard-ask-mode ...`); otherwise make the edit once and tell the user why. |

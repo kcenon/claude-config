@@ -212,6 +212,22 @@ A command with several asks gets the remedies only when each ask has one; otherw
 
 What the mode never changes: `permissions.deny`, every guard block, the sandbox, the secret-read rules, and an install that does not ask for the mode. No `PermissionRequest` hook approves anything ([docs/design/permission-event-hooks.md](docs/design/permission-event-hooks.md)). What it removes is a person's review of the commands in the table: see [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md#appendix-b--guard-ask-mode). A refusal is logged as `deny` and a deferred ask as `defer` in the decision log.
 
+##### Calls outside the Bash tool
+
+The table above is about Bash commands. Three other kinds of call stop a session for a confirmation in the default profile, and no `permissions.allow` rule removes the confirmation (#1122). What each does per mode, from the Claude Code documentation as read on 2026-12-06 (`hooks`, `permission-modes`, `tools-reference`, `sandboxing`); none of it was run for this table:
+
+| Call | `ask` and `resolve` | `auto` profile, in auto mode |
+|---|---|---|
+| A shell command started with the Monitor tool, such as an `until ...; do sleep 5; done` loop | Matched against the `Bash(...)` rules; the sandbox does not approve it automatically, so a loop that no rule matches prompts. The guard entries run on it, because a `PreToolUse` hook with a `Bash` matcher also runs on Monitor commands (Claude Code 2.1.314 or later). A guard `deny`, and the remedy of `resolve`, apply; a hook `allow` has no effect on a Monitor command. | classifier. An allow rule that names `Monitor` is set aside, and the entries give no decision as they do for Bash. |
+| A write to a protected path: `.claude/settings.json`, `.claude/hooks`, `.claude/skills` and the like (the prompt names a safety check) | Prompt. The safety check runs before the allow rules, so an `Edit(...)` allow rule does not approve it. | classifier |
+| A PowerShell tool command | Matched against the `PowerShell(...)` rules of the Windows profile. The guard entries do not run on it: both profiles register them with the matcher `Bash`, which does not cover the PowerShell tool. | classifier, through `classifyAllShell` alone |
+
+What still prompts under the `auto` profile:
+
+- A command that a `permissions.ask` rule matches. The Windows profile has 13 of them, for `gh api` writes in PowerShell; the POSIX profile has none.
+- A PowerShell command that Claude Code flags `could not fully check your permission rules`. No mode approves it automatically. The documentation does not list the commands that get the flag; a job started with `Start-Job` was reported to prompt on Windows (#1122), and whether the flag is the cause is not confirmed. Rewording the command is the way out: see `reference/command-construction`.
+- Any call after the classifier has blocked 3 calls in a row or 20 in the session: auto mode pauses and Claude Code prompts again.
+
 ### 3. Merge Gate Guard (PreToolUse)
 
 *Hard-blocks `gh pr merge` when any PR check is failing, pending, or cancelled — eliminates the rule drift that lets failing CI rationalizations slip through in long-running batch workflows.*
