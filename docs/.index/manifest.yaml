@@ -10,7 +10,7 @@ documents:
     description: ""
     category: root
     scope: root
-    size: 188789
+    size: 190277
     tags: []
     sections:
       - {h: "Changelog", l: 1, e: 7}
@@ -18,51 +18,51 @@ documents:
       - {h: "Added", l: 10, e: 31}
       - {h: "Changed", l: 32, e: 59}
       - {h: "Removed", l: 60, e: 63}
-      - {h: "Fixed", l: 64, e: 87}
-      - {h: "1.17.0 - 2026-11-17", l: 88, e: 94}
-      - {h: "Added", l: 95, e: 101}
-      - {h: "Changed", l: 102, e: 114}
-      - {h: "Removed", l: 115, e: 118}
-      - {h: "Fixed", l: 119, e: 136}
-      - {h: "1.16.0 - 2026-10-30", l: 137, e: 157}
-      - {h: "Removed", l: 158, e: 191}
-      - {h: "Changed", l: 192, e: 230}
-      - {h: "Fixed", l: 231, e: 292}
-      - {h: "1.15.0 - 2026-10-23", l: 293, e: 294}
-      - {h: "Added", l: 295, e: 306}
-      - {h: "Changed", l: 307, e: 337}
-      - {h: "Fixed", l: 338, e: 344}
-      - {h: "1.14.0 - 2026-09-29", l: 345, e: 346}
-      - {h: "Added", l: 347, e: 355}
-      - {h: "Changed", l: 356, e: 378}
-      - {h: "Removed", l: 379, e: 410}
-      - {h: "Fixed", l: 411, e: 452}
-      - {h: "Security", l: 453, e: 489}
-      - {h: "1.13.0 - 2026-09-13", l: 490, e: 491}
-      - {h: "Added", l: 492, e: 677}
-      - {h: "Changed", l: 678, e: 730}
-      - {h: "Fixed", l: 731, e: 864}
-      - {h: "Security", l: 865, e: 883}
-      - {h: "Known limitation", l: 884, e: 891}
-      - {h: "1.12.0 - 2026-08-01", l: 892, e: 893}
-      - {h: "Added", l: 894, e: 1025}
-      - {h: "Fixed", l: 1026, e: 1268}
-      - {h: "1.11.0 - 2026-07-03", l: 1269, e: 1270}
-      - {h: "Fixed", l: 1271, e: 1284}
-      - {h: "Security", l: 1285, e: 1362}
-      - {h: "Added", l: 1363, e: 1391}
-      - {h: "Changed", l: 1392, e: 1438}
-      - {h: "1.10.0 - 2026-04-20", l: 1439, e: 1447}
-      - {h: "1.9.0 - 2026-04-13", l: 1448, e: 1457}
-      - {h: "1.8.0 - 2026-04-13", l: 1458, e: 1463}
-      - {h: "1.7.0 - 2026-04-06", l: 1464, e: 1478}
-      - {h: "1.6.0 - 2026-04-03", l: 1479, e: 1491}
-      - {h: "1.5.0 - 2026-03-21", l: 1492, e: 1510}
-      - {h: "1.4.0 - 2026-01-22", l: 1511, e: 1516}
-      - {h: "1.3.0 - 2026-01-15", l: 1517, e: 1525}
-      - {h: "1.2.0 - 2026-01-15", l: 1526, e: 1534}
-      - {h: "1.1.0 - 2025-01-15", l: 1535, e: 1545}
-      - {h: "1.0.0 - 2025-12-03", l: 1546, e: 1552}
+      - {h: "Fixed", l: 64, e: 89}
+      - {h: "1.17.0 - 2026-11-17", l: 90, e: 96}
+      - {h: "Added", l: 97, e: 103}
+      - {h: "Changed", l: 104, e: 116}
+      - {h: "Removed", l: 117, e: 120}
+      - {h: "Fixed", l: 121, e: 138}
+      - {h: "1.16.0 - 2026-10-30", l: 139, e: 159}
+      - {h: "Removed", l: 160, e: 193}
+      - {h: "Changed", l: 194, e: 232}
+      - {h: "Fixed", l: 233, e: 294}
+      - {h: "1.15.0 - 2026-10-23", l: 295, e: 296}
+      - {h: "Added", l: 297, e: 308}
+      - {h: "Changed", l: 309, e: 339}
+      - {h: "Fixed", l: 340, e: 346}
+      - {h: "1.14.0 - 2026-09-29", l: 347, e: 348}
+      - {h: "Added", l: 349, e: 357}
+      - {h: "Changed", l: 358, e: 380}
+      - {h: "Removed", l: 381, e: 412}
+      - {h: "Fixed", l: 413, e: 454}
+      - {h: "Security", l: 455, e: 491}
+      - {h: "1.13.0 - 2026-09-13", l: 492, e: 493}
+      - {h: "Added", l: 494, e: 679}
+      - {h: "Changed", l: 680, e: 732}
+      - {h: "Fixed", l: 733, e: 866}
+      - {h: "Security", l: 867, e: 885}
+      - {h: "Known limitation", l: 886, e: 893}
+      - {h: "1.12.0 - 2026-08-01", l: 894, e: 895}
+      - {h: "Added", l: 896, e: 1027}
+      - {h: "Fixed", l: 1028, e: 1270}
+      - {h: "1.11.0 - 2026-07-03", l: 1271, e: 1272}
+      - {h: "Fixed", l: 1273, e: 1286}
+      - {h: "Security", l: 1287, e: 1364}
+      - {h: "Added", l: 1365, e: 1393}
+      - {h: "Changed", l: 1394, e: 1440}
+      - {h: "1.10.0 - 2026-04-20", l: 1441, e: 1449}
+      - {h: "1.9.0 - 2026-04-13", l: 1450, e: 1459}
+      - {h: "1.8.0 - 2026-04-13", l: 1460, e: 1465}
+      - {h: "1.7.0 - 2026-04-06", l: 1466, e: 1480}
+      - {h: "1.6.0 - 2026-04-03", l: 1481, e: 1493}
+      - {h: "1.5.0 - 2026-03-21", l: 1494, e: 1512}
+      - {h: "1.4.0 - 2026-01-22", l: 1513, e: 1518}
+      - {h: "1.3.0 - 2026-01-15", l: 1519, e: 1527}
+      - {h: "1.2.0 - 2026-01-15", l: 1528, e: 1536}
+      - {h: "1.1.0 - 2025-01-15", l: 1537, e: 1547}
+      - {h: "1.0.0 - 2025-12-03", l: 1548, e: 1554}
   - path: "COMPATIBILITY.md"
     title: "Compatibility Guide"
     description: ""
@@ -112,7 +112,7 @@ documents:
     description: ""
     category: config
     scope: root
-    size: 68981
+    size: 69952
     tags: [config,hook,hooks]
     sections:
       - {h: "Overview", l: 7, e: 10}
@@ -138,34 +138,34 @@ documents:
       - {h: "Overview", l: 468, e: 476}
       - {h: "How It Works", l: 477, e: 491}
       - {h: "Bash Guard Dispatcher (Windows)", l: 492, e: 583}
-      - {h: "Edit Guard Dispatcher (Windows)", l: 584, e: 675}
-      - {h: "PowerShell Hook Scripts", l: 676, e: 690}
-      - {h: "Key Differences from Bash Hooks", l: 691, e: 699}
-      - {h: "Prerequisites", l: 700, e: 710}
-      - {h: "Troubleshooting (Windows)", l: 711, e: 712}
-      - {h: "\"File cannot be loaded because running scripts is disabled\"", l: 713, e: 717}
-      - {h: "Hooks not executing", l: 718, e: 723}
-      - {h: "\"pwsh is not recognized\"", l: 724, e: 728}
-      - {h: "Customization", l: 729, e: 730}
-      - {h: "Disabling Hooks", l: 731, e: 734}
-      - {h: "Adding New Hooks", l: 735, e: 751}
-      - {h: "Matcher Patterns", l: 752, e: 760}
-      - {h: "Troubleshooting", l: 761, e: 762}
-      - {h: "Hook is not executing", l: 763, e: 768}
-      - {h: "Timeout occurring", l: 769, e: 795}
-      - {h: "Formatter not working", l: 796, e: 804}
-      - {h: "Git Hooks: Pre-push Protected Branch Guard", l: 805, e: 844}
-      - {h: "References", l: 845, e: 857}
-      - {h: "Auto-Generated Hook Catalog", l: 858, e: 865}
-      - {h: "Index", l: 866, e: 881}
-      - {h: "Hook Details", l: 882, e: 883}
-      - {h: "bash-guard-dispatcher", l: 884, e: 901}
-      - {h: "dangerous-command-guard", l: 902, e: 919}
-      - {h: "memory-access-logger", l: 920, e: 936}
-      - {h: "memory-integrity-check", l: 937, e: 953}
-      - {h: "memory-write-guard", l: 954, e: 970}
-      - {h: "merge-gate-guard", l: 971, e: 989}
-      - {h: "prune-permission-rules", l: 990, e: 1008}
+      - {h: "Edit Guard Dispatcher (Windows)", l: 584, e: 678}
+      - {h: "PowerShell Hook Scripts", l: 679, e: 693}
+      - {h: "Key Differences from Bash Hooks", l: 694, e: 702}
+      - {h: "Prerequisites", l: 703, e: 713}
+      - {h: "Troubleshooting (Windows)", l: 714, e: 715}
+      - {h: "\"File cannot be loaded because running scripts is disabled\"", l: 716, e: 720}
+      - {h: "Hooks not executing", l: 721, e: 726}
+      - {h: "\"pwsh is not recognized\"", l: 727, e: 731}
+      - {h: "Customization", l: 732, e: 733}
+      - {h: "Disabling Hooks", l: 734, e: 737}
+      - {h: "Adding New Hooks", l: 738, e: 754}
+      - {h: "Matcher Patterns", l: 755, e: 763}
+      - {h: "Troubleshooting", l: 764, e: 765}
+      - {h: "Hook is not executing", l: 766, e: 771}
+      - {h: "Timeout occurring", l: 772, e: 798}
+      - {h: "Formatter not working", l: 799, e: 807}
+      - {h: "Git Hooks: Pre-push Protected Branch Guard", l: 808, e: 847}
+      - {h: "References", l: 848, e: 860}
+      - {h: "Auto-Generated Hook Catalog", l: 861, e: 868}
+      - {h: "Index", l: 869, e: 885}
+      - {h: "Hook Details", l: 886, e: 887}
+      - {h: "bash-guard-dispatcher", l: 888, e: 905}
+      - {h: "dangerous-command-guard", l: 906, e: 941}
+      - {h: "memory-access-logger", l: 942, e: 958}
+      - {h: "memory-integrity-check", l: 959, e: 975}
+      - {h: "memory-write-guard", l: 976, e: 992}
+      - {h: "merge-gate-guard", l: 993, e: 1011}
+      - {h: "prune-permission-rules", l: 1012, e: 1030}
   - path: "PREREQUISITES.md"
     title: "Prerequisites"
     description: ""
@@ -264,18 +264,18 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 14471
+    size: 15464
     tags: [docs]
     sections:
       - {h: "Scope", l: 5, e: 10}
       - {h: "Invariants", l: 11, e: 12}
       - {h: "1. Directory Structure Spec", l: 13, e: 47}
       - {h: "2. Hook Command Grammar", l: 48, e: 57}
-      - {h: "3. Dual-Variant Pairing", l: 58, e: 80}
-      - {h: "4. Probe Contract", l: 81, e: 92}
-      - {h: "5. CRLF Normalization Guarantee", l: 93, e: 123}
-      - {h: "Breaking-Change Process", l: 124, e: 132}
-      - {h: "Out of Scope", l: 133, e: 140}
+      - {h: "3. Dual-Variant Pairing", l: 58, e: 82}
+      - {h: "4. Probe Contract", l: 83, e: 94}
+      - {h: "5. CRLF Normalization Guarantee", l: 95, e: 125}
+      - {h: "Breaking-Change Process", l: 126, e: 134}
+      - {h: "Out of Scope", l: 135, e: 142}
   - path: "docs/CUSTOM_EXTENSIONS.md"
     title: "Custom Extensions vs Official Features"
     description: ""
@@ -1723,11 +1723,11 @@ documents:
     description: ""
     category: docs
     scope: docs
-    size: 5864
+    size: 5961
     tags: [docs,hook,hooks]
     sections:
-      - {h: "Ownership Table", l: 13, e: 86}
-      - {h: "Adding a new hook", l: 87, e: 96}
+      - {h: "Ownership Table", l: 13, e: 88}
+      - {h: "Adding a new hook", l: 89, e: 98}
   - path: "docs/install.md"
     title: "Install Behavior"
     description: ""

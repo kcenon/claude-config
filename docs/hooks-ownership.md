@@ -35,7 +35,9 @@ guards in a single process instead of one process per guard:
 `PreToolUse: Bash` through `adapters/claude/hooks/bash-guard-dispatcher.sh` and
 `bash-guard-dispatcher.ps1`, the two stages of one dispatcher (issues #895
 and #1041), and `PreToolUse: Edit|Write` through
-`adapters/claude/hooks/edit-guard-dispatcher.ps1` (issue #920). On those matchers
+`adapters/claude/hooks/edit-guard-dispatcher.ps1` (issue #920), whose twin
+`edit-guard-dispatcher.sh` serves a container on a Windows `~/.claude`
+(issue #1114). On those matchers
 `global/settings.windows.json` names only the dispatcher, and the guard
 list lives in the dispatcher's routing table;
 `tests/scripts/test-windows-hooks-parity.sh` expands that table so a

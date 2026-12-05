@@ -78,6 +78,8 @@ Since #1054 the stage hands over to bash when another shell sources it. That was
 
 `tests/hooks/test-bash-guard-dispatcher.sh` runs the stage with `pwsh` hidden, under bash and, where there is a `dash`, sourced by `dash`.
 
+**The Edit|Write dispatcher is a pair.** On Windows the file channel is `pwsh -NoProfile -File ~/.claude/hooks/edit-guard-dispatcher.ps1`, registered while memory sync is set up. The rewriter turns it into `~/.claude/hooks/edit-guard-dispatcher.sh`, the twin of the `.ps1` with the same routing table: it runs `memory-write-guard.sh` for an Edit or Write on a `memory-shared` path and passes its decision on (common_harness issue #1114). The command names the script itself, so its `#!/bin/bash` line picks the shell whatever shell runs the command. Before #1114 that `.sh` did not exist, so the container reported a missing hook script and no file-channel guard ran. This was read from claude-docker's `scripts/lib/bootstrap-claude.sh` (the rewrite and the missing-script check), not run in a container. `tests/hooks/test-edit-guard-dispatcher.sh` applies the same rewrite to the Windows registration and checks that it names an executable script, and runs the twin's routing and decisions.
+
 ### 4. Probe Contract
 
 | Field     | Value                                                                  |
